@@ -1,0 +1,313 @@
+- id: t11-c001
+  status: draft
+  reviews: []
+  tags: [dml, sprachklassen]
+  front: "Which three statements form the core of DML (Data Manipulation Language), and what do they do?"
+  back: |-
+    - `INSERT` inserts new rows.
+    - `UPDATE` changes values in existing rows.
+    - `DELETE` removes rows.
+
+    All three change the **content** of a table, not its structure. Some sources also count `SELECT` as part of DML.
+- id: t11-c002
+  status: draft
+  reviews: []
+  tags: [insert, spaltenliste]
+  front: "What is the basic form of `INSERT … VALUES`, and why do you write the column list as well?"
+  back: |-
+    `INSERT INTO tabelle (sp1, sp2, …) VALUES (w1, w2, …);`
+
+    The column list determines which value goes into which column. The statement stays correct if someone later adds or reorders columns, and you can omit identity and default columns.
+- id: t11-c003
+  status: draft
+  reviews: []
+  tags: [insert, default, "null"]
+  front: "Which value does a column receive that is missing from the column list of an INSERT?"
+  back: |-
+    - its **default**, if one is defined,
+    - otherwise **NULL**,
+    - for an identity column, the next counter value.
+
+    If the column is `NOT NULL` and has no default, the INSERT is rejected. An explicitly written `NULL` overrides the default.
+- id: t11-c004
+  status: draft
+  reviews: []
+  tags: [insert, ohne-spaltenliste]
+  front: "What applies to an INSERT **without** a column list?"
+  back: |-
+    The values are assigned to the columns in the order of the table definition. In Firebird 3, you need a value for **every** column; defaults do not apply, and you would have to supply identity values yourself. PostgreSQL also accepts fewer values (they fill the first columns, the rest receive an identity value, their default or NULL) and knows `DEFAULT` as a value. This is error-prone and breaks with every schema change. It is only usable for tables without an identity column, e.g. junction tables.
+- id: t11-c005
+  status: draft
+  reviews: []
+  tags: [insert, mehrere-zeilen, dialekt]
+  front: "How do you insert several rows, in Firebird 3 and in PostgreSQL?"
+  back: |-
+    - **PostgreSQL:** `INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y');`
+    - **Firebird 3:** `VALUES` returns exactly one row. So one INSERT per row, or `INSERT … SELECT` if the rows come from a query.
+- id: t11-c006
+  status: draft
+  reviews: []
+  tags: [insert, default, dialekt]
+  front: "How do you deliberately let the default apply in an INSERT?"
+  back: |-
+    - In both systems: omit the column from the column list.
+    - Additionally in PostgreSQL: `DEFAULT` as a value in the list, e.g. `VALUES ('R203', 2, 4, DEFAULT)`. Firebird 3 rejects this (tested).
+    - A whole row of defaults only: `INSERT INTO t DEFAULT VALUES;` (Firebird and PostgreSQL).
+- id: t11-c007
+  status: draft
+  reviews: []
+  tags: [insert-select]
+  front: "How does `INSERT INTO … SELECT …` work?"
+  back: |-
+    Every result row of the query is inserted as a new row; that can be zero to any number. `VALUES` is dropped. The number of columns and the types of the SELECT list must match the column list. Constants and expressions may appear in the SELECT list.
+- id: t11-c008
+  status: draft
+  reviews: []
+  tags: [update, where]
+  front: "What is the basic form of `UPDATE`, and what happens without WHERE?"
+  back: |-
+    `UPDATE tabelle SET sp1 = ausdruck1, sp2 = ausdruck2 WHERE bedingung;`
+
+    All rows for which the condition is TRUE are changed. **Without WHERE**, the DBMS changes **every** row of the table, without asking.
+- id: t11-c009
+  status: draft
+  reviews: []
+  tags: [update, berechneter-wert]
+  front: "Which values do the expressions on the right of SET see, the old ones or the new ones?"
+  back: |-
+    The **old** ones. All expressions of a row are computed with the values before the change. `SET a = b, b = a` therefore swaps the two values (tested on Firebird 3). This is what the SQL standard requires, and this is how PostgreSQL and Firebird (since 2.5) work. Each column may appear only once in the SET.
+- id: t11-c010
+  status: draft
+  reviews: []
+  tags: [update, unterabfrage]
+  front: "Where may a subquery appear in an UPDATE?"
+  back: |-
+    - in the **WHERE**, e.g. `WHERE instrument_id IN (SELECT …)` or `EXISTS (…)`,
+    - in the **SET** as a scalar subquery, also correlated with the row currently being changed.
+
+    If the subquery in the SET returns several rows, there is an error. If it returns none, the value becomes NULL.
+- id: t11-c011
+  status: draft
+  reviews: []
+  tags: [update, delete, dialekt]
+  front: "What do PostgreSQL and Firebird 3 offer when an UPDATE or DELETE is to refer to a second table?"
+  back: |-
+    - **Both:** subquery in the WHERE or SET (neutral, runs in both systems).
+    - **PostgreSQL:** additionally `UPDATE t SET … FROM andere WHERE …` and `DELETE FROM t USING andere WHERE …`.
+    - **Firebird 3:** no `UPDATE … FROM`; instead there is `MERGE`.
+- id: t11-c012
+  status: draft
+  reviews: []
+  tags: [delete, where]
+  front: "What is the basic form of `DELETE`, and what remains after `DELETE FROM t` without WHERE?"
+  back: |-
+    `DELETE FROM tabelle WHERE bedingung;`
+
+    Without WHERE, **all rows** are deleted. The table itself remains with its columns, constraints and privileges; it is just empty.
+- id: t11-c013
+  status: draft
+  reviews: []
+  tags: [delete, truncate, drop]
+  front: "How do `DELETE FROM t`, `TRUNCATE TABLE t` and `DROP TABLE t` differ?"
+  back: |-
+    - `DELETE`: deletes rows individually, with an optional WHERE; actions and triggers take effect per row.
+    - `TRUNCATE`: empties the whole table at once, without WHERE, usually faster, without ON DELETE triggers and row-by-row actions. **Not in Firebird 3.**
+    - `DROP TABLE`: removes the table itself (DDL).
+
+    After DELETE and TRUNCATE the structure remains, after DROP it does not.
+- id: t11-c014
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, reihenfolge, insert]
+  front: "In which order do you insert rows into tables that are connected via foreign keys, and in which order do you delete them?"
+  back: |-
+    **Inserting:** first the referenced parent row, then the child row, because a foreign key value must be NULL or already exist.
+    **Deleting** (with NO ACTION): first the children, then the parents. With CASCADE, the DBMS takes care of deleting the children.
+- id: t11-c015
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, zyklus, insert]
+  front: "Two tables reference each other (a department has a head, employees belong to a department). How do you fill them?"
+  back: |-
+    1. Insert the departments, with the head initially NULL.
+    2. Insert the employees with their department.
+    3. Add the head later via `UPDATE abteilung SET leiter_id = …`.
+
+    For this, at least one of the two foreign keys must be nullable.
+- id: t11-c016
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, cascade, set-null, set-default, no-action]
+  front: "What do the four actions `CASCADE`, `SET NULL`, `SET DEFAULT` and `NO ACTION` do when a referenced parent row is deleted?"
+  back: |-
+    - `CASCADE`: The child rows are deleted as well.
+    - `SET NULL`: The child rows remain; their foreign key becomes NULL (fails with NOT NULL).
+    - `SET DEFAULT`: The child rows remain; their foreign key gets the default (fails if there is no parent row with this value).
+    - `NO ACTION` (default): The DELETE is rejected if child rows reference the row.
+- id: t11-c017
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, mehrstufig, atomar]
+  front: "A DELETE triggers a cascade across several tables. What happens if a `NO ACTION` applies at a deeper level?"
+  back: |-
+    The **whole** statement is rejected. No row is deleted and no foreign key is set to NULL, not even on the levels before. An SQL statement always takes effect completely or not at all. The DBMS does not automatically undo earlier statements of the same transaction in the process.
+- id: t11-c018
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, update, on-update]
+  front: "What happens if you change the primary key of a parent row via UPDATE?"
+  back: |-
+    The `ON UPDATE` rule of the foreign key decides:
+    - `CASCADE`: The child rows take over the new value.
+    - `SET NULL`: Their foreign key becomes NULL.
+    - `SET DEFAULT`: Their foreign key gets the default.
+    - nothing specified (`NO ACTION`): rejected if child rows reference the old value.
+
+    Without CASCADE: insert a new parent row, re-point the children, delete the old parent row.
+- id: t11-c019
+  status: draft
+  reviews: []
+  tags: [identity, insert]
+  front: "How do you insert a row into a table with an identity column, and why are deleted numbers not reassigned?"
+  back: |-
+    Omit the identity column in the INSERT; the DBMS inserts the next counter value. The counter only moves forward. Numbers that were deleted or discarded by ROLLBACK remain gaps. A key should never pass to a different row.
+- id: t11-c020
+  status: draft
+  reviews: []
+  tags: [returning, identity, dialekt]
+  front: "What is `RETURNING` for, and how does it differ between Firebird 3 and PostgreSQL?"
+  back: |-
+    `INSERT … RETURNING kunde_id` returns values of the inserted row, such as the new ID. This also works with UPDATE (new values, in Firebird also `OLD.`) and DELETE (values of the deleted row).
+    - **Firebird 3:** at most one affected row, otherwise an error. With zero rows, a client statement (DSQL) returns a result row with NULL values; in PSQL with `INTO`, nothing comes back.
+    - **PostgreSQL:** one result row per affected row.
+- id: t11-c021
+  status: draft
+  reviews: []
+  tags: [transaktion, commit, rollback]
+  front: "What do `COMMIT` and `ROLLBACK` do?"
+  back: |-
+    DML changes run in a **transaction**, a unit that takes effect completely or not at all.
+    - `COMMIT` makes all changes of the transaction permanent and visible to others.
+    - `ROLLBACK` discards them.
+
+    Many tools work with autocommit after every statement.
+- id: t11-c022
+  status: draft
+  reviews: []
+  tags: [update-or-insert, merge, upsert, dialekt]
+  front: "How do you insert a row or change it if it already exists (upsert)?"
+  back: |-
+    - **Firebird:** `UPDATE OR INSERT INTO t (…) VALUES (…) MATCHING (schlüsselspalten);`
+    - **PostgreSQL:** `INSERT … ON CONFLICT (schlüssel) DO UPDATE SET …`
+    - **SQL standard, in both:** `MERGE INTO ziel USING quelle ON … WHEN MATCHED THEN UPDATE … WHEN NOT MATCHED THEN INSERT …` (PostgreSQL from 15).
+- id: t11-c023
+  status: draft
+  reviews: []
+  tags: [update, delete, vorgehen]
+  front: "How do you check before an UPDATE or DELETE which rows it will hit?"
+  back: |-
+    First run a `SELECT` with the **same** WHERE condition and look at the result. If it fits, rewrite the SELECT into the UPDATE or DELETE. Afterwards, compare the reported number of affected rows with the SELECT. In an open transaction, a mistake can still be discarded with `ROLLBACK`.
+- id: t11-c024
+  status: draft
+  reviews: []
+  tags: [insert, constraints, abweisung]
+  front: "For which reasons does the DBMS reject an INSERT or UPDATE?"
+  back: |-
+    - the value does not match the column type (not convertible, text too long for `VARCHAR(n)`, number outside the range),
+    - a NOT NULL column would get NULL (missing without a default, or NULL explicitly),
+    - duplicate value in a PRIMARY KEY or UNIQUE,
+    - a CHECK condition yields FALSE,
+    - a foreign key is neither NULL nor present in the parent table.
+
+    A single faulty row is enough, and the whole statement fails.
+- id: t11-c025
+  status: draft
+  reviews: []
+  tags: [insert, datentyp, typumwandlung]
+  front: "What happens with `INSERT INTO produkt (bezeichnung, preis) VALUES ('Quark', '2.20')` if `preis` is a NUMERIC column? And with `'zwei Euro'`?"
+  back: |-
+    `'2.20'` can be converted to a number; the DBMS stores 2.20, and the INSERT succeeds.
+    `'zwei Euro'` cannot be converted; the INSERT is rejected.
+
+    Cleaner: numbers without quotation marks, date values as `DATE '2025-03-01'`.
+- id: t11-c026
+  status: draft
+  reviews: []
+  tags: [unique, "null", insert]
+  front: "A column `email` is UNIQUE but nullable. May two rows have `email = NULL`?"
+  back: |-
+    Yes. NULL does not count as an equal value, so several NULL entries in a single-column UNIQUE column do not violate the rule. Only a second **equal** value is rejected, e.g. `'ida@example.org'` twice. (For multi-column UNIQUE with some values NULL, Firebird and PostgreSQL differ, see t09.)
+- id: t11-c027
+  status: draft
+  reviews: []
+  tags: [delete, truncate, dialekt]
+  front: "Which properties of `TRUNCATE` in PostgreSQL distinguish it from `DELETE FROM t`?"
+  back: |-
+    - no `ON DELETE` triggers, no row-by-row referential actions,
+    - rejected if foreign keys of other tables point to `t`; `TRUNCATE … CASCADE` empties those tables completely as well,
+    - transactional (ROLLBACK possible),
+    - the identity counter continues; only `RESTART IDENTITY` resets it.
+
+    In MariaDB/MySQL, by contrast: the counter is reset, implicit COMMIT, no ROLLBACK.
+- id: t11-c028
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, mehrstufig, set-null]
+  front: "Does `ON DELETE SET NULL` continue a delete chain into deeper tables?"
+  back: |-
+    No. SET NULL (likewise SET DEFAULT) changes only the FK column of the child row. The child row remains, so nothing happens to its own children, unless the changed FK column is itself referenced by a further table (then that table's `ON UPDATE` rule applies). Only CASCADE deletes rows and thereby triggers their rules. SET NULL can, however, fail if the FK column is NOT NULL.
+- id: t11-c029
+  status: draft
+  reviews: []
+  tags: [sequenz, dialekt, insert]
+  front: "How do you get the next value of a sequence in an INSERT, in Firebird 3 and in PostgreSQL?"
+  back: |-
+    - **Firebird 3:** `NEXT VALUE FOR seq_beleg` (standard form) or `GEN_ID(seq_beleg, 1)`.
+    - **PostgreSQL:** `nextval('seq_beleg')`.
+
+    Example: `INSERT INTO beleg (beleg_nr, text) VALUES (NEXT VALUE FOR seq_beleg, 'Kasse');`
+    With identity columns this is not needed; you omit the column.
+- id: t11-c030
+  status: draft
+  reviews: []
+  tags: [transaktion, fehler, dialekt]
+  front: "In an open transaction, the third statement fails. What applies to the first two, in Firebird and in PostgreSQL?"
+  back: |-
+    Only the failed statement is undone; the first two remain in place for now.
+    - **Firebird:** The transaction continues; at the end `COMMIT` or `ROLLBACK`.
+    - **PostgreSQL:** The transaction is aborted and accepts no further statements. A `COMMIT` then acts like `ROLLBACK` and also discards the first two. Only `ROLLBACK TO SAVEPOINT` rescues anything.
+- id: t11-c031
+  status: draft
+  reviews: []
+  tags: [insert, insert-select, unterabfrage, "null"]
+  front: "An INSERT gets a value via a scalar subquery in `VALUES`, but the subquery finds nothing. What happens, and how does `INSERT … SELECT` behave in the same case?"
+  back: |-
+    - **Scalar subquery in `VALUES`:** It may return at most one row. If it finds none, its value is NULL. The row is inserted anyway, with NULL in this column, or the INSERT fails if the column is NOT NULL.
+    - **`INSERT … SELECT`:** If the query returns no row, no row is inserted either, without an error.
+- id: t11-c032
+  status: draft
+  reviews: []
+  tags: [update, primaerschluessel, unique, on-update]
+  front: "A primary key is to be changed, the referencing foreign keys have no `ON UPDATE CASCADE`, and the parent table has a further UNIQUE column. How do you proceed?"
+  back: |-
+    1. Insert a new parent row with the new key. In the UNIQUE column it temporarily gets a different value, because the old row still occupies the actual value.
+    2. Re-point the child rows to the new key via `UPDATE`.
+    3. Delete the old parent row.
+    4. Set the UNIQUE value of the new row to the correct value via `UPDATE`.
+- id: t11-c033
+  status: draft
+  reviews: []
+  tags: [truncate, fremdschluessel, trigger, dialekt]
+  front: "PostgreSQL rejects `TRUNCATE TABLE t` although not a single row of another table references `t`. Why? And which triggers run on TRUNCATE?"
+  back: |-
+    It is enough that a foreign key of **another** table is defined on `t` and that table is not emptied in the same statement. PostgreSQL does not check whether rows actually reference it, because to do so it would have to scan the referencing tables.
+
+    Triggers: no `ON DELETE` triggers, only specifically defined `ON TRUNCATE` triggers.
+- id: t11-c034
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-default, primaerschluessel]
+  front: "Farm shop: What would be needed if `bestellung.kunde_id` had `DEFAULT 0` and `ON DELETE SET DEFAULT`? And why is SET DEFAULT a poor fit for `bestellposten.produkt_id`?"
+  back: |-
+    - **`bestellung.kunde_id`:** `kunde` would need a placeholder row with `kunde_id = 0` (such as “Laufkundschaft”, walk-in customers). If it is missing, the default itself violates the foreign key, and every DELETE of a customer with orders is rejected.
+    - **`bestellposten.produkt_id`:** The column belongs to the primary key `(bestellung_id, produkt_id)`. If two products of the same order are deleted, SET DEFAULT would result in `(bestellung_id, 0)` twice, and the primary key would be violated.
