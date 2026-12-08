@@ -121,17 +121,17 @@
   tags: [transitive-abhaengigkeit]
   type: multi
   question: |-
-    Z hängt transitiv von X ab. Welche Bedingungen gehören zur (strengen) Definition?
+    Z hängt transitiv von X ab. Welche Bedingungen gehören zur (strengen) Definition aus dem Kurstext?
   options:
     - text: "X → Y und Y → Z"
       correct: true
       explain: "Die Kette über ein Zwischenattribut Y ist der Kern der transitiven Abhängigkeit."
     - text: "Y → X gilt nicht."
       correct: true
-      explain: "Sonst bestimmen X und Y sich gegenseitig. Ist X ein Schlüssel, wäre Y dann ein Superschlüssel, und die Kette erzeugt keine Redundanz. Viele Texte lassen die Bedingung weg, weil sie bei Schlüssel X aus der nächsten folgt."
+      explain: "Sonst bestimmen X und Y sich gegenseitig. Ist X ein Schlüssel, wäre Y dann ein Superschlüssel, und die Kette erzeugt keine Redundanz. Viele Texte lassen die Bedingung weg, weil sie bei Schlüssel X folgt, sobald Y nur aus Nichtschlüsselattributen besteht."
     - text: "Y ist in keinem Schlüsselkandidaten enthalten (im einfachsten Fall ein Nichtschlüsselattribut)."
       correct: true
-      explain: "Ist Y ein Schlüsselteil, liegt eine partielle Abhängigkeit vor, keine transitive. Diese Bedingung trennt die Verletzung der 2NF von der der 3NF."
+      explain: "Ist Y ein Schlüsselteil, liegt eine partielle Abhängigkeit vor, keine transitive. Diese Bedingung trennt die Verletzung der 2NF von der der 3NF. Manche Darstellungen verlangen nur, dass Y → X nicht gilt, und zählen partielle Abhängigkeiten dann mit zu den transitiven; im Kurstext gehört die Bedingung dazu."
     - text: "Z liegt weder in X noch in Y."
       correct: true
       explain: "Sonst wäre die FD Y → Z bzw. X → Z trivial."

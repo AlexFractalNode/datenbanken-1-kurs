@@ -152,7 +152,7 @@
   front: "Was ist der Unterschied zwischen Authentifizierung und Autorisierung im DBMS?"
   back: |-
     - **Authentifizierung**: Wer bist du? Anmeldung mit Benutzername und Passwort.
-    - **Autorisierung**: Was darfst du? Das DBMS prüft bei jeder Anweisung, ob der Benutzer (oder eine seiner Rollen oder `PUBLIC`) das nötige Recht hat, sonst wird sie abgewiesen.
+    - **Autorisierung**: Was darfst du? Das DBMS prüft bei jeder Anweisung, ob der Benutzer das nötige Recht hat, direkt, über eine wirksame Rolle (in Firebird 3 nur die aktive) oder über `PUBLIC`, sonst wird sie abgewiesen.
 - id: t13-c018
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -259,3 +259,77 @@
 
     - **sicher:** `cur.execute("… = %s", (wert,))`, der Wert wird gebunden.
     - **unsicher:** `cur.execute("… = '%s'" % wert)` oder ein f-String, der Wert steht schon vor dem Aufruf im Text.
+- id: t13-c028
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, vertiefung]
+  front: "Was unterscheidet strikte von lockerer Schichtung, und was spricht jeweils dafür?"
+  back: |-
+    - **Strikt:** Eine Schicht spricht nur mit der direkt darunterliegenden. Die Schichten sind dadurch leichter austauschbar und testbar.
+    - **Locker:** Eine Schicht darf jede tiefere Schicht nutzen. Das ist oft schneller, koppelt die Schichten aber enger.
+- id: t13-c029
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, drei-schichten, vertiefung]
+  front: "Müssen die drei Schichten auf drei Rechnern laufen? Welche Doppelrolle hat der Anwendungsserver?"
+  back: |-
+    Nein. Schichten sind zuerst eine **logische** Gliederung; beim Entwickeln können alle drei auf einem Rechner laufen. Im Betrieb verteilt man sie meist, und bei viel Last stellt man mehrere Anwendungsserver vor dieselbe Datenbank.
+
+    Der Anwendungsserver ist **Server** für den Browser und zugleich **Client** des DBMS.
+- id: t13-c030
+  status: draft
+  reviews: []
+  tags: [odbc, schnittstelle, vertiefung]
+  front: "Wie greift eine Anwendung über ODBC auf eine Datenbank zu, und worauf beruht ODBC?"
+  back: |-
+    - Die Anwendung spricht nie direkt mit der Datenbank, sondern immer über die ODBC-Komponente und den Treiber des DBMS.
+    - Verbindungsdaten (Server, Port, Datenbank, Benutzer, Passwort) kann man unter einem Namen als **Datenquelle** hinterlegen; das Programm nennt dann nur diesen Namen.
+    - Grundlage ist das *Call Level Interface* (CLI) von X/Open und ISO/IEC; entwickelt hat ODBC Microsoft.
+- id: t13-c031
+  status: draft
+  reviews: []
+  tags: [transaktion, rowcount, python-db-api, jdbc]
+  front: "Wie kann ein Programm vor dem `commit()` prüfen, ob eine Änderung wie erwartet gewirkt hat?"
+  back: |-
+    Es vergleicht die Zahl der betroffenen Zeilen mit der erwarteten: in der Python DB-API über `cur.rowcount`, in JDBC über den Rückgabewert von `executeUpdate()`. Weicht sie ab, ruft es `rollback()` statt `commit()` auf.
+
+    Das fängt auch manche Folgen einer SQL-Injection ab, etwa wenn ein UPDATE plötzlich alle Zeilen trifft.
+- id: t13-c032
+  status: draft
+  reviews: []
+  tags: [sql-injection, lerntipp]
+  front: "Wie findest du bei einem Injection-Beispiel am sichersten heraus, was die Eingabe bewirkt?"
+  back: |-
+    Den fertigen SQL-Text, der beim DBMS ankommt, Zeichen für Zeichen aufschreiben und die Teile markieren, die aus der Eingabe stammen. Dann sieht man genau, wo ein Literal endet und was als SQL gelesen wird.
+
+    Beispiel: In `… = 'x' OR '1'='1'` stammen nur das erste und das letzte Apostroph vom Programm. Das Apostroph nach `x` kommt aus der Eingabe und beendet das Literal.
+- id: t13-c033
+  status: draft
+  reviews: []
+  tags: [prepared-statement, sqlite, vertiefung]
+  front: "Welchen Lebenszyklus hat ein Prepared Statement in der SQLite-C-Schnittstelle?"
+  back: |-
+    vorbereiten (*prepare*) → Werte binden (*bind*) → ausführen (*step*) → zurücksetzen (*reset*) → erneut binden und ausführen … → am Ende freigeben (*finalize*).
+
+    Die Anweisung wird nur einmal analysiert, jede weitere Ausführung braucht nur neue Werte.
+- id: t13-c034
+  status: draft
+  reviews: []
+  tags: [grant, rechteebenen, dba, firebird]
+  front: "Auf welchen Ebenen gibt es Rechte, und wie teilen sich DBA, Entwicklung und Anwender die Rechtevergabe üblicherweise auf?"
+  back: |-
+    **Ebenen:** ganze Datenbank bzw. Schema, einzelne Tabellen und Sichten, einzelne Spalten. Dazu Rechte zum Anlegen und Ändern von **Objektarten**, in Firebird 3 z. B. `CREATE TABLE`, `ALTER ANY TABLE`, `DROP ANY TABLE`.
+
+    **Übliche Aufteilung:**
+    - DBA: legt Benutzer und Rollen an, vergibt Anlegerechte, verwaltet die Rechte insgesamt.
+    - Entwicklerin: legt mit ihren Anlegerechten die Tabellen an und ist damit deren Eigentümerin.
+    - Anwender und Anwendungskonten: nur DML-Rechte (`SELECT`, `INSERT`, …) auf das Nötige, oft über Rollen.
+- id: t13-c035
+  status: draft
+  reviews: []
+  tags: [revoke, postgresql, superuser, vertiefung]
+  front: "Was entzieht ein PostgreSQL-Superuser mit REVOKE, und was nicht ohne Weiteres?"
+  back: |-
+    Er handelt so, als wäre er der **Eigentümer** des Objekts, und entzieht damit dessen Vergaben.
+
+    Rechte, die andere über ihr Weitergaberecht vergeben haben, erreicht er nur über die Weitergabekette mit `CASCADE`. Fehlen dem Ausführenden eines REVOKE die nötigen Weitergaberechte, gibt PostgreSQL je nach Fall eine Warnung aus oder bricht mit einem Fehler ab.

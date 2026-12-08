@@ -1,0 +1,319 @@
+- id: t08-c001
+  status: draft
+  reviews: []
+  tags: [grundlagen]
+  front: "What does it mean that relational algebra is closed, and why is that useful?"
+  back: |-
+    Every operator takes relations as input and returns a relation again. The result of one operator can therefore be the direct input of the next. Expressions can thus be nested arbitrarily, e.g. `π_{name}(σ_{stufe='Profi'}(Mitglied))`.
+- id: t08-c002
+  status: draft
+  reviews: []
+  tags: [grundlagen, multimenge]
+  front: "A relation is a set of tuples. What follows from this, and how does SQL differ?"
+  back: |-
+    - no duplicates: a tuple is either contained or not.
+    - no order of the tuples.
+
+    SQL works with **multisets** (*bags*): identical rows may occur more than once, and `SELECT` removes them only with `DISTINCT`.
+- id: t08-c003
+  status: draft
+  reviews: []
+  tags: [selektion]
+  front: "What does the selection σ do, and how do degree and cardinality change?"
+  back: |-
+    `σ_{condition}(R)` keeps the tuples of R for which the condition holds (filtering rows). The condition compares attributes with constants or with other attributes, combined with ∧, ∨, ¬.
+    - Degree: unchanged (all attributes remain)
+    - Cardinality: ≤ |R|
+- id: t08-c004
+  status: draft
+  reviews: []
+  tags: [projektion, multimenge]
+  front: "What does the projection π do, and why can the result have fewer tuples than the input?"
+  back: |-
+    `π_{A,B}(R)` keeps only the attributes A and B (selecting columns). If tuples become identical as a result, each remains only once, because the result is a set.
+    Example: `π_{objekt}(Sitzung)` with “Saturn” twice returns “Saturn” only once.
+- id: t08-c005
+  status: draft
+  reviews: []
+  tags: [notation, selektion, projektion]
+  front: "Which notation variants exist for selection and projection?"
+  back: |-
+    - Standard (subscript): `σ_{preis>10}(R)`, `π_{A,B}(R)`
+    - Postfix with square brackets: `R[preis>10]` or `R[A,B]`
+    - Prefix for the selection: abbreviated operator name, condition in square brackets, relation in parentheses, e.g. `SEL[preis>10](R)`
+    - Capital Π instead of π in some English texts; “restriction” as a synonym for selection
+    They all mean the same thing.
+- id: t08-c006
+  status: draft
+  reviews: []
+  tags: [umbenennung, notation]
+  front: "What is the rename operator ρ for, and how is it written?"
+  back: |-
+    It gives a relation or an attribute a new name, e.g. to join a relation with itself or to align names for set operations.
+    - `ρ_{new←old}(R)`: rename an attribute; `ρ_{S}(R)`: the relation is called S
+    - linear without ρ: `R[new←old]` or `R[old→new]`; slash form `ρ_{new/old}(R)`
+    Rule: The arrow **always points to the new name**, no matter which name comes first.
+- id: t08-c007
+  status: draft
+  reviews: []
+  tags: [produkt]
+  front: "R has 3 attributes and 4 tuples, S has 2 attributes and 5 tuples. What are the degree and cardinality of R × S?"
+  back: |-
+    Degree 3 + 2 = **5**, cardinality 4 · 5 = **20**. Every tuple of R is combined with every tuple of S.
+    If R and S have a same-named attribute A, it is distinguished by qualifying it (`R.A`, `S.A`), or renamed beforehand with ρ.
+- id: t08-c008
+  status: draft
+  reviews: []
+  tags: [join, theta-join]
+  front: "How is the theta join defined?"
+  back: |-
+    `R ⋈_{θ} S = σ_{θ}(R × S)`: a Cartesian product followed by a selection with an arbitrary comparison condition θ (=, ≠, <, ≤, >, ≥, also combined).
+    Example: pairs of telescopes with a smaller and a larger aperture via `oeffnung < oeffnung2`.
+- id: t08-c009
+  status: draft
+  reviews: []
+  tags: [join, equi-join, natural-join]
+  front: "What distinguishes the equi-join from the natural join?"
+  back: |-
+    - **Equi-join**: a theta join with equality only, e.g. `Mitglied ⋈_{Mitglied.mnr=Sitzung.mnr} Sitzung`. Both `mnr` columns are kept.
+    - **Natural join** `Mitglied ⋈ Sitzung`: equality on **all** same-named attributes, no condition given. Each common attribute appears only **once**.
+- id: t08-c010
+  status: draft
+  reviews: []
+  tags: [natural-join]
+  front: "What does a natural join return if the relations have no common attribute, and what if they have two?"
+  back: |-
+    - no common attribute: the Cartesian product
+    - two common attributes: both must be equal. This can unintentionally lose tuples, e.g. if two columns happen to have the same name but mean different things.
+- id: t08-c011
+  status: draft
+  reviews: []
+  tags: [outer-join, "null"]
+  front: "What does the left outer join R ⟕ S return in addition to the inner join?"
+  back: |-
+    All tuples of R without a join partner in S. Their S attributes are filled with **NULL**.
+    Example: In `Mitglied ⟕ Sitzung`, Dana (no session) appears with `tnr = NULL`, `objekt = NULL`. Some sources write ω instead of NULL.
+- id: t08-c012
+  status: draft
+  reviews: []
+  tags: [outer-join, notation]
+  front: "What are the symbols of the three outer joins, and which tuples are kept in each case?"
+  back: |-
+    - `R ⟕ S` (left): all tuples of R
+    - `R ⟖ S` (right): all tuples of S
+    - `R ⟗ S` (full): all tuples of both sides
+
+    Memory aid: The extended strokes on the ⋈ are on the side that is kept completely. Missing attribute values are filled with NULL.
+- id: t08-c013
+  status: draft
+  reviews: []
+  tags: [semi-join]
+  front: "What is a semi-join R ⋉ S, and how does it differ from the natural join?"
+  back: |-
+    It returns the tuples of R that have at least one join partner in S, but **only with the attributes of R**:
+    `R ⋉ S = π_{attributes of R}(R ⋈ S)`.
+    An R tuple with several partners appears only once. The right semi-join `R ⋊ S = S ⋉ R` correspondingly returns tuples of S.
+    Direction: what matters is whose attributes are projected onto: for ⋉ those of the left relation, for ⋊ those of the right relation.
+- id: t08-c014
+  status: draft
+  reviews: []
+  tags: [anti-join, semi-join]
+  front: "What is an anti-join, and how can it be expressed with other operators?"
+  back: |-
+    A supplement that is not part of every account: the tuples of R **without** a join partner in S (symbol `R ▷ S`, also ⋉ with an overbar):
+    `R ▷ S = R − (R ⋉ S)`.
+    Example: `Mitglied ▷ Sitzung` returns the members who have never observed. SQL: `NOT EXISTS`.
+- id: t08-c015
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, vereinigungsvertraeglichkeit]
+  front: "When are two relations union-compatible?"
+  back: |-
+    **Course standard (exams):** same degree, same attribute names (if necessary after ρ), same domains, same order.
+    Variant (position-based, also SQL): only the same degree and the same domains in the same position; names do not matter.
+    Only then are ∪, ∩ and − defined. Synonym: type compatibility.
+- id: t08-c016
+  status: draft
+  reviews: []
+  tags: [mengenoperationen]
+  front: "What do R ∪ S, R ∩ S and R − S return, and how can ∩ be expressed using −?"
+  back: |-
+    - `R ∪ S`: tuples that are in R **or** S (duplicates only once)
+    - `R ∩ S`: tuples that are in R **and** S
+    - `R − S`: tuples from R that are **not** in S (not commutative)
+
+    `R ∩ S = R − (R − S)`
+- id: t08-c017
+  status: draft
+  reviews: []
+  tags: [grundlagen]
+  front: "Which operators form a common minimal basic set of relational algebra?"
+  back: |-
+    σ, π, ρ, ×, ∪ and −.
+    All others can be derived from them, e.g. the theta join as `σ(R × S)`, intersection as `R − (R − S)`, the semi-join as a projection of a join, division via π, × and −.
+- id: t08-c018
+  status: draft
+  reviews: []
+  tags: [division]
+  front: "For what kind of queries do you need the division R ÷ S, and which attributes does the result have?"
+  back: |-
+    For “for all” queries, e.g. “members who have used **all** large telescopes”.
+    The result has the attributes of R that do not occur in S. It contains the values that occur in R in combination with **every** tuple of S.
+- id: t08-c019
+  status: draft
+  reviews: []
+  tags: [division]
+  front: "How can R ÷ S be expressed with basic operators (X = attributes of R that are not in S)?"
+  back: |-
+    `R ÷ S = π_{X}(R) − π_{X}((π_{X}(R) × S) − R)`
+
+    Idea: form all conceivable combinations and subtract those that actually exist. Any candidate still left over then lacks at least one S tuple. These candidates are removed from the set of all candidates.
+- id: t08-c020
+  status: draft
+  reviews: []
+  tags: [operatorbaum]
+  front: "What is an operator tree, and how is it read?"
+  back: |-
+    A tree representation of an expression: leaves are base relations, inner nodes are operators, and the root is the operator executed last.
+    It is evaluated **bottom-up**. Unary operators (σ, π, ρ) have one child, binary ones (×, ⋈, ∪ …) two.
+- id: t08-c021
+  status: draft
+  reviews: []
+  tags: [optimierung]
+  front: "Why are selections executed as early as possible?"
+  back: |-
+    They shrink the relations before expensive operators such as × or ⋈ run. The result stays the same; the intermediate results become smaller.
+    Example: instead of `σ(Mitglied × Sitzung)` with 16 intermediate tuples, filter first and then join 2 tuples with 2 tuples.
+- id: t08-c022
+  status: draft
+  reviews: []
+  tags: [optimierung, umformung]
+  front: "Under which condition does σ_{c}(R × S) = σ_{c}(R) × S hold?"
+  back: |-
+    If the condition c uses **only attributes of R**. The same applies to joins.
+    Related rule (cascade): `σ_{a ∧ b}(R) = σ_{a}(σ_{b}(R))`. This lets you split a condition and push each part to “its” relation.
+- id: t08-c023
+  status: draft
+  reviews: []
+  tags: [optimierung, umformung, projektion]
+  front: "May a projection be distributed over a difference, i.e. π_{X}(R − S) = π_{X}(R) − π_{X}(S)?"
+  back: |-
+    **No.** Counterexample with attributes (X, Y): R = {(a, 1)}, S = {(a, 2)}.
+    - `π_{X}(R − S) = {(a)}`
+    - `π_{X}(R) − π_{X}(S) = ∅`
+
+    Over ∪, on the other hand, π may be distributed.
+- id: t08-c024
+  status: draft
+  reviews: []
+  tags: [sql, uebersetzung]
+  front: "Which SQL constructs correspond to σ, π, ρ and ×?"
+  back: |-
+    - σ → `WHERE`
+    - π → `SELECT DISTINCT` with a column list (without `DISTINCT`, duplicates remain)
+    - ρ → `AS` (column or table alias)
+    - × → `CROSS JOIN` or a comma in `FROM`
+- id: t08-c025
+  status: draft
+  reviews: []
+  tags: [sql, uebersetzung, join]
+  front: "Which SQL forms correspond to ⋈_{θ}, the natural join, ⟕/⟖/⟗ and ⋉?"
+  back: |-
+    - `R ⋈_{θ} S` → `R JOIN S ON θ`
+    - `R ⋈ S` → `R NATURAL JOIN S` or `JOIN ... USING (...)`
+    - ⟕/⟖/⟗ → `LEFT`/`RIGHT`/`FULL OUTER JOIN`
+    - `R ⋉ S` → `SELECT ... FROM R WHERE EXISTS (SELECT ... FROM S WHERE ...)` or `IN`. Reason: EXISTS is true as soon as at least one partner exists, and only R columns come out.
+- id: t08-c026
+  status: draft
+  reviews: []
+  tags: [sql, uebersetzung, mengenoperationen, firebird]
+  front: "How do you translate ∪, ∩ and − into SQL, and what must you keep in mind in Firebird 3?"
+  back: |-
+    - ∪ → `UNION` (removes duplicates, `UNION ALL` keeps them)
+    - ∩ → `INTERSECT`, − → `EXCEPT` (PostgreSQL)
+
+    Firebird 3 has only `UNION`. There, intersection is written with `EXISTS` or `IN`, difference with `NOT EXISTS`.
+    Caution: `INTERSECT`/`EXCEPT` treat NULLs as equal; the comparison in `EXISTS` does not. If both columns contain NULL, the results differ.
+- id: t08-c027
+  status: draft
+  reviews: []
+  tags: [grundlagen, kalkuel]
+  front: "How do relational algebra and relational calculus differ?"
+  back: |-
+    - **Algebra: procedural.** An expression specifies the steps with which the result is built, e.g. `π_{name}(σ_{stufe='Profi'}(Mitglied))`.
+    - **Calculus: declarative.** It only describes the condition that the result tuples satisfy (“all names of members with level Profi”), without a computation path.
+- id: t08-c028
+  status: draft
+  reviews: []
+  tags: [grundlagen, einteilung]
+  front: "How are the operators of relational algebra classified?"
+  back: |-
+    - **unary** (one relation): σ, π (ρ also takes one operand but is not counted everywhere); **binary** (two): ×, joins, ∪, ∩, −, ÷
+    - **set-oriented**: ∪, ∩, −; **relation-oriented**: σ, π, ρ, ×, joins, ÷
+
+    Course standard: × is relation-oriented. Variant: × counts among the set-oriented operators.
+- id: t08-c029
+  status: draft
+  reviews: []
+  tags: [notation, join]
+  front: "What are the function notations of the joins, and where is the condition placed?"
+  back: |-
+    - `JOIN(R, condition, S)` = `R ⋈_{condition} S`
+    - `NATURALJOIN(R, S)` = `R ⋈ S`
+    - `LEFTOUTERJOIN(R, condition, S)`, analogously `RIGHTOUTERJOIN`, `FULLOUTERJOIN`; also short `LEFTJOIN(…)` etc.
+    - `SEMIJOIN(R, condition, S)`, `ANTIJOIN(R, condition, S)`
+
+    The condition is **in the middle**, between the relations.
+- id: t08-c030
+  status: draft
+  reviews: []
+  tags: [semi-join]
+  front: "Sitzung(mnr, tnr, objekt) contains only the telescopes T2 and T3. Teleskop(tnr, modell, oeffnung) contains T1, T2, T3. What does Sitzung ⋊ Teleskop return?"
+  back: |-
+    The Teleskop tuples with at least one session, only with the attributes `tnr, modell, oeffnung`: T2 and T3, once each. T1 is missing.
+    `R ⋊ S` is the same as `S ⋉ R`.
+- id: t08-c031
+  status: draft
+  reviews: []
+  tags: [outer-join, "null"]
+  front: "How many columns does an outer join with an equality condition in the subscript have, e.g. R ⟕_{R.a=S.b} S?"
+  back: |-
+    **Course standard (exams):** With equality, the join column is written only **once**, as in the natural outer join; the value comes from the side that supplies the tuple.
+    **Variant:** as in the equi-join, both columns (`R.a`, `S.b`); for R tuples without a partner, `S.b` = NULL. State the form you chose.
+- id: t08-c032
+  status: draft
+  reviews: []
+  tags: [optimierung, umformung]
+  front: "Is σ_{R.a=S.a}(R × S) the same as the natural join R ⋈ S (a being the only common attribute)?"
+  back: |-
+    **Not exactly.** What is exactly equal is the equi-join `R ⋈_{R.a=S.a} S`, which keeps both a columns. The natural join has one column fewer (equi-join plus projection).
+    If there is an outer projection that removes the duplicate column anyway, the overall expression is nevertheless equivalent.
+- id: t08-c033
+  status: draft
+  reviews: []
+  tags: [optimierung, umformung]
+  front: "How can a selection with a disjunction σ_{a ∨ b}(R) be transformed, and past which operators may σ be pushed down?"
+  back: |-
+    `σ_{a ∨ b}(R) = σ_{a}(R) ∪ σ_{b}(R)`.
+    σ may be distributed over ∪, ∩ and −, and it may be pushed past × and ⋈ to the relation whose attributes alone the condition uses.
+- id: t08-c034
+  status: draft
+  reviews: []
+  tags: [join, natural-join, theta-join]
+  front: "With several joins in a row, may you change the grouping (parenthesization) at will?"
+  back: |-
+    - **Natural join:** yes. It is commutative and associative (with named attributes, the column order does not matter), e.g. `(Mitglied ⋈ Sitzung) ⋈ Teleskop = Mitglied ⋈ (Sitzung ⋈ Teleskop)`.
+    - **Theta join:** `(R ⋈_{θ1} S) ⋈_{θ2} T = R ⋈_{θ1} (S ⋈_{θ2} T)` holds only if each condition uses only attributes of the subexpressions it joins at that position (here θ2 only attributes of S and T).
+
+    Be careful with a natural join over many relations: the more relations are involved, the more easily two of them share an attribute name unnoticed.
+- id: t08-c035
+  status: draft
+  reviews: []
+  tags: [sql, mengenoperationen, firebird, "null"]
+  front: "Both comparison columns contain NULL. How do INTERSECT and EXISTS, and EXCEPT and NOT EXISTS, differ in their results?"
+  back: |-
+    `INTERSECT` and `EXCEPT` treat two NULL values as equal (like `DISTINCT`), whereas the comparison `a.x = k.x` in the subquery is never true for NULL.
+    - `INTERSECT` returns a NULL row; the `EXISTS` form does not.
+    - `EXCEPT` removes the NULL row; the `NOT EXISTS` form keeps it.
+
+    Music school example: `kurs.raum_id` and `termin.raum_id` may both be NULL. If the comparison columns are NOT NULL, both forms return the same result, provided the `EXISTS` form removes duplicates with `SELECT DISTINCT`.

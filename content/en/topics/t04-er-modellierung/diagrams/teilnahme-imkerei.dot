@@ -1,0 +1,19 @@
+// Participation constraint in Chen notation:
+// double line = total participation (every entity participates in at least one relationship, min >= 1),
+// single line = partial participation (min = 0).
+// In terms of content: Every colony must be tended by a beekeeper; a beekeeper may be without a colony.
+// Chen cardinality (look-across) additionally on the edges; below it the corresponding (min,max) value.
+graph teilnahme_imkerei {
+  rankdir=LR;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  imker   [shape=box, label="Beekeeper"];
+  betreut [shape=diamond, label="tends"];
+  volk    [shape=box, label="Colony"];
+
+  // partial participation: single line
+  imker -- betreut [label="1\n(min,max): (0,n)"];
+  // total participation: double line
+  betreut -- volk  [label="n\n(min,max): (1,1)", color="black:invis:black"];
+}

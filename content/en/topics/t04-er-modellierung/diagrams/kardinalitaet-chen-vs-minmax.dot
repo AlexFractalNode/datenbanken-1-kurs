@@ -1,0 +1,32 @@
+// The same relationship twice: Chen notation on top, (min,max) notation below.
+// In terms of content: A beekeeper tends any number of colonies (including none),
+// every colony is tended by exactly one beekeeper.
+// Chen: the number is placed opposite (look-across). (min,max): the value is placed at the own entity type.
+// According to the course's standard convention, the unmarked Chen 1:n relationship corresponds
+// exactly to these (min,max) values: master (0,*), detail (1,1). The premise is visible in the graph label.
+graph kardinalitaet_chen_vs_minmax {
+  rankdir=LR;
+  node [fontsize=11];
+  edge [fontsize=11];
+  label="Plain Chen value 1:n, read according to the course's standard convention: master (0,*), detail (1,1)";
+  labelloc=b;
+  fontsize=11;
+
+  subgraph cluster_chen {
+    label="Chen notation (1:n)";
+    imker_c   [shape=box, label="Beekeeper"];
+    betreut_c [shape=diamond, label="tends"];
+    volk_c    [shape=box, label="Colony"];
+    imker_c -- betreut_c [label="1"];
+    betreut_c -- volk_c  [label="n"];
+  }
+
+  subgraph cluster_minmax {
+    label="(min,max) notation";
+    imker_m   [shape=box, label="Beekeeper"];
+    betreut_m [shape=diamond, label="tends"];
+    volk_m    [shape=box, label="Colony"];
+    imker_m -- betreut_m [label="(0,*)"];
+    betreut_m -- volk_m  [label="(1,1)"];
+  }
+}

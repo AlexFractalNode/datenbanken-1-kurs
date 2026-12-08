@@ -103,7 +103,7 @@ describe('progress export/import/reset', () => {
   it('reports an error on import when storage is unavailable', () => {
     vi.stubGlobal('localStorage', undefined);
     const result = importProgress('{"format":"db1-progress","version":1,"data":{}}');
-    expect(result).toEqual({ ok: false, error: expect.stringContaining('Speicher') });
+    expect(result).toEqual({ ok: false, error: expect.stringContaining('Speicher'), code: 'unavailable' });
   });
 
   it('resets only progress keys', () => {

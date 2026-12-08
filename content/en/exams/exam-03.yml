@@ -1,0 +1,756 @@
+title: 'Mock exam 3: public observatory “Orion”'
+minutes: 90
+tasks:
+- id: e03-p001
+  topic: t01
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbank
+      ref: "Komponenten eines Datenbanksystems (DBMS, database, database application)"
+    - id: wp-schema-informatik
+      ref: "Datenbankschema vs. Ausprägung"
+    - id: watt-database-design-2e
+      ref: "Ch. 2 Fundamental Concepts; Ch. 4/5 (schema and instance)"
+  tags: [schema, auspraegung, dbms, datenbanksystem, datenbankanwendung]
+  type: define-example
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    The public observatory “Orion” is a nonprofit association. Volunteer members offer public observing nights with guided tours, guests register for them, and the association maintains its telescopes and accessories. So far, the registrations have been kept in a list on paper. In the future, they are to be kept in a database: Firebird 3 runs on the association's server, and guests register via a page on the association's website.
+
+    a) Explain the terms **schema** and **instance**. Give an example of each from the observatory's registration management and name the kind of SQL statements (DDL or DML) with which each is changed. (2 pts)
+
+    b) Assign: **DBMS**, **database** or **database application**. Also state what together forms the **database system**. (2 pts)
+    1. Firebird 3 on the association's server
+    2. the registration page on the association's website
+    3. the stored tables with guests, nights and registrations, together with the associated descriptions
+  solution: |-
+    a)
+    - **Schema:** Description of the structure, i.e. which tables, columns, data types and constraints exist. It specifies what valid data look like and changes rarely. Example: table anmeldung(gast_nr, abend_nr, personen) with `personen SMALLINT NOT NULL` and at most 6 persons. It is changed with **DDL** (`CREATE`, `ALTER`, `DROP`).
+    - **Instance** (database state): the set of data stored at a point in time. It changes constantly. Example: On March 10, there are 37 registrations in `anmeldung` for the night of March 12. After the next registration there are 38; the schema has stayed the same. It is changed with **DML** (`INSERT`, `UPDATE`, `DELETE`).
+
+    b)
+    1. **DBMS**
+    2. **Database application**; it uses the database system but is not part of it.
+    3. **Database** (consisting of application data and their description in the data dictionary)
+
+    The **database system** consists of 1 and 3 (DBS = DBMS + DB).
+  rubric:
+    - criterion: "a) schema explained with an example from the observatory and DDL"
+      points: 1
+    - criterion: "a) instance explained (data at a point in time, changes constantly) with an example and DML"
+      points: 1
+    - criterion: "b) 0.5 per correct assignment of 1 to 3"
+      points: 1.5
+    - criterion: "b) database system = 1 and 3, the application is not part of it"
+      points: 0.5
+  space: lines:10
+- id: e03-p002
+  topic: t02
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbankmodell
+      ref: "Section “Definition” (generic data structure, generic operators, integrity constraints; concrete relations form the schema)"
+    - id: wp-datenmodellierung
+      ref: "Introduction (“Datenmodell” also as the result of modeling)"
+    - id: wp-integritaetsbedingung
+      ref: "Section “Definition”"
+  tags: [datenbankmodell, codd, datenstruktur, operatoren, integritaetsbedingung, modellinhaerent, uebergangsbedingung, schema]
+  type: explain
+  difficulty: 2
+  points: 5
+  minutes: 6
+  prompt: |-
+    The board minutes state: “We have designed the relational database model of the observatory.”
+
+    a) Name the three components of a database model according to Codd. (1.5 pts)
+
+    b) Assign each element to one of these three components: **data structure**, **operator** or **integrity constraint**. For each integrity constraint, additionally state whether it is **inherent in the model** (follows from the relational model) or **explicit** (specified in the observatory's schema) and whether it concerns a state or a transition. Exactly one element is not an integrity constraint and yet does not describe anything general about the model, but a concrete part of the **observatory's schema**; mark it as such. (3 pts)
+    1. Data are represented as relations, i.e. as sets of tuples over named attributes.
+    2. No tuple occurs twice in a relation.
+    3. Two relations can be combined into a new relation via equal attribute values.
+    4. The relation teleskop has the attributes inv_nr, name and oeffnung_mm.
+    5. The aperture of a telescope is between 50 and 1000 mm.
+    6. The number of persons in a registration may no longer be increased after the registration deadline.
+
+    c) Why is the sentence from the minutes conceptually imprecise? (0.5 pts)
+  solution: |-
+    a) **generic data structures** (static properties), **generic operators** (dynamic properties: querying, changing, deriving) and **integrity constraints** (permissible states and transitions).
+
+    b)
+    1. **Data structure** of the relational model.
+    2. **Integrity constraint**, **inherent in the model** (follows from the set property of the relation), state.
+    3. **Operator** (join).
+    4. **Observatory's schema**: a concrete relation, described with the means of the model.
+    5. **Integrity constraint**, **explicitly** specified in the observatory's schema (e.g. via `CHECK`), state.
+    6. **Integrity constraint**, **explicit**, concerns a **transition** (old versus new value, dynamic constraint). In SQL, this would require a trigger.
+
+    For 5 and 6, “observatory's schema” also counts as correct if the answer marks them as an explicit integrity constraint with state or transition: explicit constraints are part of the schema.
+
+    c) The database model is general and the same for all applications. What the association designed is a **schema** (a data model in the sense of the design result) using the means of the relational model. Equally valid: in the design literature, the term “data model” is also used for the result. What is meant then is the schema, not the database model.
+  rubric:
+    - criterion: "a) 0.5 per component"
+      points: 1.5
+    - criterion: "b) 0.5 per element: correct component or schema; for 2, 5 and 6 the assignment only counts with the correct statement inherent/explicit and state/transition (for 5 and 6, “observatory's schema” with these statements is equally valid)"
+      points: 3
+    - criterion: "c) difference between the general database model and the concrete schema of the observatory"
+      points: 0.5
+  space: lines:12
+- id: e03-p003
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Ch. 13 Database Development Process: Requirements Gathering (data and functional requirements)"
+    - id: wp-datenmodellierung
+      ref: "Section “Verfahren” (conceptual, logical and physical schema)"
+    - id: wpen-database-design
+      ref: "Conceptual data modeling (Determining data to be stored), Physical design (indexing)"
+  tags: [anforderungsanalyse, informationsanforderung, verarbeitungsanforderung, miniwelt, phasenmodell]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    The observatory's database is to manage public nights, guided tours, guest registrations, members, as well as equipment and its maintenance. The following sentences come from the conversations with the board:
+
+    1. “Every telescope has an inventory number that is unique within the association.”
+    2. “At most 60 persons in total may be registered for an observing night.”
+    3. “On the day before each night, the program coordinators print the list of participants, sorted by last name.”
+    4. “During celestial events such as a lunar eclipse, the registration page must respond in under one second even with 300 registrations per hour.”
+    5. “Only the board may see the guests' phone numbers.”
+    6. “A guest can give a phone number but does not have to.”
+    7. “There is a drinks vending machine in the club room; every week, the treasurer notes how many bottles are missing.”
+
+    a) Classify sentences 1 to 6 as an **information requirement** or a **processing requirement**. (3 pts)
+
+    b) For sentences 2, 4 and 5, name in which design phase and with which means each is implemented. Phases: requirements analysis, conceptual design, logical design, data definition, physical design, implementation and maintenance. (1.5 pts)
+
+    c) Does sentence 7 belong in the requirements specification? Justify briefly. (0.5 pts)
+  solution: |-
+    a)
+    1. **Information** (key, uniqueness within the data)
+    2. **Information** (integrity constraint of the data, even though it sounds like a rule)
+    3. **Processing** (report with frequency)
+    4. **Processing** (response time and load, non-functional part)
+    5. **Processing** (authorization)
+    6. **Information** (optional attribute)
+
+    b)
+    - **2:** data definition as a user-defined integrity constraint (noted as a constraint in the logical design, equally valid). Because the sum is formed over several registrations, a `CHECK` on one row is not enough; a trigger or a check in the application is necessary.
+    - **4:** physical design: index, e.g. on the night column of the registrations; check the response time under realistic load.
+    - **5:** data definition: external schema as a view without phone numbers for the other groups, and privileges (`GRANT`) on the phone numbers only for the board.
+
+    c) No. The drinks vending machine does not belong to the mini-world: the purpose of the database is nights, registrations, members and equipment. The sentence is excluded when the scope is delimited.
+  rubric:
+    - criterion: "a) 0.5 per correctly classified sentence"
+      points: 3
+    - criterion: "b) 0.5 per sentence for a suitable phase with suitable means (2: constraint or trigger; 4: index in the physical design; 5: view and privileges in the data definition)"
+      points: 1.5
+    - criterion: "c) not part of the mini-world, with reference to the purpose of the database"
+      points: 0.5
+  space: lines:12
+- id: e03-p004
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-schema-informatik
+      ref: "Section “Schematische Heterogenität” (synonyms and homonyms; structural vs. semantic heterogeneity; differing data types or units)"
+    - id: wpen-schema-matching
+      ref: "Section “Impediments” (synonyms, homonyms, units) and Methodology “Conforming the Schemas”"
+    - id: oer-informatik-erm
+      ref: "Konzeptueller Datenbankentwurf; Bottom-Up-Entwurf per Generalisierung"
+  tags: [sichtenintegration, namenskonflikt, synonym, homonym, typkonflikt, wertebereichskonflikt, bedingungskonflikt, strukturkonflikt, ober-unterbegriff]
+  type: erm-read
+  difficulty: 3
+  points: 11
+  minutes: 10
+  prompt: |-
+    Two user groups have described their view as a partial ER model (Chen notation; on every edge, at the entity type, first the Chen cardinality, then its (min,max) value; [[…]] = weak entity type, ⟨⟨…⟩⟩ = identifying relationship).
+
+    **View A – equipment warden**
+    ```
+    [Instrument]  Inv. no. (key, text such as “OR-017”), designation,
+                  aperture_inch, location, status
+    [Member]      member no. (key), name, phone
+    [[Date]]      date (partial key), work, cost
+
+    [Member]     1 (0,n) — ⟨is sponsor of⟩ — n (1,1) [Instrument]
+    [Instrument] 1 (0,n) — ⟨⟨has⟩⟩ — n (1,1) [[Date]]
+    ```
+    Location is a text such as “Nordkuppel”, “Südkuppel” or “Plattform” (north dome, south dome, platform). Status ∈ {einsatzbereit, in Wartung, defekt} (ready for use, under maintenance, defective).
+
+    **View B – program coordinators**
+    ```
+    [Telescope]  name (key), aperture_mm, status
+    [Dome]       dome name (key), diameter_m, seats
+    [Date]       date (key), topic, start
+    [Presenter]  member no. (key), name
+
+    [Telescope]  1 (0,1) — ⟨is located in⟩ — 1 (1,1) [Dome]
+    [Presenter]  m (1,n) — ⟨hosts⟩ — n (1,n) [Date]
+    [Telescope]  m (0,n) — ⟨is shown at⟩ — n (0,n) [Date]
+    ```
+    Status ∈ {einsatzbereit, defekt}.
+
+    Information from the business side:
+    - “Instrument” and “Telescope” refer to the same devices, namely all of the association's telescopes.
+    - A Date in view A is a maintenance date, a Date in view B is a public observing night.
+    - The two identical travel telescopes are both called “Reisedobson” in the association.
+    - Presenters are members with a guide certificate. Most members do not have one.
+    - The travel telescopes stand on the open platform, i.e. in no dome. The platform itself does not need to be stored.
+
+    a) The two views contain several conflicts or terminology problems. Describe **five** of them: where is the conflict, what kind is it, and how do you resolve it, with justification? (5 pts)
+
+    b) Give the integrated overall schema: all entity types with key (further attributes not necessary) and all relationship types with (min,max) values. (6 pts)
+  solution: |-
+    a) The expected cases (five are enough):
+
+    | Location | Kind | Resolution |
+    |---|---|---|
+    | Instrument (A) / Telescope (B) | naming conflict: **synonym** | one name, e.g. “Telescope”; merge the attributes; add to the glossary |
+    | Date (A) / Date (B) | naming conflict: **homonym** | rename to **Maintenance** and **Observing night** |
+    | aperture_inch (A) / aperture_mm (B) | **type conflict** (unit, convertible) | specify one unit, e.g. mm; convert old values (1 inch = 25.4 mm) |
+    | Status: A knows “in Wartung”, B does not | **domain conflict** | union of the value sets {einsatzbereit, in Wartung, defekt}, because maintenance does actually occur; the program coordinators only show telescopes that are ready for use |
+    | Key Inv. no. (A) vs. name (B) | **constraint conflict** (key) | Inv. no. becomes the key, because the name is not unique (“Reisedobson” twice); name remains a simple attribute |
+    | Location as an attribute (A) vs. Dome as an entity type (B) | **structural conflict** | entity type Dome, because the dome has attributes of its own (diameter, seats); Telescope with (0,1) in ⟨is located in⟩, because travel telescopes are in no dome |
+    | Presenter (B) / Member (A) | **generic and specific term** (subset, not a synonym) | Presenter as a specialization of Member (is-a, partial) or Member with (0,n) on ⟨hosts⟩. The (1,n) from B must not be transferred to all members; otherwise members without guided tours could not be stored. |
+
+    Also counted as a case: designation (A) / name (B) of the device as a **synonym** at the attribute level (one attribute, e.g. name). “Unit conflict” for inch/mm counts as a type conflict. The location “Plattform” is not a case of its own but part of the structural conflict: it is not stored; travel telescopes simply do not participate in ⟨is located in⟩.
+
+    b) Overall schema (on every edge Chen, then (min,max)):
+    - **Member** (<u>member no.</u>), specialization **Presenter** (is-a, partial; inherits the key)
+    - **Telescope** (<u>Inv. no.</u>)
+    - **Dome** (<u>dome name</u>)
+    - **Maintenance**, weak (partial key date, identified via Inv. no. + date)
+    - **Observing night** (<u>date</u>)
+    ```
+    [Member]     1 (0,n) — ⟨is sponsor of⟩   — n (1,1) [Telescope]
+    [Telescope]  1 (0,n) — ⟨⟨has⟩⟩           — n (1,1) [[Maintenance]]
+    [Telescope]  1 (0,1) — ⟨is located in⟩   — 1 (1,1) [Dome]
+    [Presenter]  m (1,n) — ⟨hosts⟩           — n (1,n) [Observing night]
+    [Telescope]  m (0,n) — ⟨is shown at⟩     — n (0,n) [Observing night]
+    ```
+    Equally valid without a subtype: ⟨hosts⟩ between Member (0,n) and Observing night (1,n).
+  rubric:
+    - criterion: "a) per described conflict (at most five counted): correct location and kind (0.5), justified resolution (0.5). Synonym and homonym count as two cases; for generic/specific term, “naming conflict” with a reference to the subset also counts"
+      points: 5
+    - criterion: "b) entity types with keys, including the renamed Observing night, Dome as an entity type and Inv. no. as the key of Telescope"
+      points: 2
+    - criterion: "b) Maintenance (renamed) as a weak entity type with partial key date and an identifying relationship to Telescope"
+      points: 1
+    - criterion: "b) Presenter mapped as a subset of Member (specialization or optional participation)"
+      points: 1
+    - criterion: "b) five relationship types with suitable (min,max) values; −0.5 for each missing or wrong one, not below 0"
+      points: 2
+  space: box:200
+- id: e03-p005
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Begriffe (attributes, relationship types, cardinality, weak entity types); Spezialisierung und Generalisierung (disjoint, partial)"
+    - id: oer-informatik-erm
+      ref: "Kardinalitäten lesen; Erweiterte Notationsmittel (multivalued and composite attributes, weak entity types)"
+  tags: [erm, chen, min-max, generalisierung, mehrwertig, zusammengesetzt, zeitbezug, schwache-entitaet]
+  type: erm-model
+  difficulty: 3
+  points: 13
+  minutes: 10
+  prompt: |-
+    The observatory lends equipment to its members. The following requirements apply:
+
+    - A member is identified by their member no. In addition, the joining date, the name consisting of first and last name, and the phone numbers are stored; every member gives at least one, many give several.
+    - Every device has an inventory no., a designation and a year of purchase. Telescopes additionally have aperture and focal length in mm, accessories (eyepieces, filters, cameras) additionally a kind. A device is never both a telescope and an accessory; things like the toolbox are neither.
+    - Only members who have been instructed for a telescope may borrow it. For each instruction of a member on a telescope, the date is stored; a member is instructed at most once for each telescope.
+    - Every loan concerns exactly one device and exactly one member. The loan date and the return date are stored; the latter remains empty until the device is back. The same member can borrow the same device several times. A device is lent out at most once per day.
+
+    Create an ER diagram in **Chen notation** with all attributes and keys. On every relationship, give the Chen cardinality **and** the (min,max) values.
+  solution: |-
+    Diagram as text (rectangle = entity type, diamond = relationship type, ellipse = attribute). On every edge, at the entity type, the Chen value comes first, then the (min,max) value.
+
+    **Entity types and attributes**
+    - **Member:** <u>member no.</u>, joining date; name as a composite attribute (first name, last name); phone as a multivalued attribute (double ellipse, at least one value).
+    - **Device:** <u>inventory no.</u>, designation, year of purchase.
+    - Specialization of Device (triangle “is-a”, **disjoint, partial**): **Telescope** (aperture_mm, focal_length_mm) and **Accessory** (kind), both without a key of their own.
+    - **Loan** as a weak entity type of Device: partial key loan date (underlined with a dashed line), return date (optional).
+
+    **Relationship types**
+    ```
+    [Member]   m (0,n) — ⟨is instructed for⟩ — n (0,n) [Telescope]
+               attribute on the diamond: date
+    [Device]   1 (0,n) — ⟨⟨concerns⟩⟩ (identifying) — n (1,1) [[Loan]]
+    [Member]   1 (0,n) — ⟨borrows⟩ — n (1,1) [[Loan]]
+    ```
+
+    Notes:
+    - **Loan** must be an entity type of its own. An m:n relationship Member–Device with the loan date on the diamond is not enough: a relationship is determined by the pair (member, device), so several loans of the same pair could not be represented. A strong entity type Loan with an artificial loan no. is equally valid; the rule “at most once per day and device” is then noted as an additional constraint.
+    - ⟨is instructed for⟩ is attached to the **subtype** Telescope, not to Device: instruction is only given for telescopes.
+
+    - Not representable in the diagram (not required): a telescope may only be borrowed by a member who has been instructed for this telescope. The diagram shows both relationships, but not that they must match.
+  rubric:
+    - criterion: "Member: key, joining date, name composite, phone multivalued (0.5 each)"
+      points: 2
+    - criterion: "Device with key and attributes"
+      points: 1
+    - criterion: "Telescope and Accessory as subtypes with their own attributes (1) and without a key of their own (0.5); disjoint and partial (1)"
+      points: 2.5
+    - criterion: "is instructed for between Member and the subtype Telescope (1); Chen m:n (0.5); (min,max) (0,n)/(0,n) (0.5); date on the diamond (0.5)"
+      points: 2.5
+    - criterion: "Loan as an entity type of its own (1) with justification via multiple loans of the same pair (1); key as partial key loan date or artificial no. (0.5); return date optional (0.5)"
+      points: 3
+    - criterion: "Loan–Device and Loan–Member each with Chen 1:n (0.5) and (min,max) (0,n) or (1,1) (0.5)"
+      points: 2
+  space: box:220
+- id: e03-p006
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Besondere Sachverhalte: weak entity types, recursive relationships; cardinality"
+    - id: oer-informatik-erm
+      ref: "Kardinalitäten lesen; Besondere Beziehungstypen (rekursiv); Validierung"
+  tags: [erm-lesen, fehler-finden, schwache-entitaet, rekursiv, fremdschluessel-im-erm, redundante-beziehung, mengensicht]
+  type: erm-read
+  difficulty: 2
+  points: 8
+  minutes: 7
+  prompt: |-
+    A member of the association has modeled the guided-tour service (Chen notation; on every edge, at the entity type or role, first the Chen cardinality, then the (min,max) value; [[…]] = weak entity type, ⟨⟨…⟩⟩ = identifying relationship).
+
+    ```
+    [Observing night]  date (key), topic
+    [Member]           member no. (key), name, guide_certificate_since
+    [[Guided tour]]    start (partial key), max_guests, leader_no.
+
+    1. [Observing night] 1 (0,n) — ⟨⟨comprises⟩⟩ — n (0,1) [[Guided tour]]
+    2. [Member] 1 (0,n) — ⟨leads⟩ — n (1,1) [[Guided tour]]
+    3. [Member] role Mentor     1 (0,n) — ⟨accompanies⟩ —
+                role Newcomer   n (1,1) [Member]   (both edges on the same rectangle)
+    4. [Member] m (0,n) — ⟨is on duty at⟩ — n (1,n) [Observing night]
+    ```
+    Description in the model: “A member is on duty on a night if they lead a guided tour there. New members are accompanied by an experienced member.”
+
+    a) The model contains **four** errors. Name each one, justify it and give the correction. (5 pts)
+
+    b) For the **corrected** model, decide whether the statement is true or false, and justify your answer in one sentence. (3 pts)
+    1. On one night, two guided tours can start at 8:00 p.m.
+    2. A member who is still being accompanied can be the mentor of another member.
+    3. If an observing night is removed from the data, its guided tours are kept.
+  solution: |-
+    a)
+    1. **Guided tour (0,1) on the identifying relationship:** A weak entity type is existence-dependent and identifiable only with the owner's key, so every guided tour belongs to **exactly one** night. Correction: Guided tour **(1,1)**.
+    2. **Attribute leader_no. on Guided tour:** This is a foreign key in the ER model. ⟨leads⟩ already expresses the connection; the information is duplicated and can be contradictory. Correction: delete leader_no.; the foreign key only arises during the translation.
+    3. **Role Newcomer (1,1) on ⟨accompanies⟩:** Every member would have to have a mentor, even the most experienced ones. With a hierarchical recursion, there is then no beginning; a finite hierarchy would be impossible. Correction: Newcomer **(0,1)**.
+    4. **⟨is on duty at⟩ is redundant:** According to the description, the duty follows from Member —⟨leads⟩— Guided tour —⟨⟨comprises⟩⟩— night. The additional relationship would have to be maintained with every change and can contradict the rest; its (1,n) at the night also contradicts the (0,n) on ⟨comprises⟩. Correction: delete it; the duty roster is obtained via a query.
+
+    b)
+    1. **False.** Start is a partial key: within one night, the start identifies the guided tour; date + start are unique.
+    2. **True.** The roles are independent: as a newcomer, the member has (0,1) mentor; as a mentor, they accompany (0,n) others.
+    3. **False.** Guided tours are existence-dependent on the night (weak entity type, (1,1)); without it, they do not exist.
+  rubric:
+    - criterion: "a) 1.25 per error: error named (0.25) and justified (0.5), correction (0.5)"
+      points: 5
+    - criterion: "b) 1 per statement: true/false (0.5) and accurate justification (0.5)"
+      points: 3
+  space: lines:16
+- id: e03-p007
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-objektrelationale-abbildung
+      ref: "Abbildung von Vererbungshierarchien (table per inheritance hierarchy, per subclass, per concrete class)"
+    - id: wpen-single-table-inheritance
+      ref: "Example"
+    - id: oer-informatik-relationenmodell
+      ref: "Transformationsschritte: transforming cardinalities into foreign keys (1:N, M:N)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (PRIMARY KEY, FOREIGN KEY, CHECK)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (Check Constraints: satisfied if TRUE or NULL)"
+  tags: [generalisierung, single-table-inheritance, abbildungsvariante, entwurfsentscheidung, check, dreiwertige-logik, erm-ddl]
+  type: erm-to-sql
+  difficulty: 3
+  points: 12
+  minutes: 10
+  prompt: |-
+    The following ER model is given for the events program (on every edge, at the entity type, first the Chen cardinality, then its (min,max) value):
+
+    ```
+    [Guest]   guest no. (key), name, email
+    [Event]   event no. (key), date, start, title, max_seats
+        △ is-a  (disjoint, total)
+        ├── [Observing night]  (backup_topic)
+        └── [Lecture]          (speaker, fee)
+
+    [Guest]  m (0,n) — ⟨registers for⟩ — n (0,n) [Event]
+             attributes on the diamond: persons, registered_on
+    [Member] 1 (0,n) — ⟨organizes⟩ — n (1,1) [Event]
+    ```
+    - A guest's email is mandatory and unique. A registration comprises 1 to 6 persons.
+    - The backup topic (program in case of clouds) is mandatory for every observing night, the speaker for every lecture. The fee is optional. Values that belong only to the other kind remain empty (NULL).
+    - The table mitglied(<u>mitglied_nr</u>, …) with `mitglied_nr INTEGER` already exists.
+
+    The program coordinators have two requirements:
+    - (A1) The DBMS is to ensure **without triggers** that every event belongs to exactly one kind and has the mandatory values of its kind.
+    - (A2) The website constantly shows the list of all upcoming events with all details. Reports covering only one kind are rare.
+
+    a) Justify, in one sentence each that refers to this model, why vertical fragmentation (Class Table Inheritance) and horizontal fragmentation (Concrete Table Inheritance) do not enforce A1 without triggers. Then use A1 and A2 to justify why the combined table (Single Table Inheritance) fits here. (3 pts)
+
+    b) Give the relation schema for Guest and for the registrations in shorthand notation: primary key underlined, foreign keys with an arrow (target `veranstaltung`). Name the `NOT NULL` outside primary keys and the `UNIQUE` that follow from the model and the information above; further ones are not required. (3 pts)
+
+    c) Write `CREATE TABLE veranstaltung` for the combined table so that it runs in Firebird 3 and PostgreSQL, with all keys, the `NOT NULL` that follow from the model and a `CHECK` that enforces A1. Explain why the column for the kind additionally needs `NOT NULL` despite the `CHECK`. (6 pts)
+  solution: |-
+    a)
+    - **Vertical fragmentation** (tables veranstaltung, beobachtungsabend, vortrag): A1 is not met, because whether an event is in exactly one subtype table cannot be checked declaratively. For A2, every list query needs joins with both subtype tables.
+    - **Horizontal fragmentation** (only beobachtungsabend and vortrag): The registration would have to reference **all** events, but a foreign key has only one target table. The uniqueness of the event no. across both tables is not ensured. A2 needs a union.
+    - **Combined table** (one table veranstaltung with a type attribute): A1 can be met with `art NOT NULL` and `CHECK`, A2 without a join. The few NULL columns (one or two subtype attributes) hardly matter, and registrations reference one table.
+
+    **Choice: combined table.**
+
+    b)
+    - gast(<u>gast_nr</u>, name, email), `email NOT NULL UNIQUE`
+    - anmeldung(<u>gast_nr → gast, v_nr → veranstaltung</u>, personen, angemeldet_am), `personen NOT NULL` with `CHECK (personen BETWEEN 1 AND 6)`
+
+    Justification: ⟨registers for⟩ is m:n and becomes a junction table; the diamond attributes become its columns. The email is an alternate key. Whether name and angemeldet_am are mandatory is not stated in the model; `NOT NULL` there is sensible but not required.
+
+    c)
+    ```sql
+    CREATE TABLE veranstaltung (
+      v_nr           INTEGER      NOT NULL,
+      datum          DATE         NOT NULL,
+      beginn         TIME         NOT NULL,
+      titel          VARCHAR(80)  NOT NULL,
+      max_plaetze    SMALLINT     NOT NULL,
+      art            CHAR(1)      NOT NULL,
+      ersatzthema    VARCHAR(80),
+      vortragende    VARCHAR(60),
+      honorar        NUMERIC(7,2),
+      organisator_nr INTEGER      NOT NULL,
+      CONSTRAINT pk_veranstaltung PRIMARY KEY (v_nr),
+      CONSTRAINT fk_veranstaltung_organisator FOREIGN KEY (organisator_nr)
+        REFERENCES mitglied (mitglied_nr),
+      CONSTRAINT ck_veranstaltung_art CHECK (
+           (art = 'B' AND ersatzthema IS NOT NULL
+                      AND vortragende IS NULL AND honorar IS NULL)
+        OR (art = 'V' AND vortragende IS NOT NULL
+                      AND ersatzthema IS NULL)
+      )
+    );
+    ```
+    - ⟨organizes⟩ is 1:n with Event (1,1), so a foreign key in veranstaltung with `NOT NULL`. According to the model, `art` is also mandatory; ersatzthema and vortragende remain nullable, and the `CHECK` enforces their mandatory status per kind. `NOT NULL` on datum, beginn, titel and max_plaetze is sensible but not required.
+    - The `CHECK` only allows the kinds 'B' and 'V' (disjoint, and together with `NOT NULL` also total) and requires the mandatory value of the respective kind. Columns of the other kind must be NULL, as required in the task. Other codes or texts for the kind and an additional `CHECK (art IN ('B', 'V'))` are equally valid. A `CHECK` without the condition on the other kind's columns does not meet the specification (e.g. a night with a fee would remain possible).
+    - **Why `NOT NULL`:** A `CHECK` only rejects FALSE; TRUE **and UNKNOWN** count as satisfied. If `art` is NULL, `art = 'B'` and `art = 'V'` yield UNKNOWN. For a row with a backup topic and without a speaker, the first part becomes UNKNOWN, the second FALSE, the whole UNKNOWN. The row would therefore be accepted, even though it belongs to no kind.
+  rubric:
+    - criterion: "a) vertical: not declaratively checkable that every event is in exactly one subtype table"
+      points: 1
+    - criterion: "a) horizontal: no FK from the registration to all events, or event no. not unique across tables"
+      points: 1
+    - criterion: "a) combined table: A1 via NOT NULL and CHECK (0.5), A2 without join or union (0.5)"
+      points: 1
+    - criterion: "b) gast with PK and email NOT NULL UNIQUE"
+      points: 1
+    - criterion: "b) anmeldung with PK made of both FKs (1), diamond attributes as columns (0.5), personen NOT NULL or with range 1 to 6 (0.5)"
+      points: 2
+    - criterion: "c) one table with a type attribute and all subtype attributes in suitable types (0.5); art NOT NULL (0.5); organisator_nr NOT NULL because of (1,1) (0.5); further NOT NULL not required"
+      points: 1.5
+    - criterion: "c) PRIMARY KEY (0.5) and FOREIGN KEY to mitglied (0.5)"
+      points: 1
+    - criterion: "c) CHECK: mandatory value per kind and only two permissible kinds (1), columns of the other kind NULL (1)"
+      points: 2
+    - criterion: "c) justification for NOT NULL via UNKNOWN in the CHECK (1), worked through for a row with art NULL (0.5)"
+      points: 1.5
+  space: lines:34
+- id: e03-p008
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: oer-informatik-relationenmodell
+      ref: "Kardinalitäten in Fremdschlüssel transformieren (1:N, 1:1); weak entity types"
+    - id: wp-schluessel-datenbank
+      ref: "Section “Fremdschlüssel”"
+    - id: wp-referentielle-integritaet
+      ref: "Begriffe und ihre Bedeutung; Löschweitergabe"
+  tags: [relationen-nach-erm, rueckrichtung, fremdschluessel, unique, not-null, rekursiv, schwache-entitaet, min-max]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    For the association's administration, a relation schema already exists, but no ER model anymore. Shorthand notation: primary key underlined, foreign key with an arrow to the target table.
+
+    - mitglied(<u>mitglied_nr</u>, name, eintritt, geworben_von → mitglied); `geworben_von` may be NULL
+    - schluessel(<u>schluessel_nr</u>, tuer, inhaber_nr → mitglied); `inhaber_nr` may be NULL, no `UNIQUE`
+    - amt(<u>bezeichnung</u>, seit, inhaber_nr → mitglied); `inhaber_nr NOT NULL UNIQUE`
+    - beitrag(<u>mitglied_nr → mitglied, jahr</u>, betrag, bezahlt_am); FK with `ON DELETE CASCADE`
+
+    (geworben_von = recruited by, schluessel = key (for a door, tuer), inhaber = holder, amt = office, beitrag = membership fee.)
+
+    a) For each of the four foreign keys, state which ER construct underlies it, and name the Chen cardinality as well as the (min,max) values of both sides. For recursive relationships, give role names. (5 pts)
+
+    b) Which (min,max) value can fundamentally **not** be read from a relation schema with foreign key, `NOT NULL` and `UNIQUE`? Justify. (1 pt)
+  solution: |-
+    a)
+    1. `mitglied.geworben_von`: **recursive 1:n relationship** ⟨recruits⟩ on Member with the roles **Recruiter** (Chen 1, (0,n)) and **Recruit** (Chen n, (0,1)). NULL allowed, so not every member has a recruiter.
+    2. `schluessel.inhaber_nr`: **1:n relationship** Member 1 (0,n) — ⟨has⟩ — n (0,1) Key. Without `UNIQUE`, a member can have several keys; NULL means the key is in the cabinet.
+    3. `amt.inhaber_nr`: **1:1 relationship** Member 1 (0,1) — ⟨holds⟩ — 1 (1,1) Office. `UNIQUE` limits a member to at most one office; `NOT NULL` requires a holder for every office.
+    4. `beitrag`: **weak entity type** Fee with partial key year and an identifying relationship, Member 1 (0,n) — ⟨⟨pays⟩⟩ — n (1,1) Fee. This is indicated by the PK made of the owner FK plus year and by the cascading delete.
+
+    b) The **lower bound on the referenced side** (at Member), e.g. whether every member must have at least one fee or one key. Foreign key, `NOT NULL` and `UNIQUE` only act on the referencing table; an obligation for the other side would be checked by a trigger or the application. From the schema alone, one therefore reads (0,…) there and, if in doubt, has to ask the business side.
+  rubric:
+    - criterion: "a) 1.25 per foreign key: construct and Chen cardinality (0.5), (min,max) of both sides (0.5), justification from NULL/NOT NULL/UNIQUE, or for 1 role names and for 4 the partial key year (0.25)"
+      points: 5
+    - criterion: "b) lower bound of the referenced side (0.5) with justification (0.5)"
+      points: 1
+  space: lines:14
+- id: e03-p009
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-integritaetsbedingung
+      ref: "Section “Definition”"
+    - id: wp-referentielle-integritaet
+      ref: "Begriffe und ihre Bedeutung; Löschweitergabe"
+    - id: postgresql-17-docs-sql
+      ref: "5.2 Default Values; 5.5 Constraints (Check, Not-Null, Unique, Primary Key, Foreign Key)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (Constraints, ON DELETE)"
+    - id: wp-dreiwertige-logik
+      ref: "Kleene-Logik (SQL: TRUE/FALSE/UNKNOWN)"
+  tags: [integritaet, constraints-auswerten, unique-null, default, check-unknown, on-delete-cascade, no-action]
+  type: sql-predict
+  difficulty: 2
+  points: 7
+  minutes: 7
+  prompt: |-
+    The registration management is set up as follows in simplified form (runs in Firebird 3 and PostgreSQL); all tables are initially empty:
+
+    ```sql
+    CREATE TABLE gast (
+      gast_nr INTEGER     NOT NULL,
+      name    VARCHAR(40) NOT NULL,
+      email   VARCHAR(60),
+      CONSTRAINT pk_gast PRIMARY KEY (gast_nr),
+      CONSTRAINT uq_gast_email UNIQUE (email)
+    );
+    CREATE TABLE abend (
+      abend_nr    INTEGER  NOT NULL,
+      datum       DATE     NOT NULL,
+      max_plaetze SMALLINT NOT NULL,
+      CONSTRAINT pk_abend PRIMARY KEY (abend_nr),
+      CONSTRAINT ck_abend_plaetze CHECK (max_plaetze BETWEEN 1 AND 60)
+    );
+    CREATE TABLE anmeldung (
+      gast_nr  INTEGER  NOT NULL,
+      abend_nr INTEGER  NOT NULL,
+      personen SMALLINT DEFAULT 1 NOT NULL,
+      kinder   SMALLINT,
+      CONSTRAINT pk_anmeldung PRIMARY KEY (gast_nr, abend_nr),
+      CONSTRAINT fk_anmeldung_gast FOREIGN KEY (gast_nr)
+        REFERENCES gast (gast_nr) ON DELETE CASCADE,
+      CONSTRAINT fk_anmeldung_abend FOREIGN KEY (abend_nr)
+        REFERENCES abend (abend_nr),
+      CONSTRAINT ck_anmeldung_personen CHECK (personen BETWEEN 1 AND 6),
+      CONSTRAINT ck_anmeldung_kinder CHECK (kinder < personen)
+    );
+    ```
+
+    The following statements are executed individually one after the other; each is committed immediately. A rejected statement changes nothing.
+
+    ```sql
+    /*  1 */ INSERT INTO gast VALUES (1, 'Kaya Brandt', 'kaya@example.org');
+    /*  2 */ INSERT INTO gast VALUES (2, 'Ole Wendt', NULL);
+    /*  3 */ INSERT INTO gast VALUES (3, 'Mia Roth', NULL);
+    /*  4 */ INSERT INTO gast VALUES (2, 'Jan Roth', 'jan@example.org');
+    /*  5 */ INSERT INTO abend VALUES (10, DATE '2027-03-12', 40);
+    /*  6 */ INSERT INTO anmeldung (gast_nr, abend_nr) VALUES (1, 10);
+    /*  7 */ INSERT INTO anmeldung VALUES (2, 10, NULL, NULL);
+    /*  8 */ INSERT INTO anmeldung VALUES (3, 10, 3, NULL);
+    /*  9 */ INSERT INTO anmeldung VALUES (2, 11, 2, 1);
+    /* 10 */ INSERT INTO anmeldung VALUES (2, 10, 2, 2);
+    /* 11 */ DELETE FROM gast WHERE gast_nr = 1;
+    /* 12 */ DELETE FROM abend WHERE abend_nr = 10;
+    ```
+
+    a) For each statement, state whether it is executed or rejected. For rejected statements, name the violated constraint and the kind of integrity (entity, referential, domain or user-defined integrity). For 3, 6, 8 and 11, briefly explain what happens. (7 pts)
+  solution: |-
+    a)
+    | No. | Result | Justification |
+    |---|---|---|
+    | 1 | executed | |
+    | 2 | executed | `email` is optional |
+    | 3 | **executed** | A single-column `UNIQUE` allows several NULLs in Firebird 3 and PostgreSQL, because two NULLs do not count as equal. |
+    | 4 | rejected | `pk_gast`: key value 2 already exists (**entity integrity**) |
+    | 5 | executed | 40 is within the range |
+    | 6 | **executed** | `personen` receives the default value 1, `kinder` becomes NULL |
+    | 7 | rejected | explicit NULL for `personen`: the `DEFAULT` only applies if the column is omitted; `NOT NULL` violated (**domain integrity**: NULL is not in the column's permissible range of values) |
+    | 8 | **executed** | with `kinder` = NULL, `kinder < personen` yields UNKNOWN; a `CHECK` only rejects FALSE |
+    | 9 | rejected | `fk_anmeldung_abend`: night 11 does not exist (**referential integrity**) |
+    | 10 | rejected | `ck_anmeldung_kinder`: 2 < 2 is FALSE (**user-defined integrity**, `CHECK` across two columns) |
+    | 11 | **executed** | Guest 1 is deleted; `ON DELETE CASCADE` deletes their registration (1, 10) as well |
+    | 12 | rejected | `fk_anmeldung_abend` without an action (`NO ACTION`): the registration (3, 10) still references night 10 (**referential integrity**) |
+
+    For checking, final state after 12 (not required):
+    - gast: (2, 'Ole Wendt', NULL), (3, 'Mia Roth', NULL)
+    - abend: (10, 2027-03-12, 40)
+    - anmeldung: (3, 10, 3, NULL)
+  rubric:
+    - criterion: "a) 0.5 per statement: correctly executed/rejected (0.25) and accurate justification or constraint with kind of integrity (0.25); for 7, “NOT NULL constraint violated” with user-defined integrity is also enough, because sources classify NOT NULL differently"
+      points: 6
+    - criterion: "a) explanation for 3, 6, 8 and 11, 0.25 each: several NULLs with UNIQUE, DEFAULT applies, UNKNOWN in the CHECK, cascade"
+      points: 1
+  space: lines:18
+- id: e03-p010
+  topic: t07
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-funktionale-abhaengigkeit
+      ref: "Attributhülle; Normalisierung mit funktionalen Abhängigkeiten"
+    - id: wpen-functional-dependency
+      ref: "Definition, Armstrong's axioms"
+    - id: wp-normalisierung-datenbank
+      ref: "Normal forms 1NF, 2NF, 3NF"
+    - id: wikibooks-en-relational-database-design
+      ref: "Chapter Normalization (3NF decomposition, dependency preservation, lossless decomposition)"
+  tags: [normalisierung, attributhuelle, schluesselkandidaten, primattribut, 3nf, verlustfreie-zerlegung, scheintupel, abhaengigkeitserhaltung]
+  type: normalize
+  difficulty: 3
+  points: 15
+  minutes: 12
+  prompt: |-
+    So far, the program coordinators have planned the guided tours in the domes in a single table (excerpt):
+
+    | Datum | Beginn | Kuppel | Teleskop | Oeffnung | MitgliedNr | MitgliedName | Thema |
+    |---|---|---|---|---|---|---|---|
+    | 12.03.2027 | 19:30 | Nord | T1 | 150 | M3 | Lena Vogt | Mond |
+    | 12.03.2027 | 19:30 | Süd | T2 | 400 | M7 | Timo Hahn | Mond |
+    | 12.03.2027 | 21:00 | Nord | T1 | 150 | M7 | Timo Hahn | Mond |
+    | 19.03.2027 | 19:30 | Nord | T1 | 150 | M3 | Lena Vogt | Jupiter |
+
+    (Datum = date, Beginn = start, Kuppel = dome, Oeffnung = aperture, Thema = topic; Mond = moon.)
+
+    The observatory's rules give rise to these functional dependencies:
+    - F1: Kuppel → Teleskop (exactly one telescope is permanently installed in each dome)
+    - F2: Teleskop → Kuppel, Oeffnung
+    - F3: Datum → Thema (every night has one topic)
+    - F4: Datum, Beginn, Kuppel → MitgliedNr (in a dome, at most one guided tour starts at a given time, led by exactly one member)
+    - F5: Datum, Beginn, MitgliedNr → Kuppel (a member leads at most one guided tour at a given time)
+    - F6: MitgliedNr → MitgliedName
+
+    a) Compute the attribute closures {Datum, Beginn}⁺ and {Datum, Beginn, MitgliedNr}⁺ step by step. Use them to determine **all** candidate keys and briefly justify why there are no others. Hint: Datum and Beginn do not appear on the right-hand side of any FD. (4.5 pts)
+
+    b) Name the prime attributes. Which highest normal form (1NF, 2NF or 3NF) does the table satisfy? Justify with a concrete dependency. (2.5 pts)
+
+    c) Decompose the table losslessly and dependency-preservingly into relations in 3NF. Give primary keys, foreign keys and `UNIQUE`, and justify the losslessness. (5 pts)
+
+    d) For some of the attributes, a colleague proposes forming X(Datum, Beginn, Kuppel, MitgliedNr) and Y(MitgliedNr, Thema), “so that the topic is stored with the member”. Is this decomposition lossless? Justify using the criterion for lossless decompositions, and give a spurious tuple that X ⋈ Y produces from the four sample rows. (3 pts)
+  solution: |-
+    a)
+    - {Datum, Beginn}⁺: start {Datum, Beginn}; F3 adds Thema; no further FD applicable. Result **{Datum, Beginn, Thema}**, not a superkey.
+    - {Datum, Beginn, MitgliedNr}⁺: start {Datum, Beginn, MitgliedNr}; F3 adds Thema; F5 adds Kuppel; F6 adds MitgliedName; F1 adds Teleskop; F2 adds Oeffnung. Result: **all eight attributes**, so a superkey.
+    - Likewise, {Datum, Beginn, Kuppel}⁺ (F1, F2, F3, F4, F6) and {Datum, Beginn, Teleskop}⁺ (F2 yields Kuppel, then as just shown) yield all attributes.
+
+    Candidate keys: **{Datum, Beginn, Kuppel}**, **{Datum, Beginn, Teleskop}**, **{Datum, Beginn, MitgliedNr}**.
+
+    Justification: Datum and Beginn do not appear on any right-hand side and must be contained in every key. On their own they are not enough ({Datum, Beginn}⁺ above), so every key needs a third attribute. The three candidates are minimal, because every proper subset either does not contain both Datum and Beginn or is {Datum, Beginn}. Oeffnung, MitgliedName and Thema appear only on the right and determine nothing; they belong to no key. So, besides Datum and Beginn, a key needs at least one of Kuppel, Teleskop or MitgliedNr and therefore already contains one of the three candidates.
+
+    b) Prime attributes: **Datum, Beginn, Kuppel, Teleskop, MitgliedNr**. Non-key attributes: Oeffnung, MitgliedName, Thema.
+
+    Only **1NF**: according to F3, Thema already depends on Datum, a proper part of every candidate key. This is a partial dependency; 2NF is violated. Also partial: MitgliedName on MitgliedNr (part of {Datum, Beginn, MitgliedNr}) or Oeffnung on Teleskop or Kuppel. Kuppel → Teleskop does not violate 2NF, because Teleskop is a prime attribute.
+
+    c)
+    - Abend(<u>Datum</u>, Thema)
+    - Mitglied(<u>MitgliedNr</u>, MitgliedName)
+    - Teleskop(<u>Teleskop</u>, Kuppel, Oeffnung), `Kuppel NOT NULL UNIQUE` (alternate key because of F1)
+    - Fuehrung(<u>Datum → Abend, Beginn, Kuppel → Teleskop(Kuppel)</u>, MitgliedNr → Mitglied), `MitgliedNr NOT NULL`, `UNIQUE (Datum, Beginn, MitgliedNr)`
+
+    The foreign key Kuppel references the `UNIQUE` key Kuppel in Teleskop. Equally valid: Fuehrung with Teleskop instead of Kuppel in the primary key (FK to the primary key of Teleskop), or a separate relation Kuppel(<u>Kuppel</u>, Teleskop) with `Teleskop UNIQUE` alongside Teleskop(<u>Teleskop</u>, Oeffnung).
+
+    - **Dependency-preserving:** F1 and F2 are in Teleskop, F3 in Abend, F4 and F5 in Fuehrung, F6 in Mitglied.
+    - **3NF:** In every relation, every determinant is a key of the relation (in Fuehrung, {Datum, Beginn, Kuppel} and {Datum, Beginn, MitgliedNr} are candidate keys). So even BCNF holds.
+    - **Lossless:** Fuehrung contains the candidate key {Datum, Beginn, Kuppel} of the original table. Every further join is via a common attribute that is a key of the other part: Datum in Abend, MitgliedNr in Mitglied, Kuppel in Teleskop (alternate key).
+
+    d)
+    - **Not lossless.** Criterion: a decomposition into two parts is lossless if the common attribute determines one of the parts (is a key of one part). The common attribute MitgliedNr is a key neither in X nor in Y: {MitgliedNr}⁺ = {MitgliedNr, MitgliedName}; MitgliedNr → Thema does not hold, because M3 leads tours on nights with different topics. The topic depends on the date and therefore belongs to Abend.
+    - Spurious tuple (one is enough): Y contains (M3, Mond) and (M3, Jupiter). X ⋈ Y therefore yields (12.03., 19:30, Nord, M3, **Jupiter**) and (19.03., 19:30, Nord, M3, **Mond**), which do not exist in the original table. In total, X ⋈ Y has 6 tuples instead of 4.
+  rubric:
+    - criterion: "a) {Datum, Beginn}⁺ correct step by step"
+      points: 1
+    - criterion: "a) {Datum, Beginn, MitgliedNr}⁺ step by step with the FDs used"
+      points: 1
+    - criterion: "a) all three candidate keys (0.5 each)"
+      points: 1.5
+    - criterion: "a) justification: Datum and Beginn never on the right, minimal, no others"
+      points: 1
+    - criterion: "b) prime attributes complete"
+      points: 1
+    - criterion: "b) only 1NF (0.5) with a concrete partial dependency of a non-key attribute (1); consistent with the student's own keys"
+      points: 1.5
+    - criterion: "c) Abend and Mitglied moved to separate relations (0.5 each)"
+      points: 1
+    - criterion: "c) Teleskop with Kuppel and Oeffnung and UNIQUE for the second key (or an equivalent split into Kuppel and Teleskop)"
+      points: 1.5
+    - criterion: "c) Fuehrung with PK, foreign keys and UNIQUE (Datum, Beginn, MitgliedNr)"
+      points: 1.5
+    - criterion: "c) justification of losslessness via keys of the common attributes or contained candidate keys"
+      points: 1
+    - criterion: "d) not lossless (0.5); criterion applied: MitgliedNr is a key in neither part (1)"
+      points: 1.5
+    - criterion: "d) an applicable spurious tuple from the sample rows"
+      points: 1.5
+  space: lines:34
+- id: e03-p011
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Selektion, Projektion, natürlicher Verbund; Mengenoperationen mit Typkompatibilität"
+    - id: wikibooks-relationenalgebra-und-sql
+      ref: "Selektion; Projektion; Join; Vereinigung, Durchschnitt, Differenz"
+  tags: [relationale-algebra, auswerten, differenz, durchschnitt, selektion-und, vereinigungsvertraeglichkeit]
+  type: relalg
+  difficulty: 2
+  points: 4
+  minutes: 4
+  prompt: |-
+    Three relations of the registration management are given. A ⋈ without a condition denotes the natural join.
+
+    `Gast(gnr, name)`: (1, Kaya), (2, Ole), (3, Mia), (4, Jan)
+
+    `Abend(anr, thema)`: (A1, Mond), (A2, Jupiter), (A3, Mond)
+
+    `Anmeldung(gnr, anr, personen)`: (1, A1, 2), (1, A2, 1), (2, A2, 4), (3, A3, 1)
+
+    Evaluate the expressions. For E1 and E2, additionally describe in one sentence what the expression returns. For E3, explain why the result differs from the one in E2. If an expression is not defined, justify this.
+
+    - E1 = π_{gnr}(Gast) − π_{gnr}(Anmeldung)
+    - E2 = π_{gnr}(Anmeldung ⋈ σ_{thema='Mond'}(Abend)) ∩ π_{gnr}(Anmeldung ⋈ σ_{thema='Jupiter'}(Abend))
+    - E3 = π_{gnr}(σ_{thema='Mond' ∧ thema='Jupiter'}(Anmeldung ⋈ Abend))
+    - E4 = π_{gnr}(Anmeldung) ∪ π_{anr}(Abend)
+  solution: |-
+    - **E1** = {(4)}. The guests who are not registered for any night.
+    - **E2** = {(1)}. Mond: {1, 3}, Jupiter: {1, 2}, intersection {1}. The guests who are registered both for a moon night and for a Jupiter night.
+    - **E3** = ∅ (empty relation with the attribute gnr). The selection checks each tuple individually, and no tuple has two topics at the same time. Guest 1's two registrations are in different tuples; only the intersection in E2 brings them together.
+    - **E4** is **not defined**: the operands are not union-compatible, because they have different attributes (gnr and anr) with different domains. Formally, it would only work with a rename ρ, but in terms of content, the union of guest and night numbers would make no sense.
+  rubric:
+    - criterion: "E1 result (0.5) and description (0.5)"
+      points: 1
+    - criterion: "E2 result (0.5) and description (0.5)"
+      points: 1
+    - criterion: "E3 empty result (0.5) and justification tuple-wise selection (0.5)"
+      points: 1
+    - criterion: "E4 not defined (0.5), because not union-compatible (0.5)"
+      points: 1
+  space: lines:12

@@ -117,3 +117,40 @@ def test_import_checks_tags_and_fields(tmp_path):
         assert note.guid == genanki.guid_for("t04-c001")
     finally:
         col.close()
+
+
+def _english_root(tmp_path):
+    """German fixture plus an English t04 whose only card references diagram d (#6)."""
+    root = _root_with(tmp_path, [_card(1, diagram="d")])
+    en = root / "content/en/topics/t04-er-modellierung"
+    en.mkdir(parents=True)
+    (en / "cards.yml").write_text(yaml.safe_dump([_card(1, diagram="d", front="Q", back="A")]), encoding="utf-8")
+    return root
+
+
+def _rendered(tmp_path, files):
+    dd = tmp_path / "dd"
+    for rel, svg in files.items():
+        (dd / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dd / rel).write_text(svg)
+    return dd
+
+
+def test_english_deck_uses_the_english_rendering(tmp_path):
+    root = _english_root(tmp_path)
+    dd = _rendered(tmp_path, {"t04/d.svg": "<svg>de</svg>", "en/t04/d.svg": "<svg>en</svg>"})
+    assert _run(root, tmp_path / "o", "--lang", "en", "--diagrams", str(dd)) == 0
+    with zipfile.ZipFile(tmp_path / "o" / "db1-en.apkg") as z:
+        assert z.read("0") == b"<svg>en</svg>"
+    # the German deck keeps using <dir>/<tNN>/ as before
+    assert _run(root, tmp_path / "o", "--diagrams", str(dd)) == 0
+    with zipfile.ZipFile(tmp_path / "o" / "db1-de.apkg") as z:
+        assert z.read("0") == b"<svg>de</svg>"
+
+
+def test_english_deck_falls_back_to_the_german_rendering(tmp_path):
+    root = _english_root(tmp_path)
+    dd = _rendered(tmp_path, {"t04/d.svg": "<svg>de</svg>"})
+    assert _run(root, tmp_path / "o", "--lang", "en", "--diagrams", str(dd)) == 0
+    with zipfile.ZipFile(tmp_path / "o" / "db1-en.apkg") as z:
+        assert z.read("0") == b"<svg>de</svg>"

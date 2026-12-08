@@ -1,0 +1,136 @@
+- id: t14-c001
+  status: draft
+  reviews: []
+  tags: [nosql-begriff]
+  front: What does “NoSQL” denote, and how is the name mostly read today?
+  back: |-
+    An umbrella term for databases that **do not follow the relational model**. Typical: no fixed table schema, joins are avoided, designed for **horizontal scaling** across many machines.
+    Today mostly read as **“Not only SQL”**: the systems complement relational databases instead of replacing them. NoSQL is not a uniform model but a group of different families.
+- id: t14-c002
+  status: draft
+  reviews: []
+  tags: [nosql-begriff]
+  front: What is the difference between vertical and horizontal scaling, and which one are NoSQL systems typically designed for?
+  back: |-
+    - **Vertical:** making one machine more powerful (more CPU, more memory).
+    - **Horizontal:** adding more machines and distributing the data across them.
+    NoSQL systems are mostly built for **horizontal** scaling: data is distributed across many servers (e.g. via sharding) and replicated, so that failures of individual servers can be handled.
+- id: t14-c003
+  status: draft
+  reviews: []
+  tags: [key-value]
+  front: How is a key-value store structured, and which basic operations does it offer?
+  back: |-
+    It stores pairs of a unique **key** and a **value**, like a large associative array. The basic operations are usually only:
+    - `PUT(schluessel, wert)`
+    - `GET(schluessel)`
+    - `DELETE(schluessel)`
+    The content of the value is opaque to the database; values may be structured differently.
+- id: t14-c004
+  status: draft
+  reviews: []
+  tags: [key-value]
+  front: Name a typical use of a key-value store and one limit of this model.
+  back: |-
+    - **Use:** cache or session store of a web app: the session ID is the key, the session data is the value. Almost every access is made via exactly one key.
+    - **Limit:** queries by the content of the values (“all sessions of account 4711”) are not possible in a targeted way, because the database only knows the keys.
+- id: t14-c005
+  status: draft
+  reviews: []
+  tags: [dokument]
+  front: What distinguishes a document database from a key-value store?
+  back: |-
+    Both access data via a unique key. The document database, however, can **look inside the documents**: it knows their structure (e.g. JSON fields), can search by field contents and change individual fields. For the key-value store, the value is just an opaque block.
+- id: t14-c006
+  status: draft
+  reviews: []
+  tags: [dokument]
+  front: Compare collection and document with table and row. Where is the essential difference?
+  back: |-
+    A **collection** resembles a table, a **document** a row. But: in a table all rows have the same columns (fixed schema). In a collection every document may have **different fields**, including nested structures and lists.
+- id: t14-c007
+  status: draft
+  reviews: []
+  tags: [dokument, denormalisierung]
+  front: What does “embedding” mean in document databases, and what is its price?
+  back: |-
+    Data that belongs together is written directly **into one document** instead of being linked via a foreign key, e.g. the comments into the document of a post. A single read then delivers everything.
+    Price: if the same information is stored in several places, **redundancy** arises. If it changes, the **application** has to update all copies. Worthwhile mainly when data is read much more often than it is written.
+- id: t14-c008
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  front: “Column-oriented” has two meanings. Distinguish column store and wide-column store.
+  back: |-
+    - **Column store (column-oriented storage):** An ordinary table is physically stored column by column. Good for analyses over many rows and few columns. A matter of the internal level; the model stays relational.
+    - **Wide column:** NoSQL data model with a row key and columns in **column families**; every row may have different columns. Can be read as a two-dimensional key-value store (row key + column name → value).
+- id: t14-c009
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  front: Why is column-oriented storage favorable for `SELECT AVG(minuten) FROM fahrt`, but rather not for inserting a complete new ride?
+  back: |-
+    - For the average, only the one column `minuten` has to be read; the values are stored one after another and also compress well.
+    - A new ride affects **all** columns. With column-oriented storage, a value has to be written into each column sequence; row-wise, one contiguous write is enough. That is why row-wise storage is usually cheaper for many small transactions (OLTP).
+- id: t14-c010
+  status: draft
+  reviews: []
+  tags: [graph]
+  front: What does a property graph consist of?
+  back: |-
+    Of **nodes** (things, e.g. persons, stations) and **edges** (relationships between nodes). Edges are usually directed and have a type. In a property graph, **nodes and edges** can carry properties, e.g. node `{name: Mia}`, edge `FAEHRT_MIT {seit: 2025}`.
+- id: t14-c011
+  status: draft
+  reviews: []
+  tags: [graph]
+  front: Why are graph databases better suited to queries across many levels of relationships than one join per level?
+  back: |-
+    In the graph database the relationships themselves are stored. It **traverses** the edges from a start node and considers only the neighborhood reached.
+    Relationally, every level is linked at query time via key values: one join per level or a recursive query (`WITH RECURSIVE`). That is possible too, but more laborious to formulate when there are many levels.
+- id: t14-c012
+  status: draft
+  reviews: []
+  tags: [schema]
+  front: What do schema-on-write and schema-on-read mean?
+  back: |-
+    - **Schema-on-write:** The schema is defined in advance in the DBMS (DDL); every write is checked against it. Typical for relational systems.
+    - **Schema-on-read:** Data is stored without a predefined schema; the structure lives in the data and is only interpreted by the application when reading. Typical for schema-free NoSQL systems.
+- id: t14-c013
+  status: draft
+  reviews: []
+  tags: [schema]
+  front: “Schema-free means there is no structure.” Is that true?
+  back: |-
+    No. There is always a structure; it is just not stored centrally in the DBMS but spread across the application code. Consequence: checks that the DBMS takes care of in the relational world (data types, mandatory fields, foreign keys) have to be done by the **application**. Otherwise invalid data ends up in the database.
+- id: t14-c014
+  status: draft
+  reviews: []
+  tags: [cap]
+  front: What does the CAP theorem state, and how do you read it correctly?
+  back: |-
+    A distributed system cannot guarantee **C**onsistency (all replicas at the same current state), **A**vailability (every request is answered) and **P**artition tolerance (keeps working despite the network splitting) at the same time.
+    Correct reading: network partitions cannot be ruled out in distributed systems. **If a partition occurs, you have to choose between C and A** (CP or AP). “Pick two of three” as a triangle is imprecise.
+- id: t14-c015
+  status: draft
+  reviews: []
+  tags: [cap, acid]
+  front: Is the C in CAP the same as the C in ACID?
+  back: |-
+    No.
+    - **C in ACID:** A transaction takes the database from one consistent state to another consistent state, i.e. all integrity constraints are satisfied.
+    - **C in CAP:** All **replicas** of a data item are identical; every read request sees the current state.
+- id: t14-c016
+  status: draft
+  reviews: []
+  tags: [base]
+  front: What does BASE stand for, and what does eventual consistency mean?
+  back: |-
+    **B**asically **A**vailable, **S**oft State, **E**ventual Consistency, the counter-model to ACID in many NoSQL systems.
+    **Eventual consistency:** If no new changes come in, after some time all replicas have the same state. Until then, a read may return a stale value.
+- id: t14-c017
+  status: draft
+  reviews: []
+  tags: [auswahl]
+  front: What is polyglot persistence?
+  back: |-
+    An application uses **several database systems side by side**, each for the matching part of the data, e.g. relational for accounts, key-value for sessions, graph for recommendations. Advantage: each system fits the access pattern. Price: more systems to operate, back up and keep in sync.

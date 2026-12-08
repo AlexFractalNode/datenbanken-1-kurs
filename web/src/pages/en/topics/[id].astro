@@ -1,0 +1,22 @@
+---
+import TopicView from '../../../views/TopicView.astro';
+import { getTopics, type Topic } from '../../../lib/content';
+
+export function getStaticPaths() {
+  const topics = getTopics(undefined, 'en');
+  return topics.map((topic, i) => ({
+    params: { id: topic.id },
+    props: { topic, prev: topics[i - 1] ?? null, next: topics[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  topic: Topic;
+  prev: Topic | null;
+  next: Topic | null;
+}
+
+const { topic, prev, next } = Astro.props;
+---
+
+<TopicView topic={topic} prev={prev} next={next} lang="en" />

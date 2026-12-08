@@ -120,6 +120,40 @@ describe('dashboardTopics', () => {
 
   it('keeps topics without content, so the dashboard lists every topic', () => {
     const t01 = dashboardTopics(ROOT).find((t) => t.id === 't01')!;
-    expect(t01).toEqual({ id: 't01', title: expect.any(String), cardIds: [], quizIds: [], tasks: [] });
+    expect(t01).toEqual({ id: 't01', title: expect.any(String), bonus: false, cardIds: [], quizIds: [], tasks: [] });
+  });
+});
+
+describe('island props in English (#6)', () => {
+  it('uses the English cards with English diagrams, and the English topic titles', async () => {
+    const { cards, topics } = await flashcardProps(ROOT, 'en');
+    expect(cards.map((c) => c.id)).toEqual(['t04-c001', 't04-c002']);
+    expect(topics).toEqual([{ id: 't04', title: 'ER Modeling' }]);
+    expect(cards[1].figure).toContain('Customer');
+  });
+
+  it('renders English quiz questions; diagrams fall back to German', async () => {
+    const { items, topics } = await quizProps(ROOT, 'en');
+    expect(items.map((q) => q.id)).toEqual(['t04-q001']);
+    expect(topics[0].title).toBe('ER Modeling');
+  });
+
+  it('labels tasks in English and resolves English diagrams first', async () => {
+    const [, task] = getTopic('t04', ROOT, 'en').tasks;
+    const data = await taskCardData(task, 't04', ROOT, 4, 'en');
+    expect(data.typeLabel).toBe('Create an ER model');
+    expect(data.difficultyLabel).toBe('medium');
+    expect(data.solution).toContain('Customer places order');
+  });
+
+  it('maps English exams; missing translations are pending stubs without tasks', async () => {
+    const [e01] = await examProps(ROOT, 'en');
+    expect(e01).toMatchObject({ id: 'e01', title: 'Mock exam 1', minutes: 90 });
+    expect(e01.tasks[0].typeLabel).toBe('Create an ER model');
+  });
+
+  it('counts the English items per topic for the dashboard', () => {
+    const t04 = dashboardTopics(ROOT, 'en').find((t) => t.id === 't04')!;
+    expect(t04).toMatchObject({ title: 'ER Modeling', cardIds: ['t04-c001', 't04-c002'], quizIds: ['t04-q001'] });
   });
 });

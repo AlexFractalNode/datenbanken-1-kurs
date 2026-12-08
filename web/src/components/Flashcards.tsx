@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { RECOVERED_NOTICE, SAVE_FAILED_NOTICE, progress, recordActivity, storageNotice, type FsrsCard } from '../lib/progress';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { de } from '../lib/i18n/de';
+import { progress, recordActivity, storageNotice, type FsrsCard } from '../lib/progress';
 import { withBase } from '../lib/nav';
-import { GRADES, GRADE_LABEL, formatInterval, isDue, loadSrs, type Grade, type Srs } from '../lib/srs';
+import { GRADES, formatInterval, isDue, loadSrs, type Grade, type Srs } from '../lib/srs';
 import { onLocalMidnight } from '../lib/day';
 import { newCardAllowance, readIntroducedToday, readNewCardLimit, recordIntroduced } from '../lib/settings';
 import { topicFromUrl, writeTopicToUrl, type TopicOption } from '../lib/topic-filter';
@@ -25,13 +27,12 @@ interface Props {
   initialTopic?: string;
   /** Injection point for tests. */
   loadScheduler?: () => Promise<Srs>;
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready' | 'error';
 
-export const SCHEDULER_ERROR = 'Der Kartentrainer konnte nicht geladen werden. Bitte lade die Seite neu.';
-
-const dateFormat = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+export const SCHEDULER_ERROR = de.flashcards.schedulerError;
 
 /**
  * Due cards of the filter: known cards (oldest due first) before new ones (content order). New cards
@@ -45,7 +46,10 @@ function buildQueue(cards: FlashcardItem[], stored: Record<string, FsrsCard>, no
   return { queue: [...reviews, ...allowed].map((c) => c.id), held: fresh.length - allowed.length };
 }
 
-export default function Flashcards({ cards, topics, initialTopic, loadScheduler = loadSrs }: Props) {
+export default function Flashcards({ cards, topics, initialTopic, loadScheduler = loadSrs, lang = 'de' }: Props) {
+  const t = ui(lang);
+  const f = t.flashcards;
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(t.lang.locale, { dateStyle: 'medium', timeStyle: 'short' }), [lang]);
   const [srs, setSrs] = useState<Srs | null>(null);
   const [error, setError] = useState('');
   const [stored, setStored] = useState<Record<string, FsrsCard>>({});
@@ -78,7 +82,7 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
     const wanted = initialTopic ?? topicFromUrl();
     const start = knownTopics.has(wanted) ? wanted : '';
     const loaded = progress.loadDetailed();
-    setNotice(storageNotice(loaded));
+    setNotice(storageNotice(loaded, lang));
     setRecovered(loaded.recovered.length > 0);
     setStored(loaded.progress.cards);
     setTopic(start);
@@ -87,7 +91,7 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
     setHeld(built.held);
     loadScheduler().then(
       (s) => active && setSrs(s),
-      () => active && setError(SCHEDULER_ERROR),
+      () => active && setError(f.schedulerError),
     );
     return () => {
       active = false;
@@ -138,7 +142,7 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
     if (!srs || !current || !revealed) return null;
     const now = new Date();
     const due = srs.preview(current.id, stored[current.id], now);
-    return Object.fromEntries(GRADES.map((g) => [g, formatInterval(due[g].getTime() - now.getTime())])) as Record<Grade, string>;
+    return Object.fromEntries(GRADES.map((g) => [g, formatInterval(due[g].getTime() - now.getTime(), lang)])) as Record<Grade, string>;
   }, [srs, current, revealed, stored]);
 
   const onTopic = (event: Event) => {
@@ -178,14 +182,8 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
     const nextQueue = grade === 'again' ? [...rest, current.id] : rest;
     setQueue(nextQueue);
     setRevealed(false);
-    const interval = formatInterval(Date.parse(next.dueAt) - now.getTime());
-    setMessage(
-      grade === 'again'
-        ? 'Die Karte kommt in dieser Runde noch einmal.'
-        : saved.persisted
-          ? `Gespeichert – nächste Wiederholung in ${interval}.`
-          : `Bewertet, aber nicht gespeichert – nächste Wiederholung in ${interval}, nur in diesem Tab.`,
-    );
+    const interval = formatInterval(Date.parse(next.dueAt) - now.getTime(), lang);
+    setMessage(grade === 'again' ? f.again : saved.persisted ? f.saved(interval) : f.notSaved(interval));
     focusNext.current = nextQueue.length === 0 ? 'empty' : 'reveal';
   };
 
@@ -199,7 +197,7 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
   return (
     <section
       class="trainer"
-      aria-label="Kartentrainer"
+      aria-label={f.label}
       data-verify-unit="flashcards"
       data-verify-state={state}
       data-verify-count={state === 'loading' || state === 'error' ? 0 : queue.length}
@@ -208,26 +206,26 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
     >
       <div class="trainer__bar">
         <div class="field">
-          <label for="fc-topic">Thema</label>
+          <label for="fc-topic">{f.topic}</label>
           <select id="fc-topic" value={topic} onChange={onTopic} disabled={state === 'loading'}>
-            <option value="">Alle Themen ({cards.length})</option>
-            {withCards.map((t) => (
-              <option value={t.id}>
-                {t.id} · {t.title} ({cards.filter((c) => c.topic === t.id).length})
+            <option value="">{f.allTopics(cards.length)}</option>
+            {withCards.map((x) => (
+              <option value={x.id}>
+                {x.id} · {x.title} ({cards.filter((c) => c.topic === x.id).length})
               </option>
             ))}
           </select>
         </div>
         <p class="trainer__count">
-          {state === 'loading' ? 'Lade Karten …' : state === 'error' ? '' : `${queue.length} fällig`}
+          {state === 'loading' ? f.loading : state === 'error' ? '' : f.due(queue.length)}
         </p>
       </div>
 
       {notice && <p class="notice notice--warn">{notice}</p>}
-      {recovered && <p class="notice notice--warn">{RECOVERED_NOTICE}</p>}
+      {recovered && <p class="notice notice--warn">{t.storage.recovered}</p>}
       {saveFailed && (
         <p role="alert" class="notice notice--warn">
-          {SAVE_FAILED_NOTICE}
+          {t.storage.saveFailed}
         </p>
       )}
       {error && (
@@ -243,32 +241,32 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
             <span class="flashcard__topic">{titleOf.get(current.topic) ?? current.topic}</span>
           </header>
           <h2 id="fc-front-label" class="flashcard__label">
-            Frage
+            {f.front}
           </h2>
           <div class="prose flashcard__face" dangerouslySetInnerHTML={{ __html: current.front }} />
           {!revealed ? (
             <div class="button-row">
               <button ref={revealRef} type="button" class="button" onClick={onReveal}>
-                Antwort zeigen
+                {f.reveal}
               </button>
             </div>
           ) : (
             <>
               <div class="flashcard__back" role="group" ref={backRef} tabIndex={-1} aria-labelledby="fc-back-label">
                 <h2 id="fc-back-label" class="flashcard__label">
-                  Antwort
+                  {f.back}
                 </h2>
                 <div class="prose flashcard__face" dangerouslySetInnerHTML={{ __html: current.back }} />
                 {current.figure && <div dangerouslySetInnerHTML={{ __html: current.figure }} />}
               </div>
               <div class="rating" role="group" aria-labelledby="fc-rate-label">
                 <p id="fc-rate-label" class="rating__label">
-                  Wie gut wusstest du es?
+                  {f.rate}
                 </p>
                 <div class="rating__buttons">
                   {GRADES.map((g) => (
                     <button type="button" class={`button rating__button rating__button--${g}`} onClick={() => onRate(g)}>
-                      {GRADE_LABEL[g]}
+                      {t.srs.grades[g]}
                       {previews && <span class="rating__hint"> {previews[g]}</span>}
                     </button>
                   ))}
@@ -284,32 +282,25 @@ export default function Flashcards({ cards, topics, initialTopic, loadScheduler 
           {inFilter.length === 0 ? (
             <>
               <h2 ref={emptyRef} tabIndex={-1}>
-                Keine Karten vorhanden
+                {f.noneHeading}
               </h2>
-              <p>Zu dieser Auswahl gibt es noch keine Karteikarten.</p>
+              <p>{f.noneText}</p>
             </>
           ) : (
             <>
               <h2 ref={emptyRef} tabIndex={-1}>
-                Keine Karten fällig
+                {f.doneHeading}
               </h2>
-              <p>Alle fälligen Karten dieser Auswahl sind wiederholt.</p>
-              {held > 0 && (
-                <p>
-                  Das Tageslimit für neue Karten ist erreicht, {held === 1 ? 'eine neue Karte wartet' : `${held} neue Karten warten`} bis
-                  morgen. Das Limit änderst du in den <a href={withBase('einstellungen/')}>Einstellungen</a>.
-                </p>
-              )}
-              {nextDue && <p class="meta">Nächste Karte fällig: {dateFormat.format(nextDue)}</p>}
+              <p>{f.doneText}</p>
+              {held > 0 && <p dangerouslySetInnerHTML={{ __html: f.limitReachedHtml(held, withBase(routePath(lang, 'settings'))) }} />}
+              {nextDue && <p class="meta">{f.nextDue(dateFormat.format(nextDue))}</p>}
             </>
           )}
         </div>
       )}
 
       {state === 'ready' && held > 0 && (
-        <p class="meta">
-          Tageslimit: {held === 1 ? 'eine weitere neue Karte folgt' : `${held} weitere neue Karten folgen`} an einem anderen Tag.
-        </p>
+        <p class="meta">{f.heldBack(held)}</p>
       )}
 
       <p role="status" class="status-line">

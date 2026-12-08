@@ -7,6 +7,7 @@ Layout below ``root``::
     content/glossary.yml
     content/<lang>/topics/<tNN-slug>/{summary.md,cards.yml,quiz.yml,tasks.yml,sql-tasks.yml}
     content/<lang>/exams/exam-NN.yml
+    content/<lang>/{cheatsheet,spickzettel,lernplan}.md   (read with ``load_doc``)
 
 ``load_all`` never raises on malformed content; problems are collected in
 ``Content.errors`` so that the validator can report them all at once.
@@ -21,7 +22,7 @@ from typing import Any
 
 import yaml
 
-TOPIC_DIR_RE = re.compile(r"^(t(?:0[1-9]|1[0-3]))-([a-z0-9-]+)$")
+TOPIC_DIR_RE = re.compile(r"^(t(?:0[1-9]|1[0-4]))-([a-z0-9-]+)$")
 EXAM_FILE_RE = re.compile(r"^exam-(0[1-9])\.yml$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)\Z", re.DOTALL)
 
@@ -94,6 +95,16 @@ class Summary:
 
 
 @dataclass
+class Doc:
+    """Course document ``content/<lang>/<slug>.md``, split like ``loadDoc`` in web/src/lib/content.ts."""
+
+    title: str  # frontmatter title (long form)
+    status: str
+    heading: str  # text of the first level-1 heading, or the title if the body has none
+    body: str  # Markdown body without that heading
+
+
+@dataclass
 class Content:
     root: Path
     lang: str
@@ -129,6 +140,17 @@ def _read_yaml(c: Content, path: Path, default: Any) -> Any:
         c.errors.append(f"{_rel(c.root, path)}: cannot read YAML: {first_line(e)}")
         return default
     return default if data is None else data
+
+
+def rendered_diagram_candidates(diagrams: Path, lang: str, tid: str, name: str) -> list[Path]:
+    """Where ``tools/render_diagrams.mjs`` puts the SVG of ``diagrams/<name>.dot`` of topic ``tid``.
+
+    German diagrams are rendered to ``<diagrams>/<tNN>/<name>.svg``, other languages to
+    ``<diagrams>/<lang>/<tNN>/<name>.svg`` (so they never overwrite the German ones, #6). Like the web
+    pages, another language falls back to the German diagram of the same name.
+    """
+    german = diagrams / tid / f"{name}.svg"
+    return [german] if lang == "de" else [diagrams / lang / tid / f"{name}.svg", german]
 
 
 def load_all(root: Path, lang: str = "de") -> Content:
@@ -174,6 +196,34 @@ def load_all(root: Path, lang: str = "de") -> Content:
             c.exam_files[eid] = f
             c.exams[eid] = _read_yaml(c, f, {})
     return c
+
+
+DOC_H1_RE = re.compile(r"^\s*#[ \t]+([^\n]*?)[ \t#]*(?:\r?\n|$)")
+
+
+def load_doc(root: Path, lang: str, slug: str) -> Doc | None:
+    """Read a course document; None if the file does not exist. Raises ValueError if it is malformed."""
+    path = Path(root) / "content" / lang / f"{slug}.md"
+    if not path.is_file():
+        return None
+    parts = split_frontmatter(path.read_text(encoding="utf-8"))
+    if parts is None:
+        raise ValueError(f"{_rel(Path(root), path)}: missing YAML frontmatter")
+    try:
+        meta = load_yaml_text(parts[0])
+    except yaml.YAMLError as e:
+        raise ValueError(f"{_rel(Path(root), path)}: cannot parse frontmatter: {first_line(e)}") from e
+    if not isinstance(meta, dict) or not isinstance(meta.get("title"), str):
+        raise ValueError(f"{_rel(Path(root), path)}: frontmatter needs a title")
+    body = parts[1]
+    m = DOC_H1_RE.match(body)
+    heading = m.group(1).strip() if m and m.group(1).strip() else meta["title"]
+    return Doc(
+        title=meta["title"],
+        status=str(meta.get("status", "")),
+        heading=heading,
+        body=(body[m.end():] if m else body).strip(),
+    )
 
 
 def _load_summary(c: Content, tid: str, path: Path) -> None:

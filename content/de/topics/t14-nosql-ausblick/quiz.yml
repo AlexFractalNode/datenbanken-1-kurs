@@ -1,0 +1,154 @@
+- id: t14-q001
+  status: draft
+  reviews: []
+  tags: [auswahl]
+  type: single
+  question: |-
+    Ein Online-Spiel speichert, welche Sitzungs-ID zu welchem angemeldeten Spielerkonto gehört. Gelesen wird fast ausschließlich über die Sitzungs-ID, sehr oft und sehr schnell. Welche Familie passt am besten?
+  options:
+    - text: "Key-Value-Datenbank"
+      correct: true
+      explain: "Jeder Zugriff erfolgt über genau einen Schlüssel (die Sitzungs-ID). Genau dafür sind PUT/GET/DELETE über einen Schlüssel gemacht, und die Paare lassen sich leicht verteilen."
+    - text: "Graphdatenbank"
+      correct: false
+      explain: "Graphdatenbanken spielen ihre Stärke bei Beziehungen über viele Stufen aus. Hier gibt es keine Beziehungen zu verfolgen."
+    - text: "Spaltenweise Ablage (Column Store)"
+      correct: false
+      explain: "Spaltenweise Ablage hilft bei Auswertungen über viele Zeilen und wenige Spalten, nicht beim Einzelzugriff über einen Schlüssel."
+    - text: "Wide-Column-Datenbank mit einer Spalte pro Sitzung"
+      correct: false
+      explain: "Möglich wäre das, aber es ist unnötig kompliziert. Für reine Schlüsselzugriffe ist die einfachste Struktur, Schlüssel → Wert, die passende."
+- id: t14-q002
+  status: draft
+  reviews: []
+  tags: [dokument, key-value]
+  type: single
+  question: |-
+    Welche Aussage beschreibt den Unterschied zwischen einer Dokument- und einer Key-Value-Datenbank richtig?
+  options:
+    - text: "Die Dokumentdatenbank kennt die Struktur der gespeicherten Dokumente und kann nach deren Inhalt suchen; für den Key-Value-Speicher ist der Wert undurchsichtig."
+      correct: true
+      explain: "Beide greifen über einen Schlüssel zu, aber nur die Dokumentdatenbank wertet den Inhalt aus (z. B. Felder eines JSON-Dokuments)."
+    - text: "Nur die Key-Value-Datenbank ist schemafrei; Dokumentdatenbanken verlangen ein festes Schema wie Tabellen."
+      correct: false
+      explain: "Dokumente in derselben Collection dürfen verschiedene Felder haben. Dokumentdatenbanken gelten gerade als schemafrei bzw. schemaflexibel."
+    - text: "Dokumentdatenbanken haben keine Schlüssel; Dokumente werden nur über ihren Inhalt gefunden."
+      correct: false
+      explain: "Jedes Dokument hat einen eindeutigen Identifikator. Zusätzlich kann nach Inhalten gesucht werden."
+    - text: "Key-Value-Datenbanken speichern nur Zahlen, Dokumentdatenbanken nur Texte."
+      correct: false
+      explain: "Der Wert eines Key-Value-Paars kann beliebig sein. Der Unterschied liegt darin, ob die Datenbank den Inhalt auswertet."
+- id: t14-q003
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  type: multi
+  question: |-
+    Welche Aussagen über „spaltenorientierte“ Datenbanken treffen zu?
+  options:
+    - text: "Bei spaltenweiser Ablage kann eine Tabelle relational bleiben; nur die physische Speicherung ist anders."
+      correct: true
+      explain: "Column Stores ändern die interne Ebene: Werte einer Spalte liegen hintereinander. Das logische Modell kann weiterhin aus Relationen bestehen."
+    - text: "In einer Wide-Column-Datenbank dürfen verschiedene Zeilen verschiedene Spalten haben."
+      correct: true
+      explain: "Spaltennamen und -format können von Zeile zu Zeile variieren; Spalten werden zu Spaltenfamilien gruppiert."
+    - text: "Spaltenweise Ablage beschleunigt vor allem das Einfügen vollständiger neuer Zeilen."
+      correct: false
+      explain: "Umgekehrt: Eine vollständige Zeile betrifft alle Spalten. Zeilenweise Ablage schreibt sie in einem Zug; spaltenweise Ablage glänzt bei Auswertungen über wenige Spalten."
+    - text: "Column Store und Wide Column sind zwei Namen für dasselbe Konzept."
+      correct: false
+      explain: "Das eine ist eine Speichertechnik (spaltenweise Ablage), das andere ein NoSQL-Datenmodell mit Spaltenfamilien."
+- id: t14-q004
+  status: draft
+  reviews: []
+  tags: [cap]
+  type: single
+  question: |-
+    In einem verteilten System mit zwei Rechenzentren bricht die Verbindung zwischen ihnen ab. Ein Rechenzentrum erhält eine Leseanfrage. Was sagt das CAP-Theorem zu dieser Situation?
+  options:
+    - text: "Das System muss sich entscheiden: entweder antworten, auch wenn der Stand veraltet sein kann (Verfügbarkeit), oder die Antwort verweigern, bis die Replikate abgeglichen sind (Konsistenz)."
+      correct: true
+      explain: "Während einer Partition lassen sich C und A nicht zugleich garantieren. Das ist die übliche Lesart des CAP-Theorems."
+    - text: "Das System kann Konsistenz und Verfügbarkeit garantieren, wenn es auf Partitionstoleranz verzichtet."
+      correct: false
+      explain: "Die Partition ist hier bereits eingetreten. Auf Partitionstoleranz zu „verzichten“ hieße, dass das System bei einer Netzstörung gar nicht korrekt weiterarbeitet."
+    - text: "Das CAP-Theorem betrifft nur Transaktionen innerhalb eines einzelnen Servers."
+      correct: false
+      explain: "CAP handelt gerade von verteilten Systemen mit mehreren Knoten und Replikaten."
+    - text: "Das System muss die Anfrage nach den ACID-Regeln mit ROLLBACK abbrechen."
+      correct: false
+      explain: "ACID beschreibt Transaktionseigenschaften. CAP beschreibt die Abwägung zwischen Replikatkonsistenz und Verfügbarkeit bei einer Partition."
+- id: t14-q005
+  status: draft
+  reviews: []
+  tags: [cap, acid]
+  type: truefalse
+  question: |-
+    Das „C“ im CAP-Theorem bedeutet dasselbe wie das „C“ in ACID.
+  options:
+    - text: "Wahr"
+      correct: false
+      explain: "Im CAP-Theorem heißt Konsistenz, dass alle Replikate denselben Stand haben. In ACID heißt Konsistenz, dass eine Transaktion alle Integritätsbedingungen einhält."
+    - text: "Falsch"
+      correct: true
+      explain: "Richtig. Es sind zwei verschiedene Konsistenzbegriffe: gleiche Replikate (CAP) gegenüber erfüllten Integritätsbedingungen (ACID)."
+- id: t14-q006
+  status: draft
+  reviews: []
+  tags: [base]
+  type: single
+  question: |-
+    Eine Anwendung arbeitet mit Eventual Consistency. Ein Nutzer ändert seinen Anzeigenamen und lädt sofort danach die Seite eines anderen Servers. Was kann passieren?
+  options:
+    - text: "Er sieht kurzzeitig noch den alten Namen; nach einiger Zeit ohne neue Änderungen zeigen alle Replikate den neuen."
+      correct: true
+      explain: "Eventual Consistency garantiert nur, dass die Replikate schließlich übereinstimmen. Bis dahin sind veraltete Lesezugriffe möglich."
+    - text: "Die Änderung geht verloren, weil Eventual Consistency keine Dauerhaftigkeit kennt."
+      correct: false
+      explain: "Eventual Consistency beschreibt, wann alle Replikate denselben Stand haben. Eine einzelne Änderung ohne gleichzeitige Gegenänderung wird nach und nach auf alle Replikate übertragen, sie geht nicht verloren."
+    - text: "Der zweite Server blockiert, bis alle Replikate aktualisiert sind."
+      correct: false
+      explain: "Das wäre ein Verhalten, das Konsistenz vor Verfügbarkeit stellt. BASE-Systeme antworten grundsätzlich (Basically Available)."
+    - text: "Er sieht garantiert sofort den neuen Namen, weil jede Leseanfrage den zuletzt geschriebenen Wert liefert."
+      correct: false
+      explain: "Diese Garantie wäre strikte Konsistenz. Eventual Consistency ist schwächer."
+- id: t14-q007
+  status: draft
+  reviews: []
+  tags: [schema]
+  type: multi
+  question: |-
+    Ein Team speichert Produktdaten schemafrei (Schema-on-read). Welche Folgen sind typisch?
+  options:
+    - text: "Neue Felder können ohne vorherige Schemaänderung einfach mitgespeichert werden."
+      correct: true
+      explain: "Die Struktur wird nicht vorab im DBMS festgelegt, also braucht es kein ALTER TABLE."
+    - text: "Die Anwendung muss selbst prüfen, ob Pflichtangaben vorhanden und Werte gültig sind."
+      correct: true
+      explain: "Was relational das DBMS beim Schreiben prüft, wandert bei Schema-on-read in den Anwendungscode."
+    - text: "Das DBMS lehnt Dokumente mit fehlenden Feldern automatisch ab."
+      correct: false
+      explain: "Ohne vorgegebenes Schema kennt das DBMS keine Pflichtfelder. Genau das ist der Unterschied zu Schema-on-write."
+    - text: "Die Daten haben überhaupt keine Struktur mehr."
+      correct: false
+      explain: "Die Struktur steckt in den Daten selbst (z. B. JSON-Felder) und wird beim Lesen gedeutet."
+- id: t14-q008
+  status: draft
+  reviews: []
+  tags: [graph]
+  type: single
+  question: |-
+    Für welche Frage spielt eine Graphdatenbank ihre Stärke am deutlichsten aus?
+  options:
+    - text: "Welche Personen sind über höchstens vier Bekanntschaftsstufen mit Person X verbunden?"
+      correct: true
+      explain: "Beziehungen über mehrere Stufen zu verfolgen ist Traversieren entlang gespeicherter Kanten, genau die Stärke einer Graphdatenbank."
+    - text: "Wie hoch ist der Durchschnitt aller Rechnungsbeträge des letzten Jahres?"
+      correct: false
+      explain: "Das ist eine Auswertung über viele Zeilen einer Spalte, ein typischer Fall für SQL oder spaltenweise Ablage."
+    - text: "Welcher Wert gehört zum Schlüssel `config:theme`?"
+      correct: false
+      explain: "Ein Einzelzugriff über einen Schlüssel ist der typische Fall für eine Key-Value-Datenbank."
+    - text: "Welche Felder hat das Dokument mit der ID 17?"
+      correct: false
+      explain: "Das ist ein Zugriff auf ein einzelnes Dokument, typisch für eine Dokumentdatenbank."

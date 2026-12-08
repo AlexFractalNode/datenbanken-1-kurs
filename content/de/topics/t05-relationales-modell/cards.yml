@@ -133,6 +133,7 @@
     - `DELETE` in der Elterntabelle
     - `UPDATE` des referenzierten Schlüssels in der Elterntabelle
     Harmlos: `INSERT` in die Elterntabelle, `DELETE` in der Kindtabelle.
+    Ausnahme: Verweist ein Fremdschlüssel auf die eigene Tabelle, ist sie Kind und Eltern zugleich. Dann kann auch ein `DELETE` Verweise ins Leere erzeugen.
 - id: t05-c016
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -240,3 +241,74 @@
   back: |-
     - **Statisch** (Zustandsbedingung): Jeder einzelne Zustand muss sie erfüllen, z. B. `enddatum >= startdatum`, aber auch PK-, FK- und Domänenbedingungen.
     - **Dynamisch** (Übergangsbedingung): betrifft den Übergang alt → neu, z. B. „Stundensatz darf nicht sinken“. Nur während der Änderung prüfbar, in SQL per Trigger mit `OLD`/`NEW`.
+- id: t05-c028
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, sicht]
+  front: "Gilt die Entitätsintegrität auch für Abfrageergebnisse und Sichten?"
+  back: |-
+    Nein. Sie gilt für die **gespeicherten** Relationen, also die Basistabellen.
+    Ein Abfrageergebnis oder eine Sicht (t12) braucht keinen Primärschlüssel. In SQL darf es auch doppelte Zeilen enthalten, etwa nach einem `SELECT` ohne `DISTINCT`, das den Schlüssel weglässt. Im Modell entfernt die Projektion Duplikate dagegen (t08).
+- id: t05-c029
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, sql, "null"]
+  front: "Muss man zu PRIMARY-KEY-Spalten in SQL zusätzlich NOT NULL schreiben?"
+  back: |-
+    - PostgreSQL ergänzt das `NOT NULL` für PK-Spalten selbst. Firebird 3 tut das bei `CREATE TABLE … PRIMARY KEY` ebenfalls.
+    - Beim nachträglichen `ALTER TABLE … ADD PRIMARY KEY` müssen die Spalten in Firebird 3 schon `NOT NULL` sein (t09).
+    Ausdrücklich `NOT NULL` zu schreiben schadet nie und macht die Absicht sichtbar (t06).
+- id: t05-c030
+  status: draft
+  reviews: []
+  tags: [unique, "null", dialekt]
+  front: "Warum darf eine UNIQUE-Spalte mehrere NULL enthalten, und welche Kombination mit NULL lässt Firebird 3 bei einem mehrspaltigen UNIQUE mehrfach zu?"
+  back: |-
+    - Einspaltig: Zwei NULL gelten nicht als gleich. Deshalb erlauben Firebird 3 und PostgreSQL mehrere Zeilen mit NULL.
+    - Mehrspaltig `UNIQUE (a, b)`: Firebird 3 lässt nur den ganz leeren Schlüssel `(NULL, NULL)` mehrfach zu, `(1, NULL)` dagegen nur einmal. PostgreSQL erlaubt auch `(1, NULL)` beliebig oft.
+- id: t05-c031
+  status: draft
+  reviews: []
+  tags: [domaenenintegritaet, datentyp, dialekt]
+  front: "Wie genau grenzt der Datentyp eine Domäne ab? Was gilt für NUMERIC(p,s) in Firebird 3?"
+  back: |-
+    Der Datentyp schließt grob aus, z. B. einen Text in einer `DATE`-Spalte. Er grenzt aber nicht immer so genau ab, wie er aussieht:
+    Firebird 3 erzwingt bei `NUMERIC(p,s)` mit p ≤ 9 die Präzision nicht. `NUMERIC(6,2)` nimmt dort 99999,99 an, PostgreSQL weist den Wert ab.
+    Obergrenzen sichert man deshalb mit einem `CHECK`.
+- id: t05-c032
+  status: draft
+  reviews: []
+  tags: [benutzerdefinierte-integritaet, reichweite]
+  front: "Ordne nach Reichweite und Sicherungsmittel: (a) `vertreter_id <> lehrkraft_id` und `bis >= von` in `vertretung`, (b) Termine liegen innerhalb der Kurslaufzeit, (c) Vertretungszeiträume derselben Lehrkraft überschneiden sich nicht."
+  back: |-
+    - (a) eine Zeile, mehrere Spalten → `CHECK` (deklarativ)
+    - (b) mehrere Tabellen (`termin` und `kurs`) → Trigger
+    - (c) mehrere Zeilen derselben Tabelle → Trigger
+    Für (b) und (c) reichen `UNIQUE` und `FOREIGN KEY` nicht: Sie kennen keine Zeitraumvergleiche, und ein CHECK bezieht sich nur auf die eigene Zeile.
+- id: t05-c033
+  status: draft
+  reviews: []
+  tags: [deklarativ, constraint, sql]
+  front: "Was unterscheidet Spaltenbedingungen von Tabellenbedingungen in CREATE TABLE?"
+  back: |-
+    - **Spaltenbedingung** (*column constraint*): steht direkt bei einer Spalte, z. B. `plaetze SMALLINT NOT NULL CHECK (plaetze > 0)`. `NOT NULL` geht nur so.
+    - **Tabellenbedingung** (*table constraint*): steht nach den Spalten und kann mehrere Spalten betreffen, z. B. `PRIMARY KEY (schueler_id, kurs_id)` oder `CHECK (enddatum >= startdatum)`.
+- id: t05-c034
+  status: draft
+  reviews: []
+  tags: [trigger, prozedural, kapazitaet]
+  front: "Ein Firebird-Trigger `BEFORE INSERT` auf `belegung` weist Anmeldungen in volle Kurse ab. Welche Lücken hat er?"
+  back: |-
+    - **Nur `INSERT`:** Die Regel kann auch verletzt werden, wenn eine Belegung per `UPDATE` in einen vollen Kurs umgehängt wird, wenn eine Abmeldung zurückgenommen wird (`abgemeldet_am` wieder NULL) oder wenn `max_teilnehmer` in `kurs` gesenkt wird.
+    - **Gleichzeitige Transaktionen:** Melden sich zwei Personen zugleich für den letzten Platz an, sieht keine Transaktion die noch nicht bestätigte Anmeldung der anderen. Beide Prüfungen bestehen, der Kurs ist überbucht.
+    Dass er nur aktive Belegungen prüft, ist dagegen richtig: Eine Zeile, die schon mit Abmeldedatum eingetragen wird, belegt keinen Platz.
+- id: t05-c035
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, "null", dialekt]
+  front: "Was passiert bei einem zusammengesetzten Fremdschlüssel, wenn nur eine seiner Spalten NULL ist?"
+  back: |-
+    - PostgreSQL und SQLite prüfen ihn standardmäßig nicht, sobald **eine** Spalte NULL ist.
+    - In PostgreSQL verlangt `MATCH FULL`, dass alle oder keine Spalte NULL sind.
+    - Für Firebird 3 beschreibt die Referenzdokumentation das Verhalten nicht.
+    Teil-NULL vermeidet man deshalb am besten ganz.

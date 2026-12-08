@@ -1,0 +1,47 @@
+---
+/** Timed exam simulation (ExamRunner island) for one exam, in one language (#6). */
+import ExamRunner from '../components/ExamRunner';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getExams } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { examProps } from '../lib/island-props';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  id: string;
+  lang: Lang;
+}
+
+const { id, lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.exam;
+const exam = (await examProps(undefined, lang)).find((e) => e.id === id);
+if (!exam) throw new Error(`Unknown exam ${id}`);
+const pending = getExams(undefined, lang).find((e) => e.id === id)?.pending ?? false;
+---
+
+<Base title={exam.title} description={p.description(exam.title, exam.minutes)} noindex lang={lang}>
+  <header class="page-head">
+    <p class="eyebrow">
+      <a href={withBase(routePath(lang, 'exams'))}>{t.nav.items.exams}</a>
+      <span aria-hidden="true">/</span>
+      <span class="key">{exam.id}</span>
+      {pending && <span class="badge badge--warn">{t.translation.badge}</span>}
+    </p>
+    <h1>{exam.title}</h1>
+  </header>
+  {pending && <TranslationNotice html={t.translation.examHtml(withBase(routePath('de', 'exams', `${exam.id}/`)))} count={exam.tasks.length} lang={lang} />}
+  {
+    exam.tasks.length > 0 ? (
+      <ExamRunner client:load exam={exam} lang={lang} />
+    ) : (
+      <section class="empty-state" data-verify-unit="exam-runner" data-verify-state="empty" data-verify-count="0" aria-labelledby="exam-empty">
+        <h2 id="exam-empty">{t.translation.examEmpty}</h2>
+      </section>
+    )
+  }
+  <noscript>
+    <p class="notice notice--warn">{p.noscript}</p>
+  </noscript>
+</Base>

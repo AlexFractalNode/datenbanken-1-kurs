@@ -1,0 +1,18 @@
+---
+/** English exam pages: one for every German exam (a pending stub if not translated yet). */
+import ExamView from '../../../views/ExamView.astro';
+import { getExams } from '../../../lib/content';
+import { routePath } from '../../../lib/i18n';
+import { withBase } from '../../../lib/nav';
+
+/** Canonical pages use the exam id (`e01`); the file name (`exam-01`) redirects to it. */
+export function getStaticPaths() {
+  return getExams(undefined, 'en').flatMap((exam) => [{ params: { id: exam.id } }, { params: { id: exam.slug } }]);
+}
+
+const { id } = Astro.params;
+const slugged = getExams(undefined, 'en').find((e) => e.slug === id);
+if (slugged) return Astro.redirect(withBase(routePath('en', 'exams', `${slugged.id}/`)));
+---
+
+<ExamView id={id} lang="en" />

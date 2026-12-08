@@ -6,7 +6,7 @@ Ein frei nutzbarer, deutschsprachiger Lernkurs zu den Grundlagen relationaler Da
 
 ## Inhalt
 
-13 Themen, von den Grundlagen über ER-Modellierung, das relationale Modell, Normalisierung und relationale Algebra bis zu SQL (DDL, DQL, DML), Views, Triggern, Indexen und Anwendungszugriff. Zu jedem Thema gibt es:
+13 Themen, von den Grundlagen über ER-Modellierung, das relationale Modell, Normalisierung und relationale Algebra bis zu SQL (DDL, DQL, DML), Views, Triggern, Indexen und Anwendungszugriff, dazu das freiwillige Bonusthema „NoSQL-Ausblick“ (t14), das in den Probeklausuren nicht vorkommt. Zu jedem Thema gibt es:
 
 - eine Zusammenfassung mit Quellenangaben und eine Liste typischer Fehler,
 - Karteikarten mit Wiederholungsplanung (FSRS),
@@ -19,6 +19,8 @@ Dazu kommen zwei Probeklausuren (90 Minuten), ein Glossar, ein Cheatsheet, eine 
 ## Downloads
 
 PDFs (Aufgaben, Lösungen, Probeklausuren, Cheatsheet) und Anki-Pakete gibt es auf der Downloads-Seite der Web-App und als Assets der jeweiligen Release.
+
+Zum Üben ohne Browser gibt es dort außerdem das Offline-Übungspaket `db1-uebungspaket.zip`: beide Beispieldatenbanken, eine Docker-Compose-Datei für Firebird 3 (optional PostgreSQL) und alle Aufgaben, Lösungen und Probeklausuren als Markdown. Lokal baut es `uv run tools/build_package.py` nach `dist/`; die Vorlage liegt unter `package/`.
 
 ## Lokal arbeiten
 
@@ -40,7 +42,7 @@ Dieses Projekt ist **inoffiziell**. Es wurde von Studierenden erstellt und weder
 
 ## Sprachen
 
-Inhalte und Oberfläche sind auf Deutsch, eine englische Fassung folgt (v1.1). Code, Bezeichner und Commit-Nachrichten sind auf Englisch.
+Inhalte und Oberfläche gibt es auf Deutsch und, unter `/en/`, auf Englisch. Die englische Fassung ist eine Übersetzung im Entwurfsstand; maßgeblich ist die deutsche. Die Beispieldatenbanken samt Tabellen- und Spaltennamen bleiben deutsch. Code, Bezeichner und Commit-Nachrichten sind auf Englisch.
 
 ## Lizenz
 

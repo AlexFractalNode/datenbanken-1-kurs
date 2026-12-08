@@ -1,0 +1,572 @@
+- id: t12-s001
+  status: draft
+  reviews: []
+  tags: [view, create-view, join, left-join]
+  db: musikschule
+  kind: ddl
+  engines: [fb, pg]
+  prompt: |-
+    The school office needs a course overview without having to write joins itself. Create the view `v_kursplan`. For **every** course, it contains these columns:
+
+    - `kurs_id` and `titel` of the course
+    - `lehrkraft_id` (key of the teacher)
+    - `lehrkraft`: first and last name of the teacher, separated by a space
+    - `raum`: name of the room. Courses without a fixed room are to appear nonetheless, then with `raum` = NULL.
+
+    The check is `SELECT titel, lehrkraft, raum FROM v_kursplan WHERE lehrkraft_id = 8`.
+
+    Also consider: can you change the title of a course through this view? Justify briefly.
+  solution: |-
+    CREATE VIEW v_kursplan (kurs_id, titel, lehrkraft_id, lehrkraft, raum) AS
+    SELECT k.kurs_id,
+           k.titel,
+           k.lehrkraft_id,
+           p.vorname || ' ' || p.nachname,
+           r.bezeichnung
+    FROM kurs k
+    JOIN person p ON p.person_id = k.lehrkraft_id
+    LEFT JOIN raum r ON r.raum_id = k.raum_id;
+
+    -- Expected: two rows for teacher 8, Musiktheorie with raum NULL and Chor in the Saal.
+    -- With an inner join on raum, Musiktheorie would be missing.
+    -- Updatable? No, not automatically: the view joins three tables,
+    -- and the column lehrkraft is a computed expression.
+  check: SELECT titel, lehrkraft, raum FROM v_kursplan WHERE lehrkraft_id = 8
+  dialect_note: "Same syntax in Firebird 3 and PostgreSQL. The column list after the view name also names the computed expression; alternatively, an alias `AS lehrkraft` in the SELECT would work."
+  hints:
+    - "`kurs.lehrkraft_id` refers to `lehrkraft.person_id`, and that is also the key in `person`. For the name, you can therefore join directly with `person`."
+    - "An inner join with `raum` loses the course without a fixed room. Which join keeps it?"
+    - "For the thinking question: consider how many tables a row of the view comes from."
+  paper_mode: write
+- id: t12-s002
+  status: draft
+  reviews: []
+  tags: [view, aggregation, datenschutz, left-join, "null"]
+  db: firma
+  kind: ddl
+  engines: [fb, pg]
+  prompt: |-
+    The management wants to see for each department how many employees work there and how high the monthly salary total is. Individual salaries are not to be visible. Create the view `v_abteilungsstatistik` with the columns `abteilung_id`, `bezeichnung`, `anzahl` and `gehaltssumme`. A department without employees appears with `anzahl` = 0 and `gehaltssumme` = 0.
+
+    The check is `SELECT bezeichnung, anzahl, gehaltssumme FROM v_abteilungsstatistik WHERE anzahl < 3`.
+
+    Why can nobody change a salary through this view?
+  solution: |-
+    CREATE VIEW v_abteilungsstatistik (abteilung_id, bezeichnung, anzahl, gehaltssumme) AS
+    SELECT a.abteilung_id,
+           a.bezeichnung,
+           COUNT(m.mitarbeiter_id),
+           COALESCE(SUM(m.gehalt), 0)
+    FROM abteilung a
+    LEFT JOIN mitarbeiter m ON m.abteilung_id = a.abteilung_id
+    GROUP BY a.abteilung_id, a.bezeichnung;
+
+    -- Expected: Geschaeftsfuehrung 2 / 13750.00 and Forschung 0 / 0.
+    -- No salary can be changed: one row of the view combines all employees of a
+    -- department (GROUP BY, SUM). The DBMS cannot assign a change of
+    -- gehaltssumme to any single row of mitarbeiter; the view is read-only.
+  check: SELECT bezeichnung, anzahl, gehaltssumme FROM v_abteilungsstatistik WHERE anzahl < 3
+  dialect_note: "Same syntax in both systems; in both, a view with GROUP BY and aggregates is not updatable."
+  hints:
+    - "`COUNT(m.mitarbeiter_id)` counts only rows in which there really is an employee. `COUNT(*)` would yield 1 for the empty department."
+    - "`SUM` over no rows returns NULL. `COALESCE` turns it into 0."
+    - "The check query may filter on `anzahl` with WHERE, because for it the view acts like a finished table. In the view itself, you could filter an aggregate only with HAVING."
+  paper_mode: write
+- id: t12-s003
+  status: draft
+  reviews: []
+  tags: [view, with-check-option, aenderbare-sicht, update]
+  db: musikschule
+  kind: ddl
+  engines: [fb, pg]
+  prompt: |-
+    The piano teachers are to maintain only rooms with a piano. Create the view `v_klavierraum`. It shows the columns `raum_id`, `bezeichnung`, `etage`, `plaetze` and `hat_klavier` from `raum`, but only for rooms with a piano. No room may be changed through the view in such a way that it drops out of the view.
+
+    Then, **through the view**, increase the number of seats of `R102` by 2.
+
+    Initial data: R101 (4 seats), R102 (2 seats) and Saal (30 seats) have a piano; R201, R202 and Keller do not.
+
+    Predict:
+
+    1. What does `SELECT bezeichnung, plaetze FROM v_klavierraum` return afterwards?
+    2. What happens with `UPDATE v_klavierraum SET hat_klavier = FALSE WHERE bezeichnung = 'Saal'`?
+    3. What happens with `UPDATE v_klavierraum SET plaetze = 10 WHERE bezeichnung = 'R201'`?
+
+    Note: the automatic comparison checks only the data part (question 1). You confirm that your check option works through the prediction for question 2.
+  solution: |-
+    CREATE VIEW v_klavierraum AS
+    SELECT raum_id, bezeichnung, etage, plaetze, hat_klavier
+    FROM raum
+    WHERE hat_klavier = TRUE
+    WITH CHECK OPTION;
+
+    UPDATE v_klavierraum
+    SET plaetze = plaetze + 2
+    WHERE bezeichnung = 'R102';
+
+    -- 1. R101 4, R102 4, Saal 30.
+    -- 2. Rejected with an error: afterwards the Saal would no longer satisfy the condition
+    --    hat_klavier = TRUE and would drop out of the view (check option).
+    -- 3. No error, but 0 rows changed: R201 has no piano and is
+    --    not visible in the view at all, so the UPDATE hits nothing.
+  check: SELECT bezeichnung, plaetze FROM v_klavierraum
+  dialect_note: "Same syntax in both systems. PostgreSQL understands `WITH CHECK OPTION` without an addition as `WITH CASCADED CHECK OPTION`, so it also checks the conditions of underlying views; Firebird 3 does not know the additions LOCAL and CASCADED and checks the input against the WHERE condition before it goes to the base table."
+  hints:
+    - "A view on **one** table without a join, aggregate or DISTINCT is automatically updatable."
+    - "`WITH CHECK OPTION` comes at the very end of the view definition and needs a WHERE condition."
+    - "For question 3: which rows can an UPDATE through the view hit at all?"
+  paper_mode: predict
+- id: t12-s004
+  status: draft
+  reviews: []
+  tags: [index, create-index, zusammengesetzter-index, systemtabellen, firebird]
+  db: firma
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    The HR department often searches for employees by last name, sometimes additionally by first name. Create the index `ix_mitarbeiter_name` on `nachname` and `vorname` (in this order).
+
+    Because an index never changes the result of a query, you check Firebird's system catalog here. For self-checking locally in Firebird:
+
+    ```sql
+    SELECT TRIM(RDB$FIELD_NAME) AS spalte, RDB$FIELD_POSITION AS pos
+    FROM RDB$INDEX_SEGMENTS
+    WHERE RDB$INDEX_NAME = 'IX_MITARBEITER_NAME'
+    ORDER BY RDB$FIELD_POSITION
+    ```
+
+    The query lists the columns of the index with their position.
+
+    Consider: does this index help with `WHERE nachname LIKE 'Frank%'`? And with `WHERE vorname = 'Lars'`? Does it change the result of these queries?
+  solution: |-
+    CREATE INDEX ix_mitarbeiter_name ON mitarbeiter (nachname, vorname);
+
+    -- Expected in the check: NACHNAME at position 0, VORNAME at position 1.
+    -- LIKE with a fixed prefix: yes, the index is sorted by nachname first,
+    -- so the hits lie together.
+    -- WHERE vorname = Lars: hardly helps, because the first index column nachname is
+    -- not restricted; identical first names are spread across the whole index.
+    -- Result: in both cases the same as without the index, only the access path changes.
+  check: SELECT TRIM(RDB$FIELD_NAME) AS spalte, RDB$FIELD_POSITION AS pos FROM RDB$INDEX_SEGMENTS WHERE RDB$INDEX_NAME = 'IX_MITARBEITER_NAME' ORDER BY RDB$FIELD_POSITION
+  ordered: true
+  dialect_note: "Firebird only, because the check reads the system table `RDB$INDEX_SEGMENTS`. Firebird stores unquoted identifiers in upper case. The `CREATE INDEX` statement itself is the same in PostgreSQL; there you check with `SELECT indexdef FROM pg_indexes WHERE indexname = 'ix_mitarbeiter_name'`. Firebird sets the sort direction for the whole index (`CREATE DESCENDING INDEX …`), PostgreSQL per column. Firebird automatically creates an index for every foreign key, PostgreSQL does not. In PostgreSQL, a B-tree supports `LIKE 'Frank%'` only with collation `C` or with `text_pattern_ops`."
+  hints:
+    - "Syntax: `CREATE INDEX name ON tabelle (spalte1, spalte2);`"
+    - "A composite index sorts first by the first column and only within equal values by the second."
+    - "For the thinking question: which condition provides a fixed entry point into this order?"
+  paper_mode: write
+- id: t12-s005
+  status: draft
+  reviews: []
+  tags: [trigger, before-insert, new, psql, abgeleiteter-wert, firebird]
+  db: musikschule
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    Students entitled to a reduced fee are to get a 25 % discount automatically on a new enrollment if no discount is specified on insertion (`rabatt_prozent` = 0). An explicitly specified different discount remains unchanged.
+
+    In Firebird PSQL, write the trigger `trg_belegung_rabatt`, which does this before inserting into `belegung`. Then test it with these three enrollments in course 13 on January 20, 2025:
+
+    | `schueler_id` | reduced fee? | specified discount |
+    | --- | --- | --- |
+    | 11 | yes | 0 |
+    | 16 | yes | 10 |
+    | 9 | no | 0 |
+
+    Predict what `SELECT schueler_id, rabatt_prozent FROM belegung WHERE kurs_id = 13` returns afterwards. (Course 13 has no enrollments before.)
+
+    Note: the check compares only the result. That the discount is produced by the trigger and is not entered as a fixed value is part of the model solution.
+  solution: |-
+    SET TERM ^ ;
+
+    CREATE TRIGGER trg_belegung_rabatt FOR belegung
+    ACTIVE BEFORE INSERT POSITION 0
+    AS
+    BEGIN
+      IF (NEW.rabatt_prozent = 0
+          AND EXISTS (SELECT 1
+                      FROM schueler s
+                      WHERE s.person_id = NEW.schueler_id
+                        AND s.ermaessigt = TRUE)) THEN
+        NEW.rabatt_prozent = 25;
+    END^
+
+    SET TERM ; ^
+
+    INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (11, 13, DATE '2025-01-20', 0);
+
+    INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (16, 13, DATE '2025-01-20', 10);
+
+    INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (9, 13, DATE '2025-01-20', 0);
+
+    -- Expected: (9, 0), (11, 25), (16, 10).
+    -- 11 has a reduced fee and enrolled without a discount, the trigger sets 25.
+    -- 16 has a reduced fee, but already has 10, which stays.
+    -- 9 has no reduced fee and stays at 0.
+  check: SELECT schueler_id, rabatt_prozent FROM belegung WHERE kurs_id = 13
+  dialect_note: "Firebird only (PSQL). `SET TERM` changes the script's terminator to `^`, so that the semicolons in the trigger body do not end the statement prematurely. PostgreSQL sketch (not tested): a function `RETURNS trigger LANGUAGE plpgsql` that sets `NEW.rabatt_prozent := 25` in the IF and returns `RETURN NEW`, attached with `CREATE TRIGGER trg_belegung_rabatt BEFORE INSERT ON belegung FOR EACH ROW EXECUTE FUNCTION …`."
+  hints:
+    - "You can change the new value only in a BEFORE trigger via `NEW.spalte = …`."
+    - "Whether someone has a reduced fee is stored in `schueler.ermaessigt`. The link is `schueler.person_id = NEW.schueler_id`."
+    - "In Firebird there is no `END IF`: after `THEN` follows a single statement or a block `BEGIN … END`. On paper, the standard form (`… ON belegung FOR EACH ROW …`, `IF … END IF`) is also correct."
+  paper_mode: write
+- id: t12-s006
+  status: draft
+  reviews: []
+  tags: [trigger, after-update, old, new, protokollierung, psql, firebird]
+  db: firma
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    Every salary change is to be logged. For this, create the table `gehalt_protokoll`:
+
+    - `protokoll_id`: identity column, primary key
+    - `mitarbeiter_id`: mandatory (deliberately **without** a foreign key, so that the log is retained even after a person is deleted)
+    - `gehalt_alt`, `gehalt_neu`: `NUMERIC(9,2)`, mandatory
+    - `geaendert_am`: timestamp, mandatory, default the current point in time
+    - `geaendert_von`: text up to 63 characters, mandatory, default the current user
+
+    Then write the trigger `trg_mitarbeiter_gehalt`, which writes a log entry **after** every change of a row in `mitarbeiter`, but only if the salary has really changed.
+
+    Test with two statements: all employees of department 4 get 150 more, and employee 2 gets the commission 400.00.
+
+    The check is `SELECT mitarbeiter_id, gehalt_alt, gehalt_neu FROM gehalt_protokoll`. The check compares only the log rows; the timing (AFTER) and the defaults for time and user are part of the model solution.
+  solution: |-
+    CREATE TABLE gehalt_protokoll (
+        protokoll_id   INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        mitarbeiter_id INTEGER NOT NULL,
+        gehalt_alt     NUMERIC(9,2) NOT NULL,
+        gehalt_neu     NUMERIC(9,2) NOT NULL,
+        geaendert_am   TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+        geaendert_von  VARCHAR(63) DEFAULT CURRENT_USER NOT NULL
+    );
+
+    SET TERM ^ ;
+
+    CREATE TRIGGER trg_mitarbeiter_gehalt FOR mitarbeiter
+    ACTIVE AFTER UPDATE POSITION 0
+    AS
+    BEGIN
+      IF (NEW.gehalt IS DISTINCT FROM OLD.gehalt) THEN
+        INSERT INTO gehalt_protokoll (mitarbeiter_id, gehalt_alt, gehalt_neu)
+        VALUES (NEW.mitarbeiter_id, OLD.gehalt, NEW.gehalt);
+    END^
+
+    SET TERM ; ^
+
+    UPDATE mitarbeiter SET gehalt = gehalt + 150 WHERE abteilung_id = 4;
+
+    UPDATE mitarbeiter SET provision = 400.00 WHERE mitarbeiter_id = 2;
+
+    -- Expected: four rows, one each for employees 4, 13, 14 and 15:
+    -- (4, 6700.00, 6850.00), (13, 3500.00, 3650.00), (14, 4200.00, 4350.00), (15, 5000.00, 5150.00).
+    -- The second UPDATE fires the trigger, but changes no salary and writes nothing.
+  check: SELECT mitarbeiter_id, gehalt_alt, gehalt_neu FROM gehalt_protokoll
+  dialect_note: "Firebird only (PSQL). Firebird DML triggers fire once per affected row. `IS DISTINCT FROM` treats NULL like a value; for the NOT NULL column `gehalt`, `<>` would also work, but not for nullable columns. PostgreSQL sketch (not tested): trigger function with `RETURNS trigger` and `RETURN NULL;` (for AFTER, the return value is ignored), attached with `CREATE TRIGGER … AFTER UPDATE ON mitarbeiter FOR EACH ROW EXECUTE FUNCTION …`; without `FOR EACH ROW`, it would be a statement-level trigger there."
+  hints:
+    - "In an UPDATE trigger, both rows exist: `OLD` (before) and `NEW` (after)."
+    - "An AFTER trigger may only read `NEW`. For a log, that is enough."
+    - "`CURRENT_TIMESTAMP` and `CURRENT_USER` are context variables and therefore allowed as a DEFAULT in Firebird. On paper, the standard form with `FOR EACH ROW` is also correct."
+  paper_mode: write
+- id: t12-s007
+  status: draft
+  reviews: []
+  tags: [stored-procedure, selektierbare-prozedur, suspend, psql, firebird]
+  db: musikschule
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    Teachers want to see for their own courses how many places are still free. Write the selectable procedure `kurs_auslastung` with the input parameter `p_lehrkraft_id` (integer). For each course of this teacher, it returns one row with
+
+    - `titel` (up to 60 characters),
+    - `belegt`: number of enrollments that have not been withdrawn,
+    - `frei`: `max_teilnehmer` minus `belegt`.
+
+    Courses without any enrollment appear with `belegt` = 0.
+
+    The check uses two calls, for teacher 1 and for teacher 4:
+
+    ```sql
+    SELECT 1 AS lehrkraft, titel, belegt, frei FROM kurs_auslastung(1)
+    UNION ALL
+    SELECT 4, titel, belegt, frei FROM kurs_auslastung(4)
+    ```
+  solution: |-
+    SET TERM ^ ;
+
+    CREATE PROCEDURE kurs_auslastung (p_lehrkraft_id INTEGER)
+    RETURNS (titel VARCHAR(60), belegt INTEGER, frei INTEGER)
+    AS
+    BEGIN
+      FOR SELECT k.titel,
+                 COUNT(b.schueler_id),
+                 k.max_teilnehmer - COUNT(b.schueler_id)
+          FROM kurs k
+          LEFT JOIN belegung b
+                 ON b.kurs_id = k.kurs_id
+                AND b.abgemeldet_am IS NULL
+          WHERE k.lehrkraft_id = :p_lehrkraft_id
+          GROUP BY k.kurs_id, k.titel, k.max_teilnehmer
+          INTO :titel, :belegt, :frei
+      DO
+        SUSPEND;
+    END^
+
+    SET TERM ; ^
+
+    -- Expected:
+    -- (1, Klavier fuer Einsteiger, 4, 0), (1, Klavier Mittelstufe, 2, 0),
+    -- (1, Jazz-Improvisation, 0, 4), (4, Querfloete Mittelstufe, 2, 1).
+    -- In the course Querfloete Mittelstufe, one of three enrollments is withdrawn;
+    -- without the withdrawal filter, the result there would be 3 and 0.
+  check: SELECT 1 AS lehrkraft, titel, belegt, frei FROM kurs_auslastung(1) UNION ALL SELECT 4, titel, belegt, frei FROM kurs_auslastung(4)
+  dialect_note: "Firebird only (PSQL). `SUSPEND` passes the current values of the output parameters to the caller as a result row; only this makes the procedure selectable so that it can appear in FROM. `EXECUTE PROCEDURE kurs_auslastung(1)` would return only the first row. PostgreSQL sketch (not tested): `CREATE FUNCTION kurs_auslastung(p_lehrkraft_id INTEGER) RETURNS TABLE (titel VARCHAR, belegt BIGINT, frei BIGINT) LANGUAGE sql AS $$ SELECT … $$;` and call with `SELECT * FROM kurs_auslastung(1)`."
+  hints:
+    - "The output columns are listed after `RETURNS (…)` with name and type."
+    - "`FOR SELECT … INTO :var, … DO SUSPEND;` delivers each row of the query individually."
+    - "The withdrawal condition belongs in the ON part of the LEFT JOIN. In the WHERE, it would lose a course that has only withdrawn enrollments (this does not occur in the sample data, so the check does not detect the difference)."
+  paper_mode: write
+- id: t12-s008
+  status: draft
+  reviews: []
+  tags: [stored-procedure, ausfuehrbare-prozedur, execute-procedure, psql, firebird]
+  db: musikschule
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    If a course ends early, two steps are always necessary: all sessions of the course **from** a cutoff date (inclusive) are marked as canceled, and the end date of the course is set to the day before the cutoff date. Write the executable procedure `kurs_beenden` with the input parameters `p_kurs_id` (integer) and `p_ab` (date), which does both steps. Then call it for course 8 with the cutoff date Friday, October 18, 2024.
+
+    Course 8 has sessions every Friday from September 6 to October 25, 2024; none of them has been canceled so far.
+
+    Predict what this query returns afterwards:
+
+    ```sql
+    SELECT k.enddatum, COUNT(t.termin_id) AS ausgefallen
+    FROM kurs k
+    LEFT JOIN termin t ON t.kurs_id = k.kurs_id AND t.ausgefallen = TRUE
+    WHERE k.kurs_id = 8
+    GROUP BY k.enddatum
+    ```
+  solution: |-
+    SET TERM ^ ;
+
+    CREATE PROCEDURE kurs_beenden (p_kurs_id INTEGER, p_ab DATE)
+    AS
+    BEGIN
+      UPDATE termin
+         SET ausgefallen = TRUE
+       WHERE kurs_id = :p_kurs_id
+         AND datum >= :p_ab;
+
+      UPDATE kurs
+         SET enddatum = :p_ab - 1
+       WHERE kurs_id = :p_kurs_id;
+    END^
+
+    SET TERM ; ^
+
+    EXECUTE PROCEDURE kurs_beenden(8, DATE '2024-10-18');
+
+    -- Expected: enddatum 2024-10-17, ausgefallen 2 (sessions on 2024-10-18 and 2024-10-25).
+    -- With datum > p_ab instead of >=, it would be only 1, because the cutoff date itself is a session day.
+  check: SELECT k.enddatum, COUNT(t.termin_id) AS ausgefallen FROM kurs k LEFT JOIN termin t ON t.kurs_id = k.kurs_id AND t.ausgefallen = TRUE WHERE k.kurs_id = 8 GROUP BY k.enddatum
+  dialect_note: "Firebird only (PSQL). A procedure without `SUSPEND` is executable and is called with `EXECUTE PROCEDURE`. The call counts as one statement: if the second UPDATE fails, Firebird also undoes the first one; the transaction remains open. PostgreSQL sketch (not tested): `CREATE PROCEDURE kurs_beenden(p_kurs_id INTEGER, p_ab DATE) LANGUAGE plpgsql AS $$ BEGIN UPDATE …; UPDATE …; END $$;` and call with `CALL kurs_beenden(8, DATE '2024-10-18');`."
+  hints:
+    - "A procedure without output values does not need a `RETURNS` part."
+    - "In Firebird, `datum - 1` yields the previous day."
+    - "“From the cutoff date inclusive” means `>=`."
+  paper_mode: predict
+- id: t12-s009
+  status: draft
+  reviews: []
+  tags: [trigger, abgeleitete-tabelle, inserting, updating, deleting, psql, firebird]
+  db: musikschule
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    Course planning wants to read off the number of active (not withdrawn) enrollments per course without a counting query. For this there is a separate table that a trigger always keeps up to date.
+
+    1. Create the table `kurs_belegt`: `kurs_id` (primary key, refers to `kurs`; if a course is deleted, the row disappears) and `anzahl` (integer, mandatory).
+    2. Fill it with **one** statement for all courses with the current state.
+    3. Write **one** trigger `trg_belegung_zaehlen` for `belegung` that adjusts the number after INSERT, UPDATE and DELETE. Distinguish the events with `INSERTING`, `UPDATING` and `DELETING`. Keep in mind: an UPDATE can withdraw an enrollment.
+    4. Test with three changes:
+       - Student 11 enrolls in course 13 on January 20, 2025 (discount 0).
+       - Student 16 withdraws from course 6 as of December 31, 2024.
+       - The enrollments of student 36 in course 4 (already withdrawn) and of student 26 in course 1 (active) are deleted.
+
+    For self-checking locally in Firebird (compares, for every course, the value in `kurs_belegt` with a fresh count):
+
+    ```sql
+    SELECT k.kurs_id, s.anzahl,
+           (SELECT COUNT(*) FROM belegung b
+            WHERE b.kurs_id = k.kurs_id AND b.abgemeldet_am IS NULL) AS nachgezaehlt
+    FROM kurs k
+    LEFT JOIN kurs_belegt s ON s.kurs_id = k.kurs_id
+    ```
+
+    The query compares only the result. One trigger that distinguishes the events and the order fill → trigger → test are part of the model solution.
+  solution: |-
+    CREATE TABLE kurs_belegt (
+        kurs_id INTEGER NOT NULL PRIMARY KEY
+                REFERENCES kurs (kurs_id) ON DELETE CASCADE,
+        anzahl  INTEGER NOT NULL
+    );
+
+    INSERT INTO kurs_belegt (kurs_id, anzahl)
+    SELECT k.kurs_id,
+           (SELECT COUNT(*) FROM belegung b
+            WHERE b.kurs_id = k.kurs_id
+              AND b.abgemeldet_am IS NULL)
+    FROM kurs k;
+
+    SET TERM ^ ;
+
+    CREATE TRIGGER trg_belegung_zaehlen FOR belegung
+    ACTIVE AFTER INSERT OR UPDATE OR DELETE POSITION 0
+    AS
+    BEGIN
+      IF (INSERTING OR UPDATING) THEN
+        IF (NEW.abgemeldet_am IS NULL) THEN
+          UPDATE kurs_belegt SET anzahl = anzahl + 1 WHERE kurs_id = NEW.kurs_id;
+      IF (UPDATING OR DELETING) THEN
+        IF (OLD.abgemeldet_am IS NULL) THEN
+          UPDATE kurs_belegt SET anzahl = anzahl - 1 WHERE kurs_id = OLD.kurs_id;
+    END^
+
+    SET TERM ; ^
+
+    INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (11, 13, DATE '2025-01-20', 0);
+
+    UPDATE belegung SET abgemeldet_am = DATE '2024-12-31'
+    WHERE schueler_id = 16 AND kurs_id = 6;
+
+    DELETE FROM belegung WHERE schueler_id = 36 AND kurs_id = 4;
+
+    DELETE FROM belegung WHERE schueler_id = 26 AND kurs_id = 1;
+
+    -- Expected: 13 rows, none with anzahl NULL, in each anzahl = nachgezaehlt.
+    -- Anyone who creates the initial values with GROUP BY over belegung has no row
+    -- for courses 12 and 13 (anzahl NULL), and the enrollment in course 13 is lost. Changed are
+    -- course 1 (4 to 3), course 6 (2 to 1) and course 13 (0 to 1).
+    -- Course 4 stays at 4, because the deleted enrollment was already withdrawn.
+    -- The UPDATE subtracts the old version (OLD active) and does not add the new one (NEW withdrawn).
+  check: SELECT k.kurs_id, s.anzahl, (SELECT COUNT(*) FROM belegung b WHERE b.kurs_id = k.kurs_id AND b.abgemeldet_am IS NULL) AS nachgezaehlt FROM kurs k LEFT JOIN kurs_belegt s ON s.kurs_id = k.kurs_id
+  dialect_note: "Firebird only (PSQL). The rule “UPDATE = subtract the old row, add the new row” also covers a change of course. The nested IFs ensure that `NEW` is read only for INSERT/UPDATE and `OLD` only for UPDATE/DELETE. PostgreSQL sketch (not tested): a trigger function that queries `TG_OP` (`'INSERT'`, `'UPDATE'`, `'DELETE'`), attached with `AFTER INSERT OR UPDATE OR DELETE ON belegung FOR EACH ROW`."
+  hints:
+    - "An UPDATE can be treated as “old row gone, new row added”."
+    - "Count only rows with `abgemeldet_am IS NULL`, old ones as well as new ones."
+    - "The initial values are provided by `INSERT INTO … SELECT` with a counting subquery per course."
+  paper_mode: write
+- id: t12-s010
+  status: draft
+  reviews: []
+  tags: [trigger, protokollierung, inserting, updating, deleting, psql, firebird]
+  db: musikschule
+  kind: ddl
+  engines: [fb]
+  prompt: |-
+    Changes to the instrument inventory are to be logged without gaps, with the kind of action and the rental fee before and after.
+
+    1. Create the table `instrument_log`: `log_id` (identity, primary key), `aktion` (one character, mandatory, only `'I'`, `'U'` or `'D'`), `instrument_id`, `bezeichnung` (up to 30 characters), `gebuehr_alt`, `gebuehr_neu` (each `NUMERIC(8,2)`) and `geaendert_am` (timestamp, mandatory, default now).
+    2. Write **one** trigger `trg_instrument_log` for `instrument` that writes one entry per row after INSERT, UPDATE and DELETE. On INSERT, `gebuehr_alt` stays empty; on DELETE, `gebuehr_neu` does.
+    3. Test with three changes: the Saxophon (family Blas, rental fee 16.00) is added, the rental fee of the Violoncello is lowered from 25.00 to 18.00, and the Ukulele (rental fee 6.00) is deleted from the inventory.
+
+    Predict what this query returns (`mit_id` is 1 if a key was logged):
+
+    ```sql
+    SELECT aktion, bezeichnung, gebuehr_alt, gebuehr_neu,
+           CASE WHEN instrument_id IS NULL THEN 0 ELSE 1 END AS mit_id
+    FROM instrument_log
+    ```
+
+    The query compares only the result. A **single** trigger that distinguishes the events via `INSERTING`, `UPDATING` and `DELETING` is part of the model solution.
+  solution: |-
+    CREATE TABLE instrument_log (
+        log_id        INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+        aktion        CHAR(1) NOT NULL CHECK (aktion IN ('I', 'U', 'D')),
+        instrument_id INTEGER,
+        bezeichnung   VARCHAR(30),
+        gebuehr_alt   NUMERIC(8,2),
+        gebuehr_neu   NUMERIC(8,2),
+        geaendert_am  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    SET TERM ^ ;
+
+    CREATE TRIGGER trg_instrument_log FOR instrument
+    ACTIVE AFTER INSERT OR UPDATE OR DELETE POSITION 0
+    AS
+    BEGIN
+      IF (INSERTING) THEN
+        INSERT INTO instrument_log (aktion, instrument_id, bezeichnung, gebuehr_alt, gebuehr_neu)
+        VALUES ('I', NEW.instrument_id, NEW.bezeichnung, NULL, NEW.leihgebuehr);
+      ELSE IF (UPDATING) THEN
+        INSERT INTO instrument_log (aktion, instrument_id, bezeichnung, gebuehr_alt, gebuehr_neu)
+        VALUES ('U', NEW.instrument_id, NEW.bezeichnung, OLD.leihgebuehr, NEW.leihgebuehr);
+      ELSE
+        INSERT INTO instrument_log (aktion, instrument_id, bezeichnung, gebuehr_alt, gebuehr_neu)
+        VALUES ('D', OLD.instrument_id, OLD.bezeichnung, OLD.leihgebuehr, NULL);
+    END^
+
+    SET TERM ; ^
+
+    INSERT INTO instrument (bezeichnung, familie, leihgebuehr)
+    VALUES ('Saxophon', 'Blas', 16.00);
+
+    UPDATE instrument SET leihgebuehr = 18.00 WHERE bezeichnung = 'Violoncello';
+
+    DELETE FROM instrument WHERE bezeichnung = 'Ukulele';
+
+    -- Expected:
+    -- (I, Saxophon, NULL, 16.00, 1), (U, Violoncello, 25.00, 18.00, 1), (D, Ukulele, 6.00, NULL, 1).
+    -- mit_id 0 in the DELETE case would mean: the key was read from NEW instead of OLD.
+  check: SELECT aktion, bezeichnung, gebuehr_alt, gebuehr_neu, CASE WHEN instrument_id IS NULL THEN 0 ELSE 1 END AS mit_id FROM instrument_log
+  dialect_note: "Firebird only (PSQL). On DELETE, only `OLD` exists, which is why the key and the name come from `OLD` there. The Ukulele can be deleted because it is neither taught nor lent out. PostgreSQL sketch (not tested): trigger function with `IF TG_OP = 'INSERT' THEN … ELSIF TG_OP = 'UPDATE' THEN … ELSE … END IF; RETURN NULL;`, attached with `AFTER INSERT OR UPDATE OR DELETE ON instrument FOR EACH ROW`."
+  hints:
+    - "`INSERTING`, `UPDATING` and `DELETING` are Boolean variables in the trigger."
+    - "In PSQL, you write `IF (…) THEN anweisung; ELSE anweisung;`, also nested as `ELSE IF`."
+    - "In an AFTER trigger, the identity number of the new row has already been assigned."
+  paper_mode: predict
+- id: t12-s011
+  status: draft
+  reviews: []
+  tags: [view, unterabfrage, extremwert, korrelierte-unterabfrage]
+  db: musikschule
+  kind: ddl
+  engines: [fb, pg]
+  prompt: |-
+    For the price list, a view `v_spitzenkurs` is to show the most expensive course per level, with the columns `niveau`, `titel` and `gebuehr_monat`. If several courses of a level have the same highest fee, all of them appear.
+
+    Then test the view with a price change: courses 1 (“Klavier für Einsteiger”, level Anfaenger) and 6 (“Querflöte Mittelstufe”, level Mittelstufe) cost 66.00 per month from now on. So far, in level Anfaenger “Cello für Erwachsene” is the most expensive at 66.00, in Mittelstufe “Klavier Mittelstufe” at 78.00, and in Fortgeschritten “Jazz-Improvisation” at 85.00.
+
+    The check is `SELECT niveau, titel, gebuehr_monat FROM v_spitzenkurs`. Predict the result.
+
+    Consider: why is `SELECT niveau, titel, MAX(gebuehr_monat) FROM kurs GROUP BY niveau` not enough?
+  solution: |-
+    CREATE VIEW v_spitzenkurs (niveau, titel, gebuehr_monat) AS
+    SELECT k.niveau, k.titel, k.gebuehr_monat
+    FROM kurs k
+    WHERE k.gebuehr_monat = (SELECT MAX(k2.gebuehr_monat)
+                             FROM kurs k2
+                             WHERE k2.niveau = k.niveau);
+
+    UPDATE kurs SET gebuehr_monat = 66.00 WHERE kurs_id IN (1, 6);
+
+    -- Expected (four rows): Anfaenger / Klavier fuer Einsteiger / 66.00,
+    -- Anfaenger / Cello fuer Erwachsene / 66.00 (tie, both appear),
+    -- Mittelstufe / Klavier Mittelstufe / 78.00, Fortgeschritten / Jazz-Improvisation / 85.00.
+    -- Querfloete Mittelstufe (66.00) does not appear: 66 is the maximum only in level Anfaenger.
+    -- An uncorrelated solution with IN (SELECT MAX(...) ... GROUP BY niveau) would wrongly show it.
+    -- The GROUP BY variant is invalid: titel is neither grouped nor aggregated,
+    -- and MAX returns only the value, not the row it belongs to.
+  check: SELECT niveau, titel, gebuehr_monat FROM v_spitzenkurs
+  dialect_note: "Same syntax in both systems. The view stores no data, which is why it shows the price change even though it was created beforehand."
+  hints:
+    - "First determine the highest fee per level, then the courses that have exactly this fee."
+    - "With `k2.niveau = k.niveau`, the subquery refers to the row of the outer query."
+    - "An aggregate returns a value, but not the row it comes from."
+  paper_mode: write

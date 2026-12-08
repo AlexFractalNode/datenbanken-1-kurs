@@ -1,0 +1,278 @@
+- id: t13-p001
+  status: draft
+  reviews: []
+  tags: [sql-injection, prepared-statement, union, minimale-rechte]
+  type: explain
+  difficulty: 2
+  points: 12
+  minutes: 12
+  prompt: |-
+    A company's canteen app uses a Firebird database with these tables (excerpt):
+
+    ```
+    gericht (gericht_id INTEGER, name VARCHAR(60), preis NUMERIC(5,2), aktiv BOOLEAN)
+    konto   (konto_id INTEGER, karten_nr VARCHAR(10), guthaben NUMERIC(6,2))
+    ```
+
+    The app's search function is programmed like this (Python, interface according to the DB-API):
+
+    ```python
+    def gerichte_suchen(con, suchwort):
+        sql = ("SELECT gericht_id, name, preis FROM gericht "
+               "WHERE name LIKE '%" + suchwort + "%' AND aktiv = TRUE")
+        cur = con.cursor()
+        cur.execute(sql)
+        return cur.fetchall()
+    ```
+
+    a) Someone enters `x' OR 1=1 --` as the search term. Write down the SQL text that arrives at the DBMS and explain which rows it returns and why. (3 points)
+
+    b) Give a search term with which an attacker instead gets the card numbers and balances of **all accounts** displayed. Justify why the appended part must return exactly three columns whose types match those of the original query. (3 points)
+
+    c) Rewrite the function so that it works with a prepared statement or parameter binding. The search should still find partial matches. You may use Python (placeholder `?`), another language or pseudocode. Justify in one sentence why the input from a) no longer causes any damage afterwards. (4 points)
+
+    d) Name two further measures apart from parameter binding and explain in one sentence each how it would have prevented or limited the damage from b). (2 points)
+  solution: |-
+    **a)** The DBMS receives:
+
+    ```sql
+    SELECT gericht_id, name, preis FROM gericht WHERE name LIKE '%x' OR 1=1 --%' AND aktiv = TRUE
+    ```
+
+    The apostrophe of the input closes the literal after `'%x`. On its own, `name LIKE '%x'` would return only dishes whose name ends in "x". But it is followed by `OR 1=1`, and that is true for every row. `--` turns the rest (`%' AND aktiv = TRUE`) into a comment. Result: **all** dishes, including the ones that are no longer active, because the condition `aktiv = TRUE` has been dropped.
+
+    **b)** For example:
+
+    `x' UNION SELECT konto_id, karten_nr, guthaben FROM konto --`
+
+    The DBMS receives (one line, wrapped here):
+
+    ```sql
+    SELECT gericht_id, name, preis FROM gericht WHERE name LIKE '%x'
+    UNION SELECT konto_id, karten_nr, guthaben FROM konto --%' AND aktiv = TRUE
+    ```
+
+    The app displays the account rows as if they were dishes. Equivalent are variants such as `x' UNION SELECT NULL, karten_nr, guthaben FROM konto --` or with `0` in the first position.
+
+    Justification: `UNION` requires **the same number of columns** in both subqueries, and the types at the same position must be compatible with each other. The original query returns integer, text, decimal number. The appended part must therefore return three columns in this order; columns that are not needed are filled with `NULL` or a constant. If the number of columns differs, the DBMS rejects the query.
+
+    **c)** An equivalent solution in another language or in pseudocode receives full points.
+
+    ```python
+    def gerichte_suchen(con, suchwort):
+        sql = ("SELECT gericht_id, name, preis FROM gericht "
+               "WHERE name LIKE ? AND aktiv = TRUE")
+        cur = con.cursor()
+        cur.execute(sql, ("%" + suchwort + "%",))
+        return cur.fetchall()
+    ```
+
+    The SQL text no longer contains any input, only the placeholder `?` without quotation marks. The percent signs belong to the **value**; the search pattern is bound as a whole. `'%?%'` would be wrong: in quotation marks, `?` is not a placeholder but a question mark in the text. The input `x' OR 1=1 --` is now just a search text. The query looks for dishes whose name contains exactly this character sequence, i.e. none.
+
+    Equivalent in Java (JDBC):
+    ```java
+    PreparedStatement ps = con.prepareStatement(
+        "SELECT gericht_id, name, preis FROM gericht WHERE name LIKE ? AND aktiv = TRUE");
+    ps.setString(1, "%" + suchwort + "%");
+    ResultSet rs = ps.executeQuery();
+    ```
+
+    (Anyone who does not want to allow `%` and `_` in the input as wildcards additionally masks them for LIKE. That is a functional question, not a security gap.)
+
+    **d)** two of these, e.g.:
+    - **Least privilege:** the search function's account has only `SELECT` on `gericht` and no privilege on `konto`. The UNION query from b) would then be rejected with a privilege error.
+    - **Input validation via whitelisting:** search terms may contain only letters, digits, spaces and hyphens and be at most 40 characters long. The apostrophe from b) would be rejected.
+    - **Access only via procedures:** the app gets only `EXECUTE` on a search procedure; the privileges on `gericht` lie with the procedure. The app account then has no access to `konto` at all.
+    - **Masking (escaping) the apostrophes:** the program doubles every `'` in the input. The apostrophe from b) then no longer ends the literal, and the whole text is read as the search pattern. (Note: escaping is error-prone, and it has no effect with numeric parameters without quotation marks; parameter binding therefore takes precedence.)
+  rubric:
+    - criterion: "a) Complete SQL text written down correctly (literal ends after '%x, OR 1=1, rest after --)"
+      points: 1
+    - criterion: "a) Justification: OR 1=1 is true for every row, therefore all dishes are returned (not only those ending in x)"
+      points: 1
+    - criterion: "a) Recognized that the comment removes the condition aktiv = TRUE (inactive dishes appear)"
+      points: 1
+    - criterion: "b) UNION SELECT on konto with three columns in a matching type order; NULL or constants as placeholder columns count as equivalent"
+      points: 1
+    - criterion: "b) Literal properly ended and the rest rendered harmless (e.g. with --)"
+      points: 1
+    - criterion: "b) Justification: same number of columns and compatible types at each position with UNION"
+      points: 1
+    - criterion: "c) Placeholder instead of input in the SQL text, without quotation marks"
+      points: 1
+    - criterion: "c) Value passed separately (e.g. execute with a parameter tuple, setString), no concatenation in the SQL text"
+      points: 1
+    - criterion: "c) Percent signs moved into the bound value, partial matches remain possible; the condition aktiv = TRUE is preserved"
+      points: 1
+    - criterion: "c) Sentence on the effect: the input from a) is used only as a value (search text) and is not read as SQL. All c) criteria apply equally to solutions in other languages or in pseudocode."
+      points: 1
+    - criterion: "d) Two suitable measures, each with one sentence on its effect on the attack from b) (1 point each). Counts: least privilege, whitelisting/format or length check, access only via procedures with EXECUTE, masking (escaping) the apostrophes if the effect is explained correctly (the apostrophe no longer ends the literal), separate database accounts (only as a measure of its own if it is justified that the search account has no access to konto; otherwise counted as least privilege). Does not count: hiding error messages (the output in b) is visible), stored procedures without reference to granting privileges."
+      points: 2
+  space: "lines:30"
+- id: t13-p002
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, client-server, schnittstelle, treiber, vertiefung]
+  type: define-example
+  difficulty: 1
+  points: 8
+  minutes: 8
+  prompt: |-
+    *Going further.* Choose a database application of your own (not the canteen app), e.g. the online appointment booking of a hair salon.
+
+    a) Name the three layers of the three-tier architecture and assign **two concrete components or tasks** from your example to each layer. (3 points)
+
+    b) Using the same example, explain the difference between a two-tier architecture (classic client-server) and a three-tier architecture. Address where the logic runs and who connects to the database. (2 points)
+
+    c) Explain what a database interface such as JDBC or ODBC does and what task the driver has. Name one advantage for your example. (2 points)
+
+    d) Justify in one sentence why, in the three-tier variant, the browser should not know any credentials for the database. (1 point)
+  solution: |-
+    Example: online appointment booking of a hair salon.
+
+    **a)**
+    - **Presentation layer:** booking page in the browser or mobile app that shows free appointments as a calendar; form for name, phone number and the desired service.
+    - **Logic layer:** checks whether the selected appointment is still free and fits the duration of the service (coloring 90 min); calculates the price, sends the confirmation, sends the necessary SQL statements to the database.
+    - **Data storage layer:** database server with the tables `termin`, `kunde`, `leistung`; ensures, for example via UNIQUE, that a chair is not booked twice at the same time.
+
+    **b)**
+    - **Two tiers:** At the reception desk runs a booking program that contains the user interface **and** the validation rules and connects directly to the database server itself. Every computer needs a driver and credentials; if a rule changes, the program must be updated on all computers.
+    - **Three tiers:** The customers' browser talks only to the application server via HTTP. The logic runs there, and only the application server connects to the database. A rule change affects only the server.
+
+    **c)** JDBC (Java) and ODBC (language-independent) offer a **uniform programming interface**: establish a connection, send SQL, read result rows. The **driver** translates these calls into the protocol of the specific DBMS. Advantage: if the salon switches from one DBMS to another, essentially you swap the driver and the connection details; the program logic remains (except for dialect differences in the SQL).
+
+    **d)** Everything that is in the browser can be viewed and changed by the customers; with the credentials, they could bypass the application server and send arbitrary SQL to the database.
+  rubric:
+    - criterion: "a) Three layers named correctly"
+      points: 1
+    - criterion: "a) Components from your own example: 2 points if each of the three layers has two suitable, concrete components; 1 point if each layer has only one suitable component or only two layers are fully covered"
+      points: 2
+    - criterion: "b) Two tiers: logic in the client, the client connects directly to the DB, explained using your own example (without reference to the example 0.5 points)"
+      points: 1
+    - criterion: "b) Three tiers: logic on the application server, only it connects to the DB, explained using your own example (without reference to the example 0.5 points)"
+      points: 1
+    - criterion: "c) Interface explained as a uniform API (connect, send SQL, read result) and driver as a translator into the DBMS protocol"
+      points: 1
+    - criterion: "c) A suitable advantage for your own example (e.g. switching the DBMS by swapping the driver)"
+      points: 1
+    - criterion: "d) Justification: credentials in the browser are visible to users and allow direct DB access that bypasses the logic"
+      points: 1
+  space: "lines:22"
+- id: t13-p003
+  status: draft
+  reviews: []
+  tags: [grant, revoke, rolle, set-role, firebird, vertiefung]
+  type: sql-write
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    *Going further.* The Firebird 3 database of the canteen app contains the tables `gericht`, `bestellung` (with the column `status`) and `konto` (with the column `guthaben`). The users `kasse_eva`, `kantine_app` and `aushilfe_tom` as well as the role `r_ausgabe` already exist. You are the owner of all tables and have executed all previous GRANTs yourself. Disregard the assignment of key values. Write the statements by hand.
+
+    a) Create the role `r_kasse`. It may read accounts and orders and may change **only the column `guthaben`** of accounts. Assign the role to the user `kasse_eva`. What does Eva have to do in Firebird 3 for the role's privileges to apply to her? (3 points)
+
+    b) The application's account `kantine_app` should be allowed to read dishes, read and create orders, and change only the `status` of orders (for cancellations), nothing else. (2 points)
+
+    c) Tom had received `GRANT DELETE ON bestellung TO aushilfe_tom`. In addition, he has been assigned the role `r_ausgabe`, which also has `DELETE` on `bestellung`. Tom should no longer be able to delete orders; he no longer needs the remaining privileges from `r_ausgabe`. The other members of `r_ausgabe` should keep their delete privilege. Give the necessary statements and explain why a single `REVOKE DELETE ON bestellung FROM aushilfe_tom` is not enough and why the delete privilege is not revoked from the role `r_ausgabe`. (3 points)
+  solution: |-
+    **a)**
+    ```sql
+    CREATE ROLE r_kasse;
+    GRANT SELECT ON konto TO r_kasse;
+    GRANT SELECT ON bestellung TO r_kasse;
+    GRANT UPDATE (guthaben) ON konto TO r_kasse;
+    GRANT r_kasse TO kasse_eva;
+    ```
+    (Here there is a separate statement per table; this works in both systems. PostgreSQL additionally allows several tables in one statement. Firebird recommends writing `TO ROLE r_kasse` or `TO USER kasse_eva` explicitly; without a keyword, the server first looks for a role of that name and otherwise for a user.)
+
+    In Firebird 3, the privileges apply only as long as `r_kasse` is Eva's **active role**. To achieve this, she specifies the role when connecting (role name in the connection details) or sets it in the running session with `SET ROLE r_kasse;`. Exactly one role is always active; without an active role, Eva has only her directly granted privileges and those of `PUBLIC`.
+
+    **b)**
+    ```sql
+    GRANT SELECT ON gericht TO kantine_app;
+    GRANT SELECT, INSERT ON bestellung TO kantine_app;
+    GRANT UPDATE (status) ON bestellung TO kantine_app;
+    ```
+
+    **c)**
+    ```sql
+    REVOKE DELETE ON bestellung FROM aushilfe_tom;
+    REVOKE r_ausgabe FROM aushilfe_tom;
+    ```
+    Privileges add up: Tom may do everything that is allowed to him directly, via his active role or via `PUBLIC`. The first REVOKE revokes only the direct privilege. As soon as Tom works with the role `r_ausgabe` (when connecting or via `SET ROLE`), he can still delete. That is why the role is revoked from him as well. `REVOKE DELETE ON bestellung FROM r_ausgabe` would be wrong, because it would affect all members of the role. (If Tom still needed the remaining privileges of `r_ausgabe`, he would get a role of his own without `DELETE`. Anyone who writes out this variant in full, i.e. creating the role, granting privileges, assigning it and revoking `r_ausgabe`, also receives full points.)
+  rubric:
+    - criterion: "a) CREATE ROLE r_kasse and SELECT privileges on konto and bestellung granted to the role"
+      points: 1
+    - criterion: "a) UPDATE with a column list (guthaben) on konto granted to the role, and the role granted to kasse_eva"
+      points: 1
+    - criterion: "a) The role must be Eva's active role: specify it when connecting or set it with SET ROLE r_kasse (either of the two ways counts in full)"
+      points: 1
+    - criterion: "b) SELECT on gericht"
+      points: 1
+    - criterion: "b) SELECT and INSERT as well as UPDATE (status) on bestellung; each additionally granted privilege (e.g. DELETE, UPDATE without a column list, privileges on konto) costs 1 point, down to at most 0 points for b)"
+      points: 1
+    - criterion: "c) REVOKE DELETE ON bestellung FROM aushilfe_tom and REVOKE r_ausgabe FROM aushilfe_tom syntactically correct"
+      points: 1
+    - criterion: "c) Explanation: privileges add up, Tom keeps DELETE via the role r_ausgabe"
+      points: 1
+    - criterion: "c) Justified why the privilege is not revoked from the role r_ausgabe (other members would lose it as well)"
+      points: 1
+  space: "lines:20"
+- id: t13-p004
+  status: draft
+  reviews: []
+  tags: [sql-injection, zahlenparameter, prepared-statement]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    The detail page of the canteen app shows a single dish. The number of the dish is in the page's address (`…/gericht?nr=12`) and arrives in the program as text (pseudocode):
+
+    ```
+    nr = anfrage["nr"]
+    sql = "SELECT name, kategorie, preis FROM gericht WHERE aktiv = TRUE AND gericht_id = " + nr
+    zeige(ausfuehren(sql))
+    ```
+
+    a) Write down the SQL text that arrives at the DBMS for `nr` = `0 OR aktiv = FALSE`, and state which rows it returns. Note the precedence rule of AND over OR. (2 points)
+
+    b) Write down the SQL text for `nr` = `12; UPDATE konto SET guthaben = 999` and describe the effect. In addition, justify why doubling apostrophes in the input would be of no use here. (2 points)
+
+    c) Fix the code with parameter binding. Any language may be used; pseudocode is sufficient. In addition, name one check that the program should perform before the query. (2 points)
+  solution: |-
+    **a)**
+    ```sql
+    SELECT name, kategorie, preis FROM gericht WHERE aktiv = TRUE AND gericht_id = 0 OR aktiv = FALSE
+    ```
+    AND binds more strongly than OR, so the condition reads `(aktiv = TRUE AND gericht_id = 0) OR aktiv = FALSE`. There is no dish with number 0, so the query returns **all inactive dishes**, which the page is never supposed to show. (With `0 OR 1=1`, all dishes would be returned.)
+
+    **b)**
+    ```sql
+    SELECT name, kategorie, preis FROM gericht WHERE aktiv = TRUE AND gericht_id = 12; UPDATE konto SET guthaben = 999
+    ```
+    After the query, **the balance of all accounts is set to 999**. This succeeds if the interface or driver executes several statements in one call and the application's account has `UPDATE` on `konto`. If the interface accepts only one statement per call, there is an error; the attack from a) works nevertheless.
+
+    Doubling apostrophes is of no use: the number appears in the SQL text without quotation marks. So no literal needs to be ended, and the inputs contain no apostrophe at all.
+
+    **c)**
+    ```
+    nr = anfrage["nr"]
+    if nr is not an integer: reject
+    sql = "SELECT name, kategorie, preis FROM gericht WHERE aktiv = TRUE AND gericht_id = ?"
+    zeige(ausfuehren(sql, [ganzzahl(nr)]))
+    ```
+    The value is bound separately from the SQL text and used only as a number; `0 OR aktiv = FALSE` is never read as SQL. The type check (integer only, possibly within a sensible range) rejects such inputs beforehand.
+  rubric:
+    - criterion: "a) SQL text correct (gericht_id = 0 OR aktiv = FALSE, without quotation marks)"
+      points: 1
+    - criterion: "a) Result justified with the precedence of AND over OR: all inactive dishes"
+      points: 1
+    - criterion: "b) SQL text with the appended UPDATE and the effect “balance of all accounts becomes 999”. This counts in full even without the conditions (several statements per call, UPDATE privilege); these are a welcome addition. Also counts in full: an interface that accepts only one statement per call rejects the input with an error."
+      points: 1
+    - criterion: "b) Justification: no literal to end, no apostrophe needed, masking therefore ineffective"
+      points: 1
+    - criterion: "c) Placeholder in the SQL text, value bound separately (any language or pseudocode)"
+      points: 1
+    - criterion: "c) Additional check named. Counts: conversion to an integer or format check, range or length check, check whether the dish may be displayed. Does not count: filtering or forbidding individual characters or words (deny-list, e.g. removing ; or the apostrophe)."
+      points: 1
+  space: "lines:16"

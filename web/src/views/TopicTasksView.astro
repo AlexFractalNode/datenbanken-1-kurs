@@ -1,0 +1,69 @@
+---
+/**
+ * Paper tasks of one topic with self-assessment (TaskCard islands), in one language (#6).
+ * English pages exist for every topic with German tasks; untranslated tasks are pointed to on the German page.
+ */
+import SourceNote from '../components/SourceNote.astro';
+import TaskCard from '../components/TaskCard';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getTopic, type Topic } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { taskCardData } from '../lib/island-props';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  topic: Topic;
+  lang: Lang;
+}
+
+const { topic, lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.topicTasks;
+const tasks = getTopic(topic.id, undefined, lang).tasks;
+const germanCount = lang === 'de' ? tasks.length : getTopic(topic.id).tasks.length;
+const cards = await Promise.all(tasks.map((task) => taskCardData(task, topic.id, undefined, 4, lang)));
+const points = tasks.reduce((n, x) => n + x.points, 0);
+const minutes = tasks.reduce((n, x) => n + x.minutes, 0);
+const germanHref = withBase(routePath('de', 'tasks', `${topic.id}/`));
+---
+
+<Base title={p.title(topic.id)} description={p.description(topic.title)} lang={lang}>
+  <header class="page-head">
+    <p class="eyebrow">
+      <a href={withBase(routePath(lang, 'tasks'))}>{t.nav.items.tasks}</a>
+      <span aria-hidden="true">/</span>
+      <span class="key">{topic.id}</span>
+    </p>
+    <h1>{p.heading(topic.title)}</h1>
+    <p class="lead">{p.lead}</p>
+    {tasks.length > 0 && <p class="meta">{p.meta(tasks.length, points, minutes)}</p>}
+  </header>
+
+  {
+    germanCount > tasks.length && (
+      <TranslationNotice html={tasks.length === 0 ? t.translation.tasksHtml(germanHref) : t.translation.topicHtml(germanHref)} count={tasks.length} lang={lang} />
+    )
+  }
+
+  {/*
+    Verify contract: `topic-tasks` is the static frame. It counts the tasks rendered at build time and is
+    `ready` (German pages only exist for topics with tasks; an English page without translated tasks is
+    `empty`); it does not track hydration. The interactive state lives in the child units `task-card`
+    (loading → ready/empty), which the E2E tests check.
+  */}
+  <div class="task-list" data-verify-unit="topic-tasks" data-verify-state={tasks.length > 0 ? 'ready' : 'empty'} data-verify-count={tasks.length}>
+    {
+      tasks.map((task, i) => (
+        <TaskCard client:visible task={cards[i]} lang={lang}>
+          <SourceNote sources={task.resolvedSources} lang={lang} />
+        </TaskCard>
+      ))
+    }
+  </div>
+
+  <nav class="pager" aria-label={p.pager}>
+    <a href={withBase(routePath(lang, 'topics', `${topic.id}/`))}>{p.toSummary(topic.id)}</a>
+    <a href={withBase(routePath(lang, 'tasks'))}>{p.allTasks}</a>
+  </nav>
+</Base>

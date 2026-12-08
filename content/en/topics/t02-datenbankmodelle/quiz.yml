@@ -1,0 +1,286 @@
+- id: t02-q001
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  type: single
+  question: |-
+    For its timetable planning, a music school records only each teacher's name, instruments and free weekdays, but not hobbies or height. Which model feature does this mainly show?
+  options:
+    - text: "Mapping feature"
+      correct: false
+      explain: "The mapping feature only states that the model stands for an original. It does not describe leaving out properties."
+    - text: "Pragmatic feature"
+      correct: false
+      explain: "The purpose is indeed behind the selection, but this feature describes being bound to a purpose, users and a time. Leaving things out is itself the reduction."
+    - text: "Reduction feature"
+      correct: true
+      explain: "Only those properties of the original (the person) are taken over that matter for the purpose of timetable planning."
+    - text: "Integrity feature"
+      correct: false
+      explain: "No such model feature exists in general model theory. Integrity constraints are part of a database model."
+- id: t02-q002
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  type: multi
+  question: |-
+    Which components belong to a database model according to Codd?
+  options:
+    - text: "Operators for querying and changing the data"
+      correct: true
+      explain: "They describe the dynamic properties, in the relational model e.g. the operators of relational algebra."
+    - text: "The concrete tables of a particular application"
+      correct: false
+      explain: "That is the schema of an application, described with the means of the model, not the model itself."
+    - text: "Integrity constraints that restrict permissible contents"
+      correct: true
+      explain: "For example key and foreign key constraints. Changes that violate them are rejected."
+    - text: "Generic data structures with which schemas can be described"
+      correct: true
+      explain: "They describe the static properties, in the relational model relations made of tuples."
+- id: t02-q003
+  status: draft
+  reviews: []
+  tags: [hierarchisch]
+  type: single
+  question: |-
+    A winery stores its data hierarchically: vineyard site → grape variety → vintage. A vintage is now to come from two grape varieties as a blend (cuvée). What is the consequence in the pure hierarchical model?
+  options:
+    - text: "The vintage simply gets two parent records."
+      correct: false
+      explain: "Several parent records are exactly what distinguishes the network model from the hierarchical model."
+    - text: "The vintage must be stored under both grape varieties or attached via a virtual reference."
+      correct: true
+      explain: "Every record has exactly one parent record. A second parent is only possible via a copy (redundancy) or a virtual parent-child relationship."
+    - text: "The DBMS automatically creates a junction table."
+      correct: false
+      explain: "Junction tables for m:n exist in the relational model (see t06), and even there you create them yourself."
+    - text: "There is no problem, because the hierarchical model supports m:n directly."
+      correct: false
+      explain: "Only 1:1 and 1:n can be represented directly."
+- id: t02-q004
+  status: draft
+  reviews: []
+  tags: [netzwerk, hierarchisch]
+  type: multi
+  question: |-
+    Which statements apply to the network model?
+  options:
+    - text: "Queries are formulated declaratively, and the DBMS chooses the access path."
+      correct: false
+      explain: "Access remains navigational: the program itself follows the stored references."
+    - text: "A record can be linked to several higher-level records."
+      correct: true
+      explain: "This turns the tree into a general graph."
+    - text: "It offers full physical data independence."
+      correct: false
+      explain: "The programs depend on the access paths. If these change, the programs must be changed too."
+    - text: "It was standardized by CODASYL."
+      correct: true
+      explain: "CODASYL defined a network-like model in parallel with the hierarchical systems."
+- id: t02-q005
+  status: draft
+  reviews: []
+  tags: [relational]
+  type: truefalse
+  question: |-
+    In the relational model, relationships between records are created via stored pointers that the application program follows.
+  options:
+    - text: "True"
+      correct: false
+      explain: "That describes the navigational access of older models."
+    - text: "False"
+      correct: true
+      explain: "Relationships are created via equal values, for example a foreign key that contains the primary key value of another table. The query only states the condition."
+- id: t02-q006
+  status: draft
+  reviews: []
+  tags: [objektorientiert, objektrelational]
+  type: single
+  question: |-
+    A company develops in Java and wants to keep its proven relational database and its existing SQL analyses, but use user-defined structured data types and inheritance between tables. Which kind of DBMS fits best?
+  options:
+    - text: "Object database (ODBMS)"
+      correct: false
+      explain: "It stores objects directly, but the existing tables and SQL analyses would have to be converted."
+    - text: "Hierarchical DBMS"
+      correct: false
+      explain: "It offers neither inheritance nor SQL and imposes a tree structure."
+    - text: "Network DBMS"
+      correct: false
+      explain: "Navigational access via references, no SQL and no inheritance."
+    - text: "Object-relational DBMS"
+      correct: true
+      explain: "It extends a relational system with user-defined types and inheritance; tables and SQL are retained."
+- id: t02-q007
+  status: draft
+  reviews: []
+  tags: [objektorientiert]
+  type: multi
+  question: |-
+    Which properties count as basic principles of an object-oriented database?
+  options:
+    - text: "Encapsulation: data and methods form a unit, access via methods"
+      correct: true
+      explain: "Behavior and data belong together."
+    - text: "All data is held exclusively in flat tables with atomic values."
+      correct: false
+      explain: "That is the relational view (1NF, see t07). Object databases store precisely complex, nested objects."
+    - text: "Objects work together by sending each other messages (method calls)."
+      correct: true
+      explain: "An object calls a method of another object instead of reading its data directly."
+    - text: "Relationships are created only via equal attribute values in foreign keys."
+      correct: false
+      explain: "That is the relational principle. Objects refer to each other via references or OIDs."
+    - text: "Object identity: every object has a system-wide unique OID"
+      correct: true
+      explain: "The OID stays the same even if all attribute values change."
+    - text: "Classes with inheritance and specialization"
+      correct: true
+      explain: "Subclasses take over attributes and methods of the superclass and add to or override them."
+- id: t02-q008
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  type: single
+  question: |-
+    In a climbing gym, the front-desk staff see an on-screen list with membership number, name and "pass valid yes/no". To which level of the ANSI/SPARC architecture does this description belong?
+  options:
+    - text: "Conceptual level"
+      correct: false
+      explain: "That level holds the entire logical structure of all data, not the view of a single group."
+    - text: "External level"
+      correct: true
+      explain: "It shows a particular user group's view of a section of the data."
+    - text: "Internal level"
+      correct: false
+      explain: "That level is about files, indexes and storage organization."
+    - text: "None at all; on-screen lists lie outside the architecture."
+      correct: false
+      explain: "Forms, lists and interfaces for users are precisely examples of the external level."
+- id: t02-q009
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  type: truefalse
+  question: |-
+    A database according to ANSI/SPARC has exactly one conceptual schema but can have many external schemas.
+  options:
+    - text: "True"
+      correct: true
+      explain: "The conceptual schema is the one integrated overall description. There can be a separate external schema for each user group or application."
+    - text: "False"
+      correct: false
+      explain: "The multitude of external views on one shared conceptual schema is precisely the core of the architecture."
+- id: t02-q010
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit]
+  type: multi
+  question: |-
+    Which of the following changes are examples of physical data independence, provided all applications keep running unchanged afterwards?
+  options:
+    - text: "The table Mitglied gets an additional column Telefon."
+      correct: false
+      explain: "That changes the conceptual schema. If the applications nevertheless remain unchanged, that is logical data independence."
+    - text: "An index is created on the column Nachname."
+      correct: true
+      explain: "An index is a storage or access structure of the internal level. The tables stay the same."
+    - text: "A table is decomposed into two tables, and a view reproduces the old structure."
+      correct: false
+      explain: "This, too, is a change to the conceptual schema; the view provides logical data independence."
+    - text: "The database file is moved to a faster hard disk."
+      correct: true
+      explain: "The storage medium belongs to the internal level."
+- id: t02-q011
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit]
+  type: single
+  question: |-
+    In a club database the column Eintrittsdatum (date of joining) is dropped. The fee calculation needs this value for the loyalty discount. What applies?
+  options:
+    - text: "A view with the old table name solves the problem completely."
+      correct: false
+      explain: "The view cannot create the column out of nothing. The values are lost."
+    - text: "This is a case of physical data independence."
+      correct: false
+      explain: "Columns belong to the conceptual schema, not to the internal level."
+    - text: "Logical data independence does not help here, because the change destroys information."
+      correct: true
+      explain: "A view can only show data that still exists. Logical data independence only applies to information-preserving changes."
+    - text: "The DBMS automatically recalculates the date of joining from the membership number."
+      correct: false
+      explain: "A DBMS does not derive deleted business data from other values."
+- id: t02-q012
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit, relational]
+  type: single
+  question: |-
+    Why does a relational DBMS achieve physical data independence more easily than a network DBMS?
+  options:
+    - text: "Relational databases store all data in main memory."
+      correct: false
+      explain: "Where data is stored is a question of the internal level and not decisive for independence."
+    - text: "Relational databases have no internal level."
+      correct: false
+      explain: "They too have files, pages and indexes. These are merely hidden from the applications."
+    - text: "Network DBMSs do not store relationships."
+      correct: false
+      explain: "They even store relationships explicitly as references. That is exactly what the programs depend on."
+    - text: "Queries are declarative; the DBMS chooses the access path itself and can use new storage structures."
+      correct: true
+      explain: "The query only describes the desired result. How the data is found is up to the system."
+- id: t02-q013
+  status: draft
+  reviews: []
+  tags: [hierarchisch, netzwerk, relational, objektorientiert, objektrelational]
+  type: multi
+  question: |-
+    Which assignments of DBMS product to database model are correct?
+  options:
+    - text: "db4o – relational"
+      correct: false
+      explain: "db4o stores objects directly and is an object database."
+    - text: "IMS – hierarchical"
+      correct: true
+      explain: "IMS from IBM is the classic representative of the tree model."
+    - text: "Firebird – network"
+      correct: false
+      explain: "Firebird works with tables and SQL and is therefore relational."
+    - text: "ObjectStore – object-oriented"
+      correct: true
+      explain: "ObjectStore is an object database."
+    - text: "IMS – network"
+      correct: false
+      explain: "IMS is hierarchical: every record has exactly one parent record."
+    - text: "Firebird – relational"
+      correct: true
+      explain: "Tables, relationships via equal values, declarative queries with SQL."
+    - text: "PostgreSQL – object-oriented database without tables"
+      correct: false
+      explain: "PostgreSQL is relational with object-relational extensions (e.g. INHERITS); tables and SQL remain the basis."
+    - text: "ObjectStore – hierarchical"
+      correct: false
+      explain: "ObjectStore stores objects with object identity, not records in a tree."
+- id: t02-q014
+  status: draft
+  reviews: []
+  tags: [hierarchisch, netzwerk, relational, objektorientiert]
+  type: single
+  question: |-
+    In which order did the database models emerge historically?
+  options:
+    - text: "relational → hierarchical and network (roughly at the same time) → object-oriented"
+      correct: false
+      explain: "The relational model (Codd 1970) came after the hierarchical and network systems of the 1960s."
+    - text: "hierarchical → relational → network → object-oriented"
+      correct: false
+      explain: "The network model (CODASYL, late 1960s) emerged roughly at the same time as the hierarchical model and before the relational one."
+    - text: "hierarchical and network (roughly at the same time) → relational → object-oriented"
+      correct: true
+      explain: "Hierarchical (1960s) and network (late 1960s) roughly in parallel, relational (1970, widespread from the 1980s), object-oriented (late 1980s, widespread in the 1990s)."
+    - text: "network → object-oriented → hierarchical → relational"
+      correct: false
+      explain: "Object databases are the youngest of the models mentioned; the hierarchical model is regarded as the oldest."

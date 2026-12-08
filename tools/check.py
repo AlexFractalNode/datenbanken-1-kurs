@@ -3,7 +3,7 @@
     uv run tools/check.py [--ci] [--strict] [--skip NAME]... [--engines fb,pg]
 
 Steps: leakguard, validate, pytest, sqltest, web-build, linkcheck, web-test, diagrams, pdf,
-anki-import, anki (web-install only with --ci).
+anki-import, anki, package (web-install only with --ci).
 Every step runs even if an earlier one fails; exit code 1 if any step failed.
 --ci      CI flavour: `npm ci`, Firebird client library from the host (--fb-via local).
 --strict  validate with the total minimum counts (default: --no-min until release).
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STEP_NAMES = [
     "leakguard", "validate", "pytest", "sqltest", "web-install", "web-build", "linkcheck",
-    "web-test", "diagrams", "pdf", "anki-import", "anki",
+    "web-test", "diagrams", "pdf", "anki-import", "anki", "package",
 ]
 
 
@@ -64,6 +64,7 @@ def build_steps(args: argparse.Namespace) -> list[Step]:
         Step("pdf", [*py, "tools/pdf.py", "--diagrams", "dist/diagrams"]),
         Step("anki-import", [*py, "pytest", "-q", "tests/test_anki.py"]),
         Step("anki", [*py, "tools/anki_export.py", "--per-topic", "--diagrams", "dist/diagrams"]),
+        Step("package", [*py, "tools/build_package.py", "--out", "dist/db1-uebungspaket.zip"]),
     ]
     return [s for s in steps if s.name not in args.skip]
 

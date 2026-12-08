@@ -14,6 +14,8 @@ const contentRoot = process.env.CONTENT_ROOT ?? 'tests/fixtures/content_ok';
  * otherwise those specs are skipped and everything runs against the fixture.
  */
 const real = !!process.env.E2E_REAL;
+/** The real-content run writes to its own folders so a CI artifact keeps the results of both runs. */
+const suffix = real ? '-real' : '';
 /** Generated PDFs/Anki decks the downloads page picks up (fixture: two PDFs and one deck, created on demand). */
 const downloadsDir = process.env.DOWNLOADS_DIR ?? (real ? undefined : makeDownloadsFixture(resolve('node_modules', '.cache', 'db1-fixture-downloads')));
 
@@ -27,10 +29,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // Two retries in CI: cold starts (PGlite, first navigation) occasionally exceed a timeout under load.
   retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  // In CI an HTML report with traces and screenshots of failed tests is uploaded as an artifact (ci.yml).
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never', outputFolder: `playwright-report${suffix}` }]] : 'list',
+  outputDir: `test-results${suffix}`,
   use: {
     baseURL: `http://localhost:${PORT}/datenbanken-1-kurs/`,
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

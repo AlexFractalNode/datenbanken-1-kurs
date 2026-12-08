@@ -45,3 +45,4 @@ Hinweis zum Playground: Er läuft auf PostgreSQL. Lies bei Abweichungen die Dial
 3. **Fehlerliste führen.** Jeder Fehler aus Quiz, Aufgaben und Klausuren kommt mit einer Zeile Begründung auf die Liste. Aus ihr entsteht der Spickzettel.
 4. **Probeklausuren ernst nehmen.** Zeitlimit einhalten, keine Hilfsmittel außer denen, die du auch am Tag T hättest, danach Musterlösung nachvollziehen.
 5. **Puffer einplanen.** Fällt eine Woche aus, verschiebe t12/t13 nach hinten und kürze zuerst die Teile, die der Kurs als Vertiefung oder Ausblick kennzeichnet (z. B. Attributhülle, Armstrong-Axiome, 4NF).
+6. **Bonusthema nur bei freier Zeit.** t14 (NoSQL-Ausblick) ist ein freiwilliger Ausblick über den Pflichtstoff hinaus und kommt in den Probeklausuren nicht vor. Plane es nicht in die zwölf Wochen ein, sondern nimm es dir vor, wenn nach der Generalprobe Zeit bleibt.

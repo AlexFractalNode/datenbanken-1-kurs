@@ -2,5 +2,7 @@ node_modules/
 dist/
 .astro/
 test-results/
+test-results-real/
 playwright-report/
+playwright-report-real/
 src/data/sql-expected/

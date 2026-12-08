@@ -18,6 +18,8 @@
  * - `ordered: true` compares row by row, otherwise as multiset (duplicates count).
  */
 
+import { ui, type Lang } from './i18n';
+
 export type Cell = null | boolean | number | string;
 
 export interface SqlResult {
@@ -112,10 +114,12 @@ function rowKey(row: Cell[]): string {
   );
 }
 
-export function equal(user: SqlResult, expected: ExpectedResult, options: { trim?: boolean } = {}): CheckOutcome {
+/** Compares a result with the expected one; `reason` explains a mismatch in `options.lang` (default German). */
+export function equal(user: SqlResult, expected: ExpectedResult, options: { trim?: boolean; lang?: Lang } = {}): CheckOutcome {
   const trim = options.trim ?? false;
+  const t = ui(options.lang ?? 'de').sqlcheck;
   if (user.cols.length !== expected.cols.length) {
-    return { ok: false, reason: `Spaltenanzahl: erwartet ${expected.cols.length}, erhalten ${user.cols.length}.` };
+    return { ok: false, reason: t.columns(expected.cols.length, user.cols.length) };
   }
   let a: Cell[][];
   let b: Cell[][];
@@ -123,16 +127,16 @@ export function equal(user: SqlResult, expected: ExpectedResult, options: { trim
     a = normalizeRows(user.rows, user.cols.length, trim);
     b = normalizeRows(expected.rows, expected.cols.length, trim);
   } catch {
-    return { ok: false, reason: 'Das Ergebnis ist nicht vergleichbar (uneinheitliche Zeilen).' };
+    return { ok: false, reason: t.incomparable };
   }
   if (a.length !== b.length) {
-    return { ok: false, reason: `Zeilenanzahl: erwartet ${b.length}, erhalten ${a.length}.` };
+    return { ok: false, reason: t.rows(b.length, a.length) };
   }
   const ka = a.map(rowKey);
   const kb = b.map(rowKey);
   if (expected.ordered) {
     const at = ka.findIndex((k, i) => k !== kb[i]);
-    return at === -1 ? { ok: true } : { ok: false, reason: `Zeile ${at + 1} weicht ab (Reihenfolge oder Werte).` };
+    return at === -1 ? { ok: true } : { ok: false, reason: t.rowDiffers(at + 1) };
   }
   const counts = new Map<string, number>();
   for (const k of kb) counts.set(k, (counts.get(k) ?? 0) + 1);
@@ -143,11 +147,5 @@ export function equal(user: SqlResult, expected: ExpectedResult, options: { trim
     else counts.set(k, n - 1);
   }
   if (extra === 0) return { ok: true };
-  const word = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  return {
-    ok: false,
-    reason:
-      `Die Zeilen stimmen nicht überein: ${word(extra, 'erwartete Zeile fehlt', 'erwartete Zeilen fehlen')}, ` +
-      `${word(extra, 'Zeile ist zu viel', 'Zeilen sind zu viel')}.`,
-  };
+  return { ok: false, reason: t.mismatch(extra) };
 }

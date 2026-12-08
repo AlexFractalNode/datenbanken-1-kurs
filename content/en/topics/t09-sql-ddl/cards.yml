@@ -1,0 +1,585 @@
+- id: t09-c001
+  status: draft
+  reviews: []
+  tags: [sprachklassen]
+  front: "Into which sublanguages are SQL statements divided, and which commands belong to each?"
+  back: |-
+    - **DDL** (*Data Definition Language*): structure, `CREATE`, `ALTER`, `DROP`
+    - **DML** (*Data Manipulation Language*): changing content, `INSERT`, `UPDATE`, `DELETE`
+    - **DQL** (*Data Query Language*): reading, `SELECT`
+    - **DCL** (*Data Control Language*): privileges, `GRANT`, `REVOKE`
+    - **TCL** (*Transaction Control Language*): `COMMIT`, `ROLLBACK`, `SAVEPOINT`
+
+    Variants: DQL as part of DML; TCL as part of DCL; DCL defined more broadly than just privileges in some textbooks.
+- id: t09-c002
+  status: draft
+  reviews: []
+  tags: [sprachklassen, notation]
+  front: "Does `SELECT` belong to DML or to DQL?"
+  back: |-
+    Both occur in the literature. Some sources understand DML as reading and changing data and count `SELECT` as part of it. Others have a separate **DQL** for reading. In an exam, either is correct as long as you name the classification. TCL is not listed as a class of its own everywhere either; sometimes it is placed under DCL.
+- id: t09-c003
+  status: draft
+  reviews: []
+  tags: [sprachklassen]
+  front: "How can you tell whether a statement belongs to DDL or to DML? Give one example of each."
+  back: |-
+    DDL changes the **schema** (tables, columns, constraints, domains), DML changes the **data** in it.
+    - DDL: `ALTER TABLE fahrstunde ADD dauer_min SMALLINT;`
+    - DML: `UPDATE fahrstunde SET dauer_min = 45 WHERE stunde_id = 7;`
+- id: t09-c004
+  status: draft
+  reviews: []
+  tags: [sprachklassen, transaktion]
+  front: "What do TCL commands control, and are DDL statements transactional in Firebird and PostgreSQL?"
+  back: |-
+    TCL controls transactions: `COMMIT` makes changes permanent, `ROLLBACK` discards them, `SAVEPOINT` sets an intermediate point.
+    In Firebird and PostgreSQL, DDL is transactional too: a `ROLLBACK` undoes a `CREATE TABLE`. However, Firebird can use a new object only after the `COMMIT`.
+- id: t09-c005
+  status: draft
+  reviews: []
+  tags: [datentypen, ganzzahl]
+  front: "Which integer types does Firebird 3 have, and how large are they?"
+  back: |-
+    - `SMALLINT`: 16 bits, −32,768 to 32,767
+    - `INTEGER`: 32 bits, about ±2.1 billion
+    - `BIGINT`: 64 bits, about ±9.2 · 10¹⁸
+
+    PostgreSQL has the same three types with the same ranges.
+- id: t09-c006
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric]
+  front: "What does `NUMERIC(6,2)` mean, and which value is the largest according to the declaration? What applies in Firebird 3?"
+  back: |-
+    A fixed-point number with 6 digits in total (*precision*), 2 of them after the decimal point (*scale*). According to the declaration and the SQL standard, the largest value is **9,999.99**. PostgreSQL rejects larger values.
+    **Firebird 3 does not enforce the precision.** Internally it stores an integer and also accepts 99,999.99. An upper limit therefore belongs in a CHECK.
+- id: t09-c007
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric]
+  front: "Why do you store amounts of money as `NUMERIC` and not as `DOUBLE PRECISION`?"
+  back: |-
+    `DOUBLE PRECISION` is a binary floating-point number. Many decimal fractions such as €0.10 cannot be represented exactly with it, and sums are then off by rounding residues. `NUMERIC(p,s)` computes exactly with a fixed number of decimal places.
+- id: t09-c008
+  status: draft
+  reviews: []
+  tags: [datentypen, zeichenketten]
+  front: "How do `CHAR(n)` and `VARCHAR(n)` differ?"
+  back: |-
+    - `CHAR(n)`: fixed length; shorter values are padded with spaces to n. Good for codes that always have the same length (e.g. country code `CHAR(2)`).
+    - `VARCHAR(n)`: variable length up to n, no padding.
+
+    In Firebird, the length is mandatory for `VARCHAR`.
+- id: t09-c009
+  status: draft
+  reviews: []
+  tags: [datentypen, blob, dialekt]
+  front: "How do you store long free text and binary data in Firebird 3, and how in PostgreSQL?"
+  back: |-
+    | Purpose | Firebird 3 | PostgreSQL |
+    | --- | --- | --- |
+    | long text | `BLOB SUB_TYPE TEXT` | `TEXT` |
+    | binary data (image, PDF) | `BLOB SUB_TYPE BINARY` (default subtype 0) | `BYTEA` |
+- id: t09-c010
+  status: draft
+  reviews: []
+  tags: [datentypen, datum]
+  front: "What do `DATE`, `TIME` and `TIMESTAMP` store?"
+  back: |-
+    - `DATE`: only the date (e.g. 2025-03-14)
+    - `TIME`: only the time of day (e.g. 16:30:00)
+    - `TIMESTAMP`: date and time together
+
+    Example: birthday → `DATE`, course start time of day → `TIME`, time of a booking → `TIMESTAMP`.
+- id: t09-c011
+  status: draft
+  reviews: []
+  tags: [datentypen, boolean]
+  front: "Since when has Firebird had a `BOOLEAN` data type, and which values does it know?"
+  back: |-
+    Since **Firebird 3.0**. Values: `TRUE`, `FALSE` and `UNKNOWN` (that is NULL, unless the column is `NOT NULL`). Typical column: `ermaessigt BOOLEAN DEFAULT FALSE NOT NULL`.
+- id: t09-c012
+  status: draft
+  reviews: []
+  tags: [datentypen]
+  front: "Why is `INTEGER` unsuitable for postal codes or phone numbers?"
+  back: |-
+    They are **codes**, not numbers: you do not calculate with them, and leading zeros would be lost (postal code 01067 would become 1067). Phone numbers often contain `+`, spaces or hyphens. Suitable are `CHAR(5)` for German postal codes and `VARCHAR(20)` for phone numbers.
+- id: t09-c013
+  status: draft
+  reviews: []
+  tags: [constraints, create-table]
+  front: "What is the difference between a column constraint and a table constraint?"
+  back: |-
+    - A **column constraint** is part of the column definition and concerns only this column: `plz CHAR(5) NOT NULL`.
+    - A **table constraint** is a separate entry in the list and can name several columns: `CONSTRAINT pk_einsatz PRIMARY KEY (fahrer_id, tour_datum)`.
+
+    Composite keys and `NOT NULL` each have only one form: the former only as a table constraint, the latter only as a column constraint.
+- id: t09-c014
+  status: draft
+  reviews: []
+  tags: [constraints, namen]
+  front: "Why do you name constraints with `CONSTRAINT name`, and which prefixes are common?"
+  back: |-
+    With a name, you can later drop the constraint specifically (`ALTER TABLE … DROP CONSTRAINT name`), and error messages show a meaningful name instead of a system name such as `INTEG_27`.
+    Common prefixes: `pk_` primary key, `fk_` foreign key, `uq_` UNIQUE, `ck_` CHECK.
+- id: t09-c015
+  status: draft
+  reviews: []
+  tags: [constraints, primary-key]
+  front: "What does a PRIMARY KEY constraint enforce?"
+  back: |-
+    - The key column(s) are never NULL.
+    - No two rows have the same combination of values.
+    - There is at most one primary key per table.
+
+    It is the default target for foreign keys and automatically gets an index.
+- id: t09-c016
+  status: draft
+  reviews: []
+  tags: [constraints, unique, primary-key]
+  front: "How do UNIQUE and PRIMARY KEY differ?"
+  back: |-
+    | | PRIMARY KEY | UNIQUE |
+    | --- | --- | --- |
+    | number per table | at most 1 | any number |
+    | NULL allowed | no | yes, unless `NOT NULL` |
+    | target of an FK | yes | yes |
+
+    UNIQUE secures alternate keys, e.g. the email address.
+- id: t09-c017
+  status: draft
+  reviews: []
+  tags: [constraints, unique, "null"]
+  front: "How many rows may contain NULL in a single-column UNIQUE column (Firebird 3, PostgreSQL)?"
+  back: |-
+    **Any number.** For UNIQUE, two NULL values do not count as equal. If you want to allow at most one missing value, you need a different solution. PostgreSQL offers `UNIQUE NULLS NOT DISTINCT` for this.
+    Watch out: with a **multi-column** UNIQUE with some NULLs, Firebird 3 deviates (see separate card).
+- id: t09-c018
+  status: draft
+  reviews: []
+  tags: [constraints, check, "null"]
+  front: "A CHECK reads `CHECK (rabatt BETWEEN 0 AND 50)`. Is a row with `rabatt = NULL` rejected?"
+  back: |-
+    **No.** The comparison with NULL yields UNKNOWN. A CHECK rejects only if the condition is FALSE. If NULL is to be forbidden, the column additionally needs `NOT NULL`.
+- id: t09-c019
+  status: draft
+  reviews: []
+  tags: [constraints, default, firebird]
+  front: "When does a DEFAULT take effect, and what do you need to watch out for in Firebird 3?"
+  back: |-
+    The default is used when an `INSERT` does not name the column. An explicitly written `NULL` overrides it.
+    Firebird: `DEFAULT` comes **before** `NOT NULL`, and only a literal, `NULL` or a context variable such as `CURRENT_DATE` is allowed. Expressions or sequences do not work. PostgreSQL allows expressions as long as they do not use a column (e.g. `nextval('seq_beleg')`).
+- id: t09-c020
+  status: draft
+  reviews: []
+  tags: [fremdschluessel]
+  front: "Which prerequisites must a FOREIGN KEY meet?"
+  back: |-
+    - The referenced table already exists. The exception is a self-reference, where the FK points to its own table in the same `CREATE TABLE`.
+    - The target column(s) are PRIMARY KEY or UNIQUE.
+    - The number and types of the columns match.
+    - Every value in the FK is NULL or occurs in the target.
+- id: t09-c021
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, firebird]
+  front: "Which referential actions does Firebird 3 know for `ON DELETE` and `ON UPDATE`, and which one applies if none is specified?"
+  back: |-
+    `NO ACTION` (default), `CASCADE`, `SET NULL`, `SET DEFAULT`.
+    `RESTRICT` does **not** exist in Firebird 3. PostgreSQL and the SQL standard know it in addition.
+- id: t09-c022
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, cascade]
+  front: "What does `ON DELETE CASCADE` do, and what does `ON UPDATE CASCADE` do?"
+  back: |-
+    - `ON DELETE CASCADE`: if the parent row is deleted, the DBMS deletes all child rows as well.
+    - `ON UPDATE CASCADE`: if the key of the parent row changes, the DBMS carries the new value over into all child rows.
+
+    Suitable for dependent data (line items of an order), dangerous for independent business data.
+- id: t09-c023
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-null]
+  front: "What do `ON DELETE SET NULL` and `ON DELETE SET DEFAULT` do, and when do they fail?"
+  back: |-
+    The child rows are kept. Their FK column is set to NULL or to the default value, respectively.
+    They fail if the FK column is `NOT NULL` (SET NULL) or if the default itself does not match a valid parent value (SET DEFAULT). Then the entire `DELETE` is rejected.
+    According to the Firebird 3 reference, SET DEFAULT uses the default that applied when the FK was created, not one changed later.
+- id: t09-c024
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, no-action]
+  front: "What happens with `NO ACTION`, and how does it differ from `RESTRICT` in PostgreSQL?"
+  back: |-
+    If child rows still exist, the `DELETE` or `UPDATE` of the parent row is rejected with an error, and the entire statement has no effect.
+    PostgreSQL: as a deferrable constraint (`DEFERRABLE`), `NO ACTION` may check only at the end of the transaction; `RESTRICT` always checks immediately. Without deferral, both behave the same.
+- id: t09-c025
+  status: draft
+  reviews: []
+  tags: [identity, firebird]
+  front: "How do you create an identity column in Firebird 3, and what does `START WITH 100` mean?"
+  back: |-
+    `kunde_id INTEGER GENERATED BY DEFAULT AS IDENTITY (START WITH 100) PRIMARY KEY`
+    In Firebird 3, 100 is the value **before** the first number, so the first ID assigned is **101**. In PostgreSQL it would be 100. Firebird 3 knows only `BY DEFAULT`, PostgreSQL also `GENERATED ALWAYS`.
+- id: t09-c026
+  status: draft
+  reviews: []
+  tags: [sequenz, generator, firebird]
+  front: "How do you create a sequence in Firebird and fetch the next value? How does this work in PostgreSQL?"
+  back: |-
+    Firebird: `CREATE SEQUENCE seq_beleg;` (older synonym: `CREATE GENERATOR`)
+    - next value: `NEXT VALUE FOR seq_beleg` or `GEN_ID(seq_beleg, 1)`
+    - current value without incrementing: `GEN_ID(seq_beleg, 0)`
+
+    PostgreSQL: the same `CREATE SEQUENCE`, value with `nextval('seq_beleg')`.
+- id: t09-c027
+  status: draft
+  reviews: []
+  tags: [identity, sequenz]
+  front: "How does an identity column differ from a standalone sequence?"
+  back: |-
+    - An **identity** belongs permanently to exactly one column. The DBMS creates the internal counter itself and fills the column on an `INSERT` without a value.
+    - A **sequence** is a schema object of its own that you query explicitly. It can supply several tables with a shared number range (e.g. invoices and credit notes).
+
+    In Firebird, a sequence cannot serve as a `DEFAULT`. You fetch the value in the INSERT (`VALUES (NEXT VALUE FOR seq_beleg, …)`) or via a trigger.
+- id: t09-c028
+  status: draft
+  reviews: []
+  tags: [sequenz, identity, transaktion]
+  front: "Why do gaps occur in the numbers of identity columns and sequences?"
+  back: |-
+    An assigned value is never given back, not even on `ROLLBACK` or when the `INSERT` fails on a constraint. Sequences run outside transaction control so that parallel transactions do not wait for each other. Gapless numbers (e.g. invoice numbers) must be secured in another way.
+- id: t09-c029
+  status: draft
+  reviews: []
+  tags: [alter-table, firebird, dialekt]
+  front: "Which subcommands does `ALTER TABLE` have in Firebird 3, and where does PostgreSQL differ?"
+  back: |-
+    - `ADD spalte typ` (Firebird **without** `COLUMN`), `ADD CONSTRAINT …`
+    - `DROP spalte`, `DROP CONSTRAINT name`
+    - `ALTER [COLUMN] spalte TYPE typ`, `SET DEFAULT …`, `DROP DEFAULT`, `SET NOT NULL`, `DROP NOT NULL`
+    - renaming: Firebird `ALTER COLUMN alt TO neu`, PostgreSQL `RENAME COLUMN alt TO neu`. Firebird 3 cannot do this for columns used in constraints, triggers, procedures or views.
+    - several subcommands separated by commas in one statement
+- id: t09-c030
+  status: draft
+  reviews: []
+  tags: [alter-table, not-null]
+  front: "What happens in Firebird 3 with `ALTER TABLE t ADD x INTEGER NOT NULL` if `t` already has rows?"
+  back: |-
+    The statement **fails**, because the existing rows would have no value for `x`. Two ways:
+    - with a default in one step: `ADD x INTEGER DEFAULT 0 NOT NULL` (old rows get 0)
+    - for different values: add it as nullable, fill it via `UPDATE`, then `ALTER COLUMN x SET NOT NULL`
+
+    Firebird has had `SET NOT NULL` since 3.0. Older presentations therefore say that this is not possible.
+- id: t09-c031
+  status: draft
+  reviews: []
+  tags: [alter-table, check, dialekt]
+  front: "Does a CHECK added later with `ALTER TABLE … ADD CONSTRAINT … CHECK` check the existing rows?"
+  back: |-
+    - **Firebird 3: no.** Existing data are not tested, only new and changed rows.
+    - **PostgreSQL: yes.** If a row violates the condition, the `ALTER TABLE` fails (except with `NOT VALID`).
+
+    Therefore, search for violations with a `SELECT` beforehand.
+- id: t09-c032
+  status: draft
+  reviews: []
+  tags: [drop, reihenfolge]
+  front: "In which order do you create tables with foreign keys, and in which order do you drop them?"
+  back: |-
+    - **Creating:** referenced tables first (parents before children).
+    - **Dropping:** in reverse, children first. Firebird rejects `DROP TABLE` as long as an FK points to the table.
+    - **Cycle:** first create one table without the FK and add it later via `ALTER TABLE … ADD CONSTRAINT`. Before dropping, remove the FK via `DROP CONSTRAINT`.
+- id: t09-c033
+  status: draft
+  reviews: []
+  tags: [domain]
+  front: "How is `CREATE DOMAIN` structured, and what does `VALUE` stand for?"
+  back: |-
+    `CREATE DOMAIN name AS typ [DEFAULT wert] [NOT NULL] [CHECK (bedingung)];`
+    In the CHECK, `VALUE` stands for the value currently being checked. Example: `CREATE DOMAIN d_note AS NUMERIC(2,1) CHECK (VALUE BETWEEN 1.0 AND 5.0);`
+    Firebird 3: only one CHECK and without a name. PostgreSQL: several, also with `CONSTRAINT name`.
+- id: t09-c034
+  status: draft
+  reviews: []
+  tags: [domain]
+  front: "What advantage does a domain have over a CHECK that you write on every column?"
+  back: |-
+    Type, default and rule are **in one place**. All columns with this domain behave the same, and a change (`ALTER DOMAIN`) takes effect everywhere. A column may set its own default, which then overrides the domain's default.
+- id: t09-c035
+  status: draft
+  reviews: []
+  tags: [drop, domain]
+  front: "What happens with `DROP TABLE` and `DROP DOMAIN` if something still depends on them?"
+  back: |-
+    - Firebird: `DROP TABLE` fails as long as dependencies exist (e.g. an FK of another table). A domain can only be dropped when no column uses it any more.
+    - PostgreSQL: without an option, likewise an error. With `DROP TABLE … CASCADE`, the dependent FK constraints are removed as well, not the rows of the other table.
+- id: t09-c036
+  status: draft
+  reviews: []
+  tags: [identity, dialekt]
+  front: "What are automatically incremented keys called in other DBMSs? (for orientation only)"
+  back: |-
+    - PostgreSQL: `GENERATED … AS IDENTITY`, older `SERIAL`
+    - MySQL/MariaDB: `AUTO_INCREMENT`
+    - SQL Server: `IDENTITY(1,1)`
+    - SQLite: `INTEGER PRIMARY KEY` (optionally `AUTOINCREMENT`)
+
+    The SQL standard and Firebird 3 use `GENERATED BY DEFAULT AS IDENTITY`.
+- id: t09-c037
+  status: draft
+  reviews: []
+  tags: [constraints, unique, "null", dialekt]
+  front: "A table has `UNIQUE (kurs_id, raum_id)`, and `raum_id` is nullable. May `(3, NULL)` occur twice?"
+  back: |-
+    That depends on the DBMS:
+    - **Firebird 3: no.** If the same key columns are NULL in two rows and the remaining ones are equal, this counts as a duplicate. Only `(NULL, NULL)` is allowed several times.
+    - **PostgreSQL: yes.** Every combination with at least one NULL counts as distinct.
+
+    A single-column UNIQUE allows any number of NULLs in both.
+- id: t09-c038
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric, check, dialekt]
+  front: "How do you ensure in Firebird 3 that an amount is at most 9,999.99?"
+  back: |-
+    With a **CHECK**, e.g. in a domain:
+    `CREATE DOMAIN d_euro AS NUMERIC(6,2) CHECK (VALUE BETWEEN 0 AND 9999.99);`
+    `NUMERIC(6,2)` alone is not enough, because Firebird 3 does not enforce the precision (internally an integer). PostgreSQL would already reject larger values via the precision, but the CHECK does no harm there.
+- id: t09-c039
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric, gleitkomma]
+  front: "What distinguishes exact from approximate numeric types? Give two examples of each."
+  back: |-
+    - **Exact:** store every value in the range exactly. `INTEGER`, `NUMERIC(p,s)` (also `SMALLINT`, `BIGINT`, `DECIMAL`).
+    - **Approximate:** binary floating-point numbers, large range, computed quickly in hardware, but many decimal fractions only approximately. `FLOAT` (FB 32 bits; in PG, `FLOAT` without a precision is 64 bits, and 32 bits is called `REAL` there), `DOUBLE PRECISION`.
+
+    Trade-off: accuracy (money) versus speed and range (measured values). Slow are above all long decimal numbers that are computed in software (PG `numeric`).
+- id: t09-c040
+  status: draft
+  reviews: []
+  tags: [datentypen, zeichenketten]
+  front: "Does n in `VARCHAR(n)` count characters or bytes?"
+  back: |-
+    **Characters.** `VARCHAR(30)` holds 30 characters, also with UTF8.
+    Bytes only count for the upper limit of n: at most 32,765 bytes (`VARCHAR`) or 32,767 bytes (`CHAR`) per value. With UTF8 (up to 4 bytes per character), you can therefore declare at most n = 8,191.
+- id: t09-c041
+  status: draft
+  reviews: []
+  tags: [alter-table, umbenennen, firebird, dialekt]
+  front: "In Firebird 3, `preis` has a CHECK constraint. How do you rename the column to `preis_eur`?"
+  back: |-
+    It cannot be done directly, because Firebird 3 does not rename a column that is used in a constraint. The order is:
+    1. `ALTER TABLE t DROP CONSTRAINT ck_t_preis;`
+    2. `ALTER TABLE t ALTER COLUMN preis TO preis_eur;`
+    3. `ALTER TABLE t ADD CONSTRAINT ck_t_preis CHECK (preis_eur > 0);`
+
+    PostgreSQL (`RENAME COLUMN`) adjusts the constraint itself.
+- id: t09-c042
+  status: draft
+  reviews: []
+  tags: [alter-table, check, firebird]
+  front: "How do you change the condition of an existing CHECK constraint?"
+  back: |-
+    Not directly at all, but by **dropping and re-creating** it:
+    `ALTER TABLE t DROP CONSTRAINT ck_x;` and then `ALTER TABLE t ADD CONSTRAINT ck_x CHECK (…new condition…);`
+    There is no `ALTER CONSTRAINT` for CHECKs in Firebird 3. PostgreSQL uses it only to change properties of foreign keys (e.g. deferrable).
+- id: t09-c043
+  status: draft
+  reviews: []
+  tags: [alter-table, primary-key, not-null, firebird]
+  front: "What must hold in Firebird 3 before you add a primary key later with `ALTER TABLE … ADD CONSTRAINT … PRIMARY KEY (x)`?"
+  back: |-
+    - The column(s) must already be **NOT NULL**, otherwise Firebird reports an error. So first `ALTER COLUMN x SET NOT NULL`.
+    - The existing values must be unique.
+
+    PostgreSQL sets NOT NULL itself when creating the PK, provided there are no NULL values.
+- id: t09-c044
+  status: draft
+  reviews: []
+  tags: [identity, restart, dialekt]
+  front: "What does `ALTER TABLE t ALTER COLUMN id RESTART WITH 50` do in Firebird 3, and what in PostgreSQL?"
+  back: |-
+    The counter of the identity column is reset.
+    - **PostgreSQL:** The next ID assigned is **50**.
+    - **Firebird 3:** The next ID is **51**, as with `START WITH` (documented bug).
+
+    Without `WITH n`, the counter jumps to the start value from the `CREATE TABLE`.
+- id: t09-c045
+  status: draft
+  reviews: []
+  tags: [domain, dialekt, not-null]
+  front: "What differences are there in `CREATE DOMAIN` between Firebird 3 and PostgreSQL, and why are domains usually left nullable?"
+  back: |-
+    - Firebird 3: exactly one CHECK without a name. PostgreSQL: several, also named (`CONSTRAINT ck_… CHECK (…)`).
+    - A `NOT NULL` domain makes every column a mandatory column. Firebird 3 cannot relax this at the column.
+
+    That is why both documentations recommend leaving the domain nullable and writing `NOT NULL` on the column.
+- id: t09-c046
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-default]
+  front: "What does `ON DELETE SET DEFAULT` need in order to work?"
+  back: |-
+    - a **default** on the FK column
+    - a **placeholder row** in the parent table with exactly this key (for instance “not yet assigned”)
+
+    If the placeholder row is missing, the default itself violates the foreign key, and the DELETE fails. Advantage over SET NULL: the FK column may stay NOT NULL.
+- id: t09-c047
+  status: draft
+  reviews: []
+  tags: [grundlagen, syntax]
+  front: "Which writing rules apply in SQL to upper and lower case, comments and the end of a statement?"
+  back: |-
+    - Keywords and unquoted identifiers: case does not matter (Firebird stores them in upper case, PostgreSQL in lower case). In `"…"`, case matters.
+    - Text literals in `'…'`: with the usual collation, case matters (`'Bar'` ≠ `'bar'`). Under a collation such as `UNICODE_CI` (Firebird), both count as equal.
+    - Comments: `-- …` to the end of the line, `/* … */` across several lines.
+    - End of a statement: `;`
+- id: t09-c048
+  status: draft
+  reviews: []
+  tags: [grundlagen, notation]
+  front: "What do `[ ]`, `{ | }` and `…` mean in the syntax templates of this course, and which variant exists?"
+  back: |-
+    - `[ x ]`: optional
+    - `{ a | b }`: choose exactly one alternative
+    - `…`: more like the preceding
+
+    This is how the Firebird and PostgreSQL documentation write it. **Variant:** In EBNF-style grammars, `{ x }` means “repeat any number of times”. Always check which convention applies.
+- id: t09-c049
+  status: draft
+  reviews: []
+  tags: [grundlagen, sprachklassen]
+  front: "What does it mean that SQL is declarative and set-oriented?"
+  back: |-
+    - **Declarative (non-procedural):** You describe the desired result, not the way to get it. The DBMS chooses the access path.
+    - **Set-oriented:** One statement processes all rows that satisfy the condition at once. No loops over individual rows are needed for this.
+
+    Example: `DELETE FROM termin WHERE ausgefallen = TRUE` deletes all canceled appointments with one command.
+- id: t09-c050
+  status: draft
+  reviews: []
+  tags: [sprachklassen, dcl, notation]
+  front: "Which narrower and which broader understanding of DCL exist?"
+  back: |-
+    German: *Datenkontrollsprache* or *Datenüberwachungssprache*.
+    - **Narrow** (open sources of this course): DCL grants and revokes privileges, i.e. `GRANT` and `REVOKE`.
+    - **Broad** (some textbooks): DCL then also includes integrity rules, storage and access structures, transactions (`COMMIT`, `ROLLBACK`) and data backup.
+
+    In an exam, state which classification you are using.
+- id: t09-c051
+  status: draft
+  reviews: []
+  tags: [grundlagen, norm, dialekt]
+  front: "Since when has SQL been standardized, and what does the standard mean for the individual DBMSs?"
+  back: |-
+    The core language was first standardized by ANSI in 1986, then by ISO in 1987. Stages such as SQL-92, SQL:1999 and SQL:2003 followed, and since then regular revisions (e.g. SQL:2011, SQL:2016).
+    Nevertheless, every DBMS speaks its own **dialect** with extensions and gaps. An example: Firebird stores unquoted identifiers as the standard prescribes, in upper case, whereas PostgreSQL stores them in lower case.
+- id: t09-c052
+  status: draft
+  reviews: []
+  tags: [sprachklassen, dialekt]
+  front: "Does `TRUNCATE TABLE` belong to DDL or to DML, and does Firebird 3 have this command?"
+  back: |-
+    A borderline case. In PostgreSQL, `TRUNCATE TABLE kunde` empties the table in one go instead of deleting rows one by one, and it is therefore often counted as DDL.
+    Firebird 3 does not know `TRUNCATE`. There you write `DELETE FROM kunde` (DML).
+- id: t09-c053
+  status: draft
+  reviews: []
+  tags: [grundlagen, ddl, dialekt]
+  front: "Which schema objects does DDL act on, and where do Firebird 3 and PostgreSQL differ in this respect?"
+  back: |-
+    For most objects there is a `CREATE`, an `ALTER` and a `DROP`.
+    - **Database:** `CREATE DATABASE`. In its reference, Firebird names `CREATE SCHEMA` as a second form, but the isql tool recognizes only `CREATE DATABASE`.
+    - **Schema** as a namespace within a database: only PostgreSQL (`CREATE SCHEMA`).
+    - **Table, domain, sequence** (topic t09) as well as **view, index, trigger, procedure** (topic t12): available in both.
+    - **Synonyms** (alternative names for an object), as some other DBMSs offer them, exist neither in Firebird 3 nor in PostgreSQL.
+- id: t09-c054
+  status: draft
+  reviews: []
+  tags: [datentypen, zeichenketten, dialekt]
+  front: "What do `NCHAR(n)` and `CHAR(n) CHARACTER SET OCTETS` stand for in Firebird 3, and what corresponds to them in PostgreSQL?"
+  back: |-
+    - `NCHAR(n)` or `NCHAR VARYING(n)` (*national character*): `CHAR(n)` or `VARCHAR(n)` with a fixed character set, ISO8859_1 in Firebird. PostgreSQL has no separate type for this; there, the database's character set applies to all text types.
+    - `CHAR(n) CHARACTER SET OCTETS`: n bytes that are not text, such as a checksum. PostgreSQL uses `BYTEA` or bit strings such as `BIT(n)` for this.
+- id: t09-c055
+  status: draft
+  reviews: []
+  tags: [datentypen, datum, dialekt]
+  front: "How precisely do `TIME` and `TIMESTAMP` store fractions of a second in Firebird 3 and in PostgreSQL?"
+  back: |-
+    - Firebird 3: down to 1/10,000 of a second.
+    - PostgreSQL: down to the microsecond.
+- id: t09-c056
+  status: draft
+  reviews: []
+  tags: [constraints, check, dialekt]
+  front: "May the condition of a CHECK constraint contain a subquery, and what is `CREATE ASSERTION`?"
+  back: |-
+    - Firebird 3 allows subqueries in a CHECK, e.g. `CHECK (EXISTS (SELECT …))`. PostgreSQL does not allow this.
+    - `CREATE ASSERTION` is a standalone assertion from the SQL standard that can also apply across several tables. Neither Firebird 3 nor PostgreSQL implement it.
+- id: t09-c057
+  status: draft
+  reviews: []
+  tags: [constraints, namen, dialekt]
+  front: "Where must constraint names be unique (Firebird 3, PostgreSQL), and how do you name a constraint directly on the column?"
+  back: |-
+    - **Firebird:** in the entire database. That is why the table name belongs in the constraint name. Identifiers may be at most 31 bytes long.
+    - **PostgreSQL:** only per table. However, PRIMARY KEY and UNIQUE constraints create an index of the same name, and its name must be unique in the entire schema.
+    - **On the column:** `lizenz_nr VARCHAR(12) NOT NULL CONSTRAINT uq_fahrlehrer_lizenz UNIQUE`.
+
+    Instead of the course prefixes (`pk_`, `fk_`, `uq_`, `ck_` plus the table name), other schemes are equally valid, such as upper case (`PK_FAHRSTUNDE`) or the table name in front. What matters is that the scheme stays consistent.
+- id: t09-c058
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen]
+  front: "Which referential action suits which kind of relationship (rules of thumb)?"
+  back: |-
+    - `CASCADE`: dependent parts, e.g. line items of an order.
+    - `SET NULL`: optional assignments.
+    - `SET DEFAULT`: mandatory assignments with a fallback value (placeholder parent row). The FK column may stay `NOT NULL`, and queries do not have to handle a NULL case.
+    - `NO ACTION`: independent business data that must never silently disappear.
+- id: t09-c059
+  status: draft
+  reviews: []
+  tags: [identity, dialekt]
+  front: "Which restrictions apply to identity columns, and what can PostgreSQL do that Firebird 3 cannot?"
+  back: |-
+    - An identity column is automatically NOT NULL. It only becomes unique through PRIMARY KEY or UNIQUE.
+    - It has no additional `DEFAULT` (both systems reject that) and, in Firebird, no `COMPUTED BY` either.
+    - Firebird 3 does not add an identity column to a table that already has rows.
+    - Firebird 3 does not convert an existing column into an identity column, nor the other way round. PostgreSQL can do this with `ALTER COLUMN … ADD GENERATED BY DEFAULT AS IDENTITY` or `DROP IDENTITY`.
+- id: t09-c060
+  status: draft
+  reviews: []
+  tags: [sequenz, generator, firebird, dialekt]
+  front: "Which first value does a new sequence deliver in Firebird 3, with and without `START WITH n`?"
+  back: |-
+    - Without `START WITH`, it is at 0, so the first value is 1.
+    - With `START WITH n`, Firebird 3 delivers n + increment as the first value. The documentation lists this as a bug.
+
+    In Firebird, the value can be queried e.g. with `SELECT NEXT VALUE FOR seq_beleg FROM RDB$DATABASE;`.
+- id: t09-c061
+  status: draft
+  reviews: []
+  tags: [alter-table, dialekt]
+  front: "How do you change the position of a column, and how do you rename a table (Firebird 3, PostgreSQL)?"
+  back: |-
+    | Purpose | Firebird 3 | PostgreSQL |
+    | --- | --- | --- |
+    | column position | `ALTER TABLE t ALTER COLUMN sp POSITION n` | does not exist |
+    | rename a table | does not exist (create anew and copy the data over) | `ALTER TABLE t RENAME TO neu` |
+- id: t09-c062
+  status: draft
+  reviews: []
+  tags: [grundlagen, notation]
+  front: "How do you read a syntax diagram?"
+  back: |-
+    It shows the same grammar as a syntax template, only graphically. You follow the arrows from left to right:
+    - A branch is an alternative.
+    - A loop back is a repetition.
+    - An arc around an element makes it optional.

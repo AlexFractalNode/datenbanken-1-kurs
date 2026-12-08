@@ -1,0 +1,55 @@
+// Initial ERM of the sailing school, part 2: specialization and weak entity type.
+// Boat is specialized disjointly and totally into Dinghy and Keelboat
+// (EER extension: triangle with "d" for disjoint, double line for total).
+// Maintenance is a weak entity type (double border) with an identifying
+// relationship (double diamond). The partial key seq. no. is only unique
+// per boat; textbook variant: dashed underline, here underlined with the addition "(partial)".
+// Edge labels: Chen cardinality, (min,max) below it.
+graph segelschule_boot_wartung {
+  rankdir=TB;
+  node [fontsize=11];
+  edge [fontsize=10];
+
+  boot     [shape=box, label="Boat"];
+  isa      [shape=triangle, label="is-a\nd"];
+  jolle    [shape=box, label="Dinghy"];
+  kielboot [shape=box, label="Keelboat"];
+
+  gewartet [shape=diamond, peripheries=2, label="is maintained"];
+  wartung  [shape=box, peripheries=2, label="Maintenance"];
+
+  b_nr      [shape=ellipse, label=<<u>Boat no.</u>>];
+  b_name    [shape=ellipse, label="Boat name"];
+  b_baujahr [shape=ellipse, label="Year built"];
+
+  j_schwert [shape=ellipse, label="Centerboard type"];
+  k_tief    [shape=ellipse, label="Draft (m)"];
+  k_kojen   [shape=ellipse, label="Bunks"];
+
+  w_nr     [shape=ellipse, label=<<u>Seq. no.</u> (partial)>];
+  w_datum  [shape=ellipse, label="Date"];
+  w_text   [shape=ellipse, label="Description"];
+  w_kosten [shape=ellipse, label="Cost"];
+
+  // specialization: total (double line), disjoint (d)
+  boot -- isa [color="black:invis:black"];
+  isa -- jolle;
+  isa -- kielboot;
+
+  // identifying relationship
+  boot -- gewartet    [label="1\n(0,n)"];
+  gewartet -- wartung [label="n\n(1,1)", color="black:invis:black"];
+
+  boot -- b_nr;
+  boot -- b_name;
+  boot -- b_baujahr;
+
+  jolle -- j_schwert;
+  kielboot -- k_tief;
+  kielboot -- k_kojen;
+
+  wartung -- w_nr;
+  wartung -- w_datum;
+  wartung -- w_text;
+  wartung -- w_kosten;
+}

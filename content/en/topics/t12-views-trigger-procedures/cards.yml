@@ -1,0 +1,322 @@
+- id: t12-c001
+  status: draft
+  reviews: []
+  tags: [view, definition, externe-ebene]
+  front: "What is a view, what does the DBMS store for it, and which level does it belong to?"
+  back: |-
+    A view is a **virtual table** defined by a stored query (`CREATE VIEW name AS SELECT …`).
+
+    Only the **definition** is stored, not the rows. At every access, the DBMS evaluates the query on the current base tables.
+
+    Views are building blocks of the **external level** (external schemas) and are created in the data definition phase.
+- id: t12-c002
+  status: draft
+  reviews: []
+  tags: [view, zweck, datenschutz, datenunabhaengigkeit]
+  front: "Name three purposes of views, each with a short example."
+  back: |-
+    - **Simplification:** A complicated join is written once in the view; users only query `SELECT * FROM v_bestellübersicht`.
+    - **Data protection:** The view shows name and phone number, but no salary; privileges are granted only on the view.
+    - **Logical data independence:** If the table schema changes, you adapt the view, and programs that read the view keep running unchanged.
+- id: t12-c003
+  status: draft
+  reviews: []
+  tags: [view, aenderbare-sicht, firebird]
+  front: "When is a view automatically updatable (INSERT, UPDATE, DELETE) in Firebird 3?"
+  back: |-
+    When it
+    - reads from **one** table (or updatable view), without a join and without a set operation,
+    - has no aggregates, window functions, GROUP BY/HAVING/ORDER BY, no DISTINCT, no row limiting and no subqueries or expressions as columns,
+    - and every omitted column of the base table allows NULL, has a default or is filled by a trigger.
+
+    PostgreSQL allows computed columns (only they are then not updatable); SQLite views are never updatable.
+- id: t12-c004
+  status: draft
+  reviews: []
+  tags: [view, aenderbare-sicht, aggregation]
+  front: "Why is a view with `GROUP BY` and `SUM(...)` fundamentally not updatable?"
+  back: |-
+    One row of the view combines **many** base rows. With `UPDATE v SET summe = 1000`, it is not defined which base rows are to change and how. The DBMS cannot translate the change back unambiguously and rejects it.
+- id: t12-c005
+  status: draft
+  reviews: []
+  tags: [view, with-check-option]
+  front: "What does `WITH CHECK OPTION` do in an updatable view?"
+  back: |-
+    INSERT and UPDATE through the view are **rejected** if the row no longer satisfies the view's WHERE condition afterwards, i.e. would “drop out” of the view.
+
+    Example: view `WHERE aktiv = TRUE` with check option: `UPDATE v SET aktiv = FALSE …` fails.
+- id: t12-c006
+  status: draft
+  reviews: []
+  tags: [view, materialisierte-sicht]
+  front: "How does a materialized view differ from a normal view?"
+  back: |-
+    A **materialized view** stores the query result like a table. Reading is fast, but the data can be out of date until they are refreshed (in PostgreSQL `REFRESH MATERIALIZED VIEW`).
+
+    A normal view stores only the query and is always up to date. Firebird 3 does not have materialized views.
+- id: t12-c007
+  status: draft
+  reviews: []
+  tags: [trigger, definition]
+  front: "What is a trigger, and what components does it consist of?"
+  back: |-
+    A program stored in the DBMS that runs **automatically** when data is changed. Components:
+    - **name**,
+    - **triggering database operation:** event (INSERT, UPDATE, DELETE) on a table (or view),
+    - **timing:** BEFORE or AFTER,
+    - **follow-up actions:** the body that is then executed.
+- id: t12-c008
+  status: draft
+  reviews: []
+  tags: [trigger, before, after]
+  front: "What do you use a BEFORE trigger for, and what an AFTER trigger?"
+  back: |-
+    - **BEFORE:** check or change values of the new row before it is written (`NEW.x = …`), e.g. normalize text, derive a value, reject a rule violation with an error.
+    - **AFTER:** react to the completed change, e.g. write a log or adjust other tables. `NEW` is read-only there.
+- id: t12-c009
+  status: draft
+  reviews: []
+  tags: [trigger, new, old]
+  front: "Which of the context variables `NEW` and `OLD` exist for INSERT, UPDATE and DELETE, and which may be changed?"
+  back: |-
+    | Event | OLD | NEW |
+    | --- | --- | --- |
+    | INSERT | not present | new row |
+    | UPDATE | row before | row after |
+    | DELETE | deleted row | not present |
+
+    `OLD` is always read-only. `NEW` may only be changed in a **BEFORE** trigger (except computed columns). You do not access the missing row; PostgreSQL returns NULL there.
+- id: t12-c010
+  status: draft
+  reviews: []
+  tags: [integritaet, trigger, constraint, dynamische-integritaet]
+  front: "Explain static and dynamic integrity constraints as well as declarative and procedural enforcement. Which constraints typically need a trigger?"
+  back: |-
+    Many textbooks equate **static = declarative** (specified in the table definition, holds in every state) and **dynamic = procedural** (compares the state before and after a change, checkable only at run time).
+
+    More finely: static/dynamic describes the condition (“price ≥ 0” or “the delivery date must not be moved earlier afterwards”), declarative/procedural the implementation (constraint or program, usually a trigger).
+
+    Triggers are needed for dynamic constraints (they see `OLD` and `NEW`) and for reliable rules involving other tables.
+- id: t12-c011
+  status: draft
+  reviews: []
+  tags: [psql, set-term, firebird]
+  front: "Why do you write `SET TERM ^ ;` before a `CREATE TRIGGER` in Firebird scripts?"
+  back: |-
+    The script tool (isql) ends a statement at the `;`. The body of a trigger itself contains semicolons. `SET TERM ^ ;` makes `^` the terminator, and the body ends with `END^`. Afterwards, `SET TERM ; ^` restores the semicolon. `SET TERM` is a command of the tool, not SQL.
+- id: t12-c012
+  status: draft
+  reviews: []
+  tags: [stored-procedure, definition]
+  front: "What is a stored procedure, and what are its advantages?"
+  back: |-
+    A named program with parameters that is stored in the database and runs **on the server**.
+
+    Advantages: several steps with one call (less network traffic), logic in one place for all applications, privileges only on the procedure instead of on the tables.
+    Disadvantage: vendor-specific language (PSQL, PL/pgSQL, PL/SQL), so poorly portable.
+- id: t12-c013
+  status: draft
+  reviews: []
+  tags: [stored-procedure, suspend, execute-procedure, firebird]
+  front: "How do executable and selectable procedures differ in Firebird, and how do you call them?"
+  back: |-
+    - **Executable:** does work (usually changes), returns at most one row of output values. Call: `EXECUTE PROCEDURE p(…);`
+    - **Selectable:** returns any number of rows with `SUSPEND`, acts like a table. Call: `SELECT … FROM p(…);`
+
+    PostgreSQL: `CALL p(…)` for procedures, `SELECT * FROM f(…)` for functions with `RETURNS TABLE`.
+- id: t12-c014
+  status: draft
+  reviews: []
+  tags: [index, zweck, kosten, interne-ebene]
+  front: "What does an index do, what does it cost, and which design phase does it belong to?"
+  back: |-
+    It assigns to each search key the locations of the matching rows. A search can therefore jump straight to the hits instead of checking every row.
+
+    Cost: it is redundancy and has to be updated with every write change that touches its columns; reading becomes faster, writing slower.
+
+    It belongs to the internal level and to **physical design**, even though `CREATE INDEX` is DDL syntax.
+- id: t12-c015
+  status: draft
+  reviews: []
+  tags: [index, b-baum]
+  front: "Roughly how does a B-tree index work, and why is searching fast?"
+  back: |-
+    A balanced multiway tree: inner nodes contain separator keys and pointers to child nodes, the leaves point to the rows (B+ tree, in German textbooks also B* tree). All leaves are at the same depth.
+
+    A search runs from the root to a leaf: only a few nodes, even with millions of rows (logarithmic effort instead of reading through the whole table).
+- id: t12-c016
+  status: draft
+  reviews: []
+  tags: [index, primary-key, unique, fremdschluessel]
+  front: "For which constraints does the DBMS automatically create an index? Where do Firebird 3 and PostgreSQL differ?"
+  back: |-
+    - **PRIMARY KEY** and **UNIQUE**: automatically a unique index in both systems.
+    - **FOREIGN KEY**: Firebird automatically creates an index on the foreign key columns, PostgreSQL does **not**. There you create it yourself when needed.
+- id: t12-c017
+  status: draft
+  reviews: []
+  tags: [index, selektivitaet]
+  front: "Which three questions decide whether an additional index is worthwhile?"
+  back: |-
+    1. **Frequency:** Is this column often used for searching, joining or sorting, and is the table large enough that reading through it takes noticeable time?
+    2. **Narrowing down:** Does the condition hit only a small part of the rows (high selectivity)? Usually not with “yes/no” columns.
+    3. **Write load:** Is the column changed much more often than it is searched? Then the maintenance effort outweighs the benefit.
+- id: t12-c018
+  status: draft
+  reviews: []
+  tags: [index, zusammengesetzter-index]
+  front: "An index exists on `(nachname, vorname)`. With which conditions does it help well, and with which hardly at all?"
+  back: |-
+    Well: `WHERE nachname = 'Roth'`, `WHERE nachname = 'Roth' AND vorname = 'Ida'`, `WHERE nachname LIKE 'Ro%'` (PostgreSQL: only with collation `C` or `text_pattern_ops`).
+
+    Hardly: `WHERE vorname = 'Ida'`. The entries are sorted first by `nachname`; identical first names are spread across the whole index.
+- id: t12-c019
+  status: draft
+  reviews: []
+  tags: [trigger, plpgsql, dialekt, standardform]
+  front: "How do the standard form, Firebird PSQL and PostgreSQL differ for a row-level trigger?"
+  back: |-
+    - **Standard:** `CREATE TRIGGER … BEFORE UPDATE ON t REFERENCING OLD ROW AS a NEW ROW AS n FOR EACH ROW WHEN (…) anweisung`; without a specification, `FOR EACH STATEMENT` applies.
+    - **Firebird:** body directly in the trigger, `OLD`/`NEW` fixed, always row by row, assignment `=`.
+    - **PostgreSQL:** function `RETURNS trigger` (BEFORE: `RETURN NEW` for INSERT/UPDATE, `RETURN OLD` for DELETE), then `CREATE TRIGGER … FOR EACH ROW EXECUTE FUNCTION f();`. Without `FOR EACH ROW`, it is a statement-level trigger.
+- id: t12-c020
+  status: draft
+  reviews: []
+  tags: [trigger, inserting, updating, deleting, firebird]
+  front: "What are `INSERTING`, `UPDATING` and `DELETING` used for in a Firebird trigger?"
+  back: |-
+    They are Boolean context variables. In a trigger for several events (`AFTER INSERT OR UPDATE OR DELETE`), they show which event has just fired it.
+
+    This way you only access the row that exists: `NEW` for INSERTING/UPDATING, `OLD` for UPDATING/DELETING. Typical for change logs with the kind of action or for counter tables.
+- id: t12-c021
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit, view, index]
+  front: "How are views and indexes related to logical and physical data independence?"
+  back: |-
+    - **Logical:** If the conceptual schema changes (a table is split), you adapt the view; programs on the external level notice nothing.
+    - **Physical:** If the internal level changes (new index, different storage), tables, views and results stay the same; only access becomes faster or slower.
+- id: t12-c022
+  status: draft
+  reviews: []
+  tags: [integritaet, check, assertion, firebird]
+  front: "Can a rule across two tables be formulated as a CHECK or an ASSERTION? Where is the limit?"
+  back: |-
+    - **Standard:** `CREATE ASSERTION` for conditions over the whole database, checked on every affecting change, i.e. reliable. Neither Firebird nor PostgreSQL implements it.
+    - **Firebird 3:** A CHECK with a subquery is allowed, but is checked only when **its own row** is inserted or changed. If the other table changes, the violation goes unnoticed.
+    - **PostgreSQL:** subqueries in CHECK are forbidden.
+
+    In Firebird and PostgreSQL, reliable only with triggers on all tables involved.
+- id: t12-c023
+  status: draft
+  reviews: []
+  tags: [index, hash-index, b-baum]
+  front: "What is a hash index, and when is it not suitable?"
+  back: |-
+    A hash index computes the location directly from the search key. It is suitable only for **equality searches** (`=`).
+
+    It does not support range conditions (`<`, `BETWEEN`) and sorting; for those you need the B-tree.
+
+    PostgreSQL: `CREATE INDEX … USING hash`. Firebird 3 offers only B-tree indexes.
+- id: t12-c024
+  status: draft
+  reviews: []
+  tags: [view, trigger, stored-procedure, abgrenzung]
+  front: "How do a view, a stored procedure and a trigger differ?"
+  back: |-
+    - **View:** stored query without parameters and without control flow; you query it like a table.
+    - **Stored procedure:** is called explicitly and can contain parameters, loops and changes.
+    - **Trigger:** runs without a call, fired by a change of data.
+- id: t12-c025
+  status: draft
+  reviews: []
+  tags: [stored-procedure, execute-procedure, psql, firebird]
+  front: "For the tea shop, write an executable Firebird procedure `bestellung_stornieren(p_bestellung_id)`: it books the quantities of all items back into stock and sets the status to `'storniert'`. How do you call it?"
+  back: |-
+    ```sql
+    SET TERM ^ ;
+
+    CREATE PROCEDURE bestellung_stornieren (p_bestellung_id INTEGER)
+    AS
+    DECLARE VARIABLE v_tee   INTEGER;
+    DECLARE VARIABLE v_menge INTEGER;
+    BEGIN
+      FOR SELECT tee_id, menge_g FROM bestellposten
+          WHERE bestellung_id = :p_bestellung_id
+          INTO :v_tee, :v_menge
+      DO
+        UPDATE tee SET bestand_g = bestand_g + :v_menge WHERE tee_id = :v_tee;
+
+      UPDATE bestellung SET status = 'storniert'
+      WHERE bestellung_id = :p_bestellung_id;
+    END^
+
+    SET TERM ; ^
+
+    EXECUTE PROCEDURE bestellung_stornieren(4711);
+    ```
+    `FOR SELECT … INTO … DO` goes through the items row by row. Without `SUSPEND`, the procedure is executable. If the second UPDATE fails, Firebird also undoes the stock changes of the call.
+- id: t12-c026
+  status: draft
+  reviews: []
+  tags: [trigger, after, protokoll, psql, plpgsql]
+  front: "Every price change in `tee (tee_id, …, preis_100g)` is to be logged in `preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)`. Write the trigger in Firebird PSQL and in PostgreSQL."
+  back: |-
+    Firebird:
+    ```sql
+    SET TERM ^ ;
+    CREATE TRIGGER trg_tee_preis_au FOR tee
+    ACTIVE AFTER UPDATE POSITION 0
+    AS
+    BEGIN
+      IF (NEW.preis_100g IS DISTINCT FROM OLD.preis_100g) THEN
+        INSERT INTO preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)
+        VALUES (NEW.tee_id, OLD.preis_100g, NEW.preis_100g, CURRENT_TIMESTAMP);
+    END^
+    SET TERM ; ^
+    ```
+    PostgreSQL:
+    ```sql
+    CREATE FUNCTION f_preis_historie() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.preis_100g IS DISTINCT FROM OLD.preis_100g THEN
+        INSERT INTO preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)
+        VALUES (NEW.tee_id, OLD.preis_100g, NEW.preis_100g, CURRENT_TIMESTAMP);
+      END IF;
+      RETURN NULL;          -- for AFTER, the return value is ignored
+    END $$;
+
+    CREATE TRIGGER trg_tee_preis_au AFTER UPDATE ON tee
+    FOR EACH ROW EXECUTE FUNCTION f_preis_historie();
+    ```
+    AFTER, because the log reacts to the completed change. `IS DISTINCT FROM` instead of `<>`, so that a change from or to NULL is logged as well.
+- id: t12-c027
+  status: draft
+  reviews: []
+  tags: [trigger, psql, firebird, position]
+  front: "What do `ACTIVE`/`INACTIVE` and `POSITION` mean in the Firebird trigger header, and how do you switch off or delete a trigger?"
+  back: |-
+    - `ACTIVE` is the default and may be omitted.
+    - `ALTER TRIGGER name INACTIVE` switches a trigger off, `DROP TRIGGER name` deletes it.
+    - `POSITION n` sets the order of several triggers with the same timing: lower number first.
+
+    Besides `CREATE TRIGGER name FOR tabelle ACTIVE BEFORE INSERT …`, Firebird understands the equivalent SQL:2003 form `CREATE TRIGGER name BEFORE INSERT ON tabelle AS …`.
+- id: t12-c028
+  status: draft
+  reviews: []
+  tags: [trigger, sequenz, identity, firebird]
+  front: "How were automatic keys assigned in Firebird before version 3, and what do you use today?"
+  back: |-
+    With a BEFORE INSERT trigger that enters the next value of a sequence: `NEW.tee_id = NEXT VALUE FOR seq_tee;`.
+
+    Today, an identity column does this (topic t09).
+- id: t12-c029
+  status: draft
+  reviews: []
+  tags: [trigger, plpgsql, before, dialekt]
+  front: "PostgreSQL: What does the return value of a BEFORE row-level trigger do, and what goes wrong with `RETURN NEW` in a BEFORE DELETE trigger?"
+  back: |-
+    The BEFORE row-level trigger returns the row to continue with: for INSERT and UPDATE `NEW` (changed if necessary), for DELETE `OLD`. If it returns `NULL`, the change of this row is dropped **silently**, without an error.
+
+    For DELETE, `NEW` is NULL. So `RETURN NEW` returns NULL there, and the row is **not deleted**. `RETURN OLD` is correct.

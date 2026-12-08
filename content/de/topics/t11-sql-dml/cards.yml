@@ -35,7 +35,7 @@
   tags: [insert, ohne-spaltenliste]
   front: "Was gilt für ein INSERT **ohne** Spaltenliste?"
   back: |-
-    Es braucht einen Wert für **jede** Spalte, genau in der Reihenfolge der Tabellendefinition. Defaults greifen nicht, Identity-Werte müsste man selbst angeben. Das ist fehleranfällig und bricht bei jeder Schemaänderung. Brauchbar ist es nur bei Tabellen ohne Identity-Spalte, z. B. Zwischentabellen.
+    Die Werte werden den Spalten in der Reihenfolge der Tabellendefinition zugeordnet. In Firebird 3 braucht es einen Wert für **jede** Spalte; Defaults greifen nicht, Identity-Werte müsste man selbst angeben. PostgreSQL nimmt auch weniger Werte an (sie füllen die ersten Spalten, der Rest bekommt Identity-Wert, Default oder NULL) und kennt `DEFAULT` als Wert. Das ist fehleranfällig und bricht bei jeder Schemaänderung. Brauchbar ist es nur bei Tabellen ohne Identity-Spalte, z. B. Zwischentabellen.
 - id: t11-c005
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -255,7 +255,7 @@
   tags: [referenzielle-aktionen, mehrstufig, set-null]
   front: "Setzt `ON DELETE SET NULL` eine Löschkette in tiefere Tabellen fort?"
   back: |-
-    Nein. SET NULL (ebenso SET DEFAULT) ändert nur die FK-Spalte der Kindzeile. Die Kindzeile bleibt bestehen, also passiert für ihre eigenen Kinder nichts. Nur CASCADE löscht Zeilen und löst damit deren Regeln aus. SET NULL kann aber scheitern, wenn die FK-Spalte NOT NULL ist.
+    Nein. SET NULL (ebenso SET DEFAULT) ändert nur die FK-Spalte der Kindzeile. Die Kindzeile bleibt bestehen, also passiert für ihre eigenen Kinder nichts, außer die geänderte FK-Spalte wird selbst von einer weiteren Tabelle referenziert (dann greift deren `ON UPDATE`-Regel). Nur CASCADE löscht Zeilen und löst damit deren Regeln aus. SET NULL kann aber scheitern, wenn die FK-Spalte NOT NULL ist.
 - id: t11-c029
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -276,3 +276,38 @@
     Nur die gescheiterte Anweisung wird zurückgenommen, die ersten beiden bleiben vorerst stehen.
     - **Firebird:** Die Transaktion läuft weiter, am Ende `COMMIT` oder `ROLLBACK`.
     - **PostgreSQL:** Die Transaktion ist abgebrochen und nimmt keine Anweisung mehr an. Ein `COMMIT` wirkt dann wie `ROLLBACK` und verwirft auch die ersten beiden. Nur `ROLLBACK TO SAVEPOINT` rettet etwas.
+- id: t11-c031
+  status: draft
+  reviews: []
+  tags: [insert, insert-select, unterabfrage, "null"]
+  front: "Ein INSERT holt einen Wert per skalarer Unterabfrage in `VALUES`, die Unterabfrage findet aber nichts. Was passiert, und wie verhält sich `INSERT … SELECT` im gleichen Fall?"
+  back: |-
+    - **Skalare Unterabfrage in `VALUES`:** Sie darf höchstens eine Zeile liefern. Findet sie keine, ist ihr Wert NULL. Die Zeile wird trotzdem eingefügt, mit NULL in dieser Spalte, oder das INSERT scheitert, wenn die Spalte NOT NULL ist.
+    - **`INSERT … SELECT`:** Liefert die Abfrage keine Zeile, wird auch keine Zeile eingefügt, ohne Fehler.
+- id: t11-c032
+  status: draft
+  reviews: []
+  tags: [update, primaerschluessel, unique, on-update]
+  front: "Ein Primärschlüssel soll geändert werden, die verweisenden Fremdschlüssel haben kein `ON UPDATE CASCADE`, und die Elterntabelle hat noch eine weitere UNIQUE-Spalte. Wie geht man vor?"
+  back: |-
+    1. Eine neue Elternzeile mit dem neuen Schlüssel einfügen. In der UNIQUE-Spalte bekommt sie vorübergehend einen anderen Wert, weil die alte Zeile den eigentlichen Wert noch belegt.
+    2. Die Kindzeilen per `UPDATE` auf den neuen Schlüssel umhängen.
+    3. Die alte Elternzeile löschen.
+    4. Den UNIQUE-Wert der neuen Zeile per `UPDATE` auf den richtigen Wert setzen.
+- id: t11-c033
+  status: draft
+  reviews: []
+  tags: [truncate, fremdschluessel, trigger, dialekt]
+  front: "PostgreSQL weist `TRUNCATE TABLE t` ab, obwohl keine einzige Zeile einer anderen Tabelle auf `t` verweist. Warum? Und welche Trigger laufen bei TRUNCATE?"
+  back: |-
+    Es genügt, dass ein Fremdschlüssel einer **anderen** Tabelle auf `t` definiert ist und diese Tabelle nicht in derselben Anweisung mitgeleert wird. Ob tatsächlich Zeilen verweisen, prüft PostgreSQL nicht, denn dafür müsste es die verweisenden Tabellen durchsuchen.
+
+    Trigger: keine `ON DELETE`-Trigger, nur eigens definierte `ON TRUNCATE`-Trigger.
+- id: t11-c034
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-default, primaerschluessel]
+  front: "Hofladen: Was wäre nötig, wenn `bestellung.kunde_id` `DEFAULT 0` und `ON DELETE SET DEFAULT` hätte? Und warum passt SET DEFAULT schlecht zu `bestellposten.produkt_id`?"
+  back: |-
+    - **`bestellung.kunde_id`:** `kunde` bräuchte eine Platzhalterzeile mit `kunde_id = 0` (etwa „Laufkundschaft“). Fehlt sie, verletzt der Default selbst den Fremdschlüssel, und jedes DELETE eines Kunden mit Bestellungen wird abgewiesen.
+    - **`bestellposten.produkt_id`:** Die Spalte gehört zum Primärschlüssel `(bestellung_id, produkt_id)`. Werden zwei Produkte derselben Bestellung gelöscht, ergäbe SET DEFAULT zweimal `(bestellung_id, 0)`, und der Primärschlüssel wäre verletzt.

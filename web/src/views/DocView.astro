@@ -1,0 +1,18 @@
+---
+/** Cheat sheet or crib sheet page in one language (#6). */
+import DocPage from '../components/DocPage.astro';
+import Base from '../layouts/Base.astro';
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  slug: 'cheatsheet' | 'spickzettel';
+  lang: Lang;
+}
+
+const { slug, lang } = Astro.props;
+const p = ui(lang).pages[slug === 'cheatsheet' ? 'cheatsheet' : 'cribSheet'];
+---
+
+<Base title={p.title} description={p.description} lang={lang}>
+  <DocPage slug={slug} unit={slug} fallbackTitle={p.title} lead={p.lead} lang={lang} />
+</Base>

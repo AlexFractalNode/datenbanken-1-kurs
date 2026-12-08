@@ -51,7 +51,7 @@
         "type": "array",
         "items": {
           "type": "string",
-          "pattern": "^t(0[1-9]|1[0-3])$"
+          "pattern": "^t(0[1-9]|1[0-4])$"
         },
         "uniqueItems": true
       },

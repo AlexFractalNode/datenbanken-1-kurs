@@ -168,7 +168,7 @@
     1. Eine Abmeldung liegt nicht vor der Anmeldung.
     2. Ist eine Zahlung bezahlt, ist auch eine Zahlungsart eingetragen.
     3. Ein Unterrichtstermin liegt innerhalb der Laufzeit seines Kurses.
-    4. Ausgeliehen werden nur Instrumente, die eine Leihgebühr haben.
+    4. Ausgeliehen werden nur Instrumente, die eine Leihgebühr haben. Das gilt auch, solange eine Ausleihe läuft.
     5. Ein eingetragenes Bezahldatum wird nie wieder auf NULL zurückgesetzt.
 
     a) Entscheide für jede Regel, ob sie **deklarativ** durchsetzbar ist. Wenn ja, schreibe den Constraint in Firebird-3-Syntax (`ALTER TABLE … ADD CONSTRAINT …`). Wenn nein, begründe, warum ein Constraint nicht reicht.
@@ -186,8 +186,8 @@
        - Firebird 3 nimmt einen CHECK mit Unterabfrage auf `kurs` zwar an, wertet ihn aber nur aus, wenn sich die eigene `termin`-Zeile ändert. Wird die Kurslaufzeit in `kurs` geändert, bleibt ein verletzender Termin unbemerkt stehen.
        - Lösung: Trigger.
     4. **Nicht (zuverlässig) deklarativ:** Die Bedingung hängt vom Wert `leihgebuehr` in `instrument` ab, also von einer anderen Tabelle. Ein FK sichert nur, dass das Instrument existiert.
-       - Für Firebird 3 gilt dasselbe wie bei Regel 3: Ein CHECK mit Unterabfrage auf `instrument` wird nur bei Änderungen an der `ausleihe`-Zeile geprüft. Setzt jemand später `leihgebuehr` auf NULL, bemerkt ihn das DBMS nicht.
-       - Lösung: Trigger auf `ausleihe`, dazu einer auf `instrument` für das spätere Setzen auf NULL.
+       - Für Firebird 3 gilt dasselbe wie bei Regel 3: Ein CHECK mit Unterabfrage auf `instrument` wird nur bei Änderungen an der `ausleihe`-Zeile geprüft. Setzt jemand während einer laufenden Ausleihe `leihgebuehr` auf NULL, bemerkt das DBMS das nicht.
+       - Lösung: Trigger auf `ausleihe`, dazu einer auf `instrument`, der das Setzen auf NULL abweist, solange eine Ausleihe dieses Instruments ohne `rueckgabe` besteht.
     5. **Nicht deklarativ:** Die Regel vergleicht den alten mit dem neuen Wert (dynamische Bedingung). Ein Constraint prüft nur den neuen Zustand, und NULL ist für offene Zahlungen erlaubt. Lösung: `BEFORE UPDATE`-Trigger auf `zahlung`, der `OLD.bezahlt_am IS NOT NULL AND NEW.bezahlt_am IS NULL` abweist.
 
     b) Zwei von:

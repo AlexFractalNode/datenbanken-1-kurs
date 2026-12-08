@@ -1,0 +1,35 @@
+// Generalization/specialization (is-a, drawn here as a triangle) and recursive relationship with roles.
+// Specialization: disjoint (no animal is both dog and cat),
+// partial (rabbits, birds etc. belong to no subtype).
+// Recursive relationship: roles "Mother" and "Offspring" on the edges, Chen cardinality after them.
+graph generalisierung_tierheim {
+  rankdir=TB;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  tier  [shape=box, label="Animal"];
+  isa   [shape=triangle, label="is-a\n(disjoint, partial)"];
+  hund  [shape=box, label="Dog"];
+  katze [shape=box, label="Cat"];
+
+  mutter_von [shape=diamond, label="is mother of"];
+
+  t_nr    [shape=ellipse, label=<<u>Animal no.</u>>];
+  t_name  [shape=ellipse, label="Name"];
+  t_aufn  [shape=ellipse, label="Intake date"];
+  h_lein  [shape=ellipse, label="Leash-trained"];
+  k_frei  [shape=ellipse, label="Outdoor cat"];
+
+  tier -- isa;
+  isa -- hund;
+  isa -- katze;
+
+  tier -- mutter_von [label="Mother\n1"];
+  mutter_von -- tier [label="Offspring\nn"];
+
+  tier -- t_nr;
+  tier -- t_name;
+  tier -- t_aufn;
+  hund -- h_lein;
+  katze -- k_frei;
+}

@@ -1,11 +1,13 @@
-// Render content/**/diagrams/*.dot to dist/diagrams/<tNN>/<name>.svg (used by anki_export --diagrams).
+// Render content/<lang>/topics/<tNN-…>/diagrams/*.dot to SVG (used by anki_export and pdf --diagrams):
+// German diagrams go to dist/diagrams/<tNN>/<name>.svg, other languages to dist/diagrams/<lang>/<tNN>/<name>.svg,
+// so an English diagram never overwrites the German one of the same name (#6).
 //
 //   node tools/render_diagrams.mjs [--root .] [--out dist/diagrams]
 //
 // @viz-js/viz is resolved from web/node_modules (run `npm ci` in web/ first).
 // Exit code 1 if a DOT file is invalid or the dependency is unavailable.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
@@ -32,12 +34,14 @@ if (existsSync(content)) {
     const parts = file.split(/[\\/]/);
     if (parts[parts.length - 2] !== 'diagrams') continue;
     const topicDir = parts[parts.length - 3];
-    const m = /^(t(?:0[1-9]|1[0-3]))(?:-|$)/.exec(topicDir);
+    const m = /^(t(?:0[1-9]|1[0-4]))(?:-|$)/.exec(topicDir);
     if (!m) {
       console.error(`render_diagrams: skipping ${file} (topic dir "${topicDir}" has no tNN prefix)`);
       continue;
     }
-    jobs.push({ file, tid: m[1], name: basename(file, '.dot') });
+    // content/<lang>/…: the first directory below content/
+    const lang = relative(content, file).split(/[\\/]/)[0];
+    jobs.push({ file, tid: m[1], name: basename(file, '.dot'), dir: lang === 'de' ? m[1] : join(lang, m[1]) });
   }
 }
 
@@ -59,7 +63,7 @@ for (const j of jobs) {
     console.error(`render_diagrams: ${j.file}: ${res.errors.map((e) => e.message.trim()).join('; ')}`);
     continue;
   }
-  const dir = join(out, j.tid);
+  const dir = join(out, j.dir);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${j.name}.svg`), res.output);
 }

@@ -18,12 +18,17 @@ const ENTRIES: GlossaryEntry[] = [
   entry('g-aepfel', 'Ärger-Index', 'index', 'Sortiert unter A. (t12)'),
   entry('g-schluessel', 'Schlüssel', 'key', 'Eindeutig, siehe g-join.'),
 ];
-const TOPIC_IDS = new Set(['t04', 't08', 't10', 't12', 't13']);
+const TOPIC_IDS = new Set(['t04', 't08', 't10', 't12', 't13', 't14']);
 
 describe('parseDefinition', () => {
   it('splits the trailing topic reference off', () => {
     expect(parseDefinition('Text. (t04)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t04'] });
     expect(parseDefinition('Text. (t08, t10)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t08', 't10'] });
+  });
+
+  it('accepts the bonus topic t14 (#8)', () => {
+    expect(parseDefinition('Text. (t14)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t14'] });
+    expect(parseDefinition('Text. (t02, t14)', new Set(['t02', 't14']))).toEqual({ text: 'Text.', topics: ['t02', 't14'] });
   });
 
   it('keeps unknown topics in the text and leaves definitions without reference alone', () => {
@@ -62,6 +67,42 @@ describe('buildGlossaryItems', () => {
 
   it('sorts by German term', () => {
     expect(items.map((i) => i.id)).toEqual(['g-aepfel', 'g-join', 'g-rolle', 'g-rolle-rechte', 'g-schluessel']);
+  });
+});
+
+describe('buildGlossaryItems in English (#6)', () => {
+  const hrefEn = (id: string) => `/datenbanken-1-kurs/en/topics/${id}/`;
+  const items = buildGlossaryItems(ENTRIES, TOPIC_IDS, hrefEn, 'en');
+  const byId = (id: string) => items.find((i) => i.id === id)!;
+
+  it('uses the English term and definition, links references with English labels', () => {
+    expect(byId('g-rolle')).toMatchObject({ lang: 'en', de: 'Rolle (ER)', en: 'role', letter: 'R' });
+    expect(byId('g-rolle').defHtml).toBe('EN Funktion eines Entitätstyps. Nicht die Rolle der Rechteverwaltung (siehe <a href="#g-rolle-rechte">role</a>).');
+    expect(byId('g-join').topics).toEqual([
+      { id: 't08', href: '/datenbanken-1-kurs/en/topics/t08/' },
+      { id: 't10', href: '/datenbanken-1-kurs/en/topics/t10/' },
+    ]);
+  });
+
+  it('sorts by English term (ties by id) and groups by its first letter', () => {
+    expect(items.map((i) => i.id)).toEqual(['g-aepfel', 'g-join', 'g-schluessel', 'g-rolle', 'g-rolle-rechte']);
+    expect(byId('g-aepfel').letter).toBe('I');
+  });
+
+  it('takes the topics from the German definition when the English one has no marker', () => {
+    const [item] = buildGlossaryItems([{ ...ENTRIES[0], def_en: 'role without marker' }], TOPIC_IDS, hrefEn, 'en');
+    expect(item.defHtml).toBe('role without marker');
+    expect(item.topics.map((t) => t.id)).toEqual(['t04']);
+  });
+
+  it('keeps the German term for entries without an English one (en: –), marked as German', () => {
+    const items = buildGlossaryItems([entry('g-mengengeruest', 'Mengengerüst', '–', 'Erwartete Mengen. (t03)')], new Set(['t03']), hrefEn, 'en');
+    expect(items[0]).toMatchObject({ term: 'Mengengerüst', termLang: 'de', letter: 'M' });
+    expect(buildGlossaryItems(ENTRIES, TOPIC_IDS, hrefEn, 'en').find((i) => i.id === 'g-join')).toMatchObject({ term: 'join', termLang: 'en' });
+  });
+
+  it('marks the German items with their language', () => {
+    expect(buildGlossaryItems(ENTRIES, TOPIC_IDS, hrefTopic)[0].lang).toBe('de');
   });
 });
 
@@ -200,6 +241,24 @@ describe('Glossary island', () => {
       window.removeEventListener('error', onError);
       spy.mockRestore();
     }
+  });
+
+  it('speaks English on English pages and shows the German term as the alternative', async () => {
+    const enItems = buildGlossaryItems(ENTRIES, TOPIC_IDS, (id) => `/datenbanken-1-kurs/en/topics/${id}/`, 'en');
+    const { container } = render(<Glossary items={enItems} topics={topics} lang="en" />);
+    await waitFor(() => expect(unit(container).dataset.verifyState).toBe('ready'));
+    expect(container.querySelector('nav[aria-label="Letters"]')).toBeTruthy();
+    expect(container.querySelector('#letter-i')).toBeTruthy();
+    const dt = container.querySelector('dt#g-join')!;
+    expect(dt.textContent).not.toContain('Fachbegriff');
+    const german = container.querySelector('dt#g-rolle [lang="de"]')!;
+    expect(german.textContent).toBe('Rolle (ER)');
+    expect(dt.firstChild?.textContent).toBe('join');
+    expect(screen.getByRole('status').textContent).toBe('5 of 5 entries');
+    expect(container.textContent).toContain('More on this:');
+    fireEvent.input(screen.getByLabelText('Search for a term'), { target: { value: 'schlüssel' } });
+    await waitFor(() => expect(unit(container).dataset.verifyCount).toBe('1'));
+    expect(screen.getByRole('button', { name: 'Reset filter' })).toBeTruthy();
   });
 
   it('is empty without entries', async () => {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hint as dialectHint } from '../lib/dialect';
 import { createExpectedCache } from '../lib/expected';
-import { openDatabase, QUERY_TIMEOUT_MS, type CheckRun, type Database, type EngineOptions, type RunResult } from '../lib/pg-engine';
+import { ui, type Dict, type Lang } from '../lib/i18n';
+import { localizeEngineError, NO_WORKER_ERROR, openDatabase, QUERY_TIMEOUT_MS, type CheckRun, type Database, type EngineOptions, type RunResult } from '../lib/pg-engine';
 import { equal } from '../lib/sqlcheck';
 import { loadSnapshot } from '../lib/snapshots';
 import { topicFromUrl, writeTopicToUrl, type TopicOption } from '../lib/topic-filter';
@@ -44,6 +45,7 @@ interface Props {
   codeMirror?: boolean;
   /** Engine options (tests: an in-process worker, since Node has no Web Worker). */
   engine?: EngineOptions;
+  lang?: Lang;
 }
 
 type EngineState = { status: 'loading' | 'ready' } | { status: 'error'; error: string };
@@ -54,7 +56,6 @@ type Phase =
   | { state: 'error'; error: string; hint: string | null }
   | { state: 'done'; shown: RunResult; verdict: Verdict | null; caption: string; prediction: string | null };
 
-const KIND_LABEL = { query: 'Abfrage', ddl: 'Tabellen anlegen/ändern (DDL)', dml: 'Daten ändern (DML)' } as const;
 const MAX_ROWS = 200;
 const RUN_HELP_ID = 'pg-run-help';
 const KEY_HELP_ID = 'pg-key-help';
@@ -68,28 +69,24 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 /** SQL NULL is framed and spelled out for screen readers, so it differs from the text 'NULL' not only by style. */
-function cellText(v: unknown) {
+function cellText(v: unknown, t: Dict['playground']) {
   if (v === null) {
     return (
       <span class="pg-null">
-        NULL<span class="visually-hidden"> (kein Wert)</span>
+        NULL<span class="visually-hidden">{t.nullHidden}</span>
       </span>
     );
   }
   return String(v);
 }
 
-function ResultTable({ result }: { result: RunResult }) {
+function ResultTable({ result, t }: { result: RunResult; t: Dict['playground'] }) {
   const shown = result.rows.slice(0, MAX_ROWS);
   const hasNull = shown.some((row) => row.some((v) => v === null));
   return (
     <>
-      <div class="pg-scroll" role="region" aria-label="Ergebnistabelle" tabIndex={0}>
+      <div class="pg-scroll" role="region" aria-label={t.resultTable} tabIndex={0}>
         <table class="pg-table">
           <thead>
             <tr>
@@ -104,7 +101,7 @@ function ResultTable({ result }: { result: RunResult }) {
             {shown.map((row, r) => (
               <tr key={r}>
                 {row.map((v, c) => (
-                  <td key={c}>{cellText(v)}</td>
+                  <td key={c}>{cellText(v, t)}</td>
                 ))}
               </tr>
             ))}
@@ -116,19 +113,22 @@ function ResultTable({ result }: { result: RunResult }) {
           <span class="pg-null" aria-hidden="true">
             NULL
           </span>{' '}
-          im Rahmen: SQL-NULL, also kein Wert (nicht der Text „NULL“).
+          {t.nullLegend}
         </p>
       )}
       {result.rows.length > MAX_ROWS && (
         <p class="meta">
-          Angezeigt werden die ersten {MAX_ROWS} von {result.rows.length} Zeilen.
+          {t.firstRows(MAX_ROWS, result.rows.length)}
         </p>
       )}
     </>
   );
 }
 
-export default function Playground({ tasks, databases, topics, codeMirror = true, engine: engineOptions }: Props) {
+export default function Playground({ tasks, databases, topics, codeMirror = true, engine: engineOptions, lang = 'de' }: Props) {
+  const t = ui(lang).playground;
+  /** Engine messages are German (they come from the worker); the UI shows them in the page language. */
+  const localize = (message: string) => localizeEngineError(message, lang);
   const [taskId, setTaskId] = useState('');
   const [topic, setTopic] = useState('');
   const [dbName, setDbName] = useState<PlaygroundDb['name']>(databases[0]?.name ?? 'musikschule');
@@ -162,7 +162,7 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
     let p = dbs.current.get(key);
     if (!p) {
       const source = databases.find((d) => d.name === name);
-      if (!source) return Promise.reject(new Error(`Die Beispieldatenbank ${name} fehlt.`));
+      if (!source) return Promise.reject(new Error(t.dbMissing(name)));
       p = openDatabase(source, engineOptions);
       const created = p;
       created.catch(() => {
@@ -257,17 +257,15 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
     setAttempt((n) => n + 1);
   }
 
-  async function judge(t: PlaygroundTask, checker: Database, out: CheckRun): Promise<Verdict> {
-    const actual = t.kind === 'query' ? out.user : out.after;
+  async function judge(current: PlaygroundTask, checker: Database, out: CheckRun): Promise<Verdict> {
+    const actual = current.kind === 'query' ? out.user : out.after;
     if (!actual || actual.error) {
-      return { kind: 'unchecked', text: 'Diese Aufgabe hat keine Prüfabfrage. Vergleiche dein Ergebnis mit der Musterlösung.' };
+      return { kind: 'unchecked', text: t.noCheckQuery };
     }
-    const exp = await expected.current.get(t, checker);
-    if (!exp) return { kind: 'unchecked', text: 'Für diese Aufgabe gibt es keinen Vergleichswert. Vergleiche dein Ergebnis mit der Musterlösung.' };
-    const outcome = equal(actual, exp);
-    return outcome.ok
-      ? { kind: 'correct', text: 'Richtig: Dein Ergebnis stimmt mit dem erwarteten überein.' }
-      : { kind: 'wrong', text: `Noch nicht richtig: ${outcome.reason ?? 'Das Ergebnis weicht ab.'}` };
+    const exp = await expected.current.get(current, checker);
+    if (!exp) return { kind: 'unchecked', text: t.noExpected };
+    const outcome = equal(actual, exp, { lang });
+    return outcome.ok ? { kind: 'correct', text: t.correct } : { kind: 'wrong', text: t.wrong(outcome.reason ?? t.differs) };
   }
 
   async function run() {
@@ -277,14 +275,14 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
     const predicted = paperOn && committed ? prediction : null;
     setPhase({ state: 'running' });
     const fail = (error: string) => {
-      if (id === runId.current) setPhase({ state: 'error', error, hint: dialectHint(error, ranSql) });
+      if (id === runId.current) setPhase({ state: 'error', error, hint: dialectHint(error, ranSql, lang) });
     };
     try {
       if (!task) {
         const r = await (await ensure('work', effDb)).run(ranSql);
         if (id !== runId.current) return;
         if (r.error) return fail(r.error);
-        setPhase({ state: 'done', shown: r, verdict: null, caption: 'Ergebnis', prediction: predicted });
+        setPhase({ state: 'done', shown: r, verdict: null, caption: t.result, prediction: predicted });
         return;
       }
       const checker = await ensure('check', effDb);
@@ -298,7 +296,7 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
         state: 'done',
         shown: afterShown ? out.after! : out.user,
         verdict,
-        caption: afterShown ? 'Ergebnis der Prüfabfrage nach deiner Anweisung' : 'Ergebnis',
+        caption: afterShown ? t.afterCheck : t.result,
         prediction: predicted,
       });
     } catch (err) {
@@ -311,15 +309,15 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
   const running = phase.state === 'running';
   let blocked: string | null = null;
   if (fbOnly) {
-    blocked = 'Diese Aufgabe gibt es nur für Firebird. Bearbeite sie auf Papier oder in einer lokalen Firebird-Installation; hier lässt sie sich nicht ausführen.';
+    blocked = t.fbOnlyBlocked;
   } else if (engine.status === 'loading') {
-    blocked = 'Die Datenbank wird geladen …';
+    blocked = t.loadingDb;
   } else if (engine.status === 'error') {
-    blocked = 'Die Datenbank konnte nicht geladen werden.';
+    blocked = engine.error === NO_WORKER_ERROR ? t.noWorkerShort : t.loadFailed;
   } else if (sql.trim() === '') {
-    blocked = 'Gib zuerst eine SQL-Anweisung ein.';
+    blocked = t.enterSql;
   } else if (paperOn && !committed) {
-    blocked = prediction.trim() === '' ? 'Ohne Rechner: Schreibe zuerst deine Vorhersage und halte sie fest.' : 'Ohne Rechner: Halte deine Vorhersage fest, dann kannst du ausführen.';
+    blocked = prediction.trim() === '' ? t.predictFirst : t.commitFirst;
   }
 
   // An error of the user's statement belongs to the result unit; the playground itself is only in error if the engine is.
@@ -342,37 +340,37 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
     >
       <div class="pg-col">
       <section class="pg-panel card" aria-labelledby="pg-task-heading">
-        <h2 id="pg-task-heading">Übung</h2>
+        <h2 id="pg-task-heading">{t.exercise}</h2>
         <div class="pg-controls">
           {topics.length > 1 && (
             <div class="field">
-              <label for="pg-topic">Thema</label>
+              <label for="pg-topic">{t.topic}</label>
               <select id="pg-topic" value={topic} onChange={(e) => changeTopic((e.currentTarget as HTMLSelectElement).value)}>
-                <option value="">Alle Themen</option>
-                {topics.map((t) => (
-                  <option value={t.id} key={t.id}>
-                    {t.id} {t.title}
+                <option value="">{t.allTopics}</option>
+                {topics.map((o) => (
+                  <option value={o.id} key={o.id}>
+                    {o.id} {o.title}
                   </option>
                 ))}
               </select>
             </div>
           )}
           <div class="field">
-            <label for="pg-task">Aufgabe</label>
+            <label for="pg-task">{t.task}</label>
             <select id="pg-task" value={taskId} onChange={(e) => pick((e.currentTarget as HTMLSelectElement).value)}>
-              <option value="">Freies Üben (ohne Aufgabe)</option>
-              {visibleTasks.map((t) => (
-                <option value={t.id} key={t.id}>
-                  {t.id}
-                  {t.tags.length > 0 ? ` · ${t.tags.join(', ')}` : ''}
-                  {t.engines.includes('pg') ? '' : ' – nur Firebird (Papier/lokal)'}
+              <option value="">{t.free}</option>
+              {visibleTasks.map((x) => (
+                <option value={x.id} key={x.id}>
+                  {x.id}
+                  {x.tags.length > 0 ? ` · ${x.tags.join(', ')}` : ''}
+                  {x.engines.includes('pg') ? '' : t.fbOnlyOption}
                 </option>
               ))}
             </select>
           </div>
           {!task && databases.length > 1 && (
             <fieldset class="segmented">
-              <legend>Beispieldatenbank</legend>
+              <legend>{t.database}</legend>
               <div class="segmented__options">
                 {databases.map((d) => (
                   <label class="segmented__option" key={d.name}>
@@ -388,71 +386,65 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
         {task ? (
           <div class="pg-task" data-verify-unit="sql-task" data-verify-state="ready" data-verify-count={task.hintsHtml.length} data-verify-engines={task.engines.join(',')}>
             <p class="pg-task__facts">
-              <span class="key">{task.id}</span> <span class="badge">{dbInfo?.title ?? task.db}</span> <span class="badge">{KIND_LABEL[task.kind]}</span>{' '}
-              <span class="badge">{task.kind === 'query' ? (task.ordered ? 'Reihenfolge der Zeilen zählt' : 'Reihenfolge der Zeilen egal') : 'Prüfung über eine Abfrage'}</span>
+              <span class="key">{task.id}</span> <span class="badge">{dbInfo?.title ?? task.db}</span> <span class="badge">{t.kind[task.kind]}</span>{' '}
+              <span class="badge">{task.kind === 'query' ? (task.ordered ? t.ordered : t.unordered) : t.viaQuery}</span>
             </p>
             <div class="prose" dangerouslySetInnerHTML={{ __html: task.promptHtml }} />
             {fbOnly && (
-              <div class="notice notice--warn" role="note" aria-label="Nur Firebird">
-                <strong>Nur Firebird.</strong> Diese Aufgabe nutzt Firebird-Eigenheiten und läuft nicht in PostgreSQL. Schreibe die Lösung auf Papier (oder lokal in Firebird) und vergleiche sie dann mit der Musterlösung. Eine automatische Prüfung gibt es hier nicht.
-              </div>
+              <div class="notice notice--warn" role="note" aria-label={t.fbOnlyLabel} dangerouslySetInnerHTML={{ __html: t.fbOnlyHtml }} />
             )}
             {!fbOnly && task.paperMode && !paper && (
-              <p class="meta">
-                Diese Aufgabe ist auch für Papier gedacht ({task.paperMode === 'predict' ? 'Ergebnis vorhersagen' : 'Anweisung zuerst aufschreiben'}). Schalte „Ohne Rechner“ ein, um erst zu denken und dann zu prüfen.
-              </p>
+              <p class="meta">{t.paperHint(task.paperMode === 'predict')}</p>
             )}
-            {!fbOnly && <p class="meta">Aufgaben laufen immer auf dem frischen Ausgangszustand der Datenbank; deine Änderungen bleiben nicht erhalten.</p>}
+            {!fbOnly && <p class="meta">{t.freshState}</p>}
             <div class="pg-help">
               {nextHint > 0 && (
                 <button type="button" class="button button--ghost" onClick={() => setHintsShown(nextHint)}>
-                  Hinweis anzeigen ({nextHint} von {task.hintsHtml.length})
+                  {t.showHint(nextHint, task.hintsHtml.length)}
                 </button>
               )}
               <button type="button" class="button button--ghost" aria-expanded={solutionOpen} aria-controls="pg-solution" onClick={() => setSolutionOpen((o) => !o)}>
-                {solutionOpen ? 'Musterlösung verbergen' : 'Musterlösung anzeigen'}
+                {solutionOpen ? t.hideSolution : t.showSolution}
               </button>
             </div>
             {hintsShown > 0 && (
-              <ol class="pg-hints" aria-label="Hinweise">
+              <ol class="pg-hints" aria-label={t.hints}>
                 {task.hintsHtml.slice(0, hintsShown).map((h, i) => (
                   <li key={i} dangerouslySetInnerHTML={{ __html: h }} />
                 ))}
               </ol>
             )}
-            <div id="pg-solution" role="group" aria-label="Musterlösung" hidden={!solutionOpen}>
+            <div id="pg-solution" role="group" aria-label={t.solution} hidden={!solutionOpen}>
               {solutionOpen && (
                 <>
-                  <h3 class="pg-sub">Firebird-Lösung</h3>
+                  <h3 class="pg-sub">{t.fbSolution}</h3>
                   <pre class="pg-code" tabIndex={0}>
                     <code>{task.solution}</code>
                   </pre>
                   {task.solutionPg && (
                     <>
-                      <h3 class="pg-sub">PostgreSQL-Variante (läuft im Playground)</h3>
+                      <h3 class="pg-sub">{t.pgSolution}</h3>
                       <pre class="pg-code" tabIndex={0}>
                         <code>{task.solutionPg}</code>
                       </pre>
                     </>
                   )}
-                  {!task.solutionPg && !fbOnly && <p class="meta">Die Lösung läuft unverändert auch in PostgreSQL.</p>}
+                  {!task.solutionPg && !fbOnly && <p class="meta">{t.samePg}</p>}
                   {task.dialectNoteHtml && <p class="meta" dangerouslySetInnerHTML={{ __html: task.dialectNoteHtml }} />}
                 </>
               )}
             </div>
           </div>
         ) : (
-          <p class="meta">
-            Freies Üben: Probiere SQL auf der Beispieldatenbank aus. Deine Änderungen gelten nur in diesem Tab: Sie bleiben, bis du die Seite verlässt oder neu lädst oder die Datenbank zurücksetzt; gespeichert werden sie nicht. Oder wähle oben eine Aufgabe mit automatischer Prüfung.
-          </p>
+          <p class="meta">{t.freeText}</p>
         )}
       </section>
 
       <section class="pg-panel card" aria-labelledby="pg-edit-heading">
-        <h2 id="pg-edit-heading">Deine Lösung</h2>
+        <h2 id="pg-edit-heading">{t.yourSolution}</h2>
         <div class="field">
           <label id="pg-sql-label" for="pg-sql">
-            SQL-Anweisung
+            {t.sqlLabel}
           </label>
           <SqlEditor
             id="pg-sql"
@@ -466,31 +458,31 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
             placeholder="SELECT ..."
           />
           <p class="meta" id={KEY_HELP_ID}>
-            Tastatur: Strg + Enter (Mac: Cmd + Enter) führt aus. Mit Tab verlässt du das Feld.
+            {t.keys}
           </p>
         </div>
 
         <div class="field pg-mode">
           <label class="pg-check">
             <input type="checkbox" checked={paperOn} disabled={fbOnly} onChange={(e) => togglePaper((e.currentTarget as HTMLInputElement).checked)} />
-            <span>Ohne Rechner (erst vorhersagen, dann ausführen)</span>
+            <span>{t.paperMode}</span>
           </label>
         </div>
 
         {paperOn && !fbOnly && (
           <div class="field pg-predict">
-            <label for="pg-prediction">Deine Vorhersage: Was liefert deine Anweisung?</label>
+            <label for="pg-prediction">{t.predictionLabel}</label>
             <textarea id="pg-prediction" rows={3} value={prediction} readOnly={committed} onInput={(e) => setPrediction((e.currentTarget as HTMLTextAreaElement).value)} />
             {committed ? (
               <div>
                 <button type="button" class="button button--ghost" onClick={() => setCommitted(false)}>
-                  Vorhersage ändern
+                  {t.changePrediction}
                 </button>
               </div>
             ) : (
               <div>
                 <button type="button" class="button button--ghost" disabled={sql.trim() === '' || prediction.trim() === ''} onClick={() => setCommitted(true)}>
-                  Vorhersage festhalten
+                  {t.commitPrediction}
                 </button>
               </div>
             )}
@@ -499,28 +491,33 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
 
         <div class="button-row">
           <button type="button" class="button" disabled={blocked !== null || running} aria-describedby={RUN_HELP_ID} onClick={() => void run()}>
-            Ausführen
+            {t.run}
           </button>
           <button type="button" class="button button--ghost" onClick={() => void reset()}>
-            Datenbank zurücksetzen
+            {t.reset}
           </button>
         </div>
         <div aria-live="polite" class="pg-running">
           {running && (
-            <p class="notice notice--info">
-              <strong>Abfrage läuft …</strong> Die Datenbank arbeitet im Hintergrund, die Seite bleibt bedienbar. Liegt nach{' '}
-              {QUERY_TIMEOUT_MS / 1000} Sekunden kein Ergebnis vor, wird die Anweisung abgebrochen und die Datenbank neu aufgebaut.
-            </p>
+            <p class="notice notice--info" dangerouslySetInnerHTML={{ __html: t.runningHtml(QUERY_TIMEOUT_MS / 1000) }} />
           )}
         </div>
         <p class="meta" id={RUN_HELP_ID}>
-          {blocked ?? 'Bereit.'} Das Zurücksetzen betrifft das freie Üben; Aufgaben starten ohnehin immer vom Ausgangszustand.
+          {blocked ?? t.ready} {t.resetNote}
         </p>
-        {engine.status === 'error' && (
+        {engine.status === 'error' && engine.error === NO_WORKER_ERROR && (
+          // Reloading cannot help: no "Erneut laden" button, but a hint on what still works.
+          <div class="notice notice--warn" role="alert" data-verify-reason="no-module-worker">
+            <p>
+              <strong>{t.unavailable}</strong> {localize(engine.error)}
+            </p>
+          </div>
+        )}
+        {engine.status === 'error' && engine.error !== NO_WORKER_ERROR && (
           <div class="notice notice--error" role="alert">
-            <p>{engine.error}</p>
+            <p>{localize(engine.error)}</p>
             <button type="button" class="button button--ghost" onClick={() => setAttempt((n) => n + 1)}>
-              Erneut laden
+              {t.reload}
             </button>
           </div>
         )}
@@ -537,20 +534,20 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
         data-verify-verdict={verdictKind}
         {...(phase.state === 'error' ? { 'data-verify-error': phase.error } : {})}
       >
-        <h2 id="pg-result-heading">Ergebnis</h2>
+        <h2 id="pg-result-heading">{t.result}</h2>
         <div role="status" class={`pg-verdict pg-verdict--${verdictKind}`}>
           {phase.state === 'done' && phase.verdict ? phase.verdict.text : ''}
         </div>
-        {phase.state === 'idle' && <p class="meta">Noch nichts ausgeführt. Das Ergebnis erscheint hier.</p>}
-        {phase.state === 'running' && <p class="meta">Läuft …</p>}
+        {phase.state === 'idle' && <p class="meta">{t.nothingYet}</p>}
+        {phase.state === 'running' && <p class="meta">{t.running}</p>}
         {phase.state === 'error' && (
           <>
             <div class="notice notice--error" role="alert">
-              <strong>Fehler:</strong> <code class="pg-error">{phase.error}</code>
+              <strong>{t.error}</strong> <code class="pg-error">{localize(phase.error)}</code>
             </div>
             {phase.hint && (
-              <div class="notice notice--info" role="note" aria-label="Hinweis zu Firebird-Syntax">
-                <strong>Firebird-Syntax?</strong> <Inline text={phase.hint} />
+              <div class="notice notice--info" role="note" aria-label={t.hintLabel}>
+                <strong>{t.hintHeading}</strong> <Inline text={phase.hint} />
               </div>
             )}
           </>
@@ -559,7 +556,7 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
           <>
             {phase.prediction && (
               <div class="pg-prediction">
-                <h3 class="pg-sub">Deine Vorhersage</h3>
+                <h3 class="pg-sub">{t.prediction}</h3>
                 <p>{phase.prediction}</p>
               </div>
             )}
@@ -567,14 +564,15 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
               <>
                 <h3 class="pg-sub">{phase.caption}</h3>
                 <p class="meta">
-                  {plural(phase.shown.rows.length, 'Zeile', 'Zeilen')}, {plural(phase.shown.cols.length, 'Spalte', 'Spalten')}
+                  {t.shape(phase.shown.rows.length, phase.shown.cols.length)}
                 </p>
-                <ResultTable result={phase.shown} />
+                <ResultTable result={phase.shown} t={t} />
               </>
             ) : (
               <p>
-                Ausgeführt.
-                {phase.shown.affected !== undefined && ` ${plural(phase.shown.affected, 'Zeile', 'Zeilen')} betroffen.`} Die Anweisung liefert keine Ergebnistabelle.
+                {t.executed}
+                {phase.shown.affected !== undefined && t.affected(phase.shown.affected)}
+                {t.noTable}
               </p>
             )}
           </>
@@ -583,10 +581,10 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
 
       {dbInfo && (
         <section class="pg-panel card pg-schema" aria-labelledby="pg-schema-heading" data-verify-unit="sql-schema" data-verify-state="ready" data-verify-count={1}>
-          <h2 id="pg-schema-heading">Schema: {dbInfo.title}</h2>
+          <h2 id="pg-schema-heading">{t.schema(dbInfo.title)}</h2>
           {dbInfo.diagramHtml && <div dangerouslySetInnerHTML={{ __html: dbInfo.diagramHtml }} />}
           <details>
-            <summary>Tabellen als SQL anzeigen</summary>
+            <summary>{t.schemaSql}</summary>
             <pre class="pg-code" tabIndex={0}>
               <code>{dbInfo.schema}</code>
             </pre>

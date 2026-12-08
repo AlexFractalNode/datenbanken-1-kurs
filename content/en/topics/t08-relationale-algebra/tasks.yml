@@ -1,0 +1,667 @@
+- id: t08-p001
+  status: draft
+  reviews: []
+  tags: [selektion, projektion, multimenge]
+  type: define-example
+  difficulty: 1
+  points: 5
+  minutes: 6
+  prompt: |-
+    Explain the relational algebra operators **selection** and **projection**.
+    To do so, create a small relation **of your own** with 3–4 tuples (not from the course text), apply one selection and one projection to it, and give both results.
+    Choose the projection so that it becomes visible how the algebra differs from an SQL `SELECT` without `DISTINCT`, and explain the difference.
+  solution: |-
+    - **Selection** `σ_{condition}(R)`: selects the **tuples (rows)** of R for which the condition holds. All attributes are kept; the number of tuples decreases or stays the same.
+    - **Projection** `π_{attribute list}(R)`: keeps only the listed **attributes (columns)**. Since the result is a set, tuples that become identical in the process remain only once.
+
+    Example (model solution, other suitable examples are equally valid): school garden, `Pflanze(pnr, art, beet)`
+
+    | pnr | art | beet |
+    | --- | --- | --- |
+    | 1 | Tomate | A |
+    | 2 | Basilikum | A |
+    | 3 | Tomate | B |
+    | 4 | Kürbis | C |
+
+    `σ_{beet='A'}(Pflanze)`:
+
+    | pnr | art | beet |
+    | --- | --- | --- |
+    | 1 | Tomate | A |
+    | 2 | Basilikum | A |
+
+    `π_{art}(Pflanze)`: {Tomate, Basilikum, Kürbis}, i.e. **3** tuples.
+
+    Difference from SQL: `SELECT art FROM pflanze` returns **4** rows, Tomate twice. SQL results are multisets. Only `SELECT DISTINCT art FROM pflanze` corresponds to the projection.
+  rubric:
+    - criterion: "Selection explained correctly (filter tuples by a condition, attributes remain)"
+      points: 1
+    - criterion: "Projection explained correctly (select attributes)"
+      points: 1
+    - criterion: "Own relation with 3–4 tuples and correct selection result"
+      points: 1
+    - criterion: "Projection result correct, duplicate visibly removed"
+      points: 1
+    - criterion: "Difference from SQL explained (multiset, duplicates removed only with DISTINCT)"
+      points: 1
+  space: lines:20
+- id: t08-p002
+  status: draft
+  reviews: []
+  tags: [auswerten, natural-join, outer-join, semi-join, mengenoperationen, datensatz-tafelrunde]
+  type: relalg
+  difficulty: 2
+  points: 13
+  minutes: 13
+  prompt: |-
+    A board-game club (“Tafelrunde”) records its board games, the matches played and game requests for the next game night:
+
+    `Spiel(sid, titel, verlag, dauer)` (duration in minutes)
+
+    | sid | titel | verlag | dauer |
+    | --- | --- | --- | --- |
+    | 1 | Inselsiedler | Würfelwerk | 75 |
+    | 2 | Kartenduell | Kartenhaus | 20 |
+    | 3 | Hafenmeister | Würfelwerk | 90 |
+    | 4 | Wortjagd | Spielraum | 30 |
+    | 5 | Schienenweg | Spielraum | 60 |
+
+    `Partie(sid, abend, gewinner)`
+
+    | sid | abend | gewinner |
+    | --- | --- | --- |
+    | 1 | Mo | Lea |
+    | 2 | Mo | Tom |
+    | 1 | Do | Tom |
+    | 4 | Do | Mia |
+
+    `Wunsch(titel, mitglied)` (also games that the club does not own yet)
+
+    | titel | mitglied |
+    | --- | --- |
+    | Hafenmeister | Lea |
+    | Wortjagd | Tom |
+    | Sternfahrt | Mia |
+
+    All joins without a subscript are natural joins. Determine the result relation by hand (attributes and all tuples):
+
+    a) `π_{verlag}(σ_{dauer≥60}(Spiel))`
+    b) `π_{titel, gewinner}(Spiel ⋈ Partie)`
+    c) `Spiel ⋉ σ_{gewinner='Tom'}(Partie)`
+    d) `σ_{dauer<60}(Spiel) ⋊ Partie`
+    e) Let `W = π_{titel, verlag}(σ_{verlag='Würfelwerk'}(Spiel))`. Determine e1) `W ⟕ Wunsch`, e2) `W ⟖ Wunsch` and e3) `W ⟗ Wunsch`.
+    f) `π_{sid}(Spiel) − π_{sid}(Partie)`
+    g) `π_{gewinner}(σ_{abend='Mo'}(Partie)) ∩ π_{gewinner}(σ_{abend='Do'}(Partie))`
+  solution: |-
+    a) σ returns sid 1, 3, 5. The projection removes the duplicate “Würfelwerk”:
+
+    | verlag |
+    | --- |
+    | Würfelwerk |
+    | Spielraum |
+
+    b) Natural join over sid, then projection:
+
+    | titel | gewinner |
+    | --- | --- |
+    | Inselsiedler | Lea |
+    | Kartenduell | Tom |
+    | Inselsiedler | Tom |
+    | Wortjagd | Mia |
+
+    c) σ returns the matches (2, Mo, Tom) and (1, Do, Tom). The left semi-join keeps the games with sid 1 or 2, **only with the attributes of Spiel**:
+
+    | sid | titel | verlag | dauer |
+    | --- | --- | --- | --- |
+    | 1 | Inselsiedler | Würfelwerk | 75 |
+    | 2 | Kartenduell | Kartenhaus | 20 |
+
+    d) `σ_{dauer<60}(Spiel)` contains sid 2 and 4. The right semi-join outputs the **matches** whose game is among them, only with the attributes of Partie:
+
+    | sid | abend | gewinner |
+    | --- | --- | --- |
+    | 2 | Mo | Tom |
+    | 4 | Do | Mia |
+
+    e) W = {(Inselsiedler, Würfelwerk), (Hafenmeister, Würfelwerk)}. The common attribute is titel; all results have the attributes titel, verlag, mitglied.
+
+    e1) `W ⟕ Wunsch`:
+
+    | titel | verlag | mitglied |
+    | --- | --- | --- |
+    | Inselsiedler | Würfelwerk | NULL |
+    | Hafenmeister | Würfelwerk | Lea |
+
+    e2) `W ⟖ Wunsch`:
+
+    | titel | verlag | mitglied |
+    | --- | --- | --- |
+    | Hafenmeister | Würfelwerk | Lea |
+    | Wortjagd | NULL | Tom |
+    | Sternfahrt | NULL | Mia |
+
+    Wortjagd is in Spiel, but not in W (different publisher), which is why verlag is NULL.
+
+    e3) `W ⟗ Wunsch`: all tuples from e1 and e2, the joined tuple only once:
+
+    | titel | verlag | mitglied |
+    | --- | --- | --- |
+    | Inselsiedler | Würfelwerk | NULL |
+    | Hafenmeister | Würfelwerk | Lea |
+    | Wortjagd | NULL | Tom |
+    | Sternfahrt | NULL | Mia |
+
+    f) {1, 2, 3, 4, 5} − {1, 2, 4}:
+
+    | sid |
+    | --- |
+    | 3 |
+    | 5 |
+
+    g) Monday (Mo): {Lea, Tom}, Thursday (Do): {Tom, Mia}:
+
+    | gewinner |
+    | --- |
+    | Tom |
+
+    (As a check: ∪ would give {Lea, Tom, Mia}.)
+  rubric:
+    - criterion: "a) Two tuples, Würfelwerk only once (duplicate elimination)"
+      points: 2
+    - criterion: "b) Four correct tuples with attributes titel, gewinner"
+      points: 2
+    - criterion: "c) The correct two tuples (sid 1, 2)"
+      points: 1
+    - criterion: "c) Only the attributes of Spiel"
+      points: 1
+    - criterion: "d) The correct two Partie tuples (sid 2, 4)"
+      points: 1
+    - criterion: "d) Only the attributes of Partie (sid, abend, gewinner)"
+      points: 1
+    - criterion: "e1) Two tuples, Inselsiedler with mitglied = NULL"
+      points: 1
+    - criterion: "e2) Three tuples, Wortjagd and Sternfahrt with verlag = NULL"
+      points: 1
+    - criterion: "e3) Four tuples, Hafenmeister only once"
+      points: 1
+    - criterion: "f) Result {3, 5}"
+      points: 1
+    - criterion: "g) Result {Tom}"
+      points: 1
+  space: box:160
+- id: t08-p003
+  status: draft
+  reviews: []
+  tags: [anfrage-formulieren, natural-join, differenz, durchschnitt, division, datensatz-festival]
+  type: relalg
+  difficulty: 3
+  points: 10
+  minutes: 11
+  prompt: |-
+    An open-air film festival shows films on several stages:
+
+    `Film(fid, titel, genre, fsk)`
+
+    | fid | titel | genre | fsk |
+    | --- | --- | --- | --- |
+    | F1 | Nachtfalter | Drama | 12 |
+    | F2 | Wolkenjagd | Komödie | 0 |
+    | F3 | Leuchtturm | Krimi | 16 |
+    | F4 | Sandburg | Komödie | 6 |
+
+    `Buehne(bname, plaetze, ueberdacht)`
+
+    | bname | plaetze | ueberdacht |
+    | --- | --- | --- |
+    | Wiese | 400 | nein |
+    | Zelt | 150 | ja |
+    | Ufer | 250 | nein |
+
+    `Vorfuehrung(fid, bname, tag)`
+
+    | fid | bname | tag |
+    | --- | --- | --- |
+    | F1 | Zelt | Fr |
+    | F2 | Wiese | Fr |
+    | F2 | Zelt | Sa |
+    | F3 | Ufer | Sa |
+    | F2 | Ufer | So |
+
+    Formulate each query as a relational algebra expression and give the result on the sample data.
+
+    a) Titles of all films with an age rating (fsk) below 12.
+    b) Title and day of all screenings on covered stages.
+    c) Titles of the films that are not screened on any day.
+    d) Names of the stages on which a film is shown both on Friday and on Saturday.
+
+    Bonus without points (outlook: division): e) Titles of the films that are shown on **all** stages.
+  solution: |-
+    a) `π_{titel}(σ_{fsk<12}(Film))` → {Wolkenjagd, Sandburg}
+
+    b) `π_{titel, tag}(Film ⋈ Vorfuehrung ⋈ σ_{ueberdacht='ja'}(Buehne))`
+    Only the Zelt is covered → {(Nachtfalter, Fr), (Wolkenjagd, Sa)}.
+    Equally valid: equi-joins with written-out conditions, or the selection on the outside (then less efficient, but correct).
+
+    c) `π_{titel}(Film ⋈ (π_{fid}(Film) − π_{fid}(Vorfuehrung)))`
+    {F1, F2, F3, F4} − {F1, F2, F3} = {F4} → {Sandburg}.
+    Equally valid: `π_{titel}(Film ▷ Vorfuehrung)`. The variant `π_{titel}(Film) − π_{titel}(Film ⋈ Vorfuehrung)` is correct only if titles are unique. That is the case here, but it does not hold in general: if there were two films with the same title of which only one is screened, the other would wrongly drop out.
+
+    d) `π_{bname}(σ_{tag='Fr'}(Vorfuehrung)) ∩ π_{bname}(σ_{tag='Sa'}(Vorfuehrung))`
+    Friday {Zelt, Wiese}, Saturday {Zelt, Ufer} → {Zelt}.
+    `σ_{tag='Fr' ∧ tag='Sa'}(…)` would be wrong: a single tuple never has two days, so the result would be empty.
+    A self-join with rename is equally valid: `π_{bname}(σ_{tag='Fr' ∧ tag2='Sa'}(Vorfuehrung ⋈_{bname=bname2} ρ_{V2(fid2, bname2, tag2)}(Vorfuehrung)))` → {Zelt}.
+
+    e) (Bonus) `π_{titel}(Film ⋈ (π_{fid, bname}(Vorfuehrung) ÷ π_{bname}(Buehne)))`
+    Divisor {Wiese, Zelt, Ufer}. Only F2 occurs with all three stages → {Wolkenjagd}.
+    The projection `π_{fid, bname}` before the division is necessary; otherwise the attribute tag gets in the way.
+  rubric:
+    - criterion: "a) Expression with σ and π correct, result {Wolkenjagd, Sandburg}"
+      points: 2
+    - criterion: "b) Both joins correct, selection on ueberdacht, projection onto titel, tag"
+      points: 2
+    - criterion: "b) Result with exactly two tuples correct"
+      points: 1
+    - criterion: "c) Difference in the right order over fid (or anti-join): 2 pts. Difference over titel: 2 pts only if the assumption “titles are unique” is stated explicitly, otherwise 1 pt"
+      points: 2
+    - criterion: "c) Titles correctly recovered (this step is not needed for the titel variant) and result {Sandburg}"
+      points: 1
+    - criterion: "d) Intersection of two projections or equivalent, e.g. self-join with ρ (not ∧ in a single selection over one tuple), result {Zelt}"
+      points: 2
+  space: box:130
+- id: t08-p004
+  status: draft
+  reviews: []
+  tags: [sql, uebersetzung, semi-join, differenz, firebird]
+  type: relalg
+  difficulty: 2
+  points: 9
+  minutes: 11
+  prompt: |-
+    Use the music school database with these tables (complete column lists):
+    `kurs(kurs_id, titel, instrument_id, lehrkraft_id, raum_id, niveau, max_teilnehmer, gebuehr_monat, startdatum, enddatum, beschreibung)`,
+    `raum(raum_id, bezeichnung, etage, plaetze, hat_klavier)`,
+    `instrument(instrument_id, bezeichnung, familie, leihgebuehr)`,
+    `person(person_id, vorname, nachname, geburtsdatum, email, telefon, ort)` and
+    `lehrkraft(person_id, eingestellt_am, stundensatz, hauptinstrument_id)`.
+    Common attributes: instrument and kurs only `instrument_id`, raum and kurs only `raum_id`, person and lehrkraft only `person_id`. `instrument.bezeichnung` is UNIQUE, `kurs.instrument_id` can be NULL.
+
+    **Algebra → SQL** (Firebird 3):
+
+    a) `π_{titel, bezeichnung}(σ_{niveau='Fortgeschritten'}(kurs) ⋈_{kurs.raum_id=raum.raum_id} raum)`
+    b) `π_{bezeichnung}(instrument) − π_{bezeichnung}(instrument ⋈ kurs)`
+       Bonus without points: give a PostgreSQL variant with a set operator.
+
+    **SQL → algebra:**
+
+    c)
+    ```sql
+    SELECT DISTINCT p.vorname, p.nachname
+    FROM person p
+    JOIN lehrkraft l ON l.person_id = p.person_id
+    WHERE l.stundensatz > 40;
+    ```
+
+    d)
+    ```sql
+    SELECT r.bezeichnung
+    FROM raum r
+    WHERE r.hat_klavier = TRUE
+      AND EXISTS (SELECT 1
+                  FROM kurs k
+                  WHERE k.raum_id = r.raum_id
+                    AND k.niveau = 'Anfaenger');
+    ```
+  solution: |-
+    a)
+    ```sql
+    SELECT DISTINCT k.titel, r.bezeichnung
+    FROM kurs k
+    JOIN raum r ON k.raum_id = r.raum_id
+    WHERE k.niveau = 'Fortgeschritten';
+    ```
+    The basic form with both tables in FROM and the join condition in WHERE is equally valid:
+    `SELECT DISTINCT k.titel, r.bezeichnung FROM kurs k, raum r WHERE k.raum_id = r.raum_id AND k.niveau = 'Fortgeschritten';`
+    Both also run unchanged in PostgreSQL. `DISTINCT` establishes the set semantics of the projection, because a title can occur in several courses.
+
+    b) Firebird 3 has no `EXCEPT`, so as an anti-join:
+    ```sql
+    SELECT i.bezeichnung
+    FROM instrument i
+    WHERE NOT EXISTS (SELECT 1
+                      FROM kurs k
+                      WHERE k.instrument_id = i.instrument_id);
+    ```
+    (`bezeichnung` is UNIQUE, so no `DISTINCT` is needed, and comparing via `instrument_id` instead of via the name is equivalent. Also correct: `LEFT JOIN kurs k ON … WHERE k.kurs_id IS NULL`.)
+    Bonus, PostgreSQL with a set operator:
+    ```sql
+    SELECT bezeichnung FROM instrument
+    EXCEPT
+    SELECT i.bezeichnung
+    FROM instrument i
+    JOIN kurs k ON k.instrument_id = i.instrument_id;
+    ```
+    `NOT IN` is also correct **if the subquery cannot return NULL**:
+    - as a direct translation via the name: `WHERE i.bezeichnung NOT IN (SELECT i2.bezeichnung FROM instrument i2 JOIN kurs k ON k.instrument_id = i2.instrument_id)`, because `bezeichnung` is NOT NULL,
+    - or via the key with a filter: `WHERE i.instrument_id NOT IN (SELECT k.instrument_id FROM kurs k WHERE k.instrument_id IS NOT NULL)`.
+
+    By contrast, `NOT IN (SELECT instrument_id FROM kurs)` without a filter is wrong. Because `kurs.instrument_id` contains NULL, the condition is never true and the result is empty.
+
+    c) `π_{vorname, nachname}(person ⋈ σ_{stundensatz>40}(lehrkraft))`
+    person and lehrkraft have only person_id in common, so the natural join fits. Equally valid: `σ` on the outside, or an equi-join `⋈_{lehrkraft.person_id=person.person_id}`.
+
+    d) `π_{bezeichnung}(σ_{hat_klavier=TRUE}(raum) ⋉ σ_{niveau='Anfaenger'}(kurs))`
+    `EXISTS` with a correlation via raum_id corresponds to a semi-join: each room appears at most once, only with its own attributes. raum and kurs have only raum_id in common, so the natural semi-join compares exactly this column. Equally valid: `π_{bezeichnung}(σ_{hat_klavier=TRUE}(raum) ⋈ σ_{niveau='Anfaenger'}(kurs))`, because the projection removes duplicates.
+  rubric:
+    - criterion: "a) Correct join condition k.raum_id = r.raum_id, either in ON or in WHERE"
+      points: 1
+    - criterion: "a) Selection as WHERE on niveau"
+      points: 1
+    - criterion: "a) Column list titel, bezeichnung with DISTINCT"
+      points: 1
+    - criterion: "b) Firebird solution without EXCEPT, correct with NOT EXISTS, LEFT JOIN/IS NULL or NOT IN; NOT IN only permitted if the subquery cannot return NULL"
+      points: 2
+    - criterion: "c) Join over person_id written correctly"
+      points: 1
+    - criterion: "c) Selection stundensatz>40 and projection onto vorname, nachname"
+      points: 1
+    - criterion: "d) EXISTS recognized as a semi-join (or projection of a join)"
+      points: 1
+    - criterion: "d) Both selections and projection onto bezeichnung correct"
+      points: 1
+  space: box:150
+- id: t08-p005
+  status: draft
+  reviews: []
+  tags: [operatorbaum, optimierung, umformung, vertiefung, nicht-klausur, datensatz-tafelrunde]
+  type: relalg
+  difficulty: 3
+  points: 8
+  minutes: 10
+  prompt: |-
+    (Going further, not intended for the practice exams) Given are the relations of the board-game club:
+
+    `Spiel(sid, titel, verlag, dauer)` with the tuples (1, Inselsiedler, Würfelwerk, 75), (2, Kartenduell, Kartenhaus, 20), (3, Hafenmeister, Würfelwerk, 90), (4, Wortjagd, Spielraum, 30), (5, Schienenweg, Spielraum, 60)
+
+    `Partie(sid, abend, gewinner)` with the tuples (1, Mo, Lea), (2, Mo, Tom), (1, Do, Tom), (4, Do, Mia)
+
+    and the expression
+
+    `π_{titel}(σ_{Spiel.sid=Partie.sid ∧ verlag='Würfelwerk' ∧ abend='Do'}(Spiel × Partie))`
+
+    a) Draw the operator tree of the expression.
+    b) Transform the expression equivalently so that the selections are executed as early as possible and a join replaces the product. Give the new expression and its operator tree, and state the transformation rules used precisely.
+    c) For both variants, give the number of tuples in the intermediate results as well as the final result.
+  solution: |-
+    a) Operator tree (root at the top, evaluated bottom-up):
+    ```
+    π_{titel}
+      |
+    σ_{Spiel.sid=Partie.sid ∧ verlag='Würfelwerk' ∧ abend='Do'}
+      |
+      ×
+     / \
+    Spiel  Partie
+    ```
+
+    b) `π_{titel}(σ_{verlag='Würfelwerk'}(Spiel) ⋈_{Spiel.sid=Partie.sid} σ_{abend='Do'}(Partie))`
+    ```
+    π_{titel}
+      |
+    ⋈_{Spiel.sid=Partie.sid}
+     /   \
+    σ_{verlag='Würfelwerk'}   σ_{abend='Do'}
+      |                          |
+    Spiel                      Partie
+    ```
+    Rules used:
+    - Cascade: `σ_{a ∧ b ∧ c}(R) = σ_{a}(σ_{b}(σ_{c}(R)))`
+    - Pushing a selection past the product: `σ_{c}(R × S) = σ_{c}(R) × S` if c uses only attributes of R (analogously for S)
+    - Product with an equality condition = equi-join: `σ_{R.sid=S.sid}(R × S) = R ⋈_{R.sid=S.sid} S`. The result has 4 + 3 = 7 attributes; both sid columns remain.
+
+    The natural join `σ_{verlag='Würfelwerk'}(Spiel) ⋈ σ_{abend='Do'}(Partie)` is also permitted here, but only within the overall expression: it has one sid column fewer (6 attributes), and the outer projection onto titel removes that column anyway. As a rule “σ over × with equality = natural join”, however, the equation is wrong.
+
+    c)
+    - Unoptimized: `Spiel × Partie` has 5 · 4 = **20** tuples; after σ, **1** tuple remains (Inselsiedler with the match on Do).
+    - Optimized: `σ_{verlag='Würfelwerk'}(Spiel)` → **2** tuples (sid 1, 3), `σ_{abend='Do'}(Partie)` → **2** tuples (sid 1, 4), the join returns **1** tuple.
+    - Final result in both cases: {Inselsiedler}
+  rubric:
+    - criterion: "a) Tree correct: leaves Spiel and Partie, above them ×, then σ, root π"
+      points: 2
+    - criterion: "b) Condition split and each partial selection pushed to the matching relation"
+      points: 2
+    - criterion: "b) Product plus join condition replaced by ⋈ (equi-join or, because of the outer projection, natural join), tree drawn accordingly"
+      points: 1
+    - criterion: "b) At least two transformation rules stated precisely; the join rule only with an equi-join on the right-hand side"
+      points: 1
+    - criterion: "c) Intermediate sizes correct (20 → 1, or 2 and 2 → 1)"
+      points: 1
+    - criterion: "c) Final result {Inselsiedler}"
+      points: 1
+  space: box:140
+- id: t08-p006
+  status: draft
+  reviews: []
+  tags: [equi-join, natural-join]
+  type: define-example
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    Explain the **equi-join** and the **natural join**.
+    Create two small relations **of your own** (2–3 tuples each) with exactly one common attribute. For both kinds of join, give the result with the complete attribute list and explain why the degree differs.
+    Also describe a situation in which a natural join returns a wrong result without anyone noticing.
+  solution: |-
+    - **Equi-join** `R ⋈_{R.a=S.a} S`: a theta join whose condition uses only equality. Both compared attributes remain in the result.
+    - **Natural join** `R ⋈ S`: equality on **all** same-named attributes, without a stated condition. Each common attribute appears only once (equi-join plus projection).
+
+    Example (other suitable examples are equally valid): beekeeping club, `Imker(inr, name)` with (1, Pia), (2, Ole) and `Volk(vnr, inr, standort)` with (V1, 1, Wiese), (V2, 1, Hang), (V3, 2, Wald).
+
+    `Imker ⋈_{Imker.inr=Volk.inr} Volk`, attributes Imker.inr, name, vnr, Volk.inr, standort (degree 5):
+
+    | Imker.inr | name | vnr | Volk.inr | standort |
+    | --- | --- | --- | --- | --- |
+    | 1 | Pia | V1 | 1 | Wiese |
+    | 1 | Pia | V2 | 1 | Hang |
+    | 2 | Ole | V3 | 2 | Wald |
+
+    `Imker ⋈ Volk`, attributes inr, name, vnr, standort (degree 4):
+
+    | inr | name | vnr | standort |
+    | --- | --- | --- | --- |
+    | 1 | Pia | V1 | Wiese |
+    | 1 | Pia | V2 | Hang |
+    | 2 | Ole | V3 | Wald |
+
+    The degree differs by 1 because the natural join takes over the common attribute inr only once.
+
+    Trap: If Volk additionally had an attribute name (name of the bee colony), the natural join would also require beekeeper name = colony name and would lose practically all tuples. In that case, write out the condition or rename with ρ beforehand.
+  rubric:
+    - criterion: "Equi-join explained correctly (equality only, both comparison attributes remain)"
+      points: 1
+    - criterion: "Natural join explained correctly (all same-named attributes, each once)"
+      points: 1
+    - criterion: "Own relations with exactly one common attribute, equi-join result with both comparison columns correct"
+      points: 1
+    - criterion: "Result of the natural join correct"
+      points: 1
+    - criterion: "Difference in degree justified"
+      points: 1
+    - criterion: "Situation with an unintended common attribute described"
+      points: 1
+  space: lines:24
+- id: t08-p007
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, vereinigungsvertraeglichkeit, umbenennung]
+  type: define-example
+  difficulty: 2
+  points: 7
+  minutes: 8
+  prompt: |-
+    Explain when two relations are **union-compatible** (course standard).
+    Create two union-compatible relations **of your own** with 3 tuples each that have at least one tuple in common, and give `R ∪ S`, `R ∩ S` and `R − S`.
+    In addition, give a pair of relations that is **not** union-compatible, justify this, and make it compatible with ρ or π.
+  solution: |-
+    **Union-compatible** (course standard): same degree, same attribute names (if necessary after ρ), same domains and same order of the attributes. Only then are ∪, ∩ and − defined. (Position-based variant, also in SQL: names may differ.)
+
+    Example (other suitable examples are equally valid): two choirs, `ChorA(name, stimme)` with (Eva, Alt), (Finn, Bass), (Gul, Sopran) and `ChorB(name, stimme)` with (Finn, Bass), (Hana, Alt), (Gul, Alt).
+
+    - `ChorA ∪ ChorB` = {(Eva, Alt), (Finn, Bass), (Gul, Sopran), (Hana, Alt), (Gul, Alt)}, 5 tuples, Finn only once
+    - `ChorA ∩ ChorB` = {(Finn, Bass)}. Gul is not included because the tuples (Gul, Sopran) and (Gul, Alt) are different.
+    - `ChorA − ChorB` = {(Eva, Alt), (Gul, Sopran)}
+
+    Not compatible: `ChorA(name, stimme)` and `Gast(gastname, stimme)`, because the attribute names name and gastname differ. Repair: `ChorA ∪ ρ_{name←gastname}(Gast)`. A pair with different degrees, such as `ChorA` and `Probe(name, stimme, datum)`, becomes compatible with `π_{name, stimme}(Probe)`.
+  rubric:
+    - criterion: "Definition: same degree and same attribute names"
+      points: 1
+    - criterion: "Definition: same domains and same order"
+      points: 1
+    - criterion: "Own compatible relations and correct union (common tuple only once)"
+      points: 1
+    - criterion: "Intersection correct"
+      points: 1
+    - criterion: "Difference correct and in the stated direction"
+      points: 1
+    - criterion: "Incompatible pair with an accurate justification"
+      points: 1
+    - criterion: "Correct repair with ρ or π"
+      points: 1
+  space: lines:24
+- id: t08-p008
+  status: draft
+  reviews: []
+  tags: [semi-join]
+  type: define-example
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    Explain the **left** semi-join `R ⋉ S` and the **right** semi-join `R ⋊ S`.
+    Create two relations **of your own**. Choose the data so that on each side at least one tuple has no partner and one tuple has several partners. Give `R ⋉ S` and `R ⋊ S` and use your example to explain the difference from the natural join.
+  solution: |-
+    - `R ⋉ S`: tuples of R that have at least one join partner in S, only with the attributes of R; `R ⋉ S = π_{attributes of R}(R ⋈ S)`.
+    - `R ⋊ S`: tuples of S that have at least one partner in R, only with the attributes of S; `R ⋊ S = S ⋉ R`.
+
+    Example (other suitable examples are equally valid): bike repair shop, `Rad(rnr, modell)` with (R1, City), (R2, Trekking), (R3, Lasten) and `Auftrag(anr, rnr)` with (A1, R1), (A2, R1), (A3, R3), (A4, R9).
+
+    `Rad ⋉ Auftrag` (attributes rnr, modell): (R1, City), (R3, Lasten). R2 has no order.
+
+    `Rad ⋊ Auftrag` (attributes anr, rnr): (A1, R1), (A2, R1), (A3, R3). A4 does not belong to any recorded bike.
+
+    Difference from the natural join: `Rad ⋈ Auftrag` would have the attributes rnr, modell, anr and R1 twice (with A1 and A2). The semi-join only checks **whether** there is a partner; R1 therefore appears only once in `Rad ⋉ Auftrag`.
+  rubric:
+    - criterion: "Left semi-join explained correctly (tuples and attributes of R)"
+      points: 1
+    - criterion: "Right semi-join explained correctly (tuples and attributes of S)"
+      points: 1
+    - criterion: "Own data meets the requirements (tuples without a partner on both sides, one tuple with several partners)"
+      points: 1
+    - criterion: "Both results correct"
+      points: 1
+    - criterion: "Difference from the natural join explained with the example (attributes, multiple partners only once)"
+      points: 1
+  space: lines:20
+- id: t08-p009
+  status: draft
+  reviews: []
+  tags: [umbenennung, theta-join, notation]
+  type: define-example
+  difficulty: 2
+  points: 4
+  minutes: 5
+  prompt: |-
+    Explain the **rename** operator ρ and name two situations in which it is needed.
+    Using a relation **of your own** with 3 tuples, show how ρ is used to join a relation with itself, and give the result. Also write the rename in a linear notation without ρ.
+  solution: |-
+    ρ changes names, not contents: `ρ_{new←old}(R)` renames an attribute, `ρ_{S}(R)` the relation, `ρ_{S(A, B)}(R)` both.
+    It is needed, e.g., when joining a relation with itself, for colliding attribute names in the product, or to align names for ∪, ∩, − or for a natural join.
+
+    Example (other suitable examples are equally valid): running group, `Laeuferin(name, zeit)` with (Ana, 41), (Bo, 38), (Cleo, 45), time in minutes. We are looking for pairs in which the first person is faster:
+
+    `π_{name, name2}(Laeuferin ⋈_{zeit<zeit2} ρ_{name2←name, zeit2←zeit}(Laeuferin))`
+
+    | name | name2 |
+    | --- | --- |
+    | Bo | Ana |
+    | Bo | Cleo |
+    | Ana | Cleo |
+
+    Linear without ρ: `Laeuferin[name→name2, zeit→zeit2]` or `Laeuferin[name2←name, zeit2←zeit]`. The arrow always points to the new name.
+  rubric:
+    - criterion: "Purpose of ρ explained correctly (only changes names)"
+      points: 1
+    - criterion: "Two suitable occasions named"
+      points: 1
+    - criterion: "Self-join with a correct rename; in both notations the arrow points to the new name"
+      points: 1
+    - criterion: "Result correct"
+      points: 1
+  space: lines:18
+- id: t08-p010
+  status: draft
+  reviews: []
+  tags: [auswerten, beschreiben, notation, semi-join, mengenoperationen, datensatz-festival]
+  type: relalg
+  difficulty: 2
+  points: 10
+  minutes: 10
+  prompt: |-
+    Given is the schema of an open-air film festival:
+    `Film(fid, titel, genre, fsk)`, `Buehne(bname, plaetze, ueberdacht)`, `Vorfuehrung(fid, bname, tag)`.
+    Joins without a subscript are natural joins; Film and Vorfuehrung have only fid in common, Buehne and Vorfuehrung only bname.
+
+    Describe in **one English sentence** what each expression returns (which objects, which attributes, which condition). No calculation is needed.
+
+    a) `π_{titel}(Film ⋉ σ_{tag='So'}(Vorfuehrung))`
+    b) `π_{bname}(Buehne) − π_{bname}(σ_{genre='Krimi'}(Film) ⋈ Vorfuehrung)`
+    c) `π_{fid}(σ_{ueberdacht='ja'}(Buehne) ⋈ Vorfuehrung) ∩ π_{fid}(σ_{ueberdacht='nein'}(Buehne) ⋈ Vorfuehrung)`
+    d) `π_{fid}(σ_{tag≠tag2}(Vorfuehrung ⋈ ρ_{V2(fid, bname2, tag2)}(Vorfuehrung)))`
+    e) The following expression is written in prefix and function notation. Rewrite it in subscript notation and describe the result:
+       `JOIN(SEL[fsk≥16](Film), Film.fid=Vorfuehrung.fid, Vorfuehrung)`
+  solution: |-
+    a) The titles of the films that are screened **at least once on Sunday**.
+
+    b) The names of the stages on which **no** crime film (Krimi) is shown. Stages without any screening are included.
+
+    c) The numbers of the films that are shown **both** on at least one covered stage **and** on at least one uncovered stage.
+
+    d) The numbers of the films that are screened on **at least two different days**. The rename creates a second copy of Vorfuehrung that is joined only via fid; the selection keeps pairs with different days.
+
+    e) Subscript notation: `σ_{fsk≥16}(Film) ⋈_{Film.fid=Vorfuehrung.fid} Vorfuehrung`. Result: all screenings of films rated 16 and over, with all attributes of Film and Vorfuehrung (equi-join, fid appears twice). In function notation, the condition is placed between the relations; `SEL[…](R)` is the prefix form of σ.
+  rubric:
+    - criterion: "a) Film titles with a screening on Sunday, “at least once” recognizable"
+      points: 2
+    - criterion: "b) Stages without a crime film, including stages without any screening"
+      points: 2
+    - criterion: "c) Films on a covered and also on an uncovered stage (both … and)"
+      points: 2
+    - criterion: "d) Films on at least two different days; role of the rename recognized"
+      points: 2
+    - criterion: "e) Correct subscript notation (1 pt) and accurate description (1 pt)"
+      points: 2
+  space: lines:22
+- id: t08-p011
+  status: draft
+  reviews: []
+  tags: [grundlagen, kalkuel]
+  type: explain
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    Distinguish relational algebra from relational calculus.
+    To do so, formulate the query “titles of all comedies” over `Film(fid, titel, genre, fsk)` once as an algebra expression and once declaratively as a condition (in words or in set notation). Briefly classify SQL.
+  solution: |-
+    - **Relational algebra: procedural.** An expression specifies the steps with which the result is constructed from the relations: `π_{titel}(σ_{genre='Komödie'}(Film))`, i.e. first select the comedies, then reduce to titel.
+    - **Relational calculus: declarative.** It only describes which condition the result tuples satisfy, without a computation path: “all titles t for which there is a tuple in Film with this title and the genre Komödie”, in set notation for example `{ f.titel | f ∈ Film ∧ f.genre = 'Komödie' }`.
+    - **SQL** is written mostly declaratively (`SELECT … FROM … WHERE` describes the desired result). The database system translates the query internally into an algebra expression or operator tree and optimizes it.
+  rubric:
+    - criterion: "Algebra characterized as procedural (step-by-step construction)"
+      points: 1
+    - criterion: "Calculus characterized as declarative (description of the condition on the result)"
+      points: 1
+    - criterion: "Both formulations of the example query correct"
+      points: 1
+    - criterion: "SQL classified accurately (declarative, internally translated into algebra)"
+      points: 1
+  space: lines:12

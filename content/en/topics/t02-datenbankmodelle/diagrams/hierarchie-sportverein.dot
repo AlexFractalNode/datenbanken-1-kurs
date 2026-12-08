@@ -1,0 +1,30 @@
+// Hierarchical database model using the example of a sports club (instances, not an ER diagram).
+// Every record has exactly one parent record, the root has none.
+// Jana plays in two teams. In the tree her record therefore has to be stored twice (marked in red).
+digraph hierarchie_sportverein {
+  rankdir=TB;
+  node [shape=box, fontsize=11];
+  edge [fontsize=10, arrowhead=none];
+  label="Hierarchical model: a tree, every record has exactly one parent record. Membership in two teams forces a copy.";
+  labelloc=b;
+  fontsize=11;
+
+  verein     [label="Club\nTSV Nordhang"];
+  handball   [label="Department\nHandball"];
+  volleyball [label="Department\nVolleyball"];
+  hb_damen1  [label="Team\nHandball Damen 1"];
+  vb_mixed   [label="Team\nVolleyball Mixed"];
+  jana_1     [label="Player\nJana Ruf (tel. 0170 …)", color=red];
+  timo       [label="Player\nTimo Brandt"];
+  jana_2     [label="Player\nJana Ruf (tel. 0170 …)\nCopy!", color=red, fontcolor=red];
+  ida        [label="Player\nIda Kern"];
+
+  verein -> handball;
+  verein -> volleyball;
+  handball -> hb_damen1;
+  volleyball -> vb_mixed;
+  hb_damen1 -> jana_1;
+  hb_damen1 -> ida;
+  vb_mixed -> timo;
+  vb_mixed -> jana_2;
+}

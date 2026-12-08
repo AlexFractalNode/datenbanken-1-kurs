@@ -8,6 +8,8 @@
  * Calls run one after the other; a queued call only starts its timeout once it is sent. Unit tests
  * (no `Worker` in Node/happy-dom) pass `spawn` with the same host running in-process.
  */
+import { ui, type Lang } from './i18n';
+import { de } from './i18n/de';
 import type { CheckJob, CheckRun, Database, DbSource, RunResult } from './pg-core';
 import type { HostRequest, HostResponse } from './pg-host';
 
@@ -16,16 +18,39 @@ export type { CheckJob, CheckRun, Database, DbSource, RunResult } from './pg-cor
 
 export const QUERY_TIMEOUT_MS = 10_000;
 
-export const QUERY_TIMEOUT_ERROR =
-  `Abgebrochen: Die Anweisung lief länger als ${QUERY_TIMEOUT_MS / 1000} Sekunden (zum Beispiel eine rekursive Abfrage ohne Abbruchbedingung). ` +
-  'Die Datenbank wurde aus Schema und Beispieldaten neu aufgebaut; eigene Änderungen aus dem freien Üben sind dabei verloren gegangen.';
+export const QUERY_TIMEOUT_ERROR = de.engine.timeout(QUERY_TIMEOUT_MS / 1000);
 
-export const WORKER_CRASH_ERROR =
-  'Die Datenbank im Hintergrund ist abgestürzt (zum Beispiel, weil der Speicher nicht reichte). ' +
-  'Sie wurde aus Schema und Beispieldaten neu aufgebaut; eigene Änderungen aus dem freien Üben sind dabei verloren gegangen.';
+export const WORKER_CRASH_ERROR = de.engine.workerCrash;
 
-export const NO_WORKER_ERROR =
-  'Dieser Browser kann die Datenbank nicht im Hintergrund (Web Worker) starten. Nutze bitte einen aktuellen Browser.';
+export const NO_WORKER_ERROR = de.engine.noWorker;
+
+/**
+ * The engine reports in German (the messages travel through the worker as plain text). This maps the
+ * engine's own messages to the page language; messages from PostgreSQL itself stay as they are.
+ */
+export function localizeEngineError(message: string, lang: Lang): string {
+  if (lang === 'de') return message;
+  const src = de.engine;
+  const t = ui(lang).engine;
+  const fixed: [string, string][] = [
+    [src.transactionBlocked, t.transactionBlocked],
+    [src.rebuiltAfterTransactionEnd, t.rebuiltAfterTransactionEnd],
+    [QUERY_TIMEOUT_ERROR, t.timeout(QUERY_TIMEOUT_MS / 1000)],
+    [src.workerCrash, t.workerCrash],
+    [src.noWorker, t.noWorker],
+    [src.notOpen, t.notOpen],
+  ];
+  for (const [from, to] of fixed) if (message === from) return to;
+  const [brokenBefore, brokenAfter] = src.checkDbBroken('\u0000').split('\u0000');
+  if (message.startsWith(brokenBefore) && message.endsWith(brokenAfter)) {
+    return t.checkDbBroken(message.slice(brokenBefore.length, message.length - brokenAfter.length));
+  }
+  for (const key of ['checkDb', 'buildFailed'] as const) {
+    const prefix = src[key]('');
+    if (message.startsWith(prefix)) return t[key](message.slice(prefix.length));
+  }
+  return message;
+}
 
 /** The part of the Web Worker API the client uses (tests pass a stand-in). */
 export interface WorkerLike {
@@ -50,13 +75,43 @@ interface Conn {
   dead: boolean;
 }
 
+const PROBE_DONE = new Error('module worker probe');
+
+/**
+ * True if the browser knows module workers. A browser without them either throws for `type: 'module'` or
+ * never reads the option and would start the (ES module) script as a classic worker, where it fails with a
+ * misleading crash. The probe reads which happens: a browser that reads `type` hits the getter, which
+ * aborts the construction before a worker exists.
+ */
+function moduleWorkers(): boolean {
+  if (typeof Worker === 'undefined') return false;
+  let read = false;
+  const probe = {
+    get type(): 'module' {
+      read = true;
+      throw PROBE_DONE;
+    },
+  };
+  try {
+    (new Worker('data:,', probe as WorkerOptions) as Worker).terminate();
+  } catch {
+    // PROBE_DONE (type was read) or a refused URL in a browser that did not read it
+  }
+  return read;
+}
+
 /**
  * A module Web Worker. There is deliberately no in-process fallback in the page bundle: it would freeze
  * the tab on an endless statement and ship PGlite a second time.
  */
 function defaultSpawn(): WorkerLike {
-  if (typeof Worker === 'undefined') throw new Error(NO_WORKER_ERROR);
-  return new Worker(new URL('./pg.worker.ts', import.meta.url), { type: 'module', name: 'pglite' }) as unknown as WorkerLike;
+  if (!moduleWorkers()) throw new Error(NO_WORKER_ERROR);
+  try {
+    // Vite bundles the worker only if `new URL(…)` and literal options stand directly in `new Worker(…)`.
+    return new Worker(new URL('./pg.worker.ts', import.meta.url), { type: 'module', name: 'pglite' }) as unknown as WorkerLike;
+  } catch {
+    throw new Error(NO_WORKER_ERROR);
+  }
 }
 
 const EMPTY: RunResult = { cols: [], rows: [], error: null };

@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { computeDashboard, type DashboardStats, type DashboardTopic } from '../lib/dashboard';
 import { onLocalMidnight } from '../lib/day';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { BONUS_CLASS } from '../lib/labels';
 import { withBase } from '../lib/nav';
-import { RECOVERED_NOTICE, progress, storageNotice } from '../lib/progress';
+import { progress, storageNotice } from '../lib/progress';
 import { readIntroducedToday, readNewCardLimit } from '../lib/settings';
 
 interface Props {
   /** Content structure from the build (ids per topic); the progress comes from the browser. */
   topics: DashboardTopic[];
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready';
@@ -20,7 +23,7 @@ interface Loaded {
   recovered: boolean;
 }
 
-function load(topics: DashboardTopic[]): Loaded {
+function load(topics: DashboardTopic[], lang: Lang): Loaded {
   const result = progress.loadDetailed();
   const now = new Date();
   const limit = readNewCardLimit();
@@ -29,21 +32,21 @@ function load(topics: DashboardTopic[]): Loaded {
     stats: computeDashboard(topics, result.progress, now, { limit, introducedToday }),
     limit,
     introducedToday,
-    notice: storageNotice(result),
+    notice: storageNotice(result, lang),
     recovered: result.recovered.length > 0,
   };
 }
 
-const cardsLabel = (n: number) => (n === 1 ? '1 Karte' : `${n} Karten`);
-
-export default function Dashboard({ topics }: Props) {
+export default function Dashboard({ topics, lang = 'de' }: Props) {
+  const t = ui(lang);
+  const d = t.dashboard;
   const [data, setData] = useState<Loaded | null>(null);
 
   useEffect(() => {
-    setData(load(topics));
+    setData(load(topics, lang));
     // The data changes in other tabs (storage event, or seen when the tab returns) and with the day:
     // at local midnight the streak and the new-card allowance move on.
-    const reload = () => setData(load(topics));
+    const reload = () => setData(load(topics, lang));
     const onVisible = () => {
       if (document.visibilityState === 'visible') reload();
     };
@@ -68,91 +71,90 @@ export default function Dashboard({ topics }: Props) {
   return (
     <div class="dash" data-verify-unit="dashboard-progress" data-verify-state={state} data-verify-count={state === 'ready' ? topics.length : 0}>
       {data?.notice && <p class="notice notice--warn">{data.notice}</p>}
-      {data?.recovered && <p class="notice notice--warn">{RECOVERED_NOTICE}</p>}
+      {data?.recovered && <p class="notice notice--warn">{t.storage.recovered}</p>}
 
       {!stats ? (
-        <p class="meta">Lade deinen Stand …</p>
+        <p class="meta">{d.loading}</p>
       ) : (
         <>
           <dl class="dash__stats">
             <div data-stat="due">
-              <dt>Heute fällig</dt>
+              <dt>{d.due}</dt>
               <dd>
-                <strong>{cardsLabel(stats.due.total)}</strong>
-                <span>
-                  {stats.due.reviews} Wiederholungen, {stats.due.fresh} neu
-                </span>
+                <strong>{d.cards(stats.due.total)}</strong>
+                <span>{d.dueDetail(stats.due.reviews, stats.due.fresh)}</span>
               </dd>
             </div>
             <div data-stat="coverage">
-              <dt>Abdeckung</dt>
+              <dt>{d.coverage}</dt>
               <dd>
                 <strong>{stats.coverage} %</strong>
-                <span>der Karten schon einmal bewertet</span>
+                <span>{d.coverageDetail(stats.hasBonus)}</span>
               </dd>
             </div>
             <div data-stat="streak">
-              <dt>Lernserie</dt>
+              <dt>{d.streak}</dt>
               <dd>
-                <strong>{stats.streak === 1 ? '1 Tag' : `${stats.streak} Tage`}</strong>
-                <span>{stats.streak > 0 ? 'in Folge aktiv' : 'Übe heute, um eine Serie zu starten'}</span>
+                <strong>{d.streakDays(stats.streak)}</strong>
+                <span>{stats.streak > 0 ? d.streakActive : d.streakStart}</span>
               </dd>
             </div>
           </dl>
 
           <p class="button-row">
-            <a class="button" href={withBase('karten/')}>
-              {stats.due.total > 0 ? 'Karten üben' : 'Zu den Karten'}
+            <a class="button" href={withBase(routePath(lang, 'cards'))}>
+              {stats.due.total > 0 ? d.practice : d.toCards}
             </a>
           </p>
 
           {state === 'empty' ? (
-            <p>
-              Noch kein Lernfortschritt gespeichert. Fortschritt pro Thema und deine Lernserie erscheinen hier, sobald du mit Karten
-              und Quiz übst.
-            </p>
+            <p>{d.empty}</p>
           ) : (
-            <ol class="dash__topics" aria-label="Fortschritt pro Thema">
-              {stats.topics.map((t) => (
-                <li class="dash__topic" data-topic={t.id}>
+            <ol class="dash__topics" aria-label={d.perTopic}>
+              {stats.topics.map((x) => (
+                <li class="dash__topic" data-topic={x.id} data-bonus={x.bonus ? 'true' : undefined}>
                   <h3 class="dash__title">
-                    <span class="key">{t.id}</span> <a href={withBase(`themen/${t.id}/`)}>{t.title}</a>
+                    <span class="key">{x.id}</span> <a href={withBase(routePath(lang, 'topics', `${x.id}/`))}>{x.title}</a>
+                    {x.bonus && (
+                      <>
+                        {' '}
+                        <span class={BONUS_CLASS}>{t.labels.bonus}</span>
+                      </>
+                    )}
                   </h3>
                   <dl class="dash__facts">
                     <div>
-                      <dt>Karten gelernt</dt>
+                      <dt>{d.cardsLearned}</dt>
                       <dd>
-                        {t.cards.total === 0 ? (
-                          'keine Karten'
+                        {x.cards.total === 0 ? (
+                          d.noCards
                         ) : (
                           <>
-                            <progress max={t.cards.total} value={t.cards.learned} aria-label={`${t.title}: gelernte Karten`}>
-                              {t.cards.percent} %
+                            <progress max={x.cards.total} value={x.cards.learned} aria-label={d.learnedLabel(x.title)}>
+                              {x.cards.percent} %
                             </progress>
-                            <span>
-                              {t.cards.learned} von {t.cards.total} ({t.cards.percent} %)
-                            </span>
+                            <span>{d.learnedOf(x.cards.learned, x.cards.total, x.cards.percent)}</span>
                           </>
                         )}
                       </dd>
                     </div>
                     <div>
-                      <dt>Quiz-Quote</dt>
-                      <dd>{t.quiz.percent === null ? 'noch nichts beantwortet' : `${t.quiz.correct} von ${t.quiz.seen} richtig (${t.quiz.percent} %)`}</dd>
+                      <dt>{d.quizRate}</dt>
+                      <dd>{x.quiz.percent === null ? d.quizNone : d.quizResult(x.quiz.correct, x.quiz.seen, x.quiz.percent)}</dd>
                     </div>
                     <div>
-                      <dt>Aufgabenpunkte</dt>
+                      <dt>{d.taskPoints}</dt>
                       <dd>
-                        {t.tasks.total === 0
-                          ? 'keine Aufgaben'
-                          : t.tasks.max === 0
-                            ? `noch nichts bewertet (${t.tasks.total} Punkte möglich)`
-                            : `${t.tasks.score} von ${t.tasks.max} Punkten (${t.tasks.percent} %)`}
+                        {x.tasks.total === 0
+                          ? d.noTasks
+                          : x.tasks.max === 0
+                            ? d.tasksUnrated(x.tasks.total)
+                            : d.tasksResult(x.tasks.score, x.tasks.max, x.tasks.percent ?? 0)}
                       </dd>
                     </div>
                     <div>
-                      <dt>Heute fällig</dt>
-                      <dd>{cardsLabel(t.due)}</dd>
+                      <dt>{d.due}</dt>
+                      <dd>{d.cards(x.due)}</dd>
                     </div>
                   </dl>
                 </li>
@@ -160,11 +162,12 @@ export default function Dashboard({ topics }: Props) {
             </ol>
           )}
 
-          <p class="meta">
-            Tageslimit für neue Karten: {data.limit} (heute {Math.min(data.introducedToday, data.limit)} begonnen
-            {data.limit > 0 ? `, noch ${open} möglich` : ''}). Du änderst es in den{' '}
-            <a href={withBase('einstellungen/')}>Einstellungen</a>.
-          </p>
+          <p
+            class="meta"
+            dangerouslySetInnerHTML={{
+              __html: d.limitHtml(data.limit, Math.min(data.introducedToday, data.limit), open, withBase(routePath(lang, 'settings'))),
+            }}
+          />
         </>
       )}
     </div>

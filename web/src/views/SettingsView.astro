@@ -1,0 +1,22 @@
+---
+/** Settings page in one language (#6); the settings and the progress are shared by both languages. */
+import Settings from '../components/Settings';
+import Base from '../layouts/Base.astro';
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const p = ui(lang).pages.settings;
+---
+
+<Base title={p.title} description={p.description} noindex lang={lang}>
+  <header class="page-head">
+    <h1>{p.title}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+
+  <Settings client:load lang={lang} />
+</Base>

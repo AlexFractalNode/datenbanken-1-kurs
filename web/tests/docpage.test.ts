@@ -14,10 +14,10 @@ afterEach(() => {
   clearContentCache();
 });
 
-async function render(slug: 'cheatsheet' | 'spickzettel' | 'lernplan'): Promise<string> {
+async function render(slug: 'cheatsheet' | 'spickzettel' | 'lernplan', lang?: 'de' | 'en'): Promise<string> {
   process.env.CONTENT_ROOT = OK;
   clearContentCache();
-  return container.renderToString(DocPage, { props: { slug, unit: slug, fallbackTitle: 'Fallback', lead: 'Lead' } });
+  return container.renderToString(DocPage, { props: { slug, unit: slug, fallbackTitle: 'Fallback', lead: 'Lead', ...(lang ? { lang } : {}) } });
 }
 
 describe('DocPage', () => {
@@ -53,5 +53,32 @@ describe('DocPage', () => {
     expect(html).toContain('<h1>Fallback</h1>');
     expect(html).toContain('data-verify-state="empty"');
     expect(html).toContain('noch nicht veröffentlicht');
+  });
+});
+
+describe('DocPage in English (#6)', () => {
+  it('renders content/en/<slug>.md when it exists, with English status and German diagram fallback', async () => {
+    const html = await render('cheatsheet', 'en');
+    expect(html).toContain('<h1>Cheat sheet test course</h1>');
+    expect(html).toContain('data-verify-state="ready"');
+    expect(html).not.toContain('data-verify-unit="translation-pending"');
+    expect(html).toContain(">draft</span>");
+  });
+
+  it('shows a translation notice with a link to the German page when only the German document exists', async () => {
+    const html = await render('spickzettel', 'en');
+    expect(html).toContain('<h1>Fallback</h1>');
+    expect(html).toContain('data-verify-unit="spickzettel"');
+    expect(html).toContain('data-verify-state="empty"');
+    expect(html).toContain('data-verify-unit="translation-pending"');
+    expect(html).toMatch(/<a href="\/[^"]*spickzettel\/" hreflang="de" lang="de">/);
+    expect(html).not.toContain('&lt;script&gt;');
+  });
+
+  it('shows the English empty state when the document is missing in both languages', async () => {
+    const html = await render('lernplan', 'en');
+    expect(html).toContain('has not been published yet');
+    expect(html).not.toContain('data-verify-unit="translation-pending"');
+    expect(html).toMatch(/href="\/[^"]*en\/topics\/"/);
   });
 });

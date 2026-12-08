@@ -1,0 +1,35 @@
+- id: t04-p001
+  status: draft
+  reviews: []
+  type: define-example
+  difficulty: 1
+  points: 4
+  minutes: 5
+  prompt: Explain the term *entity type* and give an example.
+  solution: An entity type groups similar objects, e.g. `Customer`.
+  rubric:
+    - criterion: Definition
+      points: 2
+    - criterion: Example
+      points: 2
+  space: lines:6
+- id: t04-p002
+  status: draft
+  reviews: []
+  type: erm-model
+  difficulty: 2
+  points: 6
+  minutes: 10
+  prompt: Model customers who place orders.
+  solution: |-
+    Entity types `Customer` and `Order`, relationship type `places` with 1:n.
+
+    ![Solution diagram: customer places order](diagrams/beziehung.dot)
+  rubric:
+    - criterion: Entity types
+      points: 2
+    - criterion: Relationship type
+      points: 2
+    - criterion: Cardinality
+      points: 2
+  space: box:80

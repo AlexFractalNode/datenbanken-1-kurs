@@ -1,0 +1,13 @@
+// Three-tier architecture of the canteen app (not an ER diagram, hence no Chen notation)
+digraph drei_schichten_kantine {
+  rankdir=LR;
+  node [shape=box, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+
+  praesentation [label="Presentation layer\nbrowser or mobile app\n(display menu,\nsubmit order)"];
+  logik [label="Logic layer\napplication server\n(check order cutoff, debit balance,\nvalidate input, prepared statements)"];
+  daten [label="Data storage layer\ndatabase server (Firebird 3)\n(gericht, bestellung, konto;\nconstraints, privileges)", shape=cylinder];
+
+  praesentation -> logik [label="HTTP"];
+  logik -> daten [label="SQL via driver\n(JDBC, ODBC, Python DB-API)\nas user kantine_app"];
+}

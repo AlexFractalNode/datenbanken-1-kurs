@@ -1,0 +1,608 @@
+- id: t10-c001
+  status: draft
+  reviews: []
+  tags: [grundaufbau]
+  front: "In what order are the clauses of a SELECT query written?"
+  back: |-
+    `SELECT [DISTINCT] …` → `FROM …` → `WHERE …` → `GROUP BY …` → `HAVING …` → `ORDER BY …` → row limiting (`OFFSET … FETCH …`).
+
+    In Firebird, only `SELECT` and `FROM` are mandatory. In Firebird, `FIRST`/`SKIP` come directly after `SELECT`.
+- id: t10-c002
+  status: draft
+  reviews: []
+  tags: [auswertungsreihenfolge]
+  front: "In what logical order does SQL evaluate the clauses of a query according to the standard?"
+  back: |-
+    FROM (incl. JOIN) → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → row limiting.
+
+    This describes the meaning, not the execution; the optimizer may reorder. Some presentations put SELECT before GROUP BY (as column selection) or at the very end (as projection). If your course uses that view, use it in the exam and briefly justify it.
+- id: t10-c003
+  status: draft
+  reviews: []
+  tags: [auswertungsreihenfolge, alias]
+  front: "Why may a column alias from the SELECT list appear in ORDER BY but not in WHERE?"
+  back: |-
+    The alias only comes into existence in the SELECT step. WHERE is evaluated logically before that and does not know it yet. ORDER BY comes afterwards.
+
+    In WHERE you therefore write out the expression, e.g. `WHERE gebuehr_monat * 12 > 600`.
+- id: t10-c004
+  status: draft
+  reviews: []
+  tags: [projektion, distinct]
+  front: "What does DISTINCT do, and what does it refer to?"
+  back: |-
+    `SELECT DISTINCT a, b` removes duplicate **result rows**. Two rows count as equal if all output columns match. Two NULLs count as equal here.
+
+    DISTINCT applies to the whole row, not just to the first column. Without DISTINCT (default `ALL`), SQL returns a multiset.
+- id: t10-c005
+  status: draft
+  reviews: []
+  tags: [alias, berechnete-spalte]
+  front: "How do you give a computed column a name, and how do you give one to a table?"
+  back: |-
+    - Column alias: `SELECT gebuehr_monat * 0.8 AS ermaessigt`; `AS` is optional.
+    - Table alias (correlation name): `FROM kurs k` or `FROM kurs AS k`, then `k.titel`.
+
+    You need table aliases when the same table occurs more than once (self-join) or when column names would otherwise be ambiguous.
+- id: t10-c006
+  status: draft
+  reviews: []
+  tags: [where, like]
+  front: "Which wildcards does LIKE know, and what do they mean?"
+  back: |-
+    - `%`: any number of characters, including none
+    - `_`: exactly one character
+
+    Example: `ort LIKE 'B__n%'` matches “Bonn” and “Bernau” but not “Bremen”. For a literal `%` in the text you need `ESCAPE`. `*` and `?` are not wildcards. In Firebird and PostgreSQL, LIKE is case-sensitive.
+- id: t10-c007
+  status: draft
+  reviews: []
+  tags: [where, between]
+  front: "Are the bounds included with BETWEEN?"
+  back: |-
+    Yes. `x BETWEEN a AND b` means `x >= a AND x <= b`.
+
+    The smaller bound must come first, otherwise the result is empty. For date ranges, therefore, specify the last valid date, e.g. `BETWEEN DATE '2025-03-01' AND DATE '2025-03-31'`.
+- id: t10-c008
+  status: draft
+  reviews: []
+  tags: [where, in]
+  front: "What is `x IN (a, b, c)` a shorthand for?"
+  back: |-
+    For `x = a OR x = b OR x = c`.
+
+    The list can also be a subquery with one column: `WHERE kurs_id IN (SELECT kurs_id FROM belegung)`.
+- id: t10-c009
+  status: draft
+  reviews: []
+  tags: ["null", is-null]
+  front: "Why does `WHERE telefon = NULL` not find a single row?"
+  back: |-
+    Every comparison with NULL yields UNKNOWN, including `NULL = NULL`. WHERE keeps only rows with TRUE.
+
+    Right: `WHERE telefon IS NULL` or `IS NOT NULL`. For “equal, NULL included” there is `IS NOT DISTINCT FROM` (Firebird and PostgreSQL).
+- id: t10-c010
+  status: draft
+  reviews: []
+  tags: ["null", dreiwertige-logik]
+  front: "Which three truth values does SQL know, and when does the third one arise?"
+  back: |-
+    TRUE, FALSE and UNKNOWN (*three-valued logic*).
+
+    UNKNOWN arises when a comparison contains a NULL value, e.g. `NULL > 5`. It corresponds to “½” in Kleene logic.
+
+    The simplified reading “a comparison with NULL is FALSE” has the same effect in WHERE (the row drops out), but not under NOT: NOT FALSE = TRUE, NOT UNKNOWN = UNKNOWN.
+- id: t10-c011
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik]
+  front: "What do TRUE AND UNKNOWN, FALSE AND UNKNOWN, TRUE OR UNKNOWN, FALSE OR UNKNOWN and NOT UNKNOWN yield?"
+  back: |-
+    - TRUE AND UNKNOWN = UNKNOWN
+    - FALSE AND UNKNOWN = FALSE
+    - TRUE OR UNKNOWN = TRUE
+    - FALSE OR UNKNOWN = UNKNOWN
+    - NOT UNKNOWN = UNKNOWN
+
+    Rule of thumb: FALSE decides AND, TRUE decides OR.
+- id: t10-c012
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik, where, having]
+  front: "What happens to a row whose WHERE condition yields UNKNOWN?"
+  back: |-
+    It drops out, exactly as with FALSE. WHERE, HAVING and the ON condition of a join keep only TRUE.
+
+    Consequence: `WHERE x > 5` and `WHERE NOT (x > 5)` together do not return all rows; those with `x` NULL are missing from both.
+- id: t10-c013
+  status: draft
+  reviews: []
+  tags: [aggregat, count, "null"]
+  front: "What is the difference between COUNT(*), COUNT(spalte) and COUNT(DISTINCT spalte)?"
+  back: |-
+    - `COUNT(*)`: all rows of the group
+    - `COUNT(spalte)`: only rows in which `spalte` is not NULL
+    - `COUNT(DISTINCT spalte)`: distinct values other than NULL
+
+    Example: email column with (a, b, NULL, a) → 4, 3, 2.
+- id: t10-c014
+  status: draft
+  reviews: []
+  tags: [aggregat, "null"]
+  front: "How do SUM, AVG, MIN and MAX treat NULL values, and what do they return for empty input?"
+  back: |-
+    They skip NULL. `AVG` therefore divides by the number of **values**, not of rows.
+
+    For empty input or only NULL they return NULL, whereas `COUNT` returns 0. For “0 instead of NULL”: `COALESCE(SUM(x), 0)`.
+- id: t10-c015
+  status: draft
+  reviews: []
+  tags: [group-by]
+  front: "Which columns may appear in the SELECT list of a grouped query?"
+  back: |-
+    Only columns that appear in GROUP BY, and aggregate expressions.
+
+    Firebird enforces this strictly. PostgreSQL additionally allows columns that functionally depend on the primary key of a grouped table. For solutions that run in both systems: put all non-aggregated columns in GROUP BY.
+- id: t10-c016
+  status: draft
+  reviews: []
+  tags: [where-vs-having]
+  front: "When does a condition belong in WHERE, and when in HAVING?"
+  back: |-
+    - WHERE: condition on **individual rows**, before grouping, no aggregates.
+    - HAVING: condition on **groups**, after grouping, usually with an aggregate, e.g. `HAVING COUNT(*) >= 5`.
+
+    Whatever would work in both belongs in WHERE; there, rows drop out earlier.
+- id: t10-c017
+  status: draft
+  reviews: []
+  tags: [group-by, "null"]
+  front: "How are NULL values treated in GROUP BY?"
+  back: |-
+    All NULL values of the grouping column form **one common** group, even though `NULL = NULL` is not TRUE. For GROUP BY, DISTINCT and UNION, NULL values count as “not distinct”.
+- id: t10-c018
+  status: draft
+  reviews: []
+  tags: [order-by, "null", dialekt]
+  front: "Where do NULL values end up with ORDER BY in Firebird 3 and in PostgreSQL?"
+  back: |-
+    - Firebird 3: first in ascending order, last in descending order
+    - PostgreSQL: last in ascending order, first in descending order (NULL counts as larger than any value)
+
+    Portable: specify `ORDER BY budget ASC NULLS LAST` (or `NULLS FIRST`) explicitly.
+- id: t10-c019
+  status: draft
+  reviews: []
+  tags: [ergebnisbegrenzung, dialekt]
+  front: "How do you output rows 11 to 20 of a sorted list in Firebird 3, PostgreSQL and the SQL standard?"
+  back: |-
+    - Firebird: `SELECT FIRST 10 SKIP 10 … ORDER BY …` or `ROWS 11 TO 20`
+    - PostgreSQL: `… ORDER BY … LIMIT 10 OFFSET 10`
+    - Standard (both): `… ORDER BY … OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY`
+
+    Without an unambiguous ORDER BY, it is not defined which rows come back.
+- id: t10-c020
+  status: draft
+  reviews: []
+  tags: [join, inner-join]
+  front: "What does an INNER JOIN return?"
+  back: |-
+    All combinations of rows from both tables for which the ON condition is TRUE. Rows without a partner drop out.
+
+    `JOIN` without a qualifier means `INNER JOIN`.
+- id: t10-c021
+  status: draft
+  reviews: []
+  tags: [join, outer-join]
+  front: "What distinguishes LEFT, RIGHT and FULL OUTER JOIN?"
+  back: |-
+    All three first return the result of the inner join. Added to it are rows without a partner, padded with NULL:
+    - LEFT: all rows of the left table
+    - RIGHT: all rows of the right table
+    - FULL: from both tables
+
+    `A RIGHT JOIN B` = `B LEFT JOIN A`.
+- id: t10-c022
+  status: draft
+  reviews: []
+  tags: [join, outer-join, anti-join]
+  front: "How do you use a LEFT JOIN to find all rows without a partner, e.g. courses without enrollments?"
+  back: |-
+    ```sql
+    SELECT k.titel
+    FROM kurs k
+    LEFT JOIN belegung b ON b.kurs_id = k.kurs_id
+    WHERE b.kurs_id IS NULL;
+    ```
+    You check a column of the right table that is never NULL in real partner rows (e.g. a key).
+- id: t10-c023
+  status: draft
+  reviews: []
+  tags: [join, outer-join, on-vs-where]
+  front: "Why does a condition on the right table in WHERE often turn a LEFT JOIN into an inner join?"
+  back: |-
+    Rows without a partner have NULL on the right. A condition such as `WHERE b.rabatt_prozent > 0` is UNKNOWN for them and removes them.
+
+    If the condition is only supposed to select the partners and keep the left rows, it belongs in the ON: `LEFT JOIN belegung b ON b.kurs_id = k.kurs_id AND b.rabatt_prozent > 0`.
+- id: t10-c024
+  status: draft
+  reviews: []
+  tags: [join, natural-join, using]
+  front: "What do NATURAL JOIN and JOIN … USING do, and why is NATURAL risky?"
+  back: |-
+    - `USING (kurs_id)`: equality over the named columns with the same name, which are output only once.
+    - `NATURAL JOIN`: like USING over **all** columns with the same name.
+
+    Risk: `kurs NATURAL JOIN termin` also compares `raum_id`. If a column with the same name is added later, the result changes unnoticed. Without a common column, a Cartesian product is created.
+- id: t10-c025
+  status: draft
+  reviews: []
+  tags: [join, cross-join, komma-syntax]
+  front: "What does `FROM a, b` without a condition return, and how is that related to CROSS JOIN?"
+  back: |-
+    The Cartesian product: every row of a with every row of b (|a| · |b| rows). This is the same as `a CROSS JOIN b`.
+
+    The old comma syntax with the join condition in WHERE (`FROM a, b WHERE a.id = b.a_id`) corresponds to an INNER JOIN. If you forget the condition, a product is created unnoticed.
+- id: t10-c026
+  status: draft
+  reviews: []
+  tags: [join, self-join]
+  front: "What is a self-join, and what do you need it for?"
+  back: |-
+    A table is joined with itself, under two aliases in two roles. Typical for recursive relationships, e.g. a training program and its prerequisite level:
+    ```sql
+    SELECT l.titel, v.titel AS vorstufe
+    FROM lehrgang l
+    LEFT JOIN lehrgang v ON v.lehrgang_id = l.vorstufe_id;
+    ```
+    Pairs from the same table (same room, same town) can also be found this way.
+- id: t10-c027
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, union]
+  front: "What is the difference between UNION and UNION ALL, and which conditions must both subqueries meet?"
+  back: |-
+    - `UNION` removes duplicate rows, `UNION ALL` keeps them (and is faster).
+    - Both parts need the same number of columns with compatible types; the names come from the first part.
+    - ORDER BY appears once at the end. Column numbers (`ORDER BY 1, 2`) are safe and portable; there, Firebird 3 accepts only column numbers, not names.
+- id: t10-c028
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, dialekt]
+  front: "How do you replace INTERSECT and EXCEPT in Firebird 3?"
+  back: |-
+    Firebird 3 knows neither of them.
+    - A ∩ B: `WHERE EXISTS (… correlated …)` or `WHERE x IN (SELECT …)`
+    - A − B: `WHERE NOT EXISTS (… correlated …)`
+
+    Difference: INTERSECT/EXCEPT treat two NULLs as equal and remove duplicates; the replacement forms do not (add `DISTINCT` if needed).
+- id: t10-c029
+  status: draft
+  reviews: []
+  tags: [unterabfrage, skalar]
+  front: "What is a scalar subquery, and what happens if it returns no rows or several rows?"
+  back: |-
+    A subquery that returns exactly one value, e.g. `WHERE gebuehr_monat > (SELECT AVG(gebuehr_monat) FROM kurs)`.
+
+    No row: result NULL (the comparison becomes UNKNOWN). Several rows: runtime error.
+- id: t10-c030
+  status: draft
+  reviews: []
+  tags: [unterabfrage, exists]
+  front: "When is `EXISTS (subquery)` true, and does the SELECT list of the subquery matter?"
+  back: |-
+    True as soon as the subquery returns at least one row, otherwise false. EXISTS never becomes UNKNOWN.
+
+    The SELECT list does not matter; `SELECT 1` is customary. The subquery is usually correlated.
+- id: t10-c031
+  status: draft
+  reviews: []
+  tags: [unterabfrage, any, all]
+  front: "What do `x > ANY (…)` and `x > ALL (…)` mean, and what applies to an empty subquery?"
+  back: |-
+    - `> ANY` (= `SOME`): greater than **at least one** value
+    - `> ALL`: greater than **every** value
+
+    ANY/ALL are followed by a subquery (PostgreSQL alternatively allows an array), not a list of values in parentheses. Empty subquery: ANY is FALSE, ALL is TRUE. If it returns NULL and no individual comparison is decisive, the result is UNKNOWN. `= ANY` corresponds to `IN`, `<> ALL` corresponds to `NOT IN`.
+- id: t10-c032
+  status: draft
+  reviews: []
+  tags: [unterabfrage, not-in, "null"]
+  front: "Why does `WHERE id NOT IN (SELECT fk FROM t)` return an empty result as soon as `fk` is NULL even once?"
+  back: |-
+    `id NOT IN (1, 2, NULL)` means `id <> 1 AND id <> 2 AND id <> NULL`. The last comparison is always UNKNOWN, so the AND combination is at most UNKNOWN.
+
+    Remedy: `NOT EXISTS` or `WHERE fk IS NOT NULL` in the subquery.
+- id: t10-c033
+  status: draft
+  reviews: []
+  tags: [unterabfrage, korreliert]
+  front: "What is a correlated subquery?"
+  back: |-
+    A subquery that uses a column of the outer query and therefore cannot be executed on its own. Conceptually, it is evaluated anew for each outer row.
+
+    Example: `WHERE i.leihgebuehr > (SELECT AVG(i2.leihgebuehr) FROM instrument i2 WHERE i2.familie = i.familie)`.
+- id: t10-c034
+  status: draft
+  reviews: []
+  tags: [funktionen, datum, dialekt]
+  front: "How do you calculate with date values in Firebird 3 and PostgreSQL?"
+  back: |-
+    - Today/now: `CURRENT_DATE`, `CURRENT_TIME`, `CURRENT_TIMESTAMP` (both)
+    - Days in between: `b - a` (both); Firebird also `DATEDIFF(DAY FROM a TO b)` = `DATEDIFF(DAY, a, b)`
+    - Adding: `d + 7` (both); Firebird `DATEADD(7 DAY TO d)` = `DATEADD(DAY, 7, d)`; PostgreSQL `d + INTERVAL '1 month'`
+    - Day of the year: Firebird `YEARDAY` (January 1 = 0), PostgreSQL `DOY` (= 1)
+- id: t10-c035
+  status: draft
+  reviews: []
+  tags: [funktionen, string]
+  front: "Which string functions work the same in Firebird 3 and PostgreSQL?"
+  back: |-
+    `||`, `UPPER`/`LOWER`, `SUBSTRING(x FROM a FOR n)`, `LEFT(x, n)`, `RIGHT(x, n)`, `LPAD`/`RPAD(x, n, 'z')`, `TRIM([LEADING | TRAILING | BOTH] 'z' FROM x)`, `CHAR_LENGTH(x)`, `POSITION('@' IN x)` (0 if there is no match).
+
+    Differences: `LIST` (Firebird) is called `STRING_AGG` in PostgreSQL; `ILIKE` only in PostgreSQL. `'x' || NULL` yields NULL.
+- id: t10-c036
+  status: draft
+  reviews: []
+  tags: [funktionen, cast, coalesce]
+  front: "What do you need CAST and COALESCE for?"
+  back: |-
+    - `CAST(x AS typ)` converts the type, e.g. `CAST('2025-03-01' AS DATE)` or `CAST(AVG(x) AS NUMERIC(10,2))`.
+    - `COALESCE(a, b, …)` returns the first value other than NULL, e.g. `COALESCE(telefon, 'unbekannt')`.
+- id: t10-c037
+  status: draft
+  reviews: []
+  tags: [case]
+  front: "How is a searched CASE structured, and what does it return without ELSE?"
+  back: |-
+    ```sql
+    CASE WHEN plaetze >= 10 THEN 'groß'
+         WHEN plaetze >= 4  THEN 'mittel'
+         ELSE 'klein' END
+    ```
+    The first branch with TRUE wins. Without ELSE, CASE returns NULL if no branch applies. UNKNOWN counts like FALSE.
+- id: t10-c038
+  status: draft
+  reviews: []
+  tags: [aggregat, dialekt, avg]
+  front: "Why can `AVG` over an INTEGER column turn out differently in Firebird 3 and PostgreSQL, and how do you write it neutrally?"
+  back: |-
+    Firebird keeps the type and scale of the column: `AVG` of 1, 2, 4 yields 2 (truncated). PostgreSQL returns 2.333…
+
+    Neutral: `AVG(CAST(x AS DOUBLE PRECISION))` or cast to a larger NUMERIC scale and round afterwards.
+- id: t10-c039
+  status: draft
+  reviews: []
+  tags: [funktionen, mathematik]
+  front: "What do ROUND, TRUNC, CEILING and FLOOR return for negative numbers and a negative number of decimal places?"
+  back: |-
+    - `ROUND(-2.5)` = −3 (an exact 5 away from zero)
+    - `TRUNC(-2.7)` = −2 (toward zero)
+    - `CEILING(-2.7)` = −2 (toward +∞)
+    - `FLOOR(-2.1)` = −3 (toward −∞)
+    - `ROUND(1234.5, -2)` = 1200
+
+    In addition: `MOD(17, 5)` = 2, `ABS(-4)` = 4, `SQRT(16)` = 4, `POWER(2, 10)` = 1024.
+- id: t10-c040
+  status: draft
+  reviews: []
+  tags: [join, equi-join, theta-join]
+  front: "What distinguishes an equi-join from a non-equi-join, and how is the theta join related to them?"
+  back: |-
+    - Equi-join: condition only with `=`, usually foreign key = primary key.
+    - Non-equi-join: other comparisons, e.g. `JOIN stufe s ON k.gebuehr_monat BETWEEN s.von AND s.bis`.
+
+    Theta join: in the algebra, the general join with an arbitrary comparison θ (equi-join = special case θ = “=”); in SQL usage often synonymous with non-equi-join.
+- id: t10-c041
+  status: draft
+  reviews: []
+  tags: [unterabfrage, klassifikation, korreliert]
+  front: "Which three kinds of subqueries are distinguished by the form of the result, and what does “correlated” mean?"
+  back: |-
+    - Scalar: exactly one value, for comparisons or as a column
+    - List (column): one column, many rows, for `IN`, `ANY`, `ALL`
+    - Table: rows and columns, in `FROM` or with `EXISTS`
+
+    Correlated: refers to the outer query and cannot be executed on its own.
+- id: t10-c042
+  status: draft
+  reviews: []
+  tags: [unterabfrage, select-liste, abgeleitete-tabelle]
+  front: "How do you use a subquery in the SELECT list and in FROM?"
+  back: |-
+    - SELECT list: scalar, usually correlated, e.g. `(SELECT COUNT(*) FROM kurs k WHERE k.lehrkraft_id = l.person_id) AS kurse`. Also returns 0.
+    - FROM: derived table with an alias (required by the standard, optional in Firebird 3 and PostgreSQL 16 and later, but recommended), e.g. `FROM (SELECT kurs_id, COUNT(*) AS n FROM belegung GROUP BY kurs_id) t`. This makes aggregates over aggregates possible.
+- id: t10-c043
+  status: draft
+  reviews: []
+  tags: [unterabfrage, in, any, all, "null"]
+  front: "The subquery `(SELECT x FROM t)` returns 3, 8 and NULL. What do `5 IN (…)`, `3 IN (…)`, `10 > ALL (…)` and `1 > ALL (…)` yield with this subquery?"
+  back: |-
+    - `5 IN (…)`: UNKNOWN (F OR F OR U)
+    - `3 IN (…)`: TRUE (one match is enough)
+    - `10 > ALL (…)`: UNKNOWN (T AND T AND U)
+    - `1 > ALL (…)`: FALSE (1 > 3 decides)
+
+    Rule: IN/ANY like an OR chain, ALL like an AND chain. A list of values in parentheses is allowed only with IN, not with ANY/ALL.
+- id: t10-c044
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik, xor]
+  front: "How can AND, OR and NOT of three-valued logic be calculated with numbers, and what does XOR with UNKNOWN yield?"
+  back: |-
+    T = 1, U = ½, F = 0:
+    - AND = minimum, OR = maximum, NOT a = 1 − a
+
+    XOR = `(a OR b) AND NOT (a AND b)`: T XOR F = T, T XOR T = F; if one operand is U, the result is always U. Firebird 3 and PostgreSQL have no XOR keyword for truth values.
+- id: t10-c045
+  status: draft
+  reviews: []
+  tags: [extremwert, unterabfrage, first-skip]
+  front: "How do you find the record with the highest value, and what happens in case of a tie?"
+  back: |-
+    - `WHERE preis = (SELECT MAX(preis) FROM t)`: returns **all** rows with the highest value.
+    - `SELECT FIRST 1 … ORDER BY preis DESC, id`: returns exactly **one** row; which one is decided by the second sort column.
+
+    Without a second sort column, it is not defined which row comes back in case of a tie.
+- id: t10-c046
+  status: draft
+  reviews: []
+  tags: [datum, literal, dialekt]
+  front: "How do you write date values in conditions so that they have the same effect in Firebird 3 and PostgreSQL?"
+  back: |-
+    Portable: `DATE '2025-03-01'` or `'2025-03-01'` (ISO 8601).
+
+    Firebird also implicitly converts `'01.03.2025'` (day.month.year). In PostgreSQL, the interpretation of such strings depends on the `DateStyle` setting; use only ISO there.
+- id: t10-c047
+  status: draft
+  reviews: []
+  tags: [auswertungsreihenfolge, darstellungsvarianten]
+  front: "Why do some presentations put SELECT before GROUP BY or at the very end, and what stays the same in every presentation?"
+  back: |-
+    SELECT is understood differently: standard = computing values (after HAVING), before GROUP BY = selecting columns, at the end = projection after sorting.
+
+    What stays the same: FROM first, WHERE before grouping and SELECT (alias unknown there), GROUP BY before HAVING, ORDER BY after HAVING. The result is identical.
+- id: t10-c048
+  status: draft
+  reviews: []
+  tags: [literal, bezeichner, like]
+  front: "What do single and double quotation marks mean in SQL, and which LIKE wildcards apply?"
+  back: |-
+    - `'Talhausen'`: string
+    - `"Talhausen"`: identifier (table or column name), leads to an error here
+    - Wildcards: only `%` and `_`
+
+    `*` and `?` as wildcards or text in double quotation marks are conventions of individual desktop databases (e.g. Access), not of Firebird, PostgreSQL or the standard.
+- id: t10-c049
+  status: draft
+  reviews: []
+  tags: [alias, dialekt]
+  front: "What column name does an expression in the SELECT list get if you do not assign an alias?"
+  back: |-
+    One that the system determines itself – different for each system:
+    - Firebird e.g. `COUNT` for `COUNT(*)` or `CONCATENATION` for a concatenation
+    - PostgreSQL e.g. `count` or `?column?`
+
+    If you need a fixed name, assign an alias with `AS`.
+- id: t10-c050
+  status: draft
+  reviews: []
+  tags: [where, like, dialekt]
+  front: "How do you search with LIKE without regard to upper and lower case?"
+  back: |-
+    LIKE is case-sensitive. Portably, you convert both sides: `UPPER(x) LIKE UPPER('tal%')`.
+
+    System-specific extensions: Firebird has `CONTAINING` (substring, case-insensitive), PostgreSQL `ILIKE`. Firebird's `STARTING WITH` does not help here: like LIKE, it depends on the collation and is usually case-sensitive.
+- id: t10-c051
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik, xor, boolean]
+  front: "How do you write an XOR in Firebird 3 or PostgreSQL, and how do you check directly for UNKNOWN?"
+  back: |-
+    There is no `XOR` for truth values. You write out `(a OR b) AND NOT (a AND b)` or compare two BOOLEAN expressions with `<>`. `<>`, too, yields UNKNOWN as soon as one side is NULL.
+
+    With the data type `BOOLEAN`, the third value can be checked directly: `ausdruck IS UNKNOWN`.
+- id: t10-c052
+  status: draft
+  reviews: []
+  tags: [aggregat, "null", avg]
+  front: "For which data types do SUM, AVG, MIN and MAX work, and what does AVG of 10, 20, NULL, 30 yield?"
+  back: |-
+    - `SUM` and `AVG` need numbers.
+    - `MIN` and `MAX` also work for strings (according to the collation) and date values, e.g. `MIN(startdatum)` for the earliest start.
+
+    `AVG` is composed of SUM and COUNT of the values and skips NULL: (10 + 20 + 30) / 3 = 20, not 15.
+- id: t10-c053
+  status: draft
+  reviews: []
+  tags: [extremwert, unterabfrage, korreliert]
+  front: "How do you find the record with the highest value per group, and which form is safe when asked for “the” highest value?"
+  back: |-
+    The comparison with the maximum becomes correlated:
+    ```sql
+    WHERE x.preis = (SELECT MAX(y.preis) FROM t y WHERE y.gruppe = x.gruppe)
+    ```
+    In case of a tie, this form returns all tied rows and is therefore the safe choice. Row limiting such as `FIRST 1` fits only if exactly one row is explicitly required.
+- id: t10-c054
+  status: draft
+  reviews: []
+  tags: [group-by, order-by]
+  front: "Does GROUP BY return the groups sorted?"
+  back: |-
+    No. Some systems happen to output the groups in the order of the grouping columns because they sort internally. An order is guaranteed only with `ORDER BY`.
+- id: t10-c055
+  status: draft
+  reviews: []
+  tags: [join, self-join]
+  front: "What is a LEFT JOIN used for in a self-join, and how do you find pairs from the same table without duplicates?"
+  back: |-
+    - `lehrgang l LEFT JOIN lehrgang v ON v.lehrgang_id = l.vorstufe_id`: thanks to `LEFT`, entry-level training programs without a prerequisite level also appear (with NULL).
+    - `person p1 JOIN person p2 ON p2.ort = p1.ort AND p2.person_id > p1.person_id`: persons from the same town, each pair exactly once and no person paired with themselves.
+
+    So a self-join does not need a recursive relationship; the second condition is a non-equi-join.
+- id: t10-c056
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, union, dialekt]
+  front: "What do you do with UNION if one part lacks a column, and how do you sort the result completely safely?"
+  back: |-
+    - Missing column: fill it with a constant or `CAST(NULL AS typ)`.
+    - `UNION` also removes duplicates within one part.
+    - Firebird 3 rejects names and aliases in the ORDER BY of a union (“invalid ORDER BY clause”, tested with 3.0.14). Completely safe: use the union as a derived table and sort outside – `SELECT * FROM (… UNION …) u ORDER BY u.nachname`.
+- id: t10-c057
+  status: draft
+  reviews: []
+  tags: [unterabfrage, korreliert, "null"]
+  front: "What distinguishes an uncorrelated from a correlated subquery, and what happens in `WHERE i.leihgebuehr > (correlated AVG)` to rows without a rental fee?"
+  back: |-
+    An uncorrelated subquery can run on its own and returns the same result for all outer rows. A correlated one refers to the outer query and is conceptually evaluated anew for each outer row.
+
+    Rows with `leihgebuehr` NULL drop out: `NULL > …` is UNKNOWN.
+- id: t10-c058
+  status: draft
+  reviews: []
+  tags: [unterabfrage, in, join]
+  front: "Why can `WHERE id IN (SELECT …)` return different row counts than a join over the same condition?"
+  back: |-
+    `IN` only checks whether a matching value exists; each outer row appears at most once. A join, on the other hand, returns one row per matching partner and multiplies the outer rows if there are several partners.
+
+    Example: `WHERE person_id IN (SELECT schueler_id FROM ausleihe WHERE rueckgabe IS NULL)` lists each person with an open loan once.
+- id: t10-c059
+  status: draft
+  reviews: []
+  tags: [unterabfrage, abgeleitete-tabelle]
+  front: "Why should a derived table always get an alias, even though Firebird 3 and PostgreSQL 16 and later do not require one?"
+  back: |-
+    The SQL standard requires it. With an alias, the query therefore runs everywhere, and its columns can be addressed unambiguously:
+    ```sql
+    SELECT AVG(CAST(t.anzahl AS DOUBLE PRECISION)) AS schnitt
+    FROM (SELECT kurs_id, COUNT(*) AS anzahl
+          FROM belegung GROUP BY kurs_id) t;
+    ```
+- id: t10-c060
+  status: draft
+  reviews: []
+  tags: [funktionen, datum, dialekt]
+  front: "How do you determine the day of the year so that Firebird 3 and PostgreSQL return the same value, and what applies to DATEADD/DATEDIFF and CURRENT_DATE?"
+  back: |-
+    `YEARDAY` (Firebird, January 1 = 0) and `DOY` (PostgreSQL, January 1 = 1) differ by 1. Portably, you calculate from January 1; for dates from 2025: `d - DATE '2025-01-01' + 1`.
+
+    `DATEADD` and `DATEDIFF` exist only in Firebird (form with `TO` or `FROM … TO`, or comma form); `b - a` and `d + 7` are portable. Tasks with a fixed result must not depend on `CURRENT_DATE`.
+- id: t10-c061
+  status: draft
+  reviews: []
+  tags: [funktionen, string]
+  front: "What traps are there with SUBSTRING combined with POSITION, with LPAD/RPAD and with CHAR_LENGTH on CHAR columns?"
+  back: |-
+    - `SUBSTRING(x FROM 1 FOR POSITION('@' IN x) - 1)`: without `@`, POSITION returns 0, the length becomes −1 and the query aborts with an error. Filter beforehand with `WHERE x LIKE '%@%'` or catch it with `CASE`.
+    - Without a third argument, `LPAD`/`RPAD` pad with spaces, and they truncate longer values to the target length.
+    - For `CHAR(n)` columns, Firebird's `CHAR_LENGTH` counts the padding characters as well; apply `TRIM(x)` first.
+- id: t10-c062
+  status: draft
+  reviews: []
+  tags: [funktionen, mathematik, dialekt]
+  front: "How do ROUND, MOD, SQRT and POWER differ between Firebird 3 and PostgreSQL?"
+  back: |-
+    - `ROUND(x, n)`: Firebird keeps the scale of the argument (`ROUND(123.654, 1)` = 123.700). PostgreSQL has ROUND with a number of decimal places only for `NUMERIC`, not for `DOUBLE PRECISION` – first `CAST(… AS NUMERIC(12,4))`. With NUMERIC, an exact 5 rounds away from zero in both.
+    - `MOD`: Firebird rounds non-integer arguments before the division, PostgreSQL calculates with the actual remainder – use MOD only with integers.
+    - `SQRT` and `POWER` return `DOUBLE PRECISION` in Firebird.

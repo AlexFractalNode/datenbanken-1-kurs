@@ -1,0 +1,118 @@
+// Initial ERM of the sailing school in Chen notation.
+// Edge labels: Chen cardinality on top, (min,max) below - both are placed on the
+// edge of the entity type they refer to. Chen is read across,
+// (min,max) at the own type; that is why the upper bounds appear swapped.
+// Contains: 1:n (leads), recursive 1:n with roles (is mentor of),
+// m:n with relationship attributes (books), ternary (is assigned), 1:1 (is moored at),
+// composite attributes (name, address) and a multivalued attribute (phone).
+graph segelschule_grundmodell {
+  layout=neato;
+  overlap=false;
+  splines=true;
+  sep="+12";
+  node [fontsize=11];
+  edge [fontsize=10];
+
+  // Entity types
+  ausbilder  [shape=box, label="Instructor"];
+  kurs       [shape=box, label="Course"];
+  teilnehmer [shape=box, label="Participant"];
+  boot       [shape=box, label="Boat"];
+  liegeplatz [shape=box, label="Mooring"];
+
+  // Relationship types
+  leitet     [shape=diamond, label="leads"];
+  mentor     [shape=diamond, label="is mentor of"];
+  bucht      [shape=diamond, label="books"];
+  einteilung [shape=diamond, label="is assigned"];
+  liegt      [shape=diamond, label="is moored at"];
+
+  // Attributes of Instructor
+  a_nr     [shape=ellipse, label=<<u>Instructor no.</u>>];
+  a_name   [shape=ellipse, label="Name"];
+  a_lizenz [shape=ellipse, label="License"];
+
+  // Attributes of Course
+  k_nr     [shape=ellipse, label=<<u>Course no.</u>>];
+  k_titel  [shape=ellipse, label="Title"];
+  k_beginn [shape=ellipse, label="Start"];
+  k_ende   [shape=ellipse, label="End"];
+
+  // Attributes of Participant (name and address composite, phone multivalued)
+  t_nr      [shape=ellipse, label=<<u>Participant no.</u>>];
+  t_name    [shape=ellipse, label="Name"];
+  t_vorname [shape=ellipse, label="First name"];
+  t_nachname[shape=ellipse, label="Last name"];
+  t_adresse [shape=ellipse, label="Address"];
+  t_strasse [shape=ellipse, label="Street"];
+  t_plz     [shape=ellipse, label="Postal code"];
+  t_ort     [shape=ellipse, label="City"];
+  t_telefon [shape=ellipse, peripheries=2, label="Phone"];
+  t_geb     [shape=ellipse, label="Date of birth"];
+
+  // Attributes of Boat
+  b_nr     [shape=ellipse, label=<<u>Boat no.</u>>];
+  b_name   [shape=ellipse, label="Boat name"];
+  b_baujahr[shape=ellipse, label="Year built"];
+
+  // Attributes of Mooring
+  l_nr     [shape=ellipse, label=<<u>Mooring no.</u>>];
+  l_steg   [shape=ellipse, label="Pier"];
+  l_laenge [shape=ellipse, label="Length (m)"];
+
+  // Relationship attributes
+  bu_datum   [shape=ellipse, label="Booking date"];
+  bu_bezahlt [shape=ellipse, label="paid"];
+
+  // leads: 1:n
+  ausbilder -- leitet [label="1\n(0,n)"];
+  leitet -- kurs      [label="n\n(1,1)"];
+
+  // is mentor of: recursive 1:n with roles
+  ausbilder -- mentor [label="Mentor\n1\n(0,n)"];
+  mentor -- ausbilder [label="Mentee\nn\n(0,1)"];
+
+  // books: m:n with attributes (a course has at most 8 participants)
+  teilnehmer -- bucht [label="m\n(1,n)"];
+  bucht -- kurs       [label="n\n(0,8)"];
+  bucht -- bu_datum;
+  bucht -- bu_bezahlt;
+
+  // is assigned: ternary (at most one boat per course and participant)
+  kurs -- einteilung       [label="m\n(0,n)"];
+  teilnehmer -- einteilung [label="n\n(0,n)"];
+  einteilung -- boot       [label="1\n(0,n)"];
+
+  // is moored at: 1:1 (every rented mooring belongs to exactly one boat)
+  boot -- liegt       [label="1\n(0,1)"];
+  liegt -- liegeplatz [label="1\n(1,1)"];
+
+  // Attribute edges
+  ausbilder -- a_nr;
+  ausbilder -- a_name;
+  ausbilder -- a_lizenz;
+
+  kurs -- k_nr;
+  kurs -- k_titel;
+  kurs -- k_beginn;
+  kurs -- k_ende;
+
+  teilnehmer -- t_nr;
+  teilnehmer -- t_name;
+  t_name -- t_vorname;
+  t_name -- t_nachname;
+  teilnehmer -- t_adresse;
+  t_adresse -- t_strasse;
+  t_adresse -- t_plz;
+  t_adresse -- t_ort;
+  teilnehmer -- t_telefon;
+  teilnehmer -- t_geb;
+
+  boot -- b_nr;
+  boot -- b_name;
+  boot -- b_baujahr;
+
+  liegeplatz -- l_nr;
+  liegeplatz -- l_steg;
+  liegeplatz -- l_laenge;
+}

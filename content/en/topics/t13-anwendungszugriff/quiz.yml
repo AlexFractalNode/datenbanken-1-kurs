@@ -1,0 +1,203 @@
+- id: t13-q001
+  status: draft
+  reviews: []
+  tags: [sql-injection, ursache]
+  type: single
+  question: "A program creates the query with `sql = \"SELECT name FROM gericht WHERE kategorie = '\" + eingabe + \"'\"` and executes it. What is the actual cause that makes SQL injection possible here?"
+  options:
+    - text: "The input is inserted as part of the SQL text, so the DBMS cannot distinguish what is command and what is value."
+      correct: true
+      explain: "That is exactly the cause: through the concatenation, the input ends up in the command text and can change its structure."
+    - text: "The column `kategorie` has no index."
+      correct: false
+      explain: "An index affects only the speed, not how the SQL text comes about."
+    - text: "The DBMS does not check the user's privileges."
+      correct: false
+      explain: "The DBMS checks the privileges of the logged-in account. But the injection runs with exactly these privileges; it does not bypass the privilege check."
+    - text: "The query uses single instead of double quotation marks."
+      correct: false
+      explain: "In SQL, text literals correctly go in single quotation marks. The problem is the assembly with the input, not the choice of characters."
+- id: t13-q002
+  status: draft
+  reviews: []
+  tags: [sql-injection, tautologie, zahlenparameter]
+  type: single
+  question: "A program assembles `\"SELECT bestell_id, status FROM bestellung WHERE konto_id = \" + eingabe`, so the input appears in the text without quotation marks. Beforehand, all apostrophes in the input are doubled. Someone enters `0 OR 1=1`. What happens?"
+  options:
+    - text: "`… WHERE konto_id = 0 OR 1=1` arrives at the DBMS, and the query returns the orders of all accounts."
+      correct: true
+      explain: "The input contains no apostrophe, so doubling changes nothing. Since no literal needs to be ended, `OR 1=1` becomes part of the condition directly, and it is true for every row."
+    - text: "Doubling the apostrophes prevents the attack; the query returns nothing."
+      correct: false
+      explain: "Doubling works only if the input is inside a text literal. With a numeric parameter without quotation marks, the attacker needs no apostrophe at all."
+    - text: "The DBMS reports a type error because `0 OR 1=1` is not a number."
+      correct: false
+      explain: "The DBMS does not see a value `0 OR 1=1`, but the finished text `konto_id = 0 OR 1=1`, which is valid SQL. A type check would have to be done by the program itself beforehand, e.g. converting the input to an integer."
+    - text: "The query returns only the orders of account 0."
+      correct: false
+      explain: "That would be the case if the value were bound (`konto_id = ?`). Here, `OR 1=1` is read as SQL."
+- id: t13-q003
+  status: draft
+  reviews: []
+  tags: [schutzmassnahmen, prepared-statement, whitelisting, minimale-rechte]
+  type: multi
+  question: "Which measures effectively prevent SQL injection or limit its damage?"
+  options:
+    - text: "Binding values to a prepared statement via placeholders instead of inserting them into the SQL text."
+      correct: true
+      explain: "The structure of the statement is fixed before the values arrive. Inputs are used only as values."
+    - text: "Allowing only values from a fixed list for the sort column (whitelisting)."
+      correct: true
+      explain: "Column names cannot be placeholders. An allow-list admits only intended SQL building blocks."
+    - text: "Connecting the application with an account that has only the necessary privileges."
+      correct: true
+      explain: "This does not prevent injection, but it limits what an attacker can read or change."
+    - text: "Hiding the database's error messages from users."
+      correct: false
+      explain: "This makes attacks more laborious but does not prevent them. Blind SQL injection works precisely without error messages, e.g. via yes/no answers or time delays."
+    - text: "Inserting inputs into the SQL text with Python's `%` operator (`sql % wert`) or an f-string instead of with `+`."
+      correct: false
+      explain: "That is just another notation for concatenation; the input is in the SQL text before the call. Not to be confused with `%s` as the driver's placeholder (`paramstyle` format): `cur.execute(sql, (wert,))` with `%s` in the text is genuine parameter binding and safe."
+- id: t13-q004
+  status: draft
+  reviews: []
+  tags: [prepared-statement, grenzen]
+  type: single
+  question: "A developer wants to let the user choose the sort order of the menu and writes `SELECT name, preis FROM gericht ORDER BY ?` with the column name as a parameter. What is correct?"
+  options:
+    - text: "This does not work as intended: a placeholder stands for a value, not for a column name. The column is chosen via whitelisting from stored names."
+      correct: true
+      explain: "Placeholders replace only literals. A text such as `'preis'` is bound, but sorting by a constant value is not meaningful, or the DBMS rejects the statement."
+    - text: "This is the recommended safe solution, because everything that comes via placeholders is protected."
+      correct: false
+      explain: "It is protected, but it does not do what is wanted. Identifiers cannot be bound."
+    - text: "It is better to append the column name directly; with `ORDER BY` this is harmless."
+      correct: false
+      explain: "An input can inject SQL after `ORDER BY` too, e.g. a subquery. Without an allow-list, appending directly is unsafe."
+    - text: "You have to put the column name in quotation marks: `ORDER BY '?'`."
+      correct: false
+      explain: "In quotation marks, `?` is no longer a placeholder but a text literal consisting of a question mark."
+- id: t13-q005
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, drei-schichten]
+  type: single
+  question: "In a three-tier architecture, employees order their lunch in the browser. Which layer establishes the connection to the database server and sends the SQL statements?"
+  options:
+    - text: "The logic layer on the application server."
+      correct: true
+      explain: "Only the logic layer talks to the database. The browser knows neither the driver nor the credentials."
+    - text: "The presentation layer in the browser."
+      correct: false
+      explain: "That would rather be a two-tier architecture with database access from the client. The credentials would then be exposed in the browser."
+    - text: "The data storage layer; it fetches the requests itself."
+      correct: false
+      explain: "The DBMS is the server; it waits for requests. It does not query the application on its own initiative."
+    - text: "Each layer connects to the database itself."
+      correct: false
+      explain: "That is exactly what layering avoids: each layer uses only the interface of the layer below it."
+- id: t13-q006
+  status: draft
+  reviews: []
+  tags: [jdbc, resultset]
+  type: single
+  question: "Which JDBC object contains the rows returned by a query executed with `executeQuery`?"
+  options:
+    - text: "`ResultSet`"
+      correct: true
+      explain: "The program reads the result rows one after another from the ResultSet."
+    - text: "`Connection`"
+      correct: false
+      explain: "The Connection represents the connection to the database. Statement objects are created from it."
+    - text: "`PreparedStatement`"
+      correct: false
+      explain: "The PreparedStatement is the prepared statement with placeholders. Executing it returns the ResultSet."
+    - text: "The driver"
+      correct: false
+      explain: "The driver translates the calls into the protocol of the DBMS. It does not hold result rows for the program."
+- id: t13-q007
+  status: draft
+  reviews: []
+  tags: [grant, firebird, dialekt]
+  type: multi
+  question: "Which statements do exactly what is intended after `--` in Firebird 3? (The table `bestellung`, the procedure `bestellen`, the roles `r_kueche` and `r_kasse` and the user `koch_jan` exist.)"
+  options:
+    - text: "`GRANT UPDATE (status) ON bestellung TO r_kueche; -- kitchen may change only the status`"
+      correct: true
+      explain: "In Firebird 3, UPDATE may be restricted to individual columns."
+    - text: "`GRANT r_kueche TO koch_jan; -- Jan gets the kitchen role`"
+      correct: true
+      explain: "A role is assigned to a user. Jan can use its privileges when it is his active role: specified when connecting or set later with `SET ROLE r_kueche`. In Firebird 3, exactly one role per session is active."
+    - text: "`GRANT EXECUTE ON PROCEDURE bestellen TO r_kasse; -- checkout may call the procedure`"
+      correct: true
+      explain: "EXECUTE is the privilege to call a procedure. The table privileges can be given to the procedure itself (`GRANT … TO PROCEDURE bestellen`); then the checkout does not need any."
+    - text: "`GRANT SELECT (status) ON bestellung TO r_kueche; -- kitchen may read only the status`"
+      correct: false
+      explain: "Firebird 3 allows column lists only for UPDATE and REFERENCES; the statement is rejected with an error. PostgreSQL also has column privileges for SELECT. In Firebird, reading is restricted via a view."
+    - text: "`GRANT r_kasse TO r_kueche; -- role r_kueche inherits all privileges of r_kasse`"
+      correct: false
+      explain: "The statement runs without an error but does something else: in Firebird 3, the grantee of a role assignment is always a user name. `r_kasse` goes to a user named `R_KUECHE`; no role hierarchy is created. PostgreSQL allows roles as members of other roles."
+- id: t13-q008
+  status: draft
+  reviews: []
+  tags: [revoke, public]
+  type: truefalse
+  question: "Earlier, `GRANT SELECT ON konto TO PUBLIC` was executed. After `REVOKE SELECT ON konto FROM tom`, the user Tom can no longer read the table `konto`."
+  options:
+    - text: "True"
+      correct: false
+      explain: "Privileges add up from directly granted privileges, roles and PUBLIC. Tom keeps reading via the privilege granted to PUBLIC."
+    - text: "False"
+      correct: true
+      explain: "Correct. A privilege granted to PUBLIC must be revoked with `REVOKE SELECT ON konto FROM PUBLIC`. This applies in Firebird 3 and PostgreSQL."
+- id: t13-q009
+  status: draft
+  reviews: []
+  tags: [grant, with-grant-option, revoke]
+  type: single
+  question: "Lea received `GRANT SELECT ON gericht TO lea WITH GRANT OPTION` and has not yet passed the privilege on to anyone. Then the person who gave it to her executes `REVOKE GRANT OPTION FOR SELECT ON gericht FROM lea`. What now applies to Lea?"
+  options:
+    - text: "She may still read `gericht`, but can no longer pass the privilege on to others."
+      correct: true
+      explain: "GRANT OPTION FOR revokes only the grant option, not the privilege itself."
+    - text: "She may no longer read `gericht` and can no longer pass anything on."
+      correct: false
+      explain: "That is what `REVOKE SELECT ON gericht FROM lea` without the clause GRANT OPTION FOR does."
+    - text: "Nothing changes, because Lea still has `SELECT`."
+      correct: false
+      explain: "The privilege itself remains, but the grant option is revoked. If Lea had already passed it on, PostgreSQL would reject the REVOKE without `CASCADE`; that is not the case here."
+    - text: "She may only read individual columns now."
+      correct: false
+      explain: "GRANT OPTION FOR has nothing to do with column privileges."
+- id: t13-q010
+  status: draft
+  reviews: []
+  tags: [prepared-statement, performance]
+  type: truefalse
+  question: "A prepared statement that is executed in a loop with 500 different values has to be analyzed by the DBMS only once."
+  options:
+    - text: "True"
+      correct: true
+      explain: "It is prepared once; after that, only new values are bound and executed. This saves time in addition to protecting against injection."
+    - text: "False"
+      correct: false
+      explain: "Reusing the prepared statement is precisely an advantage. Only the SQL text must not change in the process; the values may."
+- id: t13-q011
+  status: draft
+  reviews: []
+  tags: [revoke, cascade, rechtegraph, postgresql, vertiefung]
+  type: multi
+  question: "PostgreSQL, table `konto`, owner E. The following was granted: E → Mia `SELECT WITH GRANT OPTION`, E → Ole `SELECT WITH GRANT OPTION`, Mia → Ben `SELECT WITH GRANT OPTION`, Ben → Ida `SELECT`, Ole → Ida `SELECT`. Now E executes `REVOKE SELECT ON konto FROM mia CASCADE`. Who may still read `konto` afterwards (apart from E)?"
+  options:
+    - text: "Ole"
+      correct: true
+      explain: "Ole's privilege comes directly from E and does not depend on Mia."
+    - text: "Ida"
+      correct: true
+      explain: "Ida does lose the grant from Ben, but she has a second one from Ole. Anyone who has a privilege from two sources keeps it as long as one grant remains."
+    - text: "Mia"
+      correct: false
+      explain: "Mia's privilege is revoked directly."
+    - text: "Ben"
+      correct: false
+      explain: "Ben had the privilege only from Mia. With CASCADE it goes too, because it depended on Mia's grant option."

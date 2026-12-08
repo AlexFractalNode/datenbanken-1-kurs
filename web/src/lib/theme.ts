@@ -3,11 +3,13 @@
  * via `data-theme` on <html>. The early inline script in Base.astro mirrors `readTheme` + `applyTheme`
  * to avoid a flash of the wrong theme; keep both in sync.
  */
+import { de } from './i18n/de';
 import { THEME_KEY, readItem, removeItem, writeItem } from './storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export const THEME_OPTIONS: readonly ThemePreference[] = ['system', 'light', 'dark'];
-export const THEME_LABELS: Record<ThemePreference, string> = { system: 'System', light: 'Hell', dark: 'Dunkel' };
+/** German labels; the islands take them from the dictionary of their language (`ui(lang).theme.options`). */
+export const THEME_LABELS: Record<ThemePreference, string> = de.theme.options;
 export const THEME_EVENT = 'db1:themechange';
 
 export function readTheme(): ThemePreference {

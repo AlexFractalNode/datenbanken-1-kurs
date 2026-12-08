@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { RECOVERED_NOTICE, SAVE_FAILED_NOTICE, progress, recordActivity, storageNotice } from '../lib/progress';
+import { ui, type Lang } from '../lib/i18n';
+import { progress, recordActivity, storageNotice } from '../lib/progress';
 import { topicFromUrl, writeTopicToUrl, type TopicOption } from '../lib/topic-filter';
 
 /** One quiz question; all HTML was rendered and sanitised at build time (`renderMarkdown`/`renderInline`). */
@@ -16,6 +17,7 @@ interface Props {
   topics: TopicOption[];
   /** Topic filter; if omitted, the `?thema=` URL parameter is used. */
   initialTopic?: string;
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready' | 'error';
@@ -27,17 +29,19 @@ export function isExactlyCorrect(q: QuizQuestion, selection: number[]): boolean 
 }
 
 /** Content sanity check; a broken question must not silently count as wrong for everyone. */
-function validate(items: QuizQuestion[]): string {
+function validate(items: QuizQuestion[], lang: Lang): string {
   for (const q of items) {
     const correct = q.options.filter((o) => o.correct).length;
     if (correct === 0 || (q.type !== 'multi' && correct !== 1)) {
-      return `Quizfrage ${q.id} hat keine eindeutige richtige Antwort.`;
+      return ui(lang).quiz.invalid(q.id);
     }
   }
   return '';
 }
 
-export default function Quiz({ items, topics, initialTopic }: Props) {
+export default function Quiz({ items, topics, initialTopic, lang = 'de' }: Props) {
+  const t = ui(lang);
+  const z = t.quiz;
   const [mounted, setMounted] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,9 +66,9 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
     const wanted = initialTopic ?? topicFromUrl();
     setTopic(knownTopics.has(wanted) ? wanted : '');
     const loaded = progress.loadDetailed();
-    setNotice(storageNotice(loaded));
+    setNotice(storageNotice(loaded, lang));
     setRecovered(loaded.recovered.length > 0);
-    setError(validate(items));
+    setError(validate(items, lang));
     setMounted(true);
     // Mount only: the props are static build output.
   }, []);
@@ -137,7 +141,7 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
   return (
     <section
       class="trainer"
-      aria-label="Quiz"
+      aria-label={z.label}
       data-verify-unit="quiz"
       data-verify-state={state}
       data-verify-count={state === 'ready' || state === 'empty' ? round.length : 0}
@@ -146,26 +150,26 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
     >
       <div class="trainer__bar">
         <div class="field">
-          <label for="quiz-topic">Thema</label>
+          <label for="quiz-topic">{z.topic}</label>
           <select id="quiz-topic" value={topic} onChange={onTopic} disabled={!mounted}>
-            <option value="">Alle Themen ({items.length})</option>
-            {withQuestions.map((t) => (
-              <option value={t.id}>
-                {t.id} · {t.title} ({items.filter((i) => i.topic === t.id).length})
+            <option value="">{z.allTopics(items.length)}</option>
+            {withQuestions.map((x) => (
+              <option value={x.id}>
+                {x.id} · {x.title} ({items.filter((i) => i.topic === x.id).length})
               </option>
             ))}
           </select>
         </div>
         <p class="trainer__count">
-          {state === 'ready' ? (finished ? `${round.length} von ${round.length}` : `Frage ${index + 1} von ${round.length}`) : !mounted ? 'Lade Fragen …' : ''}
+          {state === 'ready' ? (finished ? z.finished(round.length) : z.progress(index + 1, round.length)) : !mounted ? z.loading : ''}
         </p>
       </div>
 
       {notice && <p class="notice notice--warn">{notice}</p>}
-      {recovered && <p class="notice notice--warn">{RECOVERED_NOTICE}</p>}
+      {recovered && <p class="notice notice--warn">{t.storage.recovered}</p>}
       {saveFailed && (
         <p role="alert" class="notice notice--warn">
-          {SAVE_FAILED_NOTICE}
+          {t.storage.saveFailed}
         </p>
       )}
       {error && (
@@ -190,7 +194,7 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
           <fieldset class="quiz-options" aria-labelledby="quiz-question" {...(q.type === 'multi' ? { 'aria-describedby': 'quiz-multi-hint' } : {})}>
             {q.type === 'multi' && (
               <p id="quiz-multi-hint" class="hint">
-                Mehrere Antworten können richtig sein. Wähle alle richtigen aus.
+                {z.multiHint}
               </p>
             )}
             {q.options.map((o, i) => {
@@ -211,8 +215,8 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
                   {checked && (
                     <div class="quiz-option__explain">
                       <p class="quiz-option__verdict">
-                        {o.correct ? 'Richtige Antwort' : 'Falsche Antwort'}
-                        {chosen ? ' – deine Wahl' : ''}
+                        {o.correct ? z.correctOption : z.wrongOption}
+                        {chosen ? z.yourChoice : ''}
                       </p>
                       <div class="prose" dangerouslySetInnerHTML={{ __html: o.explain }} />
                     </div>
@@ -225,18 +229,18 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
           {!checked ? (
             <div class="button-row">
               <button type="button" class="button" onClick={onCheck} disabled={selection.length === 0}>
-                Antwort prüfen
+                {z.check}
               </button>
             </div>
           ) : (
             <>
               <div class={`quiz-feedback ${ok ? 'quiz-feedback--ok' : 'quiz-feedback--wrong'}`} ref={feedbackRef} tabIndex={-1}>
-                <h2>{ok ? 'Richtig' : 'Leider falsch'}</h2>
-                <p>{ok ? 'Gut gemacht.' : 'Die richtigen Antworten sind markiert; die Erklärungen stehen bei jeder Antwort.'}</p>
+                <h2>{ok ? z.right : z.wrong}</h2>
+                <p>{ok ? z.rightText : z.wrongText}</p>
               </div>
               <div class="button-row">
                 <button type="button" class="button" onClick={onNext}>
-                  {isLast ? 'Auswertung' : 'Nächste Frage'}
+                  {isLast ? z.summary : z.next}
                 </button>
               </div>
             </>
@@ -247,14 +251,12 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
       {state === 'ready' && finished && (
         <div class="panel quiz-summary">
           <h2 ref={summaryRef} tabIndex={-1}>
-            Runde beendet
+            {z.roundDone}
           </h2>
-          <p class="quiz-summary__score">
-            {right} von {answered} richtig ({answered ? Math.round((right / answered) * 100) : 0} %)
-          </p>
+          <p class="quiz-summary__score">{z.score(right, answered, answered ? Math.round((right / answered) * 100) : 0)}</p>
           <div class="button-row">
             <button type="button" class="button" onClick={() => { restart(); focusNext.current = 'question'; }}>
-              Neue Runde
+              {z.newRound}
             </button>
           </div>
         </div>
@@ -262,8 +264,8 @@ export default function Quiz({ items, topics, initialTopic }: Props) {
 
       {state === 'empty' && (
         <div class="empty-state">
-          <h2>Keine Fragen vorhanden</h2>
-          <p>Zu dieser Auswahl gibt es noch keine Quizfragen.</p>
+          <h2>{z.noneHeading}</h2>
+          <p>{z.noneText}</p>
         </div>
       )}
     </section>

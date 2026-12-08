@@ -1,0 +1,304 @@
+- id: t02-p001
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  type: define-example
+  difficulty: 1
+  points: 7
+  minutes: 7
+  prompt: |-
+    a) Explain the term **model** using a database for an application domain of your choice (not a climbing gym and not a sports club). Identify the original, at least one deliberately omitted property and the purpose of the model.
+    b) Name the three components of a **database model** and explain each one using an example from the relational model. State which component describes the static and which the dynamic properties.
+    c) Integrity constraints can be inherent in the model or defined explicitly. Explain the difference with one example each.
+    d) Distinguish the *database model* from the *schema* of your example database from a).
+  solution: |-
+    a) A **model** is a simplified representation of an original, made for a particular purpose. Example (model solution, other suitable examples are equally valid): loyalty card database of a **farm shop**.
+    - Original: The record "customer 312, Mara Hess" stands for a real regular customer.
+    - Omitted: Name, card number, points balance and e-mail are stored; occupation or favorite vegetable are missing because they are unimportant for the bonus program.
+    - Purpose: The model serves the bonus program; it would be useless for harvest planning.
+    (Using the technical terms mapping, reduction and pragmatic feature also meets the requirement; they are not required.)
+
+    b)
+    - **Generic data structures** (static): how data is structured; relational: relations made of tuples with fixed attributes.
+    - **Generic operators** (dynamic): how data is queried, inserted, changed and derived; relational: relational algebra or SQL, e.g. selection or join.
+    - **Integrity constraints:** define permissible states (and possibly transitions); relational e.g. primary key, foreign key, "punkte ≥ 0".
+
+    c) **Inherent in the model** are constraints that already follow from the structure of the model and are not stated separately, e.g. that every tuple of a relation has the same attributes (in the hierarchical model: every record has exactly one parent record). **Explicit** constraints are defined in the schema, e.g. `CHECK (punkte >= 0)` or a foreign key from einkauf to kunde.
+
+    d) The **database model** (e.g. relational) defines in general with which structures, operators and integrity constraints the data of any application is described. The **schema** is the concrete result for the farm shop, e.g. kunde(<u>karten_nr</u>, name, email, punkte) and einkauf(…).
+  rubric:
+    - criterion: "a) Model explained as a simplified, purpose-bound representation"
+      points: 0.5
+    - criterion: "a) Own example outside the excluded domains with original, omitted property and purpose (0.5 points each)"
+      points: 1.5
+    - criterion: "b) Three components named and each explained with a relational example (0.5 points each)"
+      points: 1.5
+    - criterion: "b) Structure assigned as static and operators as dynamic (0.5 points each)"
+      points: 1
+    - criterion: "c) Model-inherent and explicit integrity constraint distinguished, each with a suitable example (0.5 points each)"
+      points: 1
+    - criterion: "d) Database model (general means of description) and schema (concrete structure of one application) correctly distinguished, with reference to the own example"
+      points: 1.5
+  space: lines:20
+- id: t02-p002
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit, ansi-sparc]
+  type: define-example
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    a) Explain the terms **physical data independence** and **logical data independence**. For each, state which level of the ANSI/SPARC architecture changes and which levels are meant to remain unaffected.
+    b) For each term, give an example of a concrete change **of your own** (name tables and columns). Briefly describe how the DBMS or the database developer ensures that the applications remain unchanged.
+    c) Name a change to the conceptual schema for which logical data independence can **not** be achieved, and justify your answer.
+  solution: |-
+    a)
+    - **Physical data independence:** The **internal level** (storage structures, indexes, file organization, storage medium) can be changed without the conceptual schema, external schemas and applications having to be adapted.
+    - **Logical data independence:** The **conceptual schema** (tables, columns, relationships) can be changed without the external schemas and applications having to be adapted; only the mapping between the external and the conceptual level is adjusted.
+
+    b) Example (model solution, driving school scenario; others equally valid):
+    - Physical: The table fahrstunde(<u>stunde_nr</u>, schueler_nr → schueler, datum, beginn) is slow when queried by date. An index on fahrstunde(datum) is created. The scheduling application sends the same SQL queries as before; the DBMS decides by itself to use the index, because the queries are declarative.
+    - Logical: The column name in schueler(<u>schueler_nr</u>, name, telefon) is split into vorname and nachname. To do this, a new table schueler_basis(<u>schueler_nr</u>, vorname, nachname, telefon) is created and the data is copied across. Because fahrstunde.schueler_nr references schueler via a foreign key and a foreign key cannot point to a view, this foreign key is dropped and re-created on schueler_basis(schueler_nr); only then can the old table schueler be dropped (Firebird 3 cannot rename tables). After that, a view with the old name schueler supplies the column name as `vorname || ' ' || nachname`. Reading applications remain unchanged. Writing applications would additionally need triggers on the view, because the computed column name cannot be written directly in Firebird; in the example, data is only read.
+
+    c) Example: The column fahrstunde.beginn is shortened from data type TIMESTAMP to DATE to save space. The time of day is then lost for all existing lessons; no view can tell the scheduling application when a lesson starts. Logical data independence only works for information-preserving changes.
+  rubric:
+    - criterion: "Physical data independence correctly explained: internal level changes, conceptual and external levels stay the same"
+      points: 1
+    - criterion: "Logical data independence correctly explained: conceptual level changes, external level or applications stay the same"
+      points: 1
+    - criterion: "Own physical example that really only affects the internal level (e.g. index, storage location, file organization), with a concrete table/column name"
+      points: 1.5
+    - criterion: "Own logical example that really changes the conceptual schema, with concrete names and without a name clash between base table and view"
+      points: 1.5
+    - criterion: "Physical mechanism: declarative query, the DBMS chooses the access path"
+      points: 0.5
+    - criterion: "Logical mechanism: view or adjusted mapping"
+      points: 0.5
+    - criterion: "Edge case c) with an information-destroying change and correct justification"
+      points: 2
+  space: lines:18
+- id: t02-p003
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  type: explain
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    A youth hostel runs a relational database. Assign each of the following items to the **external**, **conceptual** or **internal** level of the ANSI/SPARC architecture.
+    1. The table zimmer(zimmer_nr, betten, etage) with primary key zimmer_nr.
+    2. The reception's occupancy overview shows only "free/occupied" for today for each room.
+    3. There is an index on buchung(anreise).
+    4. The foreign key buchung.zimmer_nr references zimmer.
+    5. The database is stored in a file on a server drive.
+    6. Accounting sees only the invoice amount and payment status for each group.
+
+    Then explain in one sentence: why does a database have many external schemas but only one conceptual schema?
+  solution: |-
+    1. conceptual (table structure with key)
+    2. external (view of a user group)
+    3. internal (access structure)
+    4. conceptual (integrity constraint between tables)
+    5. internal (storage location and medium)
+    6. external (view of another user group)
+
+    Justification: every user group or application may see its own section in its own form, which is why there are many external schemas; the conceptual schema, by contrast, is the one integrated and application-neutral description of all data from which all views are derived.
+  rubric:
+    - criterion: "0.5 points for each correctly assigned item"
+      points: 3
+    - criterion: "Justification: many external schemas (one per user group), exactly one conceptual schema as the integrated overall view"
+      points: 1
+  space: lines:8
+- id: t02-p004
+  status: draft
+  reviews: []
+  tags: [hierarchisch, netzwerk, relational]
+  type: explain
+  difficulty: 2
+  points: 11
+  minutes: 11
+  prompt: |-
+    A city orchestra manages the following: the orchestra has sections (strings, wind, percussion). Every musician belongs to exactly one section. In addition, there are chamber ensembles: a person can play in several ensembles, and each ensemble has several members. For example, Nele Voss (viola) plays in the strings section **and** in the ensembles "Quartett Ost" and "Barockkreis".
+    a) Sketch how the data would be stored in the **hierarchical model**, and show which problem arises with Nele. Name the problem with a technical term.
+    b) Describe how the **network model** solves this problem, and name a disadvantage it shares with the hierarchical model.
+    c) Give a **relational** schema (tables with primary and foreign keys) for sections, musicians, ensembles and their assignment, and name two advantages over a) and b).
+  solution: |-
+    a) Every record type has exactly one parent record type. A record type musician can therefore not hang under section and under ensemble at the same time. Solution in the strict model: two separate child record types, e.g. orchestra → section → musician and orchestra → ensemble → ensemble member (or a second tree for the ensembles). Nele's data is then stored once under strings and, as a copy, once each under Quartett Ost and Barockkreis.
+    Problem: **redundancy** (multiple storage) with the risk of an **update anomaly** or inconsistency: if Nele's phone number changes, this has to be done in all copies. Cause: the m:n relationship musician–ensemble cannot be represented directly in the tree (only via copies or virtual parent-child relationships).
+
+    b) In the network model a record may have several higher-level records (graph instead of tree): a record type can be a member in several set types, but each set has exactly one owner. The m:n relationship musician–ensemble is therefore resolved via a link record "participation" (Mitwirkung), which is a member in the set musician–participation and in the set ensemble–participation. Nele's record exists once and is linked via stored references to her section and via two participation records to both ensembles. Shared disadvantage (one is enough): navigational access via stored references; programs depend on the access paths, hardly any physical data independence; structure fixed at design time.
+
+    c) Model solution:
+    - register(<u>register_nr</u>, bezeichnung)
+    - musiker(<u>musiker_nr</u>, name, instrument, telefon, register_nr → register)
+    - ensemble(<u>ensemble_nr</u>, name)
+    - mitwirkung(<u>musiker_nr → musiker, ensemble_nr → ensemble</u>)
+    Equally valid: mitwirkung(<u>mitwirkung_nr</u>, musiker_nr → musiker, ensemble_nr → ensemble) with UNIQUE over (musiker_nr, ensemble_nr).
+    Advantages (two are enough): Nele appears only once in musiker; relationships via values instead of pointers; queries in both directions ("Who plays in Quartett Ost?", "Where does Nele play?") equally simple and declarative; the DBMS chooses the access path, which gives physical data independence; normalization possible.
+  rubric:
+    - criterion: "a) Sketch with exactly one parent record per record: two separate child record types or a second tree for the ensembles"
+      points: 2
+    - criterion: "a) Nele as a copy in several subtrees, justified by exactly one parent record; equally valid: reversed hierarchy (ensembles under the musicians) with ensembles stored multiple times, also justified by redundancy"
+      points: 1
+    - criterion: "a) Problem named with a technical term (redundancy, update anomaly/inconsistency or m:n not directly representable)"
+      points: 1
+    - criterion: "b) Solution in the network model: several higher-level records, Nele stored only once and linked; anyone arguing with sets needs exactly one owner per set and a link record for m:n (two ensembles as owners of the same set are wrong)"
+      points: 1.5
+    - criterion: "b) Shared disadvantage correct (navigational access or dependence on access paths)"
+      points: 1
+    - criterion: "c) register, musiker, ensemble with primary keys and a foreign key from musiker to register"
+      points: 1.5
+    - criterion: "c) Assignment table with two foreign keys and a unique combination (composite primary key or surrogate key with UNIQUE over both foreign keys)"
+      points: 2
+    - criterion: "c) Two applicable advantages of the relational model (0.5 points each)"
+      points: 1
+  space: box:140
+- id: t02-p005
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit, ansi-sparc]
+  type: explain
+  difficulty: 3
+  points: 8
+  minutes: 8
+  prompt: |-
+    A music school uses a relational database with, among others, the table schueler(schueler_nr, vorname, nachname, instrument). For each change: which ANSI/SPARC level is changed? Which kind of data independence (physical, logical or none needed) ensures that the other applications keep running unchanged? Briefly justify each answer.
+    1. The records of schueler are no longer stored unsorted internally, but ordered by schueler_nr in a tree structure.
+    2. schueler gets a new column geburtsjahr. The applications read via views with a fixed column list.
+    3. The teachers' view will additionally show the instrument in future.
+    4. The page size of the database file is increased from 4 KB to 16 KB.
+    5. The column instrument is moved out into a separate table belegung(schueler_nr, instrument), because some pupils learn two instruments. The old view is reproduced by a join. Does the change remain invisible to all applications? Justify your answer.
+    6. An application reads directly from the table with `SELECT * FROM schueler` and shows all columns in a fixed screen form. Then change 2 is carried out. What happens, and what can be learned from this?
+  solution: |-
+    1. **Internal** level changed (file organization); **physical** data independence. Queries stay the same; the DBMS uses the new organization by itself.
+    2. **Conceptual** level changed; **logical** data independence. The views name their columns explicitly and do not show the new column.
+    3. **External** level changed; **no** data independence needed. Only the external schema of one group changes, the other levels stay the same; the teachers' application is deliberately adapted.
+    4. **Internal** level changed (storage parameter); **physical** data independence.
+    5. **Conceptual** level changed; **logical** data independence via the adjusted view. Not completely invisible: anyone learning two instruments appears twice in the join view. An application that expects exactly one row per pupil notices the change.
+    6. The application suddenly receives an additional column, and the fixed form no longer fits (error or shifted display). Logical data independence only applies if applications access the data via a stable interface (view or explicit column list). `SELECT *` directly on base tables undermines it.
+  rubric:
+    - criterion: "1 and 4 correct: internal level, physical data independence (0.5 points each)"
+      points: 1
+    - criterion: "2 correct: conceptual level, logical data independence, with reference to the fixed column list of the views"
+      points: 1
+    - criterion: "3 correct: only the external level, no data independence needed, with justification"
+      points: 1.5
+    - criterion: "5 correct: conceptual level, logical data independence via a view"
+      points: 1
+    - criterion: "5: question about visibility answered: not invisible to everyone, because people with two instruments appear twice"
+      points: 1
+    - criterion: "6: consequence correctly described (additional column breaks the fixed form)"
+      points: 1
+    - criterion: "6: lesson: logical data independence requires a stable interface (view/explicit column list)"
+      points: 1.5
+  space: lines:20
+- id: t02-p006
+  status: draft
+  reviews: []
+  tags: [objektorientiert, objektrelational]
+  type: define-example
+  difficulty: 2
+  points: 7
+  minutes: 7
+  prompt: |-
+    a) Name three basic principles of object-oriented databases and explain each one using an example object **of your own**.
+    b) Explain how an object-relational database mediates between the relational and the object-oriented world, name a disadvantage of this compromise and compare how widespread object-oriented and object-relational systems are.
+    c) (Going further) Explain the term **impedance mismatch** using an example of your own: an object of an object-oriented application is to be stored in a relational database.
+  solution: |-
+    a) Model solution with event planning (other examples equally valid; three principles are enough):
+    - **Object identity:** The `Konferenz` object "Datentage 2027" is given an OID by the system; it stays the same even if title and date are changed later.
+    - **Encapsulation:** `Konferenz` bundles its data with methods such as `teilnehmerZaehlen()`; other parts of the program access it only via these methods.
+    - **Messages:** `teilnehmerZaehlen()` sends the message `anmeldungen()` to every `Programmpunkt` object and adds up the answers.
+    - **Inheritance/specialization:** `Workshop` is a subclass of `Programmpunkt`, takes over title and time and adds a maximum number of participants.
+    - **Complex objects:** A `Konferenz` contains a list of `Programmpunkt` objects, each with a `Raum` object.
+
+    b) An object-relational DBMS remains relational (tables, SQL) but allows user-defined structured data types, methods and inheritance of types or tables (SQL:1999, e.g. `INHERITS` in PostgreSQL). Disadvantage (one is enough): vendor-specific and less portable; inheritance with gaps (in PostgreSQL, primary and foreign keys are not inherited by child tables); more complex schema. Adoption: pure object databases are niche systems. Object-relational features are built into large relational systems (e.g. Oracle, Db2, PostgreSQL) as extensions and are therefore widely available; how much they are used is assessed differently, and many applications continue to map their objects onto classical tables in the program.
+
+    c) **Impedance mismatch**: object-oriented programs work with nested objects, references and individual objects, relational databases with flat tables and set-oriented SQL. Example: the `Konferenz` with its `Programmpunkt` and `Raum` objects has to be spread across the tables konferenz, programmpunkt and raum, with keys and foreign keys. To load it, it is put back together by join and the objects are rebuilt in loops.
+  rubric:
+    - criterion: "a) Three basic principles correctly explained (0.5 points each)"
+      points: 1.5
+    - criterion: "a) Each principle shown with an own, concrete object (0.5 points each)"
+      points: 1.5
+    - criterion: "b) Object-relational mediation correct (relational basis + user-defined types/methods/inheritance)"
+      points: 1
+    - criterion: "b) One applicable disadvantage"
+      points: 0.5
+    - criterion: "b) Adoption compared: object databases classed as a niche (0.5 points) and object-relational features correctly assessed (0.5 points), either as available in large relational systems or as available but little used in practice; both assessments count as correct"
+      points: 1
+    - criterion: "c) Impedance mismatch explained (objects/references vs. flat tables or record-oriented vs. set-oriented)"
+      points: 0.5
+    - criterion: "c) Own example shows how an object is spread across several tables and reassembled"
+      points: 1
+  space: lines:18
+- id: t02-p007
+  status: draft
+  reviews: []
+  tags: [modellbegriff, hierarchisch, netzwerk, relational, objektorientiert, objektrelational]
+  type: explain
+  difficulty: 1
+  points: 6
+  minutes: 6
+  prompt: |-
+    a) Explain in one sentence what a **database model** defines (you do not need to explain the components individually).
+    b) Name four typical database models in their historical order, each with an approximate decade and one characteristic structural feature. Models that emerged at roughly the same time may be given in any order or as simultaneous.
+    c) For three of the models from b), name one typical DBMS product each.
+    d) Explain in one or two sentences why the relational model prevailed over the hierarchical and the network model.
+  solution: |-
+    a) A **database model** (also data model in the general sense) defines the general means – data structures, operators and integrity constraints – with which the data of any application is described.
+
+    b) (Dates depending on the account as emergence or main period of use; both are accepted)
+    1. hierarchical – 1960s (widespread 1970s): tree, every record exactly one parent record.
+    2. network – late 1960s/1970s (CODASYL), roughly at the same time as 1.: graph, several higher-level records possible.
+    3. relational – proposed in 1970, widespread from the 1980s: relations, relationships via equal values.
+    4. object-oriented – late 1980s/1990s: objects with OID, encapsulation, inheritance.
+    (Equally valid as the fourth: object-relational – 1990s, SQL:1999: tables plus user-defined types and inheritance.)
+
+    c) e.g. hierarchical: IMS; network: IDMS or UDS; relational: Firebird, MySQL, SQL Server; object-oriented: db4o, ObjectStore; object-relational: Oracle, Db2, PostgreSQL.
+
+    d) Relational queries are declarative: the DBMS chooses the access path, programs do not depend on stored access paths, which gives extensive physical data independence. In addition, there is a simple, uniform structure with a mathematical foundation and SQL as a standard.
+  rubric:
+    - criterion: "a) Database model explained as general means of description (structures, operators, integrity constraints) for any application"
+      points: 1
+    - criterion: "b) Four models, each with a plausible decade and an applicable structural feature (0.5 points each)"
+      points: 2
+    - criterion: "b) Order correct (hierarchical and network in any order or as simultaneous, both before relational, relational before object-oriented/object-relational)"
+      points: 0.5
+    - criterion: "c) Three products correctly assigned (0.5 points each); other applicable products also count"
+      points: 1.5
+    - criterion: "d) Applicable reason given, e.g. declarative queries or data independence instead of dependence on access paths"
+      points: 1
+  space: lines:18
+- id: t02-p008
+  status: draft
+  reviews: []
+  tags: [ansi-sparc, datenunabhaengigkeit]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    An animal shelter runs a relational database for animals, foster homes and adoptions.
+    a) Explain the three levels of the ANSI/SPARC architecture. For each level, give its task and a typical schema object from the animal shelter, in each case with the kind of SQL statement used to create it.
+    b) Explain what the mappings between the levels do and what goal the architecture pursues with them.
+  solution: |-
+    a) Model solution (other suitable objects equally valid):
+    - **External level:** Task: show each user group or application only its own section of the data in a suitable form. Example: a view for the website with name, species, age and photo of all animals available for adoption, without care costs (`CREATE VIEW`).
+    - **Conceptual level:** Task: the one complete and application-neutral overall description of all data, their relationships and integrity constraints. Example: tier(<u>tier_nr</u>, name, art, aufnahme_am, status) with primary key and a foreign key from vermittlung (`CREATE TABLE`). In the broad reading, the ER schema from which the tables are derived also belongs here.
+    - **Internal level:** Task: define how and where the data is stored so that access is fast. Example: index on tier(status) (`CREATE INDEX`); likewise file organization, page size, storage location.
+
+    b) The **mappings** translate between external ↔ conceptual and conceptual ↔ internal: queries on a view are translated downwards into accesses to tables and storage structures, and results are brought upwards into the form of the view. **Goal:** data independence. If the internal level changes, only the lower mapping is adjusted (physical data independence); if the conceptual schema changes, only the upper one (logical data independence). Applications remain unchanged.
+  rubric:
+    - criterion: "External level: task correct (1 point) and suitable view with CREATE VIEW (0.5 points)"
+      points: 1.5
+    - criterion: "Conceptual level: task correct (1 point) and table with CREATE TABLE (0.5 points); an additionally mentioned ER schema is acceptable if the tables are also placed here"
+      points: 1.5
+    - criterion: "Internal level: task correct (1 point) and index with CREATE INDEX or another storage structure (0.5 points)"
+      points: 1.5
+    - criterion: "b) Mappings explained as translation between the levels"
+      points: 0.5
+    - criterion: "b) Goal of data independence named and physical or logical data independence assigned to the correct mapping"
+      points: 1
+  space: lines:18

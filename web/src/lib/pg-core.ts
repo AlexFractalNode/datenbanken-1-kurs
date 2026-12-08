@@ -14,11 +14,15 @@
  * statement in a transaction that is always rolled back and then sets all sequences back to their seed
  * values, exactly like the runner does. Should a statement still get past the transaction guard and end
  * that transaction (or leave one open), the check is void and the database is rebuilt from schema + seed.
+ * Whether the transaction is still the check's own is decided by its transaction ID, which a statement can
+ * neither change nor give to a new transaction; a savepoint taken before the statement makes the
+ * transaction usable again after an error, so the ID can be compared on that path too.
  *
  * All calls of one database run strictly one after the other (a promise chain): two checks interleaving
  * their BEGIN … ROLLBACK would see each other's rows.
  */
 import type { PGlite } from '@electric-sql/pglite';
+import { de } from './i18n/de';
 import type { Cell } from './sqlcheck';
 import { scanSql } from './sql-scan';
 
@@ -59,13 +63,10 @@ export interface Database {
   close(): Promise<void>;
 }
 
-export const TRANSACTION_BLOCKED =
-  'Transaktionsbefehle (BEGIN, COMMIT, ROLLBACK, START TRANSACTION ...) sind im Playground gesperrt: Jede Ausführung läuft für sich. ' +
-  'ROLLBACK TO SAVEPOINT ist erlaubt.';
+/** Engine messages are German; the playground shows them in the page language (`localizeEngineError`). */
+export const TRANSACTION_BLOCKED = de.engine.transactionBlocked;
 
-export const REBUILT_AFTER_TRANSACTION_END =
-  'Die Anweisung hat die Prüf-Transaktion beendet, deshalb ist das Ergebnis nicht verwertbar. ' +
-  'Die Prüf-Datenbank wurde aus Schema und Beispieldaten neu aufgebaut.';
+export const REBUILT_AFTER_TRANSACTION_END = de.engine.rebuiltAfterTransactionEnd;
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
@@ -185,18 +186,34 @@ async function build(source: DbSource, PGliteClass: Pg['PGlite'], opts: Options)
     await pg.exec(source.seed);
   } catch (err) {
     await pg.close().catch(() => undefined);
-    throw new Error(`Beispieldatenbank konnte nicht aufgebaut werden: ${errorText(err)}`);
+    throw new Error(de.engine.buildFailed(errorText(err)));
   }
   return { pg, baseline: await sequences(pg, opts) };
 }
 
-/** Name of the transaction-local setting that marks the check transaction. */
-const GUARD = 'db1.check_guard';
+/** Savepoint taken right after BEGIN: after an error, rolling back to it makes the check transaction usable again. */
+const SAVEPOINT = 'db1_check';
 
-/** True while the check transaction opened by `check` is still the current one. */
-async function stillOurs(pg: PGlite): Promise<boolean> {
-  const res = await pg.query<unknown[]>(`SELECT current_setting('${GUARD}', true)`, [], { rowMode: 'array' });
-  return res.rows[0]?.[0] === 'on';
+/**
+ * ID of the current top-level transaction (assigned on first call). A new transaction always gets a new ID,
+ * so unlike a marker setting (which a statement could copy into its own transaction) it cannot be forged.
+ */
+async function transactionId(pg: PGlite): Promise<string> {
+  const res = await pg.query<unknown[]>('SELECT pg_current_xact_id()::text', [], { rowMode: 'array' });
+  return String(res.rows[0]?.[0]);
+}
+
+/**
+ * True if the transaction is still the check transaction `xid` after the statement failed: only then does
+ * our savepoint exist (a forged one of the same name is caught by the ID).
+ */
+async function stillOursAfterError(pg: PGlite, xid: string): Promise<boolean> {
+  try {
+    await pg.exec(`ROLLBACK TO SAVEPOINT ${SAVEPOINT}`);
+    return (await transactionId(pg)) === xid;
+  } catch {
+    return false;
+  }
 }
 
 export interface CoreOptions {
@@ -226,7 +243,7 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
       db = await build(source, PGliteClass, opts);
       broken = null;
     } catch (err) {
-      broken = `Die Prüf-Datenbank ist nicht mehr nutzbar (${errorText(err)}). Bitte lade die Seite neu.`;
+      broken = de.engine.checkDbBroken(errorText(err));
     }
   }
 
@@ -239,11 +256,12 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
     let escaped = false;
     try {
       await pg.exec('BEGIN');
-      // A transaction-local marker: it is gone in any other transaction (COMMIT/ROLLBACK, then BEGIN).
-      await pg.query(`SELECT set_config('${GUARD}', 'on', true)`);
+      // Any COMMIT/ROLLBACK/END … in the statement ends this transaction; a following BEGIN gets another ID.
+      const xid = await transactionId(pg);
+      await pg.exec(`SAVEPOINT ${SAVEPOINT}`);
       try {
         const user = lastResult((await pg.exec(job.sql, opts)) as unknown as ExecResult[]);
-        escaped = !pg.isInTransaction() || !(await stillOurs(pg));
+        escaped = !pg.isInTransaction() || (await transactionId(pg)) !== xid;
         const hasCheck = !escaped && job.kind !== 'query' && job.check !== undefined && job.check.trim() !== '';
         out = {
           user,
@@ -251,6 +269,8 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
         };
       } catch (err) {
         out = fail(errorText(err));
+        // `COMMIT; BEGIN; SELECT 1/0` fails in a new transaction: the error alone does not tell whose it is
+        if (pg.isInTransaction() && !(await stillOursAfterError(pg, xid))) escaped = true;
       } finally {
         if (pg.isInTransaction()) await pg.exec('ROLLBACK');
         else escaped = true;
@@ -260,7 +280,7 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
       if (!escaped) await restoreSequences(pg, db.baseline, opts);
     } catch (err) {
       await rebuild();
-      return fail(`Prüf-Datenbank: ${errorText(err)}`);
+      return fail(de.engine.checkDb(errorText(err)));
     }
     if (escaped) {
       await rebuild();

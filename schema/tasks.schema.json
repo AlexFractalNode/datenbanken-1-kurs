@@ -22,7 +22,7 @@
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^t(0[1-9]|1[0-3])-p\\d{3}$"
+        "pattern": "^t(0[1-9]|1[0-4])-p\\d{3}$"
       },
       "status": {
         "enum": [
@@ -116,7 +116,7 @@
       },
       "sql_ref": {
         "type": "string",
-        "pattern": "^t(0[1-9]|1[0-3])-s\\d{3}$"
+        "pattern": "^t(0[1-9]|1[0-4])-s\\d{3}$"
       }
     }
   },

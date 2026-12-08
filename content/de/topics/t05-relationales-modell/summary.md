@@ -34,6 +34,10 @@ sources:
     ref: "Foreign Key Support (Abschn. 1 NULL im Kindschlüssel, 2 Aktivierung per PRAGMA foreign_keys, 3 Elternschlüssel PK oder UNIQUE, 4.1 zusammengesetzte Fremdschlüssel, 4.3 ON DELETE/ON UPDATE): https://www.sqlite.org/foreignkeys.html"
   - id: wp-datenbanktrigger
     ref: "Abschnitt „Eigenschaften“ (Auslösung bei INSERT/UPDATE/DELETE, BEFORE/AFTER, Einsatz für Integritätsprüfungen)"
+  - id: wpen-transition-constraint
+    ref: "Kurzartikel: Übergangsbedingung verhindert einen Zustand, der wegen des vorherigen unmöglich ist; ergänzt Kriterien an einzelne Zustände (dynamisch gegenüber statisch, ohne diese Begriffe)"
+  - id: hsqldb-guide-schemas
+    ref: "Abschnitt „Assertions“ (ASSERTION als eigenständiges Schemaobjekt mit Suchbedingung, in HyperSQL nicht unterstützt) und CREATE ASSERTION (Syntax mit CHECK): https://hsqldb.org/doc/guide/databaseobjects-chapt.html#dbc_assertions"
 ---
 
 # Relationales Modell & Integrität
@@ -51,19 +55,17 @@ Nach diesem Thema kannst du …
 
 ## Worum es geht
 
-Das **relationale Modell** (*relational model*) geht auf E. F. Codd (1970) zurück. Es legt fest, wie Daten logisch aussehen – als Relationen – und welche Regeln diese Daten immer erfüllen müssen. Wie man ein ER-Modell in Relationen übersetzt, steht in t06; hier geht es um das Modell selbst und um die **Integrität** der Daten.
+Das **relationale Modell** (*relational model*, E. F. Codd 1970) legt fest, wie Daten logisch aussehen – als Relationen – und welche Regeln sie immer erfüllen müssen (**Integrität**). Die Übersetzung aus dem ER-Modell steht in t06.
 
-Laufendes Beispiel ist die Musikschul-Datenbank (`db/musikschule`). Die Kurzschreibweise ist dieselbe wie in t06 und t07: Primärschlüssel unterstrichen, Fremdschlüssel mit Pfeil auf die Zieltabelle. *Notationsvarianten:* Andere Darstellungen hängen `(PK)`, `(FK)` an die Spalte oder markieren Fremdschlüssel gestrichelt, kursiv oder mit einem vorangestellten Zeichen wie `↑` oder `#` (siehe t06). Inhaltlich ist das gleich.
+Laufendes Beispiel ist die Musikschul-Datenbank (`db/musikschule`) in der Kurzschreibweise von t06/t07: Primärschlüssel unterstrichen, Fremdschlüssel mit Pfeil auf die Zieltabelle. *Notationsvarianten:* Andere Darstellungen hängen `(PK)`, `(FK)` an die Spalte oder markieren Fremdschlüssel gestrichelt, kursiv oder mit einem vorangestellten Zeichen wie `↑` oder `#` (siehe t06). Inhaltlich ist das gleich.
 
-Auszug (nicht alle Spalten; weitere Tabellen wie `schueler`, `instrument`, `termin`, `ausleihe`, `vertretung` und `zahlung` stehen im README der Datenbank):
+Auszug (weitere Spalten und Tabellen wie `schueler`, `instrument`, `termin`, `ausleihe`, `vertretung`, `zahlung`: README der Datenbank):
 
 - person(<u>person_id</u>, vorname, nachname, geburtsdatum, email, telefon, ort)
 - lehrkraft(<u>person_id → person</u>, eingestellt_am, stundensatz, hauptinstrument_id → instrument)
 - raum(<u>raum_id</u>, bezeichnung, etage, plaetze, hat_klavier)
 - kurs(<u>kurs_id</u>, titel, instrument_id → instrument, lehrkraft_id → lehrkraft, raum_id → raum, niveau, max_teilnehmer, gebuehr_monat, startdatum, enddatum)
 - belegung(<u>schueler_id → schueler, kurs_id → kurs</u>, angemeldet_am, abgemeldet_am, rabatt_prozent)
-
-`kurs.lehrkraft_id` verweist auf `lehrkraft.person_id` – der Name eines Fremdschlüssels muss nicht mit dem Namen der Zielspalte übereinstimmen.
 
 ## Relation, Tupel, Attribut, Domäne
 
@@ -77,11 +79,7 @@ Auszug (nicht alle Spalten; weitere Tabellen wie `schueler`, `instrument`, `term
 | Grad (Stelligkeit) | Anzahl der Spalten | *degree*, *arity* |
 | Kardinalität | Anzahl der Zeilen | *cardinality* |
 
-**Formal.** Eine **Domäne** D ist eine Menge zulässiger, atomarer Werte. Ein **Relationenschema** R(A₁, …, Aₙ) ordnet jedem Attribut Aᵢ eine Domäne Dᵢ = dom(Aᵢ) zu. Eine **Relation** r über R ist eine Teilmenge des kartesischen Produkts dieser Domänen:
-
-r ⊆ D₁ × D₂ × … × Dₙ
-
-Jedes Element von r ist ein **Tupel** (v₁, …, vₙ) mit genau einem Wert vᵢ aus Dᵢ je Attribut. „Teilmenge“ ist der entscheidende Punkt: Das Produkt enthält jede denkbare Kombination – auch einen Raum „Saal“ in der 7. Etage mit 4 Plätzen. Gespeichert ist nur die kleine Auswahl, die die Miniwelt gerade beschreibt.
+**Formal.** Eine **Domäne** D ist eine Menge zulässiger, atomarer Werte. Ein **Relationenschema** R(A₁, …, Aₙ) ordnet jedem Attribut Aᵢ eine Domäne Dᵢ = dom(Aᵢ) zu. Eine **Relation** r über R ist eine Teilmenge des kartesischen Produkts dieser Domänen, r ⊆ D₁ × D₂ × … × Dₙ: Jedes Tupel hat genau einen Wert aus Dᵢ je Attribut, und gespeichert ist nur die Auswahl, die die Miniwelt gerade beschreibt.
 
 **Beispiel** (Werte zur Illustration, nicht aus den Seed-Daten):
 
@@ -91,37 +89,27 @@ Jedes Element von r ist ein **Tupel** (v₁, …, vₙ) mit genau einem Wert v�
 | 2 | Studio A | 1 | 4 | TRUE |
 | 3 | Probenkeller | -1 | 12 | FALSE |
 
-- Grad = 5, Kardinalität = 3. Ein `INSERT` ändert die Kardinalität, der Grad ändert sich nur durch eine Schemaänderung (`ALTER TABLE`).
-- (2, 'Studio A', 1, 4, TRUE) ist ein Tupel, `plaetze` ein Attribut.
-- dom(hat_klavier) = {TRUE, FALSE}; dom(plaetze) sind die positiven ganzen Zahlen. Der Datentyp `SMALLINT` allein ließe auch −3 zu – **eine Domäne kann enger sein als der Datentyp.**
+Grad = 5, Kardinalität = 3. dom(hat_klavier) = {TRUE, FALSE}; dom(plaetze) sind die positiven ganzen Zahlen, obwohl `SMALLINT` auch −3 zuließe – **eine Domäne kann enger sein als der Datentyp.**
 
-**Schema und Ausprägung.** Das Relationenschema beschreibt den Aufbau und bleibt meist lange gleich. Die **Ausprägung** (der Zustand) ist die Menge der Tupel, die gerade gespeichert ist; sie ändert sich mit jeder Datenänderung.
+**Schema und Ausprägung** (t05-c006): Das Relationenschema bleibt meist stabil, die **Ausprägung** (gespeicherte Tupel) ändert sich laufend. Alle Relationenschemata samt Integritätsbedingungen bilden das **Datenbankschema** (*database schema*; Musikschule: elf), die **relationale Datenbank** je eine Ausprägung dazu.
 
-**Datenbankschema und relationale Datenbank.** Die Menge aller Relationenschemata einer Anwendung (samt ihren Integritätsbedingungen) heißt **Datenbankschema** (*database schema*). Eine **relationale Datenbank** ist dann eine Menge von Relationen, je eine Ausprägung zu jedem Relationenschema. Innerhalb eines Datenbankschemas sind die Relationennamen eindeutig, so wie die Attributnamen innerhalb einer Relation. Die Musikschule hat ein Datenbankschema mit elf Relationenschemata, `raum` gibt es darin genau einmal.
-
-**Verwechslungsgefahr:**
-- Die Kardinalität einer *Relation* ist eine Anzahl von Tupeln – nicht die Kardinalität eines *Beziehungstyps* im ER-Modell (t04, z. B. 1:n).
-- „Relation“ kommt von der mathematischen Relation und bedeutet nicht „Beziehung“ (*relationship*).
+**Verwechslungsgefahr:** Die Kardinalität einer Relation ist nicht die eines Beziehungstyps (t04, 1:n; t05-c005); „Relation“ meint die mathematische Relation, nicht „Beziehung“ (*relationship*).
 
 ## Eigenschaften einer Relation
 
 Weil eine Relation eine Menge ist, gilt:
 
-1. **Keine doppelten Tupel.** Jedes Tupel kommt höchstens einmal vor. Daraus folgt: Jede Relation hat mindestens einen Schlüsselkandidaten – spätestens die Menge aller Attribute ist ein Superschlüssel, und durch Weglassen überflüssiger Attribute erhält man einen minimalen (Superschlüssel, Schlüsselkandidat, Primärschlüssel: siehe t04, t07).
-2. **Keine Reihenfolge der Tupel.** Es gibt keine „erste“ oder „dritte“ Zeile; ein Tupel findet man über seine Werte, also über einen Schlüssel – nicht über seine Position.
-3. **Keine Reihenfolge der Attribute.** Attribute werden über ihren Namen angesprochen; deshalb sind die Namen innerhalb einer Relation eindeutig.
+1. **Keine doppelten Tupel** – daher hat jede Relation mindestens einen Schlüsselkandidaten (t05-c008).
+2. **Keine Reihenfolge der Tupel** – ein Tupel findet man über einen Schlüssel, nicht über seine Position.
+3. **Keine Reihenfolge der Attribute** – Zugriff über den (eindeutigen) Namen.
    *Variante:* In der rein mathematischen Schreibweise r ⊆ D₁ × … × Dₙ ist ein Tupel eine geordnete Liste, die Position zählt also. Darstellungen mit benannten Attributen fassen ein Tupel als Zuordnung „Attributname → Wert“ auf; dann spielt die Spaltenfolge keine Rolle. Inhaltlich beschreiben beide dasselbe.
-4. **Atomare Werte aus einer Domäne.** Jede Zelle enthält genau einen unteilbaren Wert aus der Domäne ihres Attributs – keine Liste. Das ist die 1. Normalform (t07).
+4. **Atomare Werte aus einer Domäne**, keine Listen – die 1. Normalform (t07).
 
-**SQL-Tabellen weichen ab:**
-- Ohne `PRIMARY KEY` oder `UNIQUE` sind doppelte Zeilen möglich – Tabellen sind Multimengen (t08).
-- Spalten haben eine feste Reihenfolge (`SELECT *`, `INSERT` ohne Spaltenliste).
-- Ohne `ORDER BY` ist die Zeilenfolge nicht festgelegt.
-- `NULL` markiert einen fehlenden Wert. Es ist kein Element einer Domäne und führt zur dreiwertigen Logik (t10).
+**SQL-Tabellen weichen ab** (t05-c009): Duplikate ohne `PRIMARY KEY`/`UNIQUE` (Multimengen, t08), feste Spaltenfolge, offene Zeilenfolge ohne `ORDER BY`, und `NULL` – kein Domänenelement, Grund der dreiwertigen Logik (t10).
 
 ## Integritätsbedingungen im Überblick
 
-Eine **Integritätsbedingung** (*integrity constraint*) ist eine Regel, die jeder zulässige Zustand der Datenbank erfüllen muss; sie gehört zum Schema. Sind alle Bedingungen erfüllt, ist die Datenbank **konsistent**. Das DBMS weist jede Änderung zurück, die eine Bedingung verletzen würde.
+Eine **Integritätsbedingung** (*integrity constraint*) ist eine Regel, die jeder zulässige Zustand der Datenbank erfüllen muss; sie gehört zum Schema. Sind alle erfüllt, ist die Datenbank **konsistent**. Das DBMS weist jede Änderung zurück, die eine Bedingung verletzen würde.
 
 | Art | Leitfrage | typisches Mittel | Beispiel Musikschule |
 |---|---|---|---|
@@ -131,64 +119,51 @@ Eine **Integritätsbedingung** (*integrity constraint*) ist eine Regel, die jede
 | benutzerdefinierte Integrität | Gilt die fachliche Regel? | `CHECK` über mehrere Spalten, Trigger | `enddatum >= startdatum`, Kursgröße |
 
 *Varianten bei Einteilung und Namen:*
-- **Kurznamen:** In manchen Darstellungen heißen die Arten nach dem Gegenstand der Regel, etwa **Primärschlüsselbedingung**, **Fremdschlüsselbedingung** und **Attributbedingung**. Die Domänenintegrität heißt auch **Wertebereichsintegrität**. Die Kurznamen sind nicht überall genau gleich abgegrenzt. So meint „Primärschlüsselbedingung“ mitunter nur die Festlegung höchstens eines Primärschlüssels.
-- **Vierte Art:** Die benutzerdefinierte Integrität heißt je nach Darstellung auch **Geschäftsregeln** (*business rules*) oder in englischen Lehrbüchern *enterprise constraints*. Manche Lehrbücher sprechen von **intrarelationaler Integrität**. Dem Wort nach sind das nur Regeln innerhalb einer Relation, dieser Kurs zählt aber auch tabellenübergreifende Regeln (Fall 2 unten) zur vierten Art.
-- **„Semantische“ und „logische Integrität“ werden uneinheitlich verwendet.**
-  - Manche Darstellungen meinen mit „semantischer Integrität“ die benutzerdefinierte Integrität, andere ordnen den Begriff der Domänenintegrität zu.
-  - Wieder andere nutzen ihn als Oberbegriff für „die Daten stimmen mit der Realität überein“, im Gegensatz zur physischen Integrität unbeschädigter Speicherstrukturen (so in t01). Auch „logische Integrität“ steht teils für die vierte Art, teils für diese Ebene neben der physischen Integrität.
-  - Dieser Kurs verwendet beide Begriffe nur im Oberbegriffssinn. Wer sie anders benutzt, sollte dazusagen, welche Art gemeint ist.
-- Manche Darstellungen fassen alle Wertebeschränkungen unter „Domänenintegrität“ zusammen, andere führen die Eindeutigkeit von Schlüsseln als eigene Art. Wo `UNIQUE` hingehört, ist deshalb nicht einheitlich. Dieser Kurs nennt es **Eindeutigkeitsbedingung** (`UNIQUE`-Constraint).
-- Ein `NOT NULL` außerhalb des Primärschlüssels zählt in diesem Kurs zur Domänenintegrität: Die Spalte lässt die Markierung NULL nicht zu.
+- **Kurznamen** nach dem Gegenstand der Regel: **Primärschlüssel-**, **Fremdschlüssel-**, **Attributbedingung**; die Domänenintegrität heißt auch **Wertebereichsintegrität**. Die Abgrenzung ist nicht überall gleich: „Primärschlüsselbedingung“ meint mitunter nur die Festlegung höchstens eines Primärschlüssels.
+- **Vierte Art:** auch **Geschäftsregeln** (*business rules*), in englischen Lehrbüchern *enterprise constraints*. Manche Lehrbücher sagen **intrarelationale Integrität** – dem Wort nach nur Regeln innerhalb einer Relation; dieser Kurs zählt auch tabellenübergreifende Regeln (Fall 2 unten) dazu.
+- **„Semantische“ und „logische Integrität“ sind uneinheitlich:** „Semantisch“ meint mal die benutzerdefinierte, mal die Domänenintegrität, mal als Oberbegriff „die Daten stimmen mit der Realität überein“ im Gegensatz zur physischen Integrität unbeschädigter Speicherstrukturen (t01). „Logische Integrität“ steht teils für die vierte Art, teils für diese Ebene. Dieser Kurs nutzt beide nur als Oberbegriff; wer sie anders benutzt, sollte die gemeinte Art dazusagen.
+- Manche fassen alle Wertebeschränkungen unter „Domänenintegrität“, andere führen Schlüsseleindeutigkeit als eigene Art; wo `UNIQUE` hingehört, ist daher uneinheitlich. Dieser Kurs sagt **Eindeutigkeitsbedingung** (`UNIQUE`-Constraint).
+- Ein `NOT NULL` außerhalb des Primärschlüssels zählt hier zur Domänenintegrität: Die Spalte lässt die Markierung NULL nicht zu.
 - „Referentiell“ (z. B. Wikipedia) und „referenziell“ (dieser Kurs) sind gleichwertige Schreibweisen.
 
 ## Entitätsintegrität
 
 **Regel:** Jede Relation hat einen Primärschlüssel; seine Werte sind eindeutig, und **kein** Attribut des Primärschlüssels ist NULL.
 
-Der Primärschlüssel ist die „Adresse“ eines Tupels, über die auch Fremdschlüssel verweisen. Ein NULL-Wert hieße „unbekannt“ – ein Tupel mit unbekannter Adresse ließe sich weder sicher von anderen unterscheiden noch referenzieren. Das gilt für **jeden Teil** eines zusammengesetzten Schlüssels: In `belegung` ist (17, NULL) unzulässig, obwohl `schueler_id` einen Wert hat; ebenso abgewiesen wird ein zweites Tupel mit (17, 3).
+Der PK ist die „Adresse“ des Tupels, auch für Fremdschlüssel; mit NULL („unbekannt“) wäre es weder unterscheidbar noch referenzierbar. Das gilt für **jeden Teil**: In `belegung` sind (17, NULL) und ein zweites (17, 3) unzulässig.
 
-*Variante:* In der engen Fassung mancher Lehrbücher verlangt die Entitätsintegrität nur das NULL-Verbot im Primärschlüssel; die Eindeutigkeit folgt dort schon aus der Schlüsseleigenschaft. Andere Quellen nehmen beides in die Regel auf. Wer beide Teile nennt, liegt mit jeder Fassung richtig.
+*Variante:* In der engen Fassung mancher Lehrbücher verlangt die Entitätsintegrität nur das NULL-Verbot im Primärschlüssel; die Eindeutigkeit folgt dort schon aus der Schlüsseleigenschaft. Andere Quellen nehmen beides auf – wer beide Teile nennt, liegt mit jeder Fassung richtig.
 
-Die Regel gilt für die **gespeicherten** Relationen (Basistabellen). Ein Abfrageergebnis oder eine Sicht (t12) braucht keinen Primärschlüssel und darf doppelte Zeilen enthalten, etwa nach einer Projektion, die den Schlüssel weglässt.
+Sie gilt nur für gespeicherte Basistabellen, nicht für Abfrageergebnisse oder Sichten (t05-c028).
 
-**In SQL:** `PRIMARY KEY` bedeutet „eindeutig und nicht NULL“. PostgreSQL ergänzt das `NOT NULL` selbst; Firebird 3 tut das bei `CREATE TABLE … PRIMARY KEY` ebenfalls. Nur beim nachträglichen `ALTER TABLE … ADD PRIMARY KEY` müssen die Spalten dort schon `NOT NULL` sein (t09). Ausdrücklich `NOT NULL` zu schreiben schadet nie und macht die Absicht sichtbar (t06). Eine Tabelle hat **höchstens einen** Primärschlüssel. SQL erzwingt ihn nicht: Tabellen ohne `PRIMARY KEY` sind erlaubt, verletzen aber die Entitätsintegrität des Modells (siehe die SQL-Abweichungen oben).
+**In SQL:** `PRIMARY KEY` = „eindeutig und nicht NULL“, höchstens einer je Tabelle, aber nicht erzwungen – Tabellen ohne PK verletzen die Entitätsintegrität des Modells. Wann das DBMS das `NOT NULL` selbst ergänzt: t05-c029.
 
-**Weitere Schlüsselkandidaten.** Ein Schlüsselkandidat ist im Modell eindeutig **und** in jedem Tupel definiert, also nie NULL. Das DBMS prüft einen nicht gewählten Schlüsselkandidaten (Alternativschlüssel) nur, wenn er ausdrücklich deklariert ist, in SQL mit `UNIQUE` **und** `NOT NULL`. Beispiel: `raum.bezeichnung NOT NULL UNIQUE`.
-
-Ein `UNIQUE` ohne `NOT NULL` ist dagegen nur eine **Eindeutigkeitsbedingung** für die vorhandenen Werte, kein Schlüsselkandidat im Sinne des Modells. Beispiel: `person.email` ist `UNIQUE`, aber optional. Die Entitätsintegrität betrifft solche Spalten nicht. Bei NULL unterscheiden sich die Systeme:
-- **Einspaltiges `UNIQUE`:** Mehrere Zeilen mit NULL sind in Firebird 3 und PostgreSQL erlaubt, weil zwei NULL nicht als gleich gelten.
-- **Mehrspaltiges `UNIQUE (a, b)` mit teilweise NULL:** Firebird 3 lässt `(1, NULL)` nur **einmal** zu, mehrfach erlaubt ist dort nur der ganz leere Schlüssel `(NULL, NULL)`. PostgreSQL erlaubt `(1, NULL)` beliebig oft.
+**Weitere Schlüsselkandidaten** prüft das DBMS nur, wenn sie mit `UNIQUE` **und** `NOT NULL` deklariert sind (`raum.bezeichnung`). `UNIQUE` ohne `NOT NULL` (`person.email`) ist nur eine **Eindeutigkeitsbedingung**; zu NULL darin (Firebird 3 ≠ PostgreSQL bei Teil-NULL): t05-c013, t05-c030.
 
 ## Referenzielle Integrität
 
-**Regel:** Zu jedem Fremdschlüsselwert, der nicht NULL ist, gibt es in der referenzierten Relation ein Tupel mit genau diesem Schlüsselwert. Es gibt keine Verweise ins Leere (*dangling references*, verwaiste Zeilen).
+**Regel:** Zu jedem Fremdschlüsselwert, der nicht NULL ist, gibt es in der referenzierten Relation ein Tupel mit genau diesem Schlüsselwert – keine Verweise ins Leere (*dangling references*, verwaiste Zeilen).
 
-Für die Pflichtspalte `kurs.lehrkraft_id` lässt sich die Regel in relationaler Algebra (t08) als Teilmengenbeziehung schreiben:
+In relationaler Algebra (t08) für die Pflichtspalte `kurs.lehrkraft_id` (bei NULL-fähigen FKs nur für Tupel mit Wert):
 
 π_{lehrkraft_id}(kurs) ⊆ ρ_{lehrkraft_id←person_id}(π_{person_id}(lehrkraft))
 
-Bei einem NULL-fähigen Fremdschlüssel wie `kurs.raum_id` gilt das nur für die Tupel, die überhaupt einen Wert haben.
-
-**Welche Änderungen sind gefährlich?** Die referenzierte Tabelle heißt **Eltern**tabelle (*parent*), die verweisende **Kind**tabelle (*child*). Gleichwertig sind „referenzierte“ und „referenzierende“ Relation sowie „Master-“ und „Detailtabelle“. Manche Texte sprechen von Vater- bzw. Mutterrelation.
+**Gefährliche Änderungen.** Die referenzierte Tabelle heißt **Eltern**tabelle (*parent*), die verweisende **Kind**tabelle (*child*); gleichwertig: referenzierte/referenzierende Relation, Master-/Detailtabelle, in manchen Texten Vater-/Mutterrelation.
 
 | Operation | Tabelle | Gefahr | Beispiel |
 |---|---|---|---|
 | `INSERT` | Kind | Wert ohne Gegenstück | Kurs mit `lehrkraft_id = 99` |
 | `UPDATE` des FK | Kind | neuer Wert ohne Gegenstück | `raum_id` eines Kurses auf 42 |
-| `DELETE` | Eltern | Verweise bleiben zurück | Raum löschen, der noch belegt ist |
+| `DELETE` | Eltern | Verweise bleiben zurück | belegten Raum löschen |
 | `UPDATE` des Schlüssels | Eltern | alte Verweise zeigen ins Leere | `raum_id` 3 wird 30 |
 
-Harmlos sind `INSERT` in die Elterntabelle und `DELETE` in der Kindtabelle. Ausnahme: Bei einem rekursiven Fremdschlüssel ist dieselbe Tabelle Eltern- und Kindtabelle. Dort kann auch ein `DELETE` Verweise ins Leere erzeugen. Auf der Kindseite weist das DBMS den Verstoß immer ab; auf der Elternseite weist es ab oder führt eine **referenzielle Aktion** aus (siehe Fremdschlüssel-Eigenschaften).
+Harmlos sind `INSERT` in die Eltern- und `DELETE` in der Kindtabelle – außer bei rekursiven Fremdschlüsseln, wo auch ein `DELETE` Verweise ins Leere erzeugen kann. Kindseitig weist das DBMS ab, elternseitig weist es ab oder führt eine **referenzielle Aktion** aus.
 
 ## Domänenintegrität
 
 **Regel:** Jeder Attributwert liegt in der Domäne seines Attributs.
 
-Mittel, von grob nach fein:
-- **Datentyp und Länge** – `DATE`, `VARCHAR(30)`; ein Text in einer Datumsspalte ist damit ausgeschlossen.
-- **`NOT NULL`**, wenn ein Wert Pflicht ist.
-- **`CHECK` auf eine Spalte** – `plaetze > 0`, `rabatt_prozent BETWEEN 0 AND 50`.
-- **`CREATE DOMAIN`** – eine benannte Domäne bündelt Typ und Regel, alle Spalten, die sie verwenden, haben dieselbe Regel. In der Musikschule:
+Mittel von grob nach fein: **Datentyp/Länge** (`DATE`, `VARCHAR(30)`), **`NOT NULL`**, **Spalten-`CHECK`** (`plaetze > 0`, `rabatt_prozent BETWEEN 0 AND 50`), **`CREATE DOMAIN`** (Typ + Regel für alle Spalten der Domäne):
 
 ```sql
 CREATE DOMAIN d_betrag AS NUMERIC(8,2) CHECK (VALUE >= 0);
@@ -196,70 +171,48 @@ CREATE DOMAIN d_niveau AS VARCHAR(16)
   CHECK (VALUE IN ('Anfaenger', 'Mittelstufe', 'Fortgeschritten'));
 ```
 
-`stundensatz`, `gebuehr_monat`, `leihgebuehr` und `betrag` haben die Domäne `d_betrag`. `VALUE` steht im CHECK einer Domäne für den geprüften Wert.
+`stundensatz`, `gebuehr_monat`, `leihgebuehr` und `betrag` haben die Domäne `d_betrag`; `VALUE` steht für den geprüften Wert. Auch der Datentyp grenzt nicht immer so genau ab, wie er aussieht (Firebird-3-`NUMERIC`: t05-c031).
 
-*Variante zu `DEFAULT`:* Manche Darstellungen zählen den Spaltenvorgabewert (`DEFAULT`) zu den Mitteln der Domänenintegrität, weil er für einen zulässigen Startwert sorgt. In diesem Kurs zählt er nicht dazu. Er füllt nur einen fehlenden Wert auf, wenn die Spalte beim `INSERT` weggelassen wird, und lässt jeden anderen, auch unzulässigen Wert durch. Absichern muss man weiterhin mit Typ, `NOT NULL` und `CHECK`.
+*Variante zu `DEFAULT`:* Manche Darstellungen zählen den Spaltenvorgabewert (`DEFAULT`) zu den Mitteln der Domänenintegrität, weil er für einen zulässigen Startwert sorgt. Dieser Kurs nicht: Er füllt nur einen beim `INSERT` weggelassenen Wert auf und lässt jeden anderen, auch unzulässigen Wert durch; absichern muss man weiterhin mit Typ, `NOT NULL` und `CHECK`.
 
-*Dialekthinweis:* Auch der Datentyp grenzt nicht immer so genau ab, wie er aussieht. Firebird 3 erzwingt bei `NUMERIC(p,s)` mit p ≤ 9 die Präzision nicht: `NUMERIC(6,2)` nimmt dort 99999,99 an, PostgreSQL weist den Wert ab. Obergrenzen sichert man deshalb mit einem `CHECK`.
-
-**Achtung NULL:** Ein CHECK gilt als erfüllt, wenn die Bedingung TRUE **oder UNKNOWN** ergibt; nur FALSE wird abgewiesen (Firebird und PostgreSQL). `NULL >= 0` ist UNKNOWN, daher nimmt `leihgebuehr` den Wert NULL an – hier gewollt, NULL bedeutet „nicht ausleihbar“. Wo ein Wert Pflicht ist, braucht die Spalte zusätzlich `NOT NULL`, wie bei `stundensatz d_betrag NOT NULL`.
+**Achtung NULL:** Ein CHECK ist bei TRUE **oder UNKNOWN** erfüllt (Firebird, PostgreSQL), lässt also NULL durch – bei `leihgebuehr` gewollt („nicht ausleihbar“). Pflichtwerte brauchen `NOT NULL` (`stundensatz d_betrag NOT NULL`).
 
 ## Benutzerdefinierte Integrität
 
-**Regel:** alle übrigen fachlichen Regeln der Miniwelt, die weder aus Schlüsseln noch aus einzelnen Domänen folgen. Sie stammen aus den Anforderungen und werden beim Entwurf festgehalten. Für die Umsetzung entscheidet die **Reichweite** der Regel:
+**Regel:** alle übrigen fachlichen Regeln der Miniwelt, die weder aus Schlüsseln noch aus einzelnen Domänen folgen; sie stammen aus den Anforderungen und werden beim Entwurf festgehalten. Über die Umsetzung entscheidet die **Reichweite** (weitere Beispiele: t05-c032):
 
-1. **Innerhalb einer Zeile, über mehrere Spalten:**
-   - In `kurs` gilt `enddatum >= startdatum`.
-   - In `vertretung` gilt `vertreter_id <> lehrkraft_id` und `bis >= von`.
-   - Eine Zahlung gehört nie zugleich zu einem Kurs und zu einer Ausleihe.
-
-   Lösung: `CHECK`, also deklarativ. Für eine Tabelle, die eine solche Bedingung noch nicht hat, sähe das so aus (in `db/musikschule` ist sie schon angelegt):
+1. **Eine Zeile, mehrere Spalten** (`enddatum >= startdatum`; eine Zahlung gehört nie zugleich zu Kurs und Ausleihe): `CHECK`, deklarativ, in `db/musikschule` schon angelegt:
 
    ```sql
    ALTER TABLE zahlung ADD CONSTRAINT ck_zahlung_bezug
      CHECK (kurs_id IS NULL OR ausleihe_id IS NULL);
    ```
+2. **Mehrere Zeilen oder Tabellen** (höchstens `max_teilnehmer` aktive Belegungen je Kurs): `UNIQUE` und `FOREIGN KEY` kennen keine Obergrenzen > 1 und keine Zeitraumvergleiche, ein CHECK sieht nur die eigene Zeile. PostgreSQL verbietet Unterabfragen im CHECK, Firebird 3 prüft sie nur bei Änderung der eigenen Zeile – nicht zuverlässig (t05-c020, Typische Fehler Nr. 8). Standard-**Zusicherungen** (`CREATE ASSERTION`, an keine Tabelle gebunden) setzen beide nicht um. Also: Trigger oder Anwendungsprüfung.
+3. **Über Änderungen** (alt/neu), z. B. „der Stundensatz darf nicht sinken“: Ein Constraint sieht nur den neuen Zustand, nötig ist ein Trigger mit `OLD` und `NEW`.
 
-   Ein offenes `enddatum` (NULL) stört den CHECK nicht – UNKNOWN gilt als erfüllt.
-2. **Über mehrere Zeilen oder Tabellen:**
-   - Ein Kurs hat höchstens `max_teilnehmer` aktive Belegungen.
-   - Termine liegen innerhalb der Kurslaufzeit.
-   - Die Vertretungszeiträume derselben Lehrkraft überschneiden sich nicht.
-
-   `UNIQUE` und `FOREIGN KEY` kennen keine Obergrenzen > 1 und keine Zeitraumvergleiche. Ein CHECK bezieht sich auf die eigene Zeile.
-   - **PostgreSQL** verbietet Unterabfragen im CHECK ganz.
-   - **Firebird 3** erlaubt sie zwar (`CHECK (… (SELECT COUNT(*) …) …)`). Geprüft wird aber nur, wenn sich die eigene Zeile ändert. Senkt jemand `max_teilnehmer` in `kurs`, merkt der CHECK in `belegung` nichts. Eine mehrzeilige oder tabellenübergreifende Regel ist damit nicht zuverlässig gesichert.
-   - Der SQL-Standard sieht dafür eigenständige, an keine Tabelle gebundene **Zusicherungen** (`CREATE ASSERTION`) vor. Weder Firebird 3 noch PostgreSQL setzen sie um.
-
-   Praktische Lösung: Trigger oder Prüfung in der Anwendung.
-3. **Über Änderungen**, die den alten mit dem neuen Wert vergleichen, z. B. „der Stundensatz darf nicht sinken“. Ein Constraint sieht nur den neuen Zustand. Lösung: ein Trigger, der `OLD` und `NEW` vergleicht.
-
-**Statisch und dynamisch (Variante in manchen Lehrbüchern).** Manche Lehrbücher teilen Integritätsbedingungen zusätzlich danach ein, worauf sie sich beziehen:
-- **Statische Integritätsbedingungen** (Zustandsbedingungen) betreffen einen einzelnen Zustand, den jeder gespeicherte Zustand erfüllen muss. Dazu gehören die Fälle 1 und 2, aber ebenso Entitäts-, referenzielle und Domänenintegrität.
-- **Dynamische Integritätsbedingungen** (Übergangsbedingungen) betreffen den Übergang von einem Zustand zum nächsten, wie in Fall 3. Sie lassen sich nur prüfen, während die Änderung läuft.
+**Statisch und dynamisch (Variante in manchen Lehrbüchern)** – eine zusätzliche Einteilung danach, worauf sich eine Bedingung bezieht:
+- **Statische Integritätsbedingungen** (Zustandsbedingungen) muss jeder einzelne gespeicherte Zustand erfüllen: Fälle 1 und 2, ebenso Entitäts-, referenzielle und Domänenintegrität.
+- **Dynamische Integritätsbedingungen** (Übergangsbedingungen) betreffen den Übergang von einem Zustand zum nächsten (Fall 3) und lassen sich nur prüfen, während die Änderung läuft.
 
 Die Einteilung liegt quer zu den vier Arten.
 
-Genaue Zahlengrenzen und mehrzeilige Regeln kann das Relationenmodell mit Schlüsseln und Kardinalitäten nicht ausdrücken; man notiert sie als Zusatzbedingung zum Schema (siehe auch t06).
+Genaue Zahlengrenzen und mehrzeilige Regeln drückt das Relationenmodell mit Schlüsseln und Kardinalitäten nicht aus; man notiert sie als Zusatzbedingung zum Schema (t06).
 
 ## Deklarative vs. prozedurale Integritätssicherung
 
-**Deklarativ** heißt: Die Bedingung steht im Schema. Man beschreibt, **was** gelten soll; das DBMS prüft sie bei jeder betroffenen Änderung selbst – `PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `FOREIGN KEY`, `CHECK`, `DOMAIN`. In `CREATE TABLE` gibt es zwei Formen:
-- **Spaltenbedingungen** (*column constraints*) stehen direkt bei einer Spalte, z. B. `plaetze SMALLINT NOT NULL CHECK (plaetze > 0)`. `NOT NULL` geht nur so.
-- **Tabellenbedingungen** (*table constraints*) stehen nach den Spalten und können mehrere Spalten betreffen, z. B. `PRIMARY KEY (schueler_id, kurs_id)` oder `CHECK (enddatum >= startdatum)`.
+**Deklarativ:** Die Bedingung steht im Schema (`PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `FOREIGN KEY`, `CHECK`, `DOMAIN`); man beschreibt, **was** gelten soll, das DBMS prüft bei jeder betroffenen Änderung selbst. In `CREATE TABLE` als Spalten- oder Tabellenbedingung (t05-c033).
 
-**Prozedural** heißt in diesem Kurs: Ein Programm legt fest, **wie** geprüft wird. Im DBMS sind das vor allem **Trigger** (*trigger*): gespeicherte Programme, die bei `INSERT`, `UPDATE` oder `DELETE` auf einer Tabelle automatisch laufen, wahlweise `BEFORE` oder `AFTER` der Änderung. Ein Trigger kann die Änderung durch einen Fehler abbrechen (in Firebird eine `EXCEPTION`). Ein `BEFORE`-Trigger kann sie stattdessen auch korrigieren, indem er Werte in `NEW` setzt. Auch Stored Procedures und Anwendungscode gehören zu den prozeduralen Mitteln. Dass das System auf eine drohende Verletzung entweder mit Abweisen oder mit Folgeänderungen reagieren kann, gilt allgemein für Integritätsbedingungen. Referenzielle Aktionen wie `CASCADE` sind die deklarative Form der Folgeänderung.
+**Prozedural** (in diesem Kurs): Ein Programm legt fest, **wie** geprüft wird – Stored Procedures, Anwendungscode und vor allem **Trigger**, die bei `INSERT`, `UPDATE` oder `DELETE` automatisch `BEFORE` oder `AFTER` der Änderung laufen. Sie brechen per Fehler ab (Firebird: `EXCEPTION`) oder korrigieren als `BEFORE`-Trigger Werte in `NEW`. Abweisen oder Folgeänderungen sind allgemein die Reaktionen auf drohende Verletzungen; `CASCADE` & Co. sind die deklarative Form der Folgeänderung.
 
-*Variante:* Manche Darstellungen definieren „prozedurale Integritätsregeln“ enger. Gemeint sind dann genau die Regeln, die den Zustand vor und nach einer Änderung vergleichen und sich deshalb nur zur Laufzeit prüfen lassen, also die dynamischen Bedingungen (Fall 3 oben). Die Einteilung „deklarativ / prozedural“ beschreibt dann die Art der Regel, nicht das Mittel. In der Sache passt beides zusammen: Dynamische Regeln brauchen immer ein prozedurales Mittel, im DBMS meist einen Trigger. Trigger dienen aber auch für statische Regeln über mehrere Zeilen.
+*Variante:* Manche Darstellungen definieren „prozedurale Integritätsregeln“ enger: genau die Regeln, die den Zustand vor und nach einer Änderung vergleichen und sich deshalb nur zur Laufzeit prüfen lassen, also die dynamischen Bedingungen (Fall 3 oben). „Deklarativ / prozedural“ beschreibt dann die Art der Regel, nicht das Mittel. In der Sache passt beides zusammen: Dynamische Regeln brauchen immer ein prozedurales Mittel, im DBMS meist einen Trigger; Trigger dienen aber auch statischen Regeln über mehrere Zeilen.
 
 | | deklarativ | prozedural (Trigger) |
 |---|---|---|
-| Form | Bedingung im Schema | Programmcode (PSQL, PL/pgSQL …) |
-| Reichweite | Schlüssel, Verweise, eine Zeile | beliebig: mehrere Zeilen und Tabellen, alt/neu |
-| Aufwand und Fehlerrisiko | gering | höher, jede auslösende Operation muss bedacht werden |
-| Sichtbarkeit | im Schema dokumentiert | im Code verborgen |
+| Form | im Schema, sichtbar | Code (PSQL, PL/pgSQL …), verborgen |
+| Reichweite | Schlüssel, Verweise, eine Zeile | mehrere Zeilen/Tabellen, alt/neu |
+| Aufwand, Fehlerrisiko | gering | höher: alle auslösenden Operationen bedenken |
 
-**Faustregel:** Was deklarativ geht, löst man deklarativ; Trigger sind für den Rest da. Eine Prüfung **nur** im Anwendungsprogramm ist am schwächsten – andere Programme, Importe und direkte SQL-Befehle umgehen sie. Aber auch Deklaratives wirkt nur, wenn das DBMS es durchsetzt: SQLite etwa prüft Fremdschlüssel erst nach `PRAGMA foreign_keys = ON`.
+**Faustregel:** Was deklarativ geht, deklarativ; Trigger für den Rest. Prüfung **nur** in der Anwendung ist am schwächsten (t05-c021). Auch Deklaratives wirkt nur, wenn das DBMS es durchsetzt: SQLite prüft Fremdschlüssel erst nach `PRAGMA foreign_keys = ON`.
 
 Skizze eines Triggers für die Kursgröße (Firebird 3, PSQL, läuft nicht in PostgreSQL; Details in t12):
 
@@ -288,58 +241,40 @@ END^
 SET TERM ; ^
 ```
 
-Die äußere Bedingung sorgt dafür, dass nur aktive Belegungen geprüft werden. Eine Zeile, die schon mit Abmeldedatum eingetragen wird, belegt keinen Platz.
-
-Der Trigger hat Grenzen:
-- **Nur `INSERT`.** Er fängt nur neue Belegungen ab. Die Regel kann auch verletzt werden, wenn eine Belegung per `UPDATE` in einen vollen Kurs umgehängt wird, wenn eine Abmeldung zurückgenommen wird (`abgemeldet_am` wieder NULL) oder wenn `max_teilnehmer` in `kurs` gesenkt wird.
-- **Gleichzeitige Transaktionen.** Melden sich zwei Personen zugleich für den letzten Platz an, sieht jede Transaktion die noch nicht bestätigte Anmeldung der anderen nicht. Beide Prüfungen bestehen dann, und der Kurs ist überbucht.
-
-Genau dieser Aufwand ist der Preis prozeduraler Lösungen.
+Die äußere Bedingung prüft nur aktive Belegungen. Der Trigger fängt aber nur `INSERT` ab und ist bei gleichzeitigen Anmeldungen nicht sicher (t05-c034) – der Preis prozeduraler Lösungen.
 
 ## Eigenschaften von Fremdschlüsseln
 
-Ein **Fremdschlüssel** (*Foreign Key*) ist ein Attribut oder eine Attributkombination, deren Werte auf einen Schlüssel einer anderen oder derselben Relation verweisen (Begriff und Abbildung von Beziehungen: t06). Für ihn gilt:
+Ein **Fremdschlüssel** (*Foreign Key*) ist ein Attribut oder eine Attributkombination, deren Werte auf einen Schlüssel einer anderen oder derselben Relation verweisen (Abbildung von Beziehungen: t06). Für ihn gilt:
 
-1. **Verweisziel ist ein Schlüssel der Zieltabelle.**
-   - **Im Modell:** ein Schlüsselkandidat, im Normalfall der Primärschlüssel.
-   - **In SQL:** der `PRIMARY KEY` oder eine `UNIQUE`-Spalte(nkombination) der Zieltabelle. Steht hinter `REFERENCES` keine Spalte, ist der Primärschlüssel gemeint.
-   - Ein Verweis auf `instrument.bezeichnung` (`NOT NULL UNIQUE`, also ein Alternativschlüssel) wäre erlaubt, auf `person.nachname` nicht.
-   - SQL verlangt für ein `UNIQUE`-Ziel kein `NOT NULL`. Im Sinne des Modells ist ein Schlüsselkandidat aber immer definiert, deshalb gehört `NOT NULL` dazu.
+1. **Verweisziel ist ein Schlüssel der Zieltabelle:** im Modell ein Schlüsselkandidat, meist der PK; in SQL `PRIMARY KEY` oder `UNIQUE`, ohne Spaltenangabe der PK (t05-c022). `instrument.bezeichnung` (`NOT NULL UNIQUE`) ginge, `person.nachname` nicht. Beim `UNIQUE`-Ziel gehört im Modell `NOT NULL` dazu, SQL verlangt es nicht.
 
-   *Variante:* Viele Einführungen definieren den Fremdschlüssel ausschließlich über den Primärschlüssel der referenzierten Relation. Als Modell-Lesart ist das vollständig richtig und deckt den Normalfall ab. Die DBMS lassen zusätzlich `UNIQUE`-Ziele zu.
-2. **Gleiche Domäne.** Fremdschlüssel und Ziel haben denselben bzw. einen kompatiblen Datentyp, bei zusammengesetzten Schlüsseln gleich viele, paarweise passende Spalten. `kurs.lehrkraft_id` und `lehrkraft.person_id` sind beide `INTEGER`; ein `VARCHAR`-Fremdschlüssel auf einen `INTEGER`-Schlüssel wäre falsch. Der Name darf abweichen und folgt oft der Rolle.
-3. **NULL-fähig, wenn nicht anders festgelegt.** NULL bedeutet „kein Verweis“ und wird nicht gegen die Elterntabelle geprüft. So bildet man optionale Beziehungen ab (`kurs.raum_id` ist NULL bei wechselndem Raum). Ist die Beziehung Pflicht, bekommt die Spalte `NOT NULL` (`kurs.lehrkraft_id`).
-   Bei zusammengesetzten Fremdschlüsseln prüfen PostgreSQL und SQLite standardmäßig nicht, sobald **eine** Spalte NULL ist; in PostgreSQL verlangt `MATCH FULL`, dass alle oder keine Spalte NULL sind. Für Firebird 3 beschreibt die Referenzdokumentation das Verhalten nicht. Teil-NULL vermeidet man deshalb am besten ganz.
-4. **Nicht eindeutig.** Derselbe Wert darf mehrfach vorkommen – viele Kurse haben dieselbe Lehrkraft. Erst ein zusätzliches `UNIQUE` macht daraus eine 1:1-Beziehung (t06).
-5. **Kann Teil des Primärschlüssels sein** oder der ganze Primärschlüssel (`belegung`, `lehrkraft.person_id → person`). Dann gilt für ihn zusätzlich die Entitätsintegrität – er ist nie NULL.
-6. **Kann auf die eigene Tabelle zeigen**, und mehrere Fremdschlüssel können dieselbe Tabelle referenzieren: In `vertretung` verweisen `lehrkraft_id` und `vertreter_id` beide auf `lehrkraft` (rekursive Beziehung, Rollennamen: t06).
-7. **Referenzielle Aktionen** (*referential actions*) legen mit `ON DELETE` und `ON UPDATE` fest, was beim Löschen oder Ändern der Elternzeile passiert (Ausblick auf t09):
+   *Variante:* Viele Einführungen definieren den Fremdschlüssel ausschließlich über den Primärschlüssel der referenzierten Relation – als Modell-Lesart vollständig richtig, deckt den Normalfall ab. Die DBMS lassen zusätzlich `UNIQUE`-Ziele zu.
+2. **Gleiche Domäne:** kompatibler Typ, zusammengesetzt gleich viele, paarweise passende Spalten; der Name darf abweichen und folgt oft der Rolle (`kurs.lehrkraft_id → lehrkraft.person_id`; t05-c023, Typische Fehler Nr. 6).
+3. **NULL-fähig, wenn nicht anders festgelegt:** NULL heißt „kein Verweis“, wird nicht geprüft und bildet optionale Beziehungen ab (`kurs.raum_id` bei wechselndem Raum); Pflicht bekommt `NOT NULL` (`kurs.lehrkraft_id`). Teil-NULL in zusammengesetzten FKs vermeidet man (t05-c035).
+4. **Nicht eindeutig**, erst `UNIQUE` macht 1:1 daraus (t05-c024, t06).
+5. **Kann (Teil des) Primärschlüssel(s) sein** (`belegung`, `lehrkraft.person_id → person`), dann nie NULL.
+6. **Kann auf die eigene Tabelle zeigen**, mehrere FKs auf dieselbe Tabelle sind möglich (`vertretung.lehrkraft_id`, `vertreter_id` → `lehrkraft`; t06).
+7. **Referenzielle Aktionen** (*referential actions*) legen mit `ON DELETE`/`ON UPDATE` fest, was beim Löschen oder Ändern der Elternzeile passiert (t09):
 
 | Aktion | Wirkung | Musikschule |
 |---|---|---|
-| `NO ACTION` (Voreinstellung) | ablehnen, solange Verweise bestehen | `kurs.lehrkraft_id`: Eine Lehrkraft mit Kursen ist nicht löschbar |
-| `CASCADE` | Kindzeilen mitlöschen bzw. neuen Wert nachziehen | `lehrkraft → person`, `belegung → kurs` |
-| `SET NULL` | Fremdschlüssel auf NULL setzen; Spalte muss NULL erlauben | `kurs.raum_id` |
-| `SET DEFAULT` | Fremdschlüssel auf seinen Default setzen | in der Musikschule nicht genutzt |
+| `NO ACTION` (Voreinstellung) | ablehnen, solange Verweise bestehen | `kurs.lehrkraft_id` |
+| `CASCADE` | Kindzeilen mitlöschen bzw. Wert nachziehen | `lehrkraft → person`, `belegung → kurs` |
+| `SET NULL` | FK auf NULL; Spalte muss NULL erlauben | `kurs.raum_id` |
+| `SET DEFAULT` | FK auf seinen Default | nicht genutzt |
 
-**Ketten.** Referenzielle Aktionen setzen sich über mehrere Fremdschlüssel fort. Scheitert irgendwo in der Kette ein Schritt, nimmt das DBMS die **ganze** Anweisung zurück, nicht nur den letzten Schritt. Beispiel: Eine Person, die Lehrkraft ist und noch einen Kurs leitet, soll gelöscht werden.
-- `lehrkraft → person` hat `ON DELETE CASCADE`, die Lehrkraft-Zeile würde also mitgelöscht.
-- `kurs.lehrkraft_id → lehrkraft` hat aber `NO ACTION`, und der Kurs verweist noch auf sie.
-- Deshalb scheitert das ganze `DELETE FROM person …`. Auch die Person bleibt erhalten.
-
-Ebenso scheitert ein `SET NULL` auf einer `NOT NULL`-Spalte. Mehr zur Wirkung bei `DELETE` und `UPDATE`: t09, t11.
+**Ketten.** Aktionen setzen sich über mehrere Fremdschlüssel fort; scheitert ein Schritt (z. B. auch `SET NULL` auf einer `NOT NULL`-Spalte), wird die **ganze** Anweisung zurückgenommen (Beispiel: t05-c026; t09, t11).
 
 `RESTRICT` gibt es in PostgreSQL, SQLite und im SQL-Standard, **nicht in Firebird 3**. In PostgreSQL unterscheiden sich `RESTRICT` und `NO ACTION` nur bei aufschiebbaren Constraints; manche Quellen behandeln beide als gleichwertig.
 
 ## Auf einen Blick
 
-- Relation = Menge von Tupeln, r ⊆ D₁ × … × Dₙ. Tupel = Zeile, Attribut = Spalte mit Domäne, Domäne = erlaubte atomare Werte (oft enger als der Datentyp).
-- Grad = Anzahl der Attribute, Kardinalität = Anzahl der Tupel – nicht mit 1:n aus dem ER-Modell verwechseln.
-- Eigenschaften: keine Duplikate, keine Tupel- und Attributreihenfolge, atomare Werte. SQL erlaubt Duplikate, hat eine Spaltenfolge und NULL.
-- Datenbankschema = Menge der Relationenschemata, Relationennamen darin eindeutig.
-- Entitätsintegrität: Im Modell hat jede Relation genau einen PK, eindeutig, kein PK-Teil NULL. SQL erlaubt höchstens einen und erzwingt ihn nicht. Alternativschlüssel = `UNIQUE` + `NOT NULL`. Ein `UNIQUE` ohne `NOT NULL` ist nur eine Eindeutigkeitsbedingung. Teil-NULL in mehrspaltigem UNIQUE: Firebird 3 ≠ PostgreSQL.
-- Referenzielle Integrität: Jeder FK-Wert ≠ NULL hat ein Gegenstück. Kritisch: INSERT/UPDATE im Kind, DELETE/Schlüssel-UPDATE in den Eltern.
-- Domänenintegrität: Datentyp, NOT NULL, Spalten-CHECK, DOMAIN. CHECK lässt UNKNOWN durch – also NULL ohne NOT NULL.
-- Benutzerdefinierte Integrität: fachliche Regeln. Einzeilig per CHECK, mehrzeilig, tabellenübergreifend oder alt/neu per Trigger (Firebird erlaubt Unterabfragen im CHECK, sie sichern solche Regeln aber nicht zuverlässig; `CREATE ASSERTION` ist in Firebird 3 und PostgreSQL nicht umgesetzt). Manche Lehrbücher unterscheiden statische (Zustands-) und dynamische (Übergangs-)Bedingungen.
-- Deklarativ vor prozedural; Trigger müssen alle auslösenden Änderungen abdecken; Prüfungen nur in der Anwendung sind umgehbar.
-- Fremdschlüssel: Ziel PK oder UNIQUE, gleiche Domäne, NULL-fähig (optional) oder NOT NULL (Pflicht), nicht eindeutig, kann Teil des PK sein. Referenzielle Aktionen: NO ACTION (Default), CASCADE, SET NULL, SET DEFAULT – RESTRICT nicht in Firebird 3. Scheitert ein Schritt einer Kaskade, wird die ganze Anweisung zurückgenommen.
+- Relation = Tupelmenge, r ⊆ D₁ × … × Dₙ; Domäne oft enger als der Datentyp. Grad = Attribut-, Kardinalität = Tupelanzahl (nicht 1:n).
+- Keine Duplikate, keine Reihenfolge, atomare Werte; SQL weicht ab.
+- Entität: PK eindeutig, kein Teil NULL; SQL erzwingt keinen PK. Alternativschlüssel = `UNIQUE` + `NOT NULL`.
+- Referenziell: Jeder FK-Wert ≠ NULL hat ein Gegenstück; kritisch sind INSERT/UPDATE im Kind, DELETE/Schlüssel-UPDATE in den Eltern.
+- Domäne: Typ, NOT NULL, Spalten-CHECK, DOMAIN; CHECK lässt UNKNOWN (NULL) durch.
+- Benutzerdefiniert: einzeilig per CHECK, sonst (mehrzeilig, tabellenübergreifend, alt/neu) per Trigger; `CREATE ASSERTION` fehlt in Firebird 3 und PostgreSQL.
+- Deklarativ vor prozedural; Trigger decken alle auslösenden Änderungen ab; Anwendungsprüfungen sind umgehbar.
+- FK: Ziel PK oder UNIQUE, gleiche Domäne, NULL-fähig oder NOT NULL, nicht eindeutig. NO ACTION (Default), CASCADE, SET NULL, SET DEFAULT; kein RESTRICT in Firebird 3. Scheitert ein Kaskadenschritt, fällt die ganze Anweisung.

@@ -1,0 +1,335 @@
+- id: t13-c001
+  status: draft
+  reviews: []
+  tags: [datenbankanwendung, definition]
+  front: "What is a database application? Give an example of your own."
+  back: |-
+    A program that does not store its data in files itself but manages it **via a database system**. The application sends SQL to the DBMS and processes the results.
+
+    Example: a company's canteen app shows the menu from the table `gericht` and stores pre-orders in `bestellung`.
+- id: t13-c002
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, drei-schichten]
+  front: "Which three layers does the classic three-tier architecture have, and what is each one responsible for?"
+  back: |-
+    - **Presentation layer** (front end): display, accept input.
+    - **Logic layer** (application or business logic): rules and processes, checks; builds the SQL statements and talks to the database.
+    - **Data storage layer** (back end): store, search, secure integrity; usually a DBMS.
+- id: t13-c003
+  status: draft
+  reviews: []
+  tags: [client-server, zwei-schichten, drei-schichten]
+  front: "How do a two-tier architecture (classic client-server) and a three-tier architecture differ in database access?"
+  back: |-
+    - **Two tiers:** The client program contains the user interface **and** the logic and connects to the DB server itself. Every client needs a driver and credentials.
+    - **Three tiers:** The client (often a browser) talks only to the application server. Only the application server connects to the database. Logic and credentials are kept centrally.
+- id: t13-c004
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, vorteile, vertiefung]
+  front: "Name two advantages and two disadvantages of a layered architecture."
+  back: |-
+    **Advantages:** Layers are loosely coupled and can be replaced individually (e.g. a new app interface with the same logic), easier to understand and to test, and easy to distribute across several machines.
+
+    **Disadvantages:** Data passes through several layers and is converted, which costs time; more components have to be operated.
+- id: t13-c005
+  status: draft
+  reviews: []
+  tags: [schnittstelle, treiber]
+  front: "What is a database interface such as ODBC or JDBC for, and what role does the driver play?"
+  back: |-
+    The interface offers the program **a uniform API**: connect, send SQL, read the result. The **driver** (usually from the DBMS vendor) translates these calls into the protocol of the respective DBMS.
+
+    When switching the DBMS, you swap the driver. The SQL dialect may still require adjustments.
+- id: t13-c006
+  status: draft
+  reviews: []
+  tags: [odbc, jdbc]
+  front: "What is ODBC, what is JDBC? Name one feature of each."
+  back: |-
+    - **ODBC** (*Open Database Connectivity*): function interface that is independent of the programming language. With it, a program can reach any DBMS for which an ODBC driver exists. It was developed by Microsoft based on the standardized Call Level Interface; today it is also available outside Windows.
+    - **JDBC** (*Java Database Connectivity*): the corresponding interface of the Java platform (packages `java.sql`, `javax.sql`), with drivers per DBMS.
+- id: t13-c007
+  status: draft
+  reviews: []
+  tags: [jdbc, resultset, prepared-statement]
+  front: "What is the job of `Connection`, `Statement`/`PreparedStatement` and `ResultSet` in JDBC?"
+  back: |-
+    - `Connection`: the connection to the database (`DriverManager.getConnection(url, benutzer, passwort)`); autocommit is initially on, `commit()`/`rollback()` only after `setAutoCommit(false)`.
+    - `Statement`: sends a finished SQL text. `PreparedStatement` (via `prepareStatement`): SQL with `?` placeholders, values bound with `setString` etc.
+    - `ResultSet`: result of a query (`executeQuery`), read row by row with `while (rs.next())`. DML runs via `executeUpdate`.
+- id: t13-c008
+  status: draft
+  reviews: []
+  tags: [python-db-api, ablauf]
+  front: "In which steps does a program access a database via an interface such as the Python DB-API?"
+  back: |-
+    1. Establish the connection: `con = treiber.connect(...)` (server, database, user, password)
+    2. Create a cursor: `cur = con.cursor()`
+    3. Execute the statement: `cur.execute(sql, parameter)`
+    4. Read the result: `cur.fetchone()` (`None` at the end) / `cur.fetchall()`
+    5. Confirm changes (`con.commit()`) or discard them (`con.rollback()`), then `close()`. Autocommit is initially off in the DB-API.
+- id: t13-c009
+  status: draft
+  reviews: []
+  tags: [cursor, resultset]
+  front: "Why does a program need a cursor or a ResultSet to process a query result?"
+  back: |-
+    SQL returns a **set** of rows, programming languages work with individual variables. The cursor is positioned on one row of the result, and the program fetches the rows **one after another** (`fetchone`, loop over the `ResultSet`). In this way the cursor bridges the gap between set-oriented and record-oriented processing.
+- id: t13-c010
+  status: draft
+  reviews: []
+  tags: [sql-injection, definition, ursache]
+  front: "What is SQL injection (German SQL-Einschleusung), and what is its cause?"
+  back: |-
+    An attack in which an input **changes the SQL text** that the application sends to the DBMS.
+
+    Cause, two equivalent formulations:
+    - Mechanism: the program assembles the SQL text with the input by **concatenation or string formatting**.
+    - Gap: the input is not checked, and metacharacters (`'`, `;`, `--`) are not masked.
+
+    The DBMS cannot distinguish the program part from the input: data becomes commands.
+- id: t13-c011
+  status: draft
+  reviews: []
+  tags: [sql-injection, angriffsmuster]
+  front: "Name four typical SQL injection patterns with their effect."
+  back: |-
+    - `' OR '1'='1` (for numbers without an apostrophe: `0 OR 1=1`): makes the WHERE condition always true.
+    - `--` at the end: comments out the rest of the statement, e.g. further conditions.
+    - `' UNION SELECT …`: appends rows from other tables (same number of columns, matching types, gaps filled with `NULL`), often first from the system catalog (in Firebird `RDB$RELATIONS`) to find out table names.
+    - `'; DELETE …`: second statement, only if the interface or driver executes several statements per call.
+- id: t13-c012
+  status: draft
+  reviews: []
+  tags: [sql-injection, folgen]
+  front: "What consequences can a successful SQL injection have, and what does the extent depend on?"
+  back: |-
+    Reading confidential data, changing or deleting data, bypassing checks and logins, gaining higher privileges, on some systems even executing commands on the server.
+
+    The extent depends above all on the **privileges of the database account** the application is connected with.
+- id: t13-c013
+  status: draft
+  reviews: []
+  tags: [prepared-statement, parameterbindung]
+  front: "How does a prepared statement work, and why does it prevent SQL injection?"
+  back: |-
+    1. Send the SQL text with placeholders (`?`) to the DBMS; it analyzes it and **fixes the structure**.
+    2. **Bind** the values separately, then execute (as often as you like with new values).
+
+    The input arrives only once the structure is fixed and is used only as a value. `x' OR '1'='1` is then an ordinary, nonexistent card number.
+- id: t13-c014
+  status: draft
+  reviews: []
+  tags: [prepared-statement, whitelisting, grenzen]
+  front: "What can a placeholder not stand for, and how do you secure such parts?"
+  back: |-
+    Placeholders stand only for **values** (literals). Table and column names, keywords such as `ASC`/`DESC` or entire conditions are not possible.
+
+    Secure them via **whitelisting** (allow-list): the input only selects from SQL building blocks stored in the program, e.g. `{"preis": "preis", "name": "name"}`. Everything else is rejected.
+- id: t13-c015
+  status: draft
+  reviews: []
+  tags: [minimale-rechte, least-privilege]
+  front: "What does the *principle of least privilege* mean for an application's database account?"
+  back: |-
+    The account gets **only the privileges the application really needs**, e.g. `SELECT` on `gericht` and `SELECT, INSERT` on `bestellung`, no `DELETE`, no DDL, no admin or owner account.
+
+    It does not prevent injection, but it limits the damage.
+- id: t13-c016
+  status: draft
+  reviews: []
+  tags: [escaping, stored-procedure, quellenvariante]
+  front: "How do the sources assess escaping and stored procedures as protection against SQL injection?"
+  back: |-
+    - **Escaping** (masking special characters): one source lists it as a countermeasure using the DBMS's functions, another rates it as error-prone. Parameter binding takes precedence.
+    - **Stored procedures**: one source sees no general protection in them, another lists them among the recommended measures. They protect only if they do not internally assemble SQL text from parameters. Their main benefit: the application gets only `EXECUTE`, no table privileges.
+- id: t13-c017
+  status: draft
+  reviews: []
+  tags: [authentifizierung, autorisierung]
+  front: "What is the difference between authentication and authorization in a DBMS?"
+  back: |-
+    - **Authentication**: who are you? Login with user name and password.
+    - **Authorization**: what are you allowed to do? For every statement, the DBMS checks whether the user has the necessary privilege, directly, via an effective role (in Firebird 3 only the active one) or via `PUBLIC`; otherwise the statement is rejected.
+- id: t13-c018
+  status: draft
+  reviews: []
+  tags: [grant, objektrechte]
+  front: "Which object privileges on tables exist in Firebird 3, and how are they granted?"
+  back: |-
+    `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `REFERENCES`, `ALL`; in addition `EXECUTE` for procedures and `USAGE` for sequences.
+
+    `GRANT SELECT, INSERT ON bestellung TO kantine_app;`
+
+    With a column list only `UPDATE` and `REFERENCES`: `GRANT UPDATE (status) ON bestellung TO r_kueche;`
+- id: t13-c019
+  status: draft
+  reviews: []
+  tags: [rolle, grant]
+  front: "What is a role in privilege management, and how is it used?"
+  back: |-
+    A **named bundle of privileges** for a task (not to be confused with the role in the ER model).
+
+    ```
+    CREATE ROLE r_kueche;
+    GRANT SELECT ON bestellung TO r_kueche;
+    GRANT r_kueche TO koch_jan;
+    ```
+    Advantage: if someone changes tasks, you change only the role assignment.
+- id: t13-c020
+  status: draft
+  reviews: []
+  tags: [grant, with-grant-option, public]
+  front: "What do `WITH GRANT OPTION`, `WITH ADMIN OPTION` and the grantee `PUBLIC` do?"
+  back: |-
+    - `WITH GRANT OPTION`: the recipient may pass the privilege on to others.
+    - `WITH ADMIN OPTION`: the same for a role; the recipient may assign the role further.
+    - `PUBLIC`: all users, including future ones. Grant privileges to `PUBLIC` sparingly.
+- id: t13-c021
+  status: draft
+  reviews: []
+  tags: [revoke, public]
+  front: "What does `REVOKE UPDATE ON bestellung FROM tom` revoke, and why can Tom still make changes afterwards?"
+  back: |-
+    It revokes only the grant **of the person executing it** to Tom. If there is none, nothing happens, possibly without an error message.
+
+    Privileges add up: Tom keeps `UPDATE` if he also has it from another grantor, via a role or via `PUBLIC`. Then these paths must be revoked as well (`… FROM PUBLIC`, `REVOKE r_… FROM tom`).
+- id: t13-c022
+  status: draft
+  reviews: []
+  tags: [revoke, grant-option, cascade, postgresql, vertiefung]
+  front: "What does `REVOKE GRANT OPTION FOR` do, and what happens in PostgreSQL to privileges that the recipient has passed on?"
+  back: |-
+    `REVOKE GRANT OPTION FOR SELECT ON gericht FROM lea;` takes away only the **grant option**; Lea keeps `SELECT`.
+
+    PostgreSQL: if Lea has passed the privilege on, a REVOKE without a clause (`RESTRICT`) fails. With `CASCADE`, the dependent recipients lose the privilege as well. The clauses come from the SQL standard; Firebird 3 does not know them.
+- id: t13-c023
+  status: draft
+  reviews: []
+  tags: [dialekt, firebird, postgresql, rolle, vertiefung]
+  front: "Name three differences between Firebird 3 and PostgreSQL regarding roles and privileges."
+  back: |-
+    - Column privileges: FB3 only `UPDATE`, `REFERENCES`; PG also `SELECT`, `INSERT`.
+    - Roles: FB3 only to users (`GRANT r1 TO r2` means a user `R2`); PG also to roles.
+    - Effect: FB3 exactly one active role per session, specified when connecting or via `SET ROLE`; PG inherits role privileges (`INHERIT`, default on), additionally `SET ROLE`.
+    - Users: FB3 in the security database; PG `CREATE USER` = role with `LOGIN`.
+- id: t13-c024
+  status: draft
+  reviews: []
+  tags: [revoke, cascade, rechtegraph, postgresql, vertiefung]
+  front: "E gives A and B each `SELECT … WITH GRANT OPTION`. A passes the privilege on to C and D, B also to C. Who still has it after `REVOKE SELECT … FROM a CASCADE` (executed by E, PostgreSQL)?"
+  back: |-
+    - **B** and **C** keep it. C also has it from B.
+    - **A** loses it, as does **D**, which had it only via A.
+
+    Rule: the cascading revocation follows only the chain of the revoking grantor. Anyone who still has the same privilege from another source keeps it. Without `CASCADE`, the REVOKE would have been rejected.
+- id: t13-c025
+  status: draft
+  reviews: []
+  tags: [sql-injection, zahlenparameter]
+  front: "Why does an SQL injection into a numeric parameter not need an apostrophe, and what protects here?"
+  back: |-
+    With `"… WHERE konto_id = " + eingabe`, the input appears in the text without quotation marks. With `0 OR 1=1` the result is `WHERE konto_id = 0 OR 1=1`; no literal needs to be ended.
+
+    Masking or forbidding apostrophes is therefore useless. Protection: parameter binding (`konto_id = ?`) and a type check (convert the input to an integer beforehand).
+- id: t13-c026
+  status: draft
+  reviews: []
+  tags: [stored-procedure, minimale-rechte, execute, firebird]
+  front: "How do you make sure in Firebird 3 that an application can change data only via a procedure?"
+  back: |-
+    The application gets **no** table privileges, only `EXECUTE`. The procedure itself gets the table privileges:
+
+    ```
+    GRANT SELECT ON gericht TO PROCEDURE bestellen;
+    GRANT SELECT, UPDATE ON konto TO PROCEDURE bestellen;
+    GRANT INSERT ON bestellung TO PROCEDURE bestellen;
+    GRANT EXECUTE ON PROCEDURE bestellen TO kantine_app;
+    ```
+    PostgreSQL: a function with `SECURITY DEFINER`; revoke `EXECUTE` from `PUBLIC` beforehand.
+- id: t13-c027
+  status: draft
+  reviews: []
+  tags: [python-db-api, paramstyle, platzhalter]
+  front: "Is `%s` in Python database code safe or unsafe?"
+  back: |-
+    That depends on the call. The driver specifies the placeholder in the attribute `paramstyle` (`?`, `:1`, `:name`, `%s`, `%(name)s`).
+
+    - **safe:** `cur.execute("… = %s", (wert,))`, the value is bound.
+    - **unsafe:** `cur.execute("… = '%s'" % wert)` or an f-string; the value is already in the text before the call.
+- id: t13-c028
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, vertiefung]
+  front: "What distinguishes strict from relaxed layering, and what speaks in favor of each?"
+  back: |-
+    - **Strict:** a layer talks only to the layer directly below it. This makes the layers easier to replace and to test.
+    - **Relaxed:** a layer may use any lower layer. This is often faster, but couples the layers more tightly.
+- id: t13-c029
+  status: draft
+  reviews: []
+  tags: [schichtenarchitektur, drei-schichten, vertiefung]
+  front: "Do the three layers have to run on three machines? What dual role does the application server have?"
+  back: |-
+    No. Layers are first of all a **logical** structure; during development, all three can run on one machine. In operation they are usually distributed, and under heavy load several application servers are placed in front of the same database.
+
+    The application server is a **server** for the browser and at the same time a **client** of the DBMS.
+- id: t13-c030
+  status: draft
+  reviews: []
+  tags: [odbc, schnittstelle, vertiefung]
+  front: "How does an application access a database via ODBC, and what is ODBC based on?"
+  back: |-
+    - The application never talks to the database directly, but always via the ODBC component and the driver of the DBMS.
+    - Connection data (server, port, database, user, password) can be stored under a name as a **data source**; the program then names only this name.
+    - It is based on the *Call Level Interface* (CLI) of X/Open and ISO/IEC; ODBC was developed by Microsoft.
+- id: t13-c031
+  status: draft
+  reviews: []
+  tags: [transaktion, rowcount, python-db-api, jdbc]
+  front: "How can a program check before `commit()` whether a change had the expected effect?"
+  back: |-
+    It compares the number of affected rows with the expected number: in the Python DB-API via `cur.rowcount`, in JDBC via the return value of `executeUpdate()`. If they differ, it calls `rollback()` instead of `commit()`.
+
+    This also catches some consequences of an SQL injection, for instance when an UPDATE suddenly affects all rows.
+- id: t13-c032
+  status: draft
+  reviews: []
+  tags: [sql-injection, lerntipp]
+  front: "What is the most reliable way to find out what the input does in an injection example?"
+  back: |-
+    Write down the finished SQL text that arrives at the DBMS character by character and mark the parts that come from the input. Then you can see exactly where a literal ends and what is read as SQL.
+
+    Example: in `… = 'x' OR '1'='1'`, only the first and the last apostrophe come from the program. The apostrophe after `x` comes from the input and ends the literal.
+- id: t13-c033
+  status: draft
+  reviews: []
+  tags: [prepared-statement, sqlite, vertiefung]
+  front: "What is the life cycle of a prepared statement in the SQLite C interface?"
+  back: |-
+    *prepare* → bind values (*bind*) → execute (*step*) → reset (*reset*) → bind again and execute … → finally release (*finalize*).
+
+    The statement is analyzed only once; every further execution needs only new values.
+- id: t13-c034
+  status: draft
+  reviews: []
+  tags: [grant, rechteebenen, dba, firebird]
+  front: "At which levels do privileges exist, and how do the DBA, development and users usually share the granting of privileges?"
+  back: |-
+    **Levels:** the whole database or schema, individual tables and views, individual columns. In addition, privileges for creating and altering **kinds of objects**, in Firebird 3 e.g. `CREATE TABLE`, `ALTER ANY TABLE`, `DROP ANY TABLE`.
+
+    **Usual division:**
+    - DBA: creates users and roles, grants creation privileges, manages privileges overall.
+    - Developer: creates the tables with her creation privileges and is therefore their owner.
+    - Users and application accounts: only DML privileges (`SELECT`, `INSERT`, …) on what is needed, often via roles.
+- id: t13-c035
+  status: draft
+  reviews: []
+  tags: [revoke, postgresql, superuser, vertiefung]
+  front: "What does a PostgreSQL superuser revoke with REVOKE, and what not without further ado?"
+  back: |-
+    The superuser acts as if they were the **owner** of the object and thus revokes the owner's grants.
+
+    Privileges that others have granted via their grant option can be reached only via the grant chain with `CASCADE`. If the person executing a REVOKE lacks the necessary grant options, PostgreSQL issues a warning or aborts with an error, depending on the case.

@@ -1,0 +1,136 @@
+- id: t14-c001
+  status: draft
+  reviews: []
+  tags: [nosql-begriff]
+  front: Was bezeichnet „NoSQL“, und wie wird der Name heute meist gelesen?
+  back: |-
+    Ein Sammelbegriff für Datenbanken, die **nicht dem relationalen Modell** folgen. Typisch: kein festes Tabellenschema, Joins werden vermieden, Auslegung auf **horizontale Skalierung** über viele Rechner.
+    Heute meist gelesen als **„Not only SQL“**: Die Systeme ergänzen relationale Datenbanken, statt sie zu ersetzen. NoSQL ist kein einheitliches Modell, sondern eine Gruppe verschiedener Familien.
+- id: t14-c002
+  status: draft
+  reviews: []
+  tags: [nosql-begriff]
+  front: Was ist der Unterschied zwischen vertikaler und horizontaler Skalierung, und auf welche sind NoSQL-Systeme typischerweise ausgelegt?
+  back: |-
+    - **Vertikal:** einen Rechner leistungsfähiger machen (mehr CPU, mehr Speicher).
+    - **Horizontal:** mehr Rechner dazunehmen und die Daten auf sie verteilen.
+    NoSQL-Systeme sind meist für **horizontale** Skalierung gebaut: Daten werden auf viele Server verteilt (z. B. per Sharding) und repliziert, damit Ausfälle einzelner Server verkraftet werden.
+- id: t14-c003
+  status: draft
+  reviews: []
+  tags: [key-value]
+  front: Wie ist eine Key-Value-Datenbank aufgebaut, und welche Grundoperationen bietet sie?
+  back: |-
+    Sie speichert Paare aus einem eindeutigen **Schlüssel** und einem **Wert**, wie ein großes assoziatives Array. Grundoperationen meist nur:
+    - `PUT(schluessel, wert)`
+    - `GET(schluessel)`
+    - `DELETE(schluessel)`
+    Der Inhalt des Werts ist für die Datenbank undurchsichtig; Werte dürfen verschieden aufgebaut sein.
+- id: t14-c004
+  status: draft
+  reviews: []
+  tags: [key-value]
+  front: Nenne einen typischen Einsatz einer Key-Value-Datenbank und eine Grenze dieses Modells.
+  back: |-
+    - **Einsatz:** Cache oder Sitzungsspeicher einer Web-App: Die Sitzungs-ID ist der Schlüssel, die Sitzungsdaten sind der Wert. Fast jeder Zugriff erfolgt über genau einen Schlüssel.
+    - **Grenze:** Abfragen nach dem Inhalt der Werte („alle Sitzungen von Konto 4711“) sind nicht gezielt möglich, weil die Datenbank nur die Schlüssel kennt.
+- id: t14-c005
+  status: draft
+  reviews: []
+  tags: [dokument]
+  front: Was unterscheidet eine dokumentenorientierte Datenbank von einer Key-Value-Datenbank?
+  back: |-
+    Beide greifen über einen eindeutigen Schlüssel zu. Die Dokumentdatenbank kann aber **in die Dokumente hineinschauen**: Sie kennt deren Struktur (z. B. JSON-Felder), kann nach Feldinhalten suchen und einzelne Felder ändern. Für den Key-Value-Speicher ist der Wert nur ein undurchsichtiger Block.
+- id: t14-c006
+  status: draft
+  reviews: []
+  tags: [dokument]
+  front: Vergleiche Collection und Dokument mit Tabelle und Zeile. Wo liegt der wesentliche Unterschied?
+  back: |-
+    Eine **Collection** ähnelt einer Tabelle, ein **Dokument** einer Zeile. Aber: In einer Tabelle haben alle Zeilen dieselben Spalten (festes Schema). In einer Collection darf jedes Dokument **andere Felder** haben, auch verschachtelte Strukturen und Listen.
+- id: t14-c007
+  status: draft
+  reviews: []
+  tags: [dokument, denormalisierung]
+  front: Was bedeutet „Einbetten“ in Dokumentdatenbanken, und welchen Preis hat es?
+  back: |-
+    Zusammengehörige Daten werden direkt **in ein Dokument** geschrieben statt per Fremdschlüssel verknüpft, z. B. die Kommentare in das Dokument eines Beitrags. Ein einziger Lesezugriff liefert dann alles.
+    Preis: Wird dieselbe Information an mehreren Stellen gespeichert, entsteht **Redundanz**. Ändert sie sich, muss die **Anwendung** alle Kopien nachziehen. Lohnt sich vor allem, wenn viel öfter gelesen als geschrieben wird.
+- id: t14-c008
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  front: „Spaltenorientiert“ hat zwei Bedeutungen. Unterscheide Column Store und Wide-Column-Datenbank.
+  back: |-
+    - **Column Store (spaltenweise Ablage):** Eine normale Tabelle wird physisch Spalte für Spalte gespeichert. Gut für Auswertungen über viele Zeilen und wenige Spalten. Eine Frage der internen Ebene, das Modell bleibt relational.
+    - **Wide Column:** NoSQL-Datenmodell mit Zeilenschlüssel und Spalten in **Spaltenfamilien**; jede Zeile darf andere Spalten haben. Deutbar als zweidimensionaler Key-Value-Speicher (Zeilenschlüssel + Spaltenname → Wert).
+- id: t14-c009
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  front: Warum ist spaltenweise Ablage für `SELECT AVG(minuten) FROM fahrt` günstig, für das Einfügen einer kompletten neuen Fahrt aber eher nicht?
+  back: |-
+    - Für den Durchschnitt muss nur die eine Spalte `minuten` gelesen werden; die Werte liegen hintereinander und lassen sich zudem gut komprimieren.
+    - Eine neue Fahrt betrifft **alle** Spalten. Bei spaltenweiser Ablage muss in jede Spaltenfolge ein Wert geschrieben werden; zeilenweise genügt ein zusammenhängender Schreibvorgang. Deshalb ist für viele kleine Transaktionen (OLTP) meist die zeilenweise Ablage günstiger.
+- id: t14-c010
+  status: draft
+  reviews: []
+  tags: [graph]
+  front: Woraus besteht ein Property-Graph?
+  back: |-
+    Aus **Knoten** (Dinge, z. B. Personen, Stationen) und **Kanten** (Beziehungen zwischen Knoten). Kanten sind meist gerichtet und haben einen Typ. Beim Property-Graph können **Knoten und Kanten** Eigenschaften tragen, z. B. Knoten `{name: Mia}`, Kante `FAEHRT_MIT {seit: 2025}`.
+- id: t14-c011
+  status: draft
+  reviews: []
+  tags: [graph]
+  front: Warum eignen sich Graphdatenbanken für Abfragen über viele Beziehungsstufen besser als ein Join je Stufe?
+  back: |-
+    In der Graphdatenbank sind die Beziehungen selbst gespeichert. Sie **traversiert** von einem Startknoten aus die Kanten und betrachtet nur die erreichte Nachbarschaft.
+    Relational wird jede Stufe zur Abfragezeit über Schlüsselwerte verknüpft: ein Join pro Stufe oder eine rekursive Abfrage (`WITH RECURSIVE`). Möglich ist das auch, aber bei vielen Stufen aufwendiger zu formulieren.
+- id: t14-c012
+  status: draft
+  reviews: []
+  tags: [schema]
+  front: Was bedeuten Schema-on-write und Schema-on-read?
+  back: |-
+    - **Schema-on-write:** Das Schema wird vorab im DBMS festgelegt (DDL); jeder Schreibzugriff wird dagegen geprüft. Typisch für relationale Systeme.
+    - **Schema-on-read:** Daten werden ohne vorher festgelegtes Schema gespeichert; die Struktur steckt in den Daten und wird erst beim Lesen von der Anwendung gedeutet. Typisch für schemafreie NoSQL-Systeme.
+- id: t14-c013
+  status: draft
+  reviews: []
+  tags: [schema]
+  front: „Schemafrei heißt, es gibt keine Struktur.“ Stimmt das?
+  back: |-
+    Nein. Eine Struktur gibt es immer, sie steht nur nicht zentral im DBMS, sondern verteilt im Anwendungscode. Folge: Prüfungen, die relational das DBMS übernimmt (Datentypen, Pflichtfelder, Fremdschlüssel), muss die **Anwendung** leisten. Sonst landen ungültige Daten in der Datenbank.
+- id: t14-c014
+  status: draft
+  reviews: []
+  tags: [cap]
+  front: Was besagt das CAP-Theorem, und wie liest man es richtig?
+  back: |-
+    Ein verteiltes System kann nicht zugleich **C**onsistency (alle Replikate auf demselben aktuellen Stand), **A**vailability (jede Anfrage wird beantwortet) und **P**artition Tolerance (weiterarbeiten trotz Netzaufteilung) garantieren.
+    Richtige Lesart: Netzpartitionen lassen sich in verteilten Systemen nicht ausschließen. **Tritt eine Partition auf, muss man zwischen C und A wählen** (CP oder AP). „Wähle zwei von drei“ als Dreieck ist ungenau.
+- id: t14-c015
+  status: draft
+  reviews: []
+  tags: [cap, acid]
+  front: Ist das C in CAP dasselbe wie das C in ACID?
+  back: |-
+    Nein.
+    - **C in ACID:** Eine Transaktion überführt die Datenbank von einem konsistenten in einen konsistenten Zustand, d. h. alle Integritätsbedingungen sind erfüllt.
+    - **C in CAP:** Alle **Replikate** eines Datums sind gleich, jede Leseanfrage sieht den aktuellen Stand.
+- id: t14-c016
+  status: draft
+  reviews: []
+  tags: [base]
+  front: Wofür steht BASE, und was bedeutet Eventual Consistency?
+  back: |-
+    **B**asically **A**vailable, **S**oft State, **E**ventual Consistency, das Gegenmodell zu ACID in vielen NoSQL-Systemen.
+    **Eventual Consistency:** Kommen keine neuen Änderungen mehr, haben nach einiger Zeit alle Replikate denselben Stand. Bis dahin kann ein Lesezugriff einen veralteten Wert liefern.
+- id: t14-c017
+  status: draft
+  reviews: []
+  tags: [auswahl]
+  front: Was ist polyglotte Persistenz?
+  back: |-
+    Eine Anwendung nutzt **mehrere Datenbanksysteme nebeneinander**, je eines für den passenden Teil der Daten, z. B. relational für Konten, Key-Value für Sitzungen, Graph für Empfehlungen. Vorteil: jedes System passt zum Zugriffsmuster. Preis: mehr Systeme zu betreiben, zu sichern und abzugleichen.

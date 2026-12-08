@@ -17,7 +17,7 @@
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^t(0[1-9]|1[0-3])$"
+        "pattern": "^t(0[1-9]|1[0-4])$"
       },
       "slug": {
         "type": "string",
@@ -38,6 +38,10 @@
           "type": "string",
           "minLength": 1
         }
+      },
+      "bonus": {
+        "type": "boolean",
+        "description": "Optional: Bonusthema (Ausblick, kein Pflichtstoff). Fehlt das Feld, ist das Thema Pflicht."
       }
     }
   }

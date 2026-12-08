@@ -1,0 +1,390 @@
+- id: t03-c001
+  status: draft
+  reviews: []
+  tags: [phasenmodell]
+  front: "Which phases does database design go through in the course standard, and in which order?"
+  back: |-
+    1. requirements analysis
+    2. conceptual design (incl. view integration)
+    3. logical design
+    4. data definition
+    5. physical design
+    6. implementation and maintenance
+
+    Validation accompanies all phases. Variant: seven phases without data definition, but with a validation phase of its own and separate maintenance.
+- id: t03-c002
+  status: draft
+  reviews: []
+  tags: [miniwelt, anforderungsanalyse]
+  front: "What is the mini-world, and why is it delimited at the start?"
+  back: |-
+    The part of the real world that the database is to represent (*mini-world*, also *universe of discourse*). Delimiting it determines what belongs to it and what does not. Without it, the model grows uncontrollably, and it remains unclear which requirements actually have to be met.
+- id: t03-c003
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, ergebnisdokument]
+  front: "What is the goal of requirements analysis, and what result does it deliver?"
+  back: |-
+    Goal: clarify **what** the database is to store and do before any modeling.
+    Result: a requirements specification with
+    - delimitation of the mini-world
+    - stakeholders and user groups
+    - object, relationship and process descriptions (tables)
+    - glossary
+
+    Depending on the approach, a requirements document and functional specification (*Lastenheft*, *Pflichtenheft*) or user stories are produced as well.
+- id: t03-c004
+  status: draft
+  reviews: []
+  tags: [informationsanforderung]
+  front: "What are information requirements? Give an example."
+  back: |-
+    Requirements concerning the **stored data**: which objects, properties and relationships are stored and which integrity constraints apply (domains, uniqueness, cardinalities). They are captured in data analysis.
+    Climbing center example: “Every route has a difficulty grade and belongs to exactly one wall sector.”
+- id: t03-c005
+  status: draft
+  reviews: []
+  tags: [verarbeitungsanforderung]
+  front: "What are processing requirements? Give an example."
+  back: |-
+    Also called *data processing* or *handling requirements*. Requirements concerning **what is done with the data**: queries, reports and change operations with frequency, response time, data volume and authorization. They are captured in function analysis.
+    Climbing center example: “At the front desk, a membership card is found in under one second, around 500 times a day.”
+- id: t03-c006
+  status: draft
+  reviews: []
+  tags: [informationsanforderung, integritaet]
+  front: "Is “The kilometers of an outing are between 1 and 200” an information requirement or a processing requirement?"
+  back: |-
+    An **information requirement**. It describes an integrity constraint of the stored data (domain), not an operation. Later it is implemented e.g. as a `CHECK` constraint. Signal words for processing, by contrast, are activities with a frequency or time (“is evaluated daily”, “in under 2 s”).
+- id: t03-c007
+  status: draft
+  reviews: []
+  tags: [verarbeitungsanforderung, phasenmodell]
+  front: "What are the processing requirements needed for in the later phases?"
+  back: |-
+    - validation: can every required query be answered with the schema?
+    - data definition: views and access privileges (who may do what)
+    - physical design: indexes and storage decisions for frequent or time-critical access
+    - implementation: application programs and test cases
+- id: t03-c008
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, erhebung]
+  front: "Which techniques are used to gather requirements?"
+  back: |-
+    - conversations/interviews with the stakeholders
+    - analyzing existing forms, lists, receipts and legacy data
+    - observing work processes
+    - describing *use cases*
+    - formulating *user stories*
+    - clarifying unclear points with the business side and recording them in the glossary
+- id: t03-c009
+  status: draft
+  reviews: []
+  tags: [konzeptioneller-entwurf]
+  front: "What is the goal of conceptual design, and what result does it deliver?"
+  back: |-
+    Goal: describe the mini-world formally and **independently of data model and DBMS** (“what”, not “how”).
+    Result: an integrated ER model plus a textual description and the integrity constraints the diagram does not show. In this course the diagram is in Chen notation with (min,max) added on every edge (t04). It serves as the common language of the business side and development.
+- id: t03-c010
+  status: draft
+  reviews: []
+  tags: [sicht, sichtenintegration]
+  front: "What is a view in the sense of the design process, and how is it related to an SQL view?"
+  back: |-
+    A view (*user view*) is the partial schema of a user group in that group's own terms, usually a small ER model.
+    An SQL view (t12) is a stored query in the finished database.
+    The link: views are designed as external schemas and described in data definition as SQL views together with privileges.
+- id: t03-c011
+  status: draft
+  reviews: []
+  tags: [sichtenintegration]
+  front: "What is view integration (consolidation), and why is it necessary?"
+  back: |-
+    Merging the partial schemas of all user groups into **one** overall schema free of contradictions and redundancy (*view integration*). It is necessary because every group has its own terms and its own modeling decisions. Simply placing them side by side would result in duplicated, mixed-up or contradictory entity types.
+- id: t03-c012
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, vorgehen]
+  front: "Which steps does view integration consist of?"
+  back: |-
+    1. compare the views and recognize conflicts
+    2. clarify and resolve the conflicts with the business side (rename, align)
+    3. merge the views, include shared elements only once, remove redundancy
+    4. check the overall schema: can every requirement of every view still be represented?
+- id: t03-c013
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, synonym, namenskonflikt]
+  front: "What is a synonym conflict in view integration, and how is it resolved?"
+  back: |-
+    A naming conflict: **different names for the same thing**, e.g. “climber” in route setting and “guest” at the front desk for the same people.
+    Resolution: first check whether the set of objects really is the same. If one is only a subset, it is a case of broader and narrower terms. Otherwise choose a common name, merge the attributes and add the term to the glossary.
+- id: t03-c014
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, homonym, namenskonflikt]
+  front: "What is a homonym conflict in view integration, and how is it resolved?"
+  back: |-
+    A naming conflict: **the same name for different things**, e.g. “trip” in the logbook (an outing in a boat) and “trip” in the treasurer's view (a club trip with costs).
+    Resolution: rename so that each name has exactly one meaning (Outing, Club trip), and include both as separate elements.
+- id: t03-c015
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, strukturkonflikt]
+  front: "What is a structural conflict in view integration? Example and resolution."
+  back: |-
+    The same fact is represented in the views with **different modeling elements**, e.g. boat class once as an attribute of Boat, once as an entity type of its own.
+    Resolution: agree on one form, usually the more expressive one. Here Boat class becomes an entity type because it has attributes and relationships of its own.
+- id: t03-c016
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, bedingungskonflikt]
+  front: "What is a constraint conflict in view integration?"
+  back: |-
+    **Different integrity constraints** apply to the same element in the views, above all different keys or cardinalities.
+    Example: the logbook identifies rowers by name, the treasurer's view identifies members by member no.
+    Resolution: clarify with the business side. Here member no. becomes the key because names are not unique.
+    Differing representations and value sets are kinds of their own (type and domain conflict).
+- id: t03-c017
+  status: draft
+  reviews: []
+  tags: [logischer-entwurf]
+  front: "What happens in logical design, and what result does it deliver?"
+  back: |-
+    The conceptual schema is translated into the data model of the target DBMS, here the relational one:
+    - ER model → relations with primary and foreign keys (t06)
+    - normalization (t07)
+    - record integrity constraints (t05)
+
+    Result: a normalized relation schema, not yet tied to a DBMS product.
+- id: t03-c018
+  status: draft
+  reviews: []
+  tags: [physischer-entwurf]
+  front: "What is specified in physical design?"
+  back: |-
+    The **internal level**: how data are stored and found quickly.
+    - indexes (access paths)
+    - storage organization and physical parameters
+    - performance tuning, where appropriate denormalization (t07)
+
+    Result: an index and storage concept. Some accounts also plan backups here (variant); in this course they belong to operation and maintenance. In the course standard, the DDL script belongs to data definition. In the seven-phase variant it is a result of physical design.
+- id: t03-c019
+  status: draft
+  reviews: []
+  tags: [phasenmodell, datenunabhaengigkeit]
+  front: "What do the results of conceptual design, logical design, data definition and physical design each depend on?"
+  back: |-
+    - conceptual: neither on the data model nor on the DBMS
+    - logical: on the data model (e.g. relational), not on the product
+    - data definition and physical: on the specific DBMS product (e.g. Firebird 3)
+
+    Advantage: switching products while keeping the same data model only requires a new data definition and a new physical design.
+- id: t03-c020
+  status: draft
+  reviews: []
+  tags: [implementierung]
+  front: "What does implementing the database involve?"
+  back: |-
+    - run the scripts from data definition and physical design: tables, constraints, views, indexes (still without data)
+    - load data or migrate them from legacy sources; for bulk imports, suspend checks temporarily if necessary
+    - set up users and grant privileges
+    - develop or connect application programs (t13)
+- id: t03-c021
+  status: draft
+  reviews: []
+  tags: [validierung]
+  front: "What role does validation play in design, and which methods are used to validate?"
+  back: |-
+    It is not a phase of its own but accompanies all phases and checks every result against the requirements.
+    Approaches:
+    - testing with sample data (constraints, reports, response times)
+    - prototyping: the business side tries out a preliminary version.
+    - formal checking, e.g. proving 3NF from the FDs (strictly speaking verification)
+
+    In addition there is acceptance by the business side.
+- id: t03-c022
+  status: draft
+  reviews: []
+  tags: [wartung]
+  front: "What does operation and maintenance cover? Give examples."
+  back: |-
+    Looking after the running database:
+    - new requirements (e.g. boat reservations are added)
+    - fixing bugs
+    - improving performance (additional index)
+    - DBMS updates, backups
+
+    Schema changes are made via `ALTER TABLE` (t09) and run through the phases again on a small scale. The documents are updated.
+- id: t03-c023
+  status: draft
+  reviews: []
+  tags: [phasenmodell, iteration]
+  front: "Why is the phase model not a one-way street?"
+  back: |-
+    Later phases reveal gaps in earlier ones: an unclear requirement often only becomes apparent during logical design, a missing relationship only during testing. You then go back, make the correction there and update all affected documents. The earlier errors are discovered, the cheaper they are to fix.
+- id: t03-c024
+  status: draft
+  reviews: []
+  tags: [phasenmodell, notationsvariante]
+  front: "Which variants of the phase model can be found in the literature?"
+  back: |-
+    - seven phases without data definition, with a validation phase of its own
+    - physical design as part of implementation
+    - conceptual step called *analysis* (not to be confused with the German *Datenanalyse*, data analysis, within requirements analysis)
+    - ER model as the “semantic model”, “conceptual” = technical model; plus planning phase, choice of DBMS
+    - distribution design
+    - three-step and two-step presentations
+- id: t03-c025
+  status: draft
+  reviews: []
+  tags: [phasenmodell, zuordnung]
+  front: "Which phase do these belong to: creating the glossary, renaming a homonym, normalization, choosing the data type `VARCHAR(34)`, creating an index?"
+  back: |-
+    - glossary: started in requirements analysis, continued during view integration
+    - renaming a homonym: conceptual design (view integration)
+    - normalization: logical design
+    - `VARCHAR(34)`: data definition (variant: physical design)
+    - index: physical design
+- id: t03-c026
+  status: draft
+  reviews: []
+  tags: [ansi-sparc, abgrenzung]
+  front: "Is the conceptual schema in the phase model the same as the conceptual level of the ANSI/SPARC architecture?"
+  back: |-
+    It depends on the reading (t02); both are equally valid:
+    - narrow: the conceptual level is the overall DBMS schema (relational: the tables). It is created in logical design and described in data definition.
+    - broad: even the ER schema belongs to the conceptual level. Design follows the levels external → conceptual → internal.
+- id: t03-c027
+  status: draft
+  reviews: []
+  tags: [ergebnisdokument]
+  front: "Which result document does each design phase deliver in the course standard?"
+  back: |-
+    - requirements analysis: requirements specification with glossary
+    - conceptual: views and integrated ER model
+    - logical: normalized relation schema
+    - data definition: DDL script (tables, constraints, views, privileges)
+    - physical: index and storage concept
+    - implementation and maintenance: populated database, later change scripts
+    - accompanying: validation test reports
+- id: t03-c028
+  status: draft
+  reviews: []
+  tags: [datendefinition]
+  front: "What happens in the data definition phase, and what is its result?"
+  back: |-
+    From the relation schema together with the user views, an executable script for the chosen DBMS is produced:
+    - tables with DBMS data types
+    - keys, NOT NULL, UNIQUE, CHECK, default values
+    - domains, generators
+    - views and privileges for the user views
+
+    Result: DDL script (t09, t12, t13).
+- id: t03-c029
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, typkonflikt]
+  front: "What is a type conflict in view integration? Example and resolution."
+  back: |-
+    The same element is **represented or encoded differently** in the views, but the values can be converted into each other unambiguously.
+    Examples: member no. as the number 417 in one view, as the text “RC-0417” in the other; boat length in m or cm (different unit).
+    Resolution: fix one representation, convert old values, produce the other form only for display.
+- id: t03-c030
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, wertebereichskonflikt]
+  front: "What is a domain conflict in view integration? Example and resolution."
+  back: |-
+    Same representation, but **different permitted values**: one view allows values that the other excludes.
+    Example: the boat keeper knows only racing boat classes (1x, 2x, 4x+, 8+), the coaches also gig boats (C4x+).
+    Resolution: clarify with the business side, here take the union of the value sets.
+- id: t03-c031
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, ober-unterbegriff]
+  front: "How are broader and narrower terms (hypernym/hyponym) cleaned up during view integration?"
+  back: |-
+    A term in one view denotes only a **subset** of a term in the other. Example: “athlete” (only those who train) compared with “member”. This is not a synonym.
+    Resolution via the broader term:
+    - Member with optional participation, e.g. (0,1) to the training group
+    - or the specialization Athlete is-a Member (t04)
+- id: t03-c032
+  status: draft
+  reviews: []
+  tags: [anforderungsspezifikation, tabellenform]
+  front: "Which tables does a requirements specification in table form contain, and with which columns?"
+  back: |-
+    - **Object description:** for each attribute type and length (business terms or general ones such as integer, string, date), domain/rule, multiple values (yes/no or number or range), fill rate (also fill level, mandatory/optional), identifying yes/no
+    - **Relationship description:** participating objects (with role if needed), cardinality (sometimes noted with the objects), attributes, volume estimate
+    - **Operation or process description:** trigger and frequency, urgency (priority), data read/changed, volume (amount of data)
+
+    The choice of columns is the course's presentation; the names vary.
+- id: t03-c033
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, datenanalyse, funktionsanalyse]
+  front: "What distinguishes data analysis from function analysis in requirements analysis?"
+  back: |-
+    - **Data analysis:** captures the information requirements (objects, attributes, relationships, integrity constraints)
+    - **Function analysis:** captures the processing requirements (operations, frequency, response time, data volume, authorization)
+
+    Both are sub-activities of requirements analysis, not of conceptual design.
+- id: t03-c034
+  status: draft
+  reviews: []
+  tags: [requirements-engineering]
+  front: "What are stakeholders, and which four activities does requirements engineering comprise?"
+  back: |-
+    Stakeholders are everyone who has requirements or is affected by the system (user groups, client, data protection …).
+    Activities:
+    1. elicit
+    2. analyze
+    3. specify
+    4. validate
+- id: t03-c035
+  status: draft
+  reviews: []
+  tags: [requirements-engineering, vorgehensmodell]
+  front: "What distinguishes a requirements document (Lastenheft) from a functional specification (Pflichtenheft), and how do heavyweight and agile process models differ?"
+  back: |-
+    - **Requirements document** (*Lastenheft*): the client describes *what* they need.
+    - **Functional specification** (*Pflichtenheft*): the contractor describes *how* they will implement it.
+
+    Heavyweight models fix the requirements in advance as completely as possible. Agile models collect them step by step, e.g. as user stories, and implement them in short iterations.
+- id: t03-c036
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, use-case, user-story]
+  front: "What distinguishes a use case from a user story?"
+  back: |-
+    - **Use case:** a described sequence with actor, trigger, steps and result, e.g. “record an outing”.
+    - **User story:** a short sentence from the user's perspective following the pattern “As a … I want …, so that …”, e.g. “As the boat keeper I want to see the open damage reports for each boat, so that I can plan repairs.”
+- id: t03-c037
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, glossar, data-dictionary]
+  front: "What distinguishes the glossary of requirements analysis from a data dictionary?"
+  back: |-
+    - **Glossary:** in requirements analysis, ambiguous terms are clarified with the business side and recorded uniformly. This makes view integration easier later on.
+    - **Data dictionary** (data catalog): a metadata catalog in or for the DBMS. It can later take over the agreed terms and then also serve as a glossary.
+- id: t03-c038
+  status: draft
+  reviews: []
+  tags: [verarbeitungsanforderung, requirements-engineering]
+  front: "Are processing requirements the same as functional requirements?"
+  back: |-
+    Not quite. Which operations exist (queries, reports, changes) is functional. Response time, data volume and access protection, by contrast, count as **non-functional** requirements (quality requirements) in requirements engineering.
+    In database design, both parts are combined under processing requirements.
+- id: t03-c039
+  status: draft
+  reviews: []
+  tags: [konzeptioneller-entwurf, vorgehen]
+  front: "Which three strategies exist for the direction of conceptual design?"
+  back: |-
+    - **Top-down:** start with central broader terms and refine them by specialization
+    - **Bottom-up:** collect the entity types and attributes found and combine them into broader terms by generalization
+    - **Inside-out:** take over an existing model and extend it
+
+    Generalization and specialization: t04.

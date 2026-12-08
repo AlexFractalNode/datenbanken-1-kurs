@@ -1,0 +1,165 @@
+---
+/**
+ * Topic page in one language (#6). English pages show what is translated so far; a topic that is not
+ * (fully) translated gets a notice with a link to the German page. Subtopics only exist in German.
+ */
+import Diagram from '../components/Diagram.astro';
+import SourceNote from '../components/SourceNote.astro';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getDiagram, getTopic, type Topic } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { BONUS_CLASS, STATUS_CLASS } from '../lib/labels';
+import { findDiagramRefs, renderMarkdownWithDiagrams } from '../lib/markdown';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  topic: Topic;
+  prev: Topic | null;
+  next: Topic | null;
+  lang: Lang;
+}
+
+const { topic, prev, next, lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.topic;
+const bundle = getTopic(topic.id, undefined, lang);
+const { summary, cards, quiz, tasks, sqlTasks, pitfalls, diagrams } = bundle;
+const elementCount = cards.length + quiz.length + tasks.length + sqlTasks.length;
+// German tasks exist even if they are not translated yet: the English task page then points to them.
+const german = lang === 'de' ? bundle : getTopic(topic.id, undefined, 'de');
+// Being translated: there is German content that the English page does not show (completely) yet.
+const translating = bundle.pending && (german.summary !== null || german.cards.length + german.quiz.length + german.tasks.length + german.sqlTasks.length > 0);
+
+// Diagrams referenced in the summary (`![Alt](diagrams/x.dot)`) are rendered inline;
+// the "Diagramme" section only lists the remaining ones.
+const loadDot = (name: string) => getDiagram(topic.id, name, undefined, lang);
+const summaryHtml = summary ? await renderMarkdownWithDiagrams(summary.body, loadDot) : null;
+const pitfallsHtml = pitfalls ? await renderMarkdownWithDiagrams(pitfalls, loadDot, 3) : null;
+const embedded = new Set([...findDiagramRefs(summary?.body ?? ''), ...findDiagramRefs(pitfalls ?? '')]);
+const extraDiagrams = diagrams.filter((d) => !embedded.has(d.name));
+const state = summary || elementCount > 0 ? 'ready' : 'empty';
+
+const jumps = [
+  { label: p.jumpCards, href: withBase(`${routePath(lang, 'cards')}?thema=${topic.id}`), count: cards.length },
+  { label: p.jumpQuiz, href: withBase(`${routePath(lang, 'quiz')}?thema=${topic.id}`), count: quiz.length },
+  { label: p.jumpTasks, href: withBase(routePath(lang, 'tasks', `${topic.id}/`)), count: tasks.length },
+  { label: p.jumpPlayground, href: withBase(`${routePath(lang, 'playground')}?thema=${topic.id}`), count: sqlTasks.length },
+].filter((j) => j.count > 0);
+const topicHref = (id: string) => withBase(routePath(lang, 'topics', `${id}/`));
+---
+
+<Base title={topic.title} description={p.description(topic.id, topic.title)} lang={lang}>
+  <article data-verify-unit="topic-page" data-verify-state={state} data-verify-count={elementCount} data-topic={topic.id} data-bonus={topic.bonus ? 'true' : undefined}>
+    <header class="page-head">
+      <p class="eyebrow">
+        <a href={withBase(routePath(lang, 'topics'))}>{t.nav.items.topics}</a>
+        <span aria-hidden="true">/</span>
+        <span class="key">{topic.id}</span>
+        {topic.bonus && <span class={BONUS_CLASS}>{t.labels.bonus}</span>}
+        {summary && !translating && <span class={STATUS_CLASS[summary.status]}>{t.labels.status[summary.status]}</span>}
+        {translating && <span class="badge badge--warn">{t.translation.badge}</span>}
+      </p>
+      <h1>{topic.title}</h1>
+      {topic.bonus && <p class="notice notice--info">{t.labels.bonusNote}</p>}
+      {translating && <TranslationNotice html={t.translation.topicHtml(withBase(routePath('de', 'topics', `${topic.id}/`)))} count={elementCount} lang={lang} />}
+    </header>
+
+    <div class="topic-layout">
+      <div class="topic-layout__main">
+        {
+          summaryHtml ? (
+            <section class="prose" aria-label={p.summary} set:html={summaryHtml} />
+          ) : translating ? (
+            <section class="empty-state" aria-labelledby="empty-heading">
+              <h2 id="empty-heading">{p.summary}</h2>
+              <p>{t.translation.topicMissing}</p>
+            </section>
+          ) : (
+            <section class="empty-state" aria-labelledby="empty-heading">
+              <h2 id="empty-heading">{p.emptyHeading}</h2>
+              <p>{p.emptyText}</p>
+            </section>
+          )
+        }
+
+        {
+          pitfallsHtml && (
+            <section class="pitfalls" aria-labelledby="pitfalls-heading">
+              <h2 id="pitfalls-heading">{p.pitfalls}</h2>
+              <Fragment set:html={pitfallsHtml} />
+            </section>
+          )
+        }
+
+        {
+          extraDiagrams.length > 0 && (
+            <section aria-labelledby="diagrams-heading">
+              <h2 id="diagrams-heading">{p.diagrams}</h2>
+              {extraDiagrams.map((d) => (
+                <Diagram topic={topic.id} name={d.name} lang={lang} />
+              ))}
+            </section>
+          )
+        }
+
+        {summary && <SourceNote sources={summary.resolvedSources} heading={t.labels.sourcesHeading} lang={lang} />}
+      </div>
+
+      <aside class="topic-layout__aside" aria-label={p.aside}>
+        {
+          jumps.length > 0 && (
+            <nav class="panel" aria-labelledby="jumps-heading">
+              <h2 id="jumps-heading" class="source-note__heading">
+                {p.practice}
+              </h2>
+              <ul class="jump-list">
+                {jumps.map((j) => (
+                  <li>
+                    <a href={j.href}>
+                      {j.label} <span class="count">{j.count}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        {
+          topic.subtopics.length > 0 && (
+            <section class="panel" aria-labelledby="subtopics-heading">
+              <h2 id="subtopics-heading" class="source-note__heading">
+                {p.contents}
+              </h2>
+              {lang !== 'de' && <p class="meta">{t.translation.subtopicsInGerman}</p>}
+              <ul lang={lang !== 'de' ? 'de' : undefined}>
+                {topic.subtopics.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label={p.pager}>
+      {
+        prev ? (
+          <a href={topicHref(prev.id)} rel="prev">
+            ← <span class="key">{prev.id}</span> {prev.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a href={topicHref(next.id)} rel="next">
+            <span class="key">{next.id}</span> {next.title} →
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>

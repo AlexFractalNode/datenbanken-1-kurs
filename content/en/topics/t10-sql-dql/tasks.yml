@@ -1,0 +1,733 @@
+- id: t10-p001
+  status: draft
+  reviews: []
+  tags: [join, group-by, having, count-distinct, where-vs-having]
+  type: sql-write
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    A climbing gym stores its members, routes and ascents:
+
+    - `mitglied(mitglied_id, name, tarif)`
+    - `route(route_id, name, sektor, grad)` (`grad` is an integer from 4 to 9)
+    - `begehung(mitglied_id, route_id, datum)` (`datum` is of type `DATE`; foreign keys to `mitglied` and `route`; a route can be climbed more than once)
+
+    a) Write an SQL query (Firebird 3) that, for each member who climbed at least **three different** routes in the sector `'Nordwand'` **in the year 2025**, outputs the name, the number of different routes (`routen`) and the highest grade climbed among them (`hoechster_grad`). Sort by `routen` in descending order, then by name. (6 points)
+
+    b) Justify why the condition on the sector belongs in `WHERE`, but the condition “at least three” belongs in `HAVING`. (2 points)
+  solution: |-
+    a)
+
+    ```sql
+    SELECT m.name,
+           COUNT(DISTINCT b.route_id) AS routen,
+           MAX(r.grad) AS hoechster_grad
+    FROM mitglied m
+    JOIN begehung b ON b.mitglied_id = m.mitglied_id
+    JOIN route r ON r.route_id = b.route_id
+    WHERE r.sektor = 'Nordwand'
+      AND b.datum BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+    GROUP BY m.mitglied_id, m.name
+    HAVING COUNT(DISTINCT b.route_id) >= 3
+    ORDER BY routen DESC, m.name;
+    ```
+
+    Equivalent: `EXTRACT(YEAR FROM b.datum) = 2025` instead of `BETWEEN`, as well as the comma notation `FROM mitglied m, begehung b, route r WHERE b.mitglied_id = m.mitglied_id AND r.route_id = b.route_id AND …`. Without `DISTINCT`, repeated ascents of the same route would be counted more than once. `m.mitglied_id` belongs in the `GROUP BY` so that two members with the same name do not collapse into one.
+
+    b) `WHERE` filters **individual rows** before grouping. Whether an ascent is in the Nordwand sector can be read off each row on its own. “At least three routes”, on the other hand, is a property of an **entire group** and needs an aggregate. Aggregates only exist after the `GROUP BY`, which is why they are forbidden in `WHERE` and belong in `HAVING`.
+  rubric:
+    - criterion: "Both joins via the correct key columns (mitglied–begehung–route); comma notation with conditions in WHERE is equivalent"
+      points: 2
+    - criterion: "WHERE filters sector and year 2025 with correct bounds"
+      points: 1
+    - criterion: "GROUP BY contains m.mitglied_id and m.name (m.name alone: 0 points)"
+      points: 1
+    - criterion: "COUNT(DISTINCT route_id) and MAX(grad) used correctly"
+      points: 1
+    - criterion: "HAVING COUNT(DISTINCT …) >= 3"
+      points: 0.5
+    - criterion: "ORDER BY routen DESC, then name"
+      points: 0.5
+    - criterion: "b) Row condition before grouping vs. group condition with aggregate afterwards; aggregate in WHERE not permitted"
+      points: 2
+  space: lines:22
+- id: t10-p002
+  status: draft
+  reviews: []
+  tags: [unterabfrage, korreliert, not-exists, having]
+  type: sql-write
+  difficulty: 3
+  points: 9
+  minutes: 10
+  prompt: |-
+    A school cafeteria manages its dishes and orders:
+
+    - `gericht(gericht_id, name, kategorie, preis)` (`kategorie` e.g. `'Hauptgericht'`, `'Dessert'`, `'Suppe'`)
+    - `bestellung(bestellung_id, gericht_id, datum, menge)` (foreign key `gericht_id`)
+
+    Write one SQL query (Firebird 3) for each of the following:
+
+    a) All dishes that are **more expensive than the average price of their own category**. Output: name, category, price. (3 points)
+
+    b) All dishes that were **not ordered even once in March 2025**. Use `NOT EXISTS`. Output: name. (3 points)
+
+    c) All categories in which **every** dish costs at least €3.00. In addition, explain in one sentence why `SELECT kategorie FROM gericht WHERE preis >= 3.00 GROUP BY kategorie` is wrong. (3 points)
+  solution: |-
+    a) correlated subquery:
+
+    ```sql
+    SELECT g.name, g.kategorie, g.preis
+    FROM gericht g
+    WHERE g.preis > (SELECT AVG(g2.preis)
+                     FROM gericht g2
+                     WHERE g2.kategorie = g.kategorie);
+    ```
+
+    b) The date condition must be **inside** the subquery:
+
+    ```sql
+    SELECT g.name
+    FROM gericht g
+    WHERE NOT EXISTS (SELECT 1
+                      FROM bestellung b
+                      WHERE b.gericht_id = g.gericht_id
+                        AND b.datum BETWEEN DATE '2025-03-01' AND DATE '2025-03-31');
+    ```
+
+    c)
+
+    ```sql
+    SELECT kategorie
+    FROM gericht
+    GROUP BY kategorie
+    HAVING MIN(preis) >= 3.00;
+    ```
+
+    Equivalent: `SELECT DISTINCT g.kategorie FROM gericht g WHERE NOT EXISTS (SELECT 1 FROM gericht x WHERE x.kategorie = g.kategorie AND x.preis < 3.00)`.
+
+    The WHERE variant is wrong because it only removes the cheap dishes. Every category with at least one dish at €3.00 or more remains, even if it also has cheaper dishes.
+  rubric:
+    - criterion: "a) Subquery computes AVG and is linked to the outer row via the category"
+      points: 2
+    - criterion: "a) Comparison with > and the required output columns"
+      points: 1
+    - criterion: "b) NOT EXISTS correlated via gericht_id"
+      points: 2
+    - criterion: "b) Period March 2025 inside the subquery with correct bounds"
+      points: 1
+    - criterion: "c) Grouping by category with HAVING MIN(preis) >= 3.00 or an equivalent NOT EXISTS solution"
+      points: 2
+    - criterion: "c) Justification: WHERE only removes individual cheap rows, not the entire category"
+      points: 1
+  space: lines:28
+- id: t10-p003
+  status: draft
+  reviews: []
+  tags: [ergebnis-vorhersagen, left-join, count, null-in-aggregaten, group-by-null]
+  type: sql-predict
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    A running group records its runners and their runs. `zeit_min` is NULL if a run was abandoned.
+
+    `laeufer`
+
+    | lid | name | verein |
+    | --- | --- | --- |
+    | 1 | Anna | TSV |
+    | 2 | Bodo | NULL |
+    | 3 | Cleo | TSV |
+    | 4 | Dana | LG Nord |
+
+    `lauf`
+
+    | lid | strecke_km | zeit_min |
+    | --- | --- | --- |
+    | 1 | 10 | 52 |
+    | 1 | 5 | 24 |
+    | 3 | 10 | NULL |
+    | 4 | 21 | 118 |
+    | 4 | 10 | 49 |
+
+    Give the complete result of each query as a table.
+
+    **A** (4 points)
+
+    ```sql
+    SELECT l.name, COUNT(*) AS n_alle, COUNT(x.zeit_min) AS n_zeit,
+           SUM(x.strecke_km) AS km
+    FROM laeufer l
+    LEFT JOIN lauf x ON x.lid = l.lid
+    GROUP BY l.lid, l.name
+    ORDER BY l.lid;
+    ```
+
+    **B** (2 points)
+
+    ```sql
+    SELECT verein, COUNT(*) AS anzahl
+    FROM laeufer
+    GROUP BY verein
+    ORDER BY verein NULLS LAST;
+    ```
+
+    **C** (2 points) Give the result and justify why Bodo is or is not missing.
+
+    ```sql
+    SELECT name FROM laeufer WHERE verein <> 'TSV';
+    ```
+  solution: |-
+    **A**
+
+    | name | n_alle | n_zeit | km |
+    | --- | --- | --- | --- |
+    | Anna | 2 | 2 | 15 |
+    | Bodo | 1 | 0 | NULL |
+    | Cleo | 1 | 0 | 10 |
+    | Dana | 2 | 2 | 31 |
+
+    Bodo has no run. The LEFT JOIN nevertheless produces **one** row with NULL in all `lauf` columns. `COUNT(*)` counts this row (1), `COUNT(x.zeit_min)` does not (0), and `SUM` over only NULL yields NULL, not 0. Cleo's run has a distance but no time.
+
+    **B**
+
+    | verein | anzahl |
+    | --- | --- |
+    | LG Nord | 1 |
+    | TSV | 2 |
+    | NULL | 1 |
+
+    When grouping, all NULL values form **one** common group, even though `NULL = NULL` is not true.
+
+    **C**
+
+    | name |
+    | --- |
+    | Dana |
+
+    For Bodo, `NULL <> 'TSV'` yields UNKNOWN. `WHERE` keeps only rows with TRUE, so Bodo is missing. If Bodo is to appear: `WHERE verein <> 'TSV' OR verein IS NULL`.
+  rubric:
+    - criterion: "A: row Anna correct (2, 2, 15)"
+      points: 1
+    - criterion: "A: row Bodo correct (1, 0, NULL)"
+      points: 1
+    - criterion: "A: row Cleo correct (1, 0, 10)"
+      points: 1
+    - criterion: "A: row Dana correct (2, 2, 31)"
+      points: 1
+    - criterion: "B: grouping correct, three groups incl. the NULL group, all counts right"
+      points: 1
+    - criterion: "B: order correct (LG Nord, TSV, NULL last)"
+      points: 1
+    - criterion: "C: result only Dana"
+      points: 1
+    - criterion: "C: justification via UNKNOWN, WHERE keeps only TRUE"
+      points: 1
+  space: lines:24
+- id: t10-p004
+  status: draft
+  reviews: []
+  tags: [ergebnis-vorhersagen, join, not-exists, union, cross-join]
+  type: sql-predict
+  difficulty: 2
+  points: 9
+  minutes: 9
+  prompt: |-
+    A school chess club stores its players and games. `ergebnis` is `'W'` (White wins), `'S'` (Black wins) or `'R'` (draw).
+
+    `spieler`
+
+    | sid | name | jahrgang |
+    | --- | --- | --- |
+    | 1 | Ole | 2011 |
+    | 2 | Pia | 2012 |
+    | 3 | Rafi | 2011 |
+    | 4 | Sina | 2013 |
+
+    `partie`
+
+    | pid | weiss | schwarz | ergebnis |
+    | --- | --- | --- | --- |
+    | 1 | 1 | 2 | W |
+    | 2 | 2 | 3 | S |
+    | 3 | 3 | 1 | R |
+    | 4 | 1 | 3 | W |
+
+    `weiss` and `schwarz` are foreign keys to `spieler.sid`. Determine the results; where required, justify them.
+
+    a) (3 points)
+
+    ```sql
+    SELECT w.name AS weiss, s.name AS schwarz, p.ergebnis
+    FROM partie p
+    JOIN spieler w ON w.sid = p.weiss
+    JOIN spieler s ON s.sid = p.schwarz
+    WHERE p.ergebnis <> 'R'
+    ORDER BY p.pid;
+    ```
+
+    b) Give the result and justify it in one sentence. (2 points)
+
+    ```sql
+    SELECT sp.name
+    FROM spieler sp
+    WHERE NOT EXISTS (SELECT 1 FROM partie p WHERE p.weiss = sp.sid);
+    ```
+
+    c) How many rows does the following query return, and how many would it be with `UNION ALL`? (2 points)
+
+    ```sql
+    SELECT weiss AS sid FROM partie
+    UNION
+    SELECT schwarz FROM partie;
+    ```
+
+    d) What number do the two queries return? (2 points)
+
+    ```sql
+    SELECT COUNT(*) FROM spieler, partie;
+    SELECT COUNT(*) FROM spieler s, partie p WHERE s.jahrgang = 2011;
+    ```
+  solution: |-
+    a)
+
+    | weiss | schwarz | ergebnis |
+    | --- | --- | --- |
+    | Ole | Pia | W |
+    | Pia | Rafi | S |
+    | Ole | Rafi | W |
+
+    Game 3 is a draw and drops out. `spieler` is joined twice with different aliases, once for White and once for Black.
+
+    b) Only **Sina**. Ole, Pia and Rafi have played White at least once.
+
+    c) `UNION` returns **3** rows (1, 2, 3), because duplicate rows are removed. Sina (4) does not occur in any game. With `UNION ALL` there are **8** rows (4 + 4).
+
+    d) **16**: the comma notation without a join condition is a Cartesian product (4 · 4). **8**: two players have the birth year 2011, and each is combined with all 4 games. The condition does not link the tables to each other.
+  rubric:
+    - criterion: "a) three rows, the drawn game is missing"
+      points: 1
+    - criterion: "a) names for White and Black each assigned correctly, order by pid"
+      points: 2
+    - criterion: "b) result Sina"
+      points: 1
+    - criterion: "b) justification: all others occur as weiss"
+      points: 1
+    - criterion: "c) 3 rows with UNION"
+      points: 1
+    - criterion: "c) 8 rows with UNION ALL"
+      points: 1
+    - criterion: "d) 16 (Cartesian product)"
+      points: 1
+    - criterion: "d) 8 (filter without linking)"
+      points: 1
+  space: lines:22
+- id: t10-p005
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik, "null", unknown, where, xor]
+  type: 3vl
+  difficulty: 2
+  points: 10
+  minutes: 10
+  prompt: |-
+    a) Complete the truth tables of three-valued logic in SQL (T = TRUE, F = FALSE, U = UNKNOWN). XOR is the exclusive or, defined as `(a OR b) AND NOT (a AND b)`. (4 points)
+
+    | AND | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | | | |
+    | **F** | | | |
+    | **U** | | | |
+
+    | OR | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | | | |
+    | **F** | | | |
+    | **U** | | | |
+
+    | XOR | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | | | |
+    | **F** | | | |
+    | **U** | | | |
+
+    NOT T = ?, NOT F = ?, NOT U = ?
+
+    b) A greenhouse stores measured values. NULL means “no value transmitted”.
+
+    `sensor`
+
+    | id | temp | status |
+    | --- | --- | --- |
+    | 1 | 18 | ok |
+    | 2 | NULL | ok |
+    | 3 | 25 | NULL |
+    | 4 | NULL | NULL |
+    | 5 | 31 | defekt |
+
+    Which `id` values does `SELECT id FROM sensor WHERE …` return with each of the following conditions? (4 points)
+
+    1. `temp > 20 OR status = 'ok'`
+    2. `NOT (temp > 20)`
+    3. `temp > 20 AND status <> 'defekt'`
+    4. `status IS NULL OR temp <= 20`
+
+    c) Someone claims: “`WHERE temp > 20` and `WHERE NOT (temp > 20)` together always return all rows.” Take a position. In addition, give a **third** WHERE condition that returns exactly the rows missing from both results, and name their `id` values. (2 points)
+  solution: |-
+    a)
+
+    | AND | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | T | F | U |
+    | **F** | F | F | F |
+    | **U** | U | F | U |
+
+    | OR | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | T | T | T |
+    | **F** | T | F | U |
+    | **U** | T | U | U |
+
+    | XOR | T | F | U |
+    | --- | --- | --- | --- |
+    | **T** | F | T | U |
+    | **F** | T | F | U |
+    | **U** | U | U | U |
+
+    NOT T = F, NOT F = T, NOT U = U. Rule of thumb: F decides AND, T decides OR; otherwise U remains contagious. With T = 1, U = ½, F = 0, AND is the minimum, OR the maximum and NOT a = 1 − a. XOR follows by substituting into the definition, e.g. U XOR T = (U OR T) AND NOT (U AND T) = T AND NOT U = T AND U = U. As soon as one operand is U, XOR remains U.
+
+    b) `WHERE` keeps only rows whose condition is **TRUE**; FALSE and UNKNOWN drop out.
+
+    1. id 1: F OR T = T; id 2: U OR T = T; id 3: T OR U = T; id 4: U OR U = U; id 5: T OR F = T → **1, 2, 3, 5**
+    2. id 1: NOT F = T; ids 2 and 4: NOT U = U; ids 3 and 5: NOT T = F → **1**
+    3. id 1: F; id 2: U AND T = U; id 3: T AND U = U; id 4: U; id 5: T AND F = F → **empty result**
+    4. id 1: F OR T = T; id 2: F OR U = U; id 3: T; id 4: T; id 5: F OR F = F → **1, 3, 4**
+
+    c) False. If `temp` is NULL, both conditions are UNKNOWN; rows 2 and 4 appear in neither of the two results. The principle “p or not p is always true” does not hold in three-valued logic. The third condition is `WHERE temp IS NULL` and returns the `id` values **2 and 4**. Only all three queries together cover every row.
+  rubric:
+    - criterion: "a) AND table: all 9 cells correct 1 point, exactly one mistake 0.5 points"
+      points: 1
+    - criterion: "a) OR table: all 9 cells correct 1 point, exactly one mistake 0.5 points"
+      points: 1
+    - criterion: "a) XOR table: all 9 cells correct 1 point, exactly one mistake 0.5 points"
+      points: 1
+    - criterion: "a) NOT values correct, in particular NOT U = U"
+      points: 1
+    - criterion: "b1) 1, 2, 3, 5"
+      points: 1
+    - criterion: "b2) only 1"
+      points: 1
+    - criterion: "b3) empty result"
+      points: 1
+    - criterion: "b4) 1, 3, 4"
+      points: 1
+    - criterion: "c) claim refuted with a justification via UNKNOWN for NULL"
+      points: 1
+    - criterion: "c) third condition `temp IS NULL` with the id values 2 and 4"
+      points: 1
+  space: lines:30
+- id: t10-p006
+  status: draft
+  reviews: []
+  tags: [auswertungsreihenfolge, alias, having, ergebnisbegrenzung, darstellungsvarianten]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    The following query on the cafeteria tables `gericht(gericht_id, name, kategorie, preis)` and `bestellung(bestellung_id, gericht_id, datum, menge)` is given:
+
+    ```sql
+    SELECT g.kategorie, SUM(b.menge) AS portionen
+    FROM bestellung b
+    JOIN gericht g ON g.gericht_id = b.gericht_id
+    WHERE b.datum >= DATE '2025-03-01'
+    GROUP BY g.kategorie
+    HAVING SUM(b.menge) > 50
+    ORDER BY portionen DESC;
+    ```
+
+    a) Put the clauses into the **logical order of evaluation** and describe in a short phrase each what exists after each step. If you use a presentation other than the standard view (SELECT directly after HAVING, then ORDER BY), briefly justify what the SELECT step means in your presentation. (4 points)
+
+    b) Why does `WHERE portionen > 50` lead to an error, but `ORDER BY portionen` does not? (2 points)
+
+    c) The query is supposed to return only the **two** categories with the most portions, e.g. with `FETCH FIRST 2 ROWS ONLY` at the end. At what point of the evaluation does this limit take effect, and why does that matter for the result? (1 point)
+
+    d) “The database executes the query in exactly this order.” Is that true? (1 point)
+  solution: |-
+    a) Standard view (SQL standard, PostgreSQL):
+
+    1. `FROM … JOIN`: all orders are joined with their dish; a wide intermediate table is created.
+    2. `WHERE`: only rows from March 1, 2025 onward remain.
+    3. `GROUP BY`: the remaining rows are combined into groups by category.
+    4. `HAVING`: only groups with more than 50 portions remain.
+    5. `SELECT`: category and sum are computed per group; only now does the alias `portionen` come into existence.
+    6. `ORDER BY`: the result is sorted by `portionen` in descending order.
+
+    (If present, `DISTINCT` follows directly after `SELECT`, as well as row limiting with `FETCH`/`FIRST`.)
+
+    Also fully correct, each with a justification:
+    - SELECT before grouping (FROM → WHERE → SELECT → GROUP BY → HAVING → ORDER BY): there, SELECT stands for selecting the output columns; the sum itself can only be computed after grouping.
+    - SELECT at the very end (FROM → WHERE → GROUP BY → HAVING → ORDER BY → SELECT): there, SELECT stands for the final projection; sorting takes place on the still complete intermediate table.
+
+    The result of the query is the same in all presentations.
+
+    b) In every presentation, `WHERE` is evaluated before the SELECT list and therefore does not yet know the alias `portionen`. In `ORDER BY`, the alias is allowed: in the standard view because ORDER BY comes after SELECT and the alias then exists; in a presentation with SELECT at the end because Firebird and PostgreSQL explicitly permit aliases from the SELECT list in ORDER BY.
+
+    c) After `ORDER BY`, as the last step in the standard view. First the rows are sorted by portions, then the first two rows are taken. If the limit took effect before sorting, some arbitrary pair of categories would come out and only be sorted afterwards.
+
+    d) No. The order only describes the **meaning** of the query. The optimizer may proceed differently (e.g. filter first, then join, or use an index) as long as the result stays the same.
+  rubric:
+    - criterion: "a) FROM/JOIN first, then WHERE"
+      points: 1
+    - criterion: "a) GROUP BY before HAVING, both after WHERE; ORDER BY after HAVING"
+      points: 1
+    - criterion: "a) SELECT directly after HAVING (standard view) or another position with a suitable justification (before GROUP BY: column selection; at the end: final projection); without justification for a deviating presentation 0 points"
+      points: 1
+    - criterion: "a) intermediate result described sensibly for each step"
+      points: 1
+    - criterion: "b) WHERE is evaluated before the SELECT list; the alias is unknown there"
+      points: 1
+    - criterion: "b) alias allowed in ORDER BY, justified in line with one's own presentation (ORDER BY after SELECT, or explicit permission by the systems)"
+      points: 1
+    - criterion: "c) limit after ORDER BY, with justification"
+      points: 1
+    - criterion: "d) logical meaning, not physical execution; the optimizer may reorder"
+      points: 1
+  space: lines:22
+- id: t10-p007
+  status: draft
+  reviews: []
+  tags: [inner-join, left-join, full-join, eigenes-beispiel]
+  type: define-example
+  difficulty: 1
+  points: 8
+  minutes: 8
+  prompt: |-
+    Explain the difference between **INNER JOIN** and **LEFT OUTER JOIN**. To do so, create two small tables **of your own** with three rows each (not from the course text) in which at least one row on the left has no partner on the right. For both kinds of join, give the query and the result. In addition, state in one sentence what a FULL OUTER JOIN is additionally useful for.
+  solution: |-
+    Model solution (other suitable examples are equally valid): sports club
+
+    `trainer(tid, name)`: (1, Ada), (2, Ben), (3, Cem)
+
+    `gruppe(gid, bezeichnung, tid)`: (10, Bambini, 1), (11, Jugend, 1), (12, Senioren, NULL)
+
+    ```sql
+    SELECT t.name, g.bezeichnung
+    FROM trainer t
+    JOIN gruppe g ON g.tid = t.tid;
+    ```
+
+    INNER JOIN: (Ada, Bambini), (Ada, Jugend). Only pairs for which the condition is met; Ben and Cem are missing, as are the Senioren.
+
+    ```sql
+    SELECT t.name, g.bezeichnung
+    FROM trainer t
+    LEFT JOIN gruppe g ON g.tid = t.tid;
+    ```
+
+    LEFT JOIN: (Ada, Bambini), (Ada, Jugend), (Ben, NULL), (Cem, NULL). Every row of the left table is retained; if a partner is missing, the right columns are padded with NULL.
+
+    FULL OUTER JOIN additionally keeps the rows of the right table without a partner, here (NULL, Senioren).
+  rubric:
+    - criterion: "INNER JOIN explained correctly (only pairs for which the condition is met)"
+      points: 1
+    - criterion: "LEFT JOIN explained correctly (all left rows, missing partner with NULL)"
+      points: 1
+    - criterion: "Own tables with three rows each, at least one left row without a partner"
+      points: 1
+    - criterion: "INNER JOIN query syntactically correct, join condition via the foreign key"
+      points: 1
+    - criterion: "LEFT JOIN query syntactically correct, left table chosen correctly"
+      points: 1
+    - criterion: "Result of the INNER JOIN for the own example correct"
+      points: 1
+    - criterion: "Result of the LEFT JOIN correct, incl. NULL for the missing partner"
+      points: 1
+    - criterion: "FULL OUTER JOIN: additionally right rows without a partner"
+      points: 1
+  space: lines:28
+- id: t10-p008
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, intersect-ersatz, except-ersatz, not-in, dialekt]
+  type: sql-write
+  difficulty: 3
+  points: 8
+  minutes: 8
+  prompt: |-
+    A music school stores, among other things:
+
+    - `belegung(schueler_id, kurs_id, angemeldet_am, …)` with the primary key (`schueler_id`, `kurs_id`); one person can enroll in several courses,
+    - `ausleihe(ausleihe_id, instrument_id, schueler_id, ausgabe, rueckgabe)`; one person can borrow more than once,
+    - `lehrkraft(person_id, …)` and `vertretung(vertretung_id, lehrkraft_id, vertreter_id, von, bis)`; `vertreter_id` is NOT NULL,
+    - `instrument(instrument_id, bezeichnung, …)`; in addition, `lehrkraft` has the column `hauptinstrument_id` (foreign key to `instrument`), which is NULL if a teacher has no main instrument.
+
+    The following two queries run in PostgreSQL but **not in Firebird 3**:
+
+    ```sql
+    -- (1) Students who are enrolled in a course AND have borrowed an instrument
+    SELECT schueler_id FROM belegung
+    INTERSECT
+    SELECT schueler_id FROM ausleihe;
+
+    -- (2) Teachers who have never substituted for anyone
+    SELECT person_id FROM lehrkraft
+    EXCEPT
+    SELECT vertreter_id FROM vertretung;
+    ```
+
+    a) Formulate (1) equivalently without `INTERSECT`. Make sure that the result contains exactly the same rows. (3 points)
+
+    b) Formulate (2) equivalently without `EXCEPT`, using `NOT EXISTS`. (3 points)
+
+    c) In (2), `WHERE person_id NOT IN (SELECT vertreter_id FROM vertretung)` would also work. Why is that unproblematic here? Name a query on the tables mentioned above for which `NOT IN` would return a wrong (empty) result, and justify. (2 points)
+  solution: |-
+    a)
+
+    ```sql
+    SELECT DISTINCT b.schueler_id
+    FROM belegung b
+    WHERE EXISTS (SELECT 1 FROM ausleihe a
+                  WHERE a.schueler_id = b.schueler_id);
+    ```
+
+    Equivalent: `SELECT DISTINCT schueler_id FROM belegung WHERE schueler_id IN (SELECT schueler_id FROM ausleihe)`. The `DISTINCT` is necessary here: `INTERSECT` removes duplicates, and anyone enrolled in two courses appears twice in `belegung`. Without `DISTINCT`, this person would appear twice. A join `belegung JOIN ausleihe` would also need `DISTINCT`, because it combines courses and loans with each other.
+
+    b)
+
+    ```sql
+    SELECT l.person_id
+    FROM lehrkraft l
+    WHERE NOT EXISTS (SELECT 1 FROM vertretung v
+                      WHERE v.vertreter_id = l.person_id);
+    ```
+
+    `DISTINCT` is not needed here, because `person_id` is the primary key in `lehrkraft`.
+
+    c) `vertreter_id` is NOT NULL, so the subquery never contains NULL. Wrong would be, e.g., “instruments that are nobody's main instrument” with `SELECT i.bezeichnung FROM instrument i WHERE i.instrument_id NOT IN (SELECT hauptinstrument_id FROM lehrkraft)`: a teacher without a main instrument puts NULL into the list. Then `x <> NULL` is UNKNOWN for every instrument, the AND combination is at most UNKNOWN, and the result is empty even though such instruments exist. Right: `NOT EXISTS` or `WHERE hauptinstrument_id IS NOT NULL` in the subquery.
+  rubric:
+    - criterion: "a) EXISTS or IN checks the same person in ausleihe (correctly linked)"
+      points: 2
+    - criterion: "a) duplicates excluded: DISTINCT added, or the outer query runs over a table with a unique person ID (e.g. `schueler` with two EXISTS)"
+      points: 1
+    - criterion: "b) NOT EXISTS with correct correlation vertreter_id = person_id"
+      points: 2
+    - criterion: "b) outer query on lehrkraft, output person_id"
+      points: 1
+    - criterion: "c) unproblematic here because vertreter_id is NOT NULL"
+      points: 1
+    - criterion: "c) example with a nullable column from the tables mentioned (e.g. lehrkraft.hauptinstrument_id) and justification via UNKNOWN → empty result"
+      points: 1
+  space: lines:26
+- id: t10-p009
+  status: draft
+  reviews: []
+  tags: [ergebnis-vorhersagen, extremwert, unterabfrage, korreliert, select-liste, first]
+  type: sql-predict
+  difficulty: 2
+  points: 10
+  minutes: 10
+  prompt: |-
+    An ice cream parlor keeps its flavors in a table:
+
+    `sorte`
+
+    | sid | name | art | preis |
+    | --- | --- | --- | --- |
+    | 1 | Vanille | Milch | 1.80 |
+    | 2 | Mango | Frucht | 2.20 |
+    | 3 | Maracuja | Frucht | 2.20 |
+    | 4 | Zitrone | Frucht | 1.60 |
+    | 5 | Mokka | Milch | 2.00 |
+
+    Give the result of each query (Firebird 3).
+
+    **A** (2 points)
+
+    ```sql
+    SELECT name FROM sorte
+    WHERE preis = (SELECT MAX(preis) FROM sorte);
+    ```
+
+    **B** (1 point)
+
+    ```sql
+    SELECT FIRST 1 name FROM sorte
+    ORDER BY preis DESC, sid;
+    ```
+
+    **C** (2 points) Give the result and justify why it cannot be stated unambiguously.
+
+    ```sql
+    SELECT FIRST 1 name FROM sorte
+    ORDER BY preis DESC;
+    ```
+
+    **D** (2 points)
+
+    ```sql
+    SELECT s.art, s.name
+    FROM sorte s
+    WHERE s.preis = (SELECT MAX(x.preis) FROM sorte x
+                     WHERE x.art = s.art)
+    ORDER BY s.art, s.sid;
+    ```
+
+    **E** (3 points)
+
+    ```sql
+    SELECT s.name,
+           (SELECT COUNT(*) FROM sorte x WHERE x.preis > s.preis) + 1 AS rang
+    FROM sorte s
+    ORDER BY rang, s.sid;
+    ```
+  solution: |-
+    **A** Mango and Maracuja (2 rows). The subquery returns 2.20; both flavors have this price.
+
+    **B** Mango. In case of a tie, `sid` decides, and Mango has the smaller one.
+
+    **C** Mango **or** Maracuja, a single row. Both have the highest price, and without a second sort column, the order of equivalent rows is not defined. `FIRST 1` then takes any one of them.
+
+    **D**
+
+    | art | name |
+    | --- | --- |
+    | Frucht | Mango |
+    | Frucht | Maracuja |
+    | Milch | Mokka |
+
+    The subquery is correlated: for each row, the maximum of its **own** type is determined (Frucht 2.20, Milch 2.00). Anyone who compares with the overall maximum of 2.20 instead loses Mokka.
+
+    **E**
+
+    | name | rang |
+    | --- | --- |
+    | Mango | 1 |
+    | Maracuja | 1 |
+    | Mokka | 3 |
+    | Vanille | 4 |
+    | Zitrone | 5 |
+
+    The subquery in the SELECT list counts, for each flavor, how many flavors are more expensive. Flavors with the same price share the rank, after which a rank is skipped (no rank 2).
+  rubric:
+    - criterion: "A: both flavors Mango and Maracuja"
+      points: 2
+    - criterion: "B: Mango"
+      points: 1
+    - criterion: "C: one row, Mango or Maracuja"
+      points: 1
+    - criterion: "C: justification: tie without a further sort column, order not defined"
+      points: 1
+    - criterion: "D: Frucht with both flavors Mango and Maracuja"
+      points: 1
+    - criterion: "D: Milch with Mokka (maximum of its own type, not the overall maximum)"
+      points: 1
+    - criterion: "E: ranks 1, 1 for Mango and Maracuja"
+      points: 1
+    - criterion: "E: ranks 3, 4, 5 for Mokka, Vanille, Zitrone"
+      points: 1
+    - criterion: "E: order of the rows correct (Mango before Maracuja via sid)"
+      points: 1
+  space: lines:26

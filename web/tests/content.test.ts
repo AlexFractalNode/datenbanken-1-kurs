@@ -53,7 +53,33 @@ describe('getTopics', () => {
   it('reads the real course topics (shape only, independent of the course size)', () => {
     const topics = getTopics(resolve('../content'));
     expect(topics.length).toBeGreaterThanOrEqual(1);
-    for (const t of topics) expect(t.id).toMatch(/^t(0[1-9]|1[0-3])$/);
+    for (const t of topics) expect(t.id).toMatch(/^t(0[1-9]|1[0-4])$/);
+  });
+});
+
+describe('bonus topics (#8)', () => {
+  function rootWithTopics(yml: string): string {
+    const dir = mkdtempSync(join(tmpdir(), 'db1-bonus-'));
+    writeFileSync(join(dir, 'topics.yml'), yml);
+    return dir;
+  }
+
+  it('reads the optional bonus flag; topics without it are mandatory', () => {
+    const root = rootWithTopics(
+      '- id: t13\n  slug: a\n  order: 13\n  title: A\n  subtopics: []\n' +
+        '- id: t14\n  slug: b\n  order: 14\n  title: B\n  subtopics: []\n  bonus: true\n',
+    );
+    const topics = getTopics(root);
+    expect(topics.map((t) => [t.id, t.bonus])).toEqual([
+      ['t13', false],
+      ['t14', true],
+    ]);
+    expect(getOverview(root).map((o) => o.topic.bonus)).toEqual([false, true]);
+  });
+
+  it('marks the real NoSQL outlook t14 as the only bonus topic', () => {
+    const topics = getTopics(resolve('../content'));
+    expect(topics.filter((t) => t.bonus).map((t) => t.id)).toEqual(['t14']);
   });
 });
 

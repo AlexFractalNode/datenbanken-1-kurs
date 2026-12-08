@@ -1,0 +1,48 @@
+---
+/** Exam list in one language (#6). English exams that are not (fully) translated are marked. */
+import Base from '../layouts/Base.astro';
+import { getExams } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.exams;
+const exams = getExams(undefined, lang);
+---
+
+<Base title={p.title} description={p.description} noindex lang={lang}>
+  <header class="page-head">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+
+  <div data-verify-unit="exam" data-verify-state={exams.length ? 'ready' : 'empty'} data-verify-count={exams.length}>
+    {
+      exams.length === 0 ? (
+        <section class="empty-state" aria-labelledby="no-exams">
+          <h2 id="no-exams">{p.emptyHeading}</h2>
+          <p set:html={p.emptyHtml(withBase(routePath(lang, 'tasks')), withBase(routePath(lang, 'cards')))} />
+        </section>
+      ) : (
+        <ul class="exam-list" role="list">
+          {exams.map((exam) => (
+            <li class="card exam-list__item" data-pending={exam.pending ? 'true' : undefined}>
+              <h2 class="exam-list__title">
+                <a href={withBase(routePath(lang, 'exams', `${exam.id}/`))}>{exam.title}</a>
+              </h2>
+              <p class="meta">
+                <span class="key">{exam.id}</span> {p.meta(exam.minutes, exam.tasks.length, exam.tasks.reduce((n, x) => n + x.points, 0))}
+                {exam.pending && <span class="badge badge--warn">{t.translation.badge}</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>

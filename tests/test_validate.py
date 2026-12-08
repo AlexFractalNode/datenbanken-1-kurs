@@ -446,3 +446,55 @@ def test_rows_window_frame_not_flagged(root):
 def test_ignorable_files_in_topic_dir(root, name):
     (root / TOPIC / name).write_text("", encoding="utf-8")
     assert _errs(root) == []
+
+
+# ---------- t14 (bonus topic, #8) ----------
+
+T14_DIR = "content/de/topics/t14-bonus"
+
+
+def _add_t14(root, topic_extra=None, tid="t14"):
+    topics = _load(root, "content/topics.yml")
+    topic = {"id": tid, "slug": "bonus", "order": 14, "title": "Bonus", "subtopics": ["x"]}
+    topic.update(topic_extra or {})
+    topics.append(topic)
+    _dump(root, "content/topics.yml", topics)
+    d = root / f"content/de/topics/{tid}-bonus"
+    d.mkdir(parents=True)
+    (d / "summary.md").write_text(
+        f"---\nid: {tid}\nlang: de\ntitle: Bonus\norder: 14\nstatus: draft\nreviews: []\n"
+        "sources:\n  - id: placeholder-docs\n    ref: r\n---\n\nText.\n",
+        encoding="utf-8",
+    )
+    (d / "cards.yml").write_text(
+        f"- id: {tid}-c001\n  status: draft\n  reviews: []\n  front: f\n  back: b\n", encoding="utf-8"
+    )
+    srcs = _load(root, "sources.yml")
+    srcs[0]["topics"] = [*srcs[0].get("topics", []), tid]
+    _dump(root, "sources.yml", srcs)
+    return d
+
+
+def test_topic_t14_is_accepted(root):
+    _add_t14(root, {"bonus": True})
+    assert _errs(root) == []
+
+
+def test_topic_t15_is_rejected(root):
+    _add_t14(root, tid="t15")
+    errs = _errs(root)
+    assert _has(errs, "content/topics.yml")
+    assert _has(errs, "t15")
+
+
+def test_bonus_must_be_boolean(root):
+    _add_t14(root, {"bonus": "ja"})
+    assert _has(_errs(root), "bonus")
+
+
+def test_bonus_topic_needs_no_exam_coverage(root):
+    # The mock exams only cover the mandatory topics; a bonus topic without exam tasks is fine.
+    _add_t14(root, {"bonus": True})
+    exam = _load(root, "content/de/exams/exam-01.yml")
+    assert all(t["topic"] != "t14" for t in exam["tasks"])
+    assert _errs(root, min_totals=False) == []

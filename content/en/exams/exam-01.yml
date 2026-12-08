@@ -1,0 +1,846 @@
+title: 'Mock exam 1: allotment association “Lindenwiese”'
+minutes: 90
+tasks:
+- id: e01-p001
+  topic: t01
+  status: draft
+  reviews: []
+  sources:
+    - id: oer-informatik-datenbanken
+      ref: "DBMS: https://oer-informatik.de/dbms (Aufgaben eines DBMS)"
+    - id: watt-database-design-2e
+      ref: "Ch. 3 Characteristics and Benefits of a Database"
+    - id: wp-datenbank
+      ref: "Aufgaben/Funktionen eines DBMS"
+  tags: [dbms-anforderungen, codd, transfer, dateiablage]
+  type: explain
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    The allotment association “Lindenwiese” runs a seedling exchange: members offer young plants, other members reserve them. So far, this has been handled with **one** spreadsheet file on a shared network drive in the clubhouse. All members may open and edit it. Whoever saves last overwrites the file; older versions are not kept.
+
+    Name **four** of Codd's requirements for a DBMS that this solution does not meet. For each, describe a **concrete** problem that can occur in the exchange and how a DBMS prevents it. Integration, operations and catalog do not count here.
+  solution: |-
+    Four of the following (other suitable cases are equally valid):
+
+    - **Consistency monitoring (integrity enforcement):** The quantity column contains “a few” or −3, or someone reserves an offer that does not exist. A DBMS rejects such values via data types, `CHECK` and foreign keys.
+    - **Access control:** Every member can change or delete other people's offers and reservations. A DBMS grants privileges per user or role, e.g. only the exchange coordinators may delete offers.
+    - **User views:** Everyone sees all columns, including the email addresses and phone numbers of the others. A DBMS offers views that show, e.g., only the plant, the quantity and the provider's name.
+    - **Transactions:** A member swaps their reservation of tomatoes for bell peppers: delete the old row, enter a new one. If the file is saved after the deletion (manually or automatically) and the computer crashes before the new row is saved, the old reservation is gone and the new one is missing. A DBMS executes both completely or not at all (`COMMIT`/`ROLLBACK`).
+    - **Synchronization (multi-user capability):** Two members have the file open at the same time and each enter a reservation. Whoever saves last overwrites the file; the other reservation is lost. A DBMS isolates concurrent operations so that both changes are preserved.
+    - **Backup (recovery):** A member accidentally saves an empty version, or the file is damaged while saving. Without kept versions, the data are lost. A DBMS restores the last confirmed state using a backup and the log.
+
+    Synchronization and backup only count with a concrete failure case as above, because some tools offer a partial substitute for them (merging, version history), which explicitly does not exist here.
+  rubric:
+    - criterion: "per requirement (at most four counted): suitable name (0.5) and a concrete problem in the exchange, including the effect of the DBMS (0.5)"
+      points: 4
+  space: lines:12
+- id: e01-p002
+  topic: t02
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-ansi-sparc-architektur
+      ref: "Drei-Ebenen-Architektur, Datenunabhängigkeit"
+    - id: wp-datenunabhaengigkeit
+      ref: "logical and physical data independence"
+    - id: wp-hierarchisches-datenbankmodell
+      ref: "Aufbau (tree, parent-child relationship, n:m via redundancy or virtual parent-child relationships)"
+    - id: wpen-network-model
+      ref: "Overview (record with several parent records)"
+    - id: watt-database-design-2e
+      ref: "Ch. 4 Types of Data Models"
+  tags: [ansi-sparc, datenunabhaengigkeit, hierarchisch, netzwerk, relational]
+  type: explain
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    For each statement, decide whether it is **true** or **false** and justify your answer in one sentence. For false statements, state what applies instead.
+
+    1. “So that the offers of the exchange are output sorted by date more quickly, the association creates an index on `angebot(eingestellt_am)`. The app's queries remain unchanged and return the same results.”
+    2. “The column `mitglied.email` is renamed to `mail_adresse`. The app reads via a view that still delivers the column under the name `email`, and keeps running unchanged. This is physical data independence.”
+    3. “In the hierarchical database model, a record can have several parent records, e.g. a reservation under the offer and at the same time under the reserving member.”
+    4. “In the relational model, the relationship between a reservation and its offer arises because the reservation contains the same value as the key of the offer.”
+  solution: |-
+    1. **True.** An index belongs to the internal level. Because of **physical data independence**, queries and results do not change; whether the index is used is decided by the DBMS.
+    2. **False.** The observation is correct, the term is not: what changes is the conceptual schema (a column name); the view on the external level absorbs the change. This is **logical** data independence.
+    3. **False.** In the hierarchical model (tree), every record except the root has **exactly one** parent record. m:n relationships are only possible there via copies or virtual parent-child relationships. Several parent records are allowed in the **network model**.
+    4. **True.** Relationships arise via **equal values** (a foreign key refers to a primary key), not via stored pointers as in the hierarchical or the network model.
+  rubric:
+    - criterion: "1) true (0.5); index = internal level, physical data independence (0.5)"
+      points: 1
+    - criterion: "2) false (0.5); logical data independence, because the conceptual schema is changed (0.5)"
+      points: 1
+    - criterion: "3) false (0.5); exactly one parent record, several only in the network model (0.5)"
+      points: 1
+    - criterion: "4) true (0.5); relationship via values or foreign keys instead of pointers (0.5)"
+      points: 1
+  space: lines:10
+- id: e01-p003
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenmodellierung
+      ref: "Section “Verfahren” (conceptual, logical, physical schema)"
+    - id: wpen-database-design
+      ref: "Conceptual, logical and physical design"
+    - id: watt-database-design-2e
+      ref: "Ch. 13 Database Development Process"
+  tags: [phasenmodell, entwurfsphasen, wartung, validierung, ruecksprung]
+  type: explain
+  difficulty: 1
+  points: 6
+  minutes: 5
+  prompt: |-
+    While the database for the seedling exchange is being developed, the following results are produced (in no particular order):
+
+    1. Note from the exchange coordinators: “Every Friday, a list of all reservations not yet picked up.”
+    2. ER diagram with Member, Offer and Reservation.
+    3. Relation schema angebot(<u>angebot_nr</u>, anbieter_nr → mitglied, pflanze, …) etc., all relations in 3NF.
+    4. Script with `CREATE TABLE`, `CREATE VIEW` and `GRANT` for Firebird 3.
+    5. Index on `reservierung(abgeholt_am)`.
+    6. One year after the launch: add the column `kategorie`, adapt the app and the documents.
+
+    a) Assign each result to a phase of database design (phase model with six phases). (3 pts)
+    b) Which of the results 2 to 5 do **not** depend on the chosen DBMS product? (1 pt)
+    c) Suppose that while writing the script from 4, the developer asks, and the exchange coordinators decide: two members may post an offer **jointly**. (The later tasks still assume exactly one provider per offer.) Name the necessary changes to results 2 and 3. Why does one not simply change the script alone? (2 pts)
+  solution: |-
+    a)
+    1. **Requirements analysis** (processing requirement: report with frequency)
+    2. **Conceptual design**
+    3. **Logical design** (relation schema, normalization)
+    4. **Data definition** (DDL script with tables, views, privileges)
+    5. **Physical design** (index)
+    6. **Implementation and maintenance** (schema change during operation; the phases are run through again on a small scale)
+
+    b) **2** (independent of data model and DBMS) and **3** (depends on the relational data model, not on the product). 4 and 5 are product-dependent.
+
+    c)
+    - **Result 2:** The relationship Member–Offer (offers) becomes m:n.
+    - **Result 3:** New relation anbieter(<u>angebot_nr → angebot, mitglied_nr → mitglied</u>); `anbieter_nr` is dropped from `angebot`.
+    - Only after that is the script adapted. Validation accompanies every phase: here, the check during data definition has uncovered a gap from the requirements analysis. One goes back and updates all affected results so that model, schema and script agree. A state changed only in the script would contradict the design documents and make later changes harder.
+  rubric:
+    - criterion: "a) 0.5 per correctly assigned result"
+      points: 3
+    - criterion: "b) 2 and 3 named (0.5 each); each additionally named result 4 or 5 −0.5, not below 0"
+      points: 1
+    - criterion: "c) ER model: Member–Offer m:n"
+      points: 0.5
+    - criterion: "c) Relation schema: separate relation for the providers, anbieter_nr dropped"
+      points: 0.5
+    - criterion: "c) Going back or updating results 2 and 3 before the script"
+      points: 0.5
+    - criterion: "c) Justification: otherwise model and schema contradict the script, or later changes become more expensive (the term validation is not required)"
+      points: 0.5
+  space: lines:12
+- id: e01-p004
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Entitätstyp, Attribute, Beziehungstypen; rekursive Beziehungen; Notationen (Chen, Min-Max)"
+    - id: oer-informatik-erm
+      ref: "Kardinalitäten lesen; Besondere Beziehungstypen (rekursiv); Erweiterte Notationsmittel (multivalued attributes)"
+  tags: [erm, chen, min-max, attributarten, rekursiv, rollen, eins-zu-eins, feste-obergrenze]
+  type: erm-model
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    The association keeps a maintenance schedule for its communal areas (festival meadow, orchard meadow, paths). The following requirements apply:
+
+    - A member is identified by their member no. In addition, first and last name, which together form the name, are stored, as well as the member's qualifications (e.g. chainsaw license, first aid); some members have none, others several.
+    - Every communal area has an area no., a designation and a size in m².
+    - Every member signs up in the maintenance schedule for at least one and at most three areas, each with **one** fixed weekday. Any number of members can sign up for an area, including none.
+    - An area can have a sponsor, at most one. A member is the sponsor of at most one area.
+    - Every member may name another member as their permanent vacation substitute, at most one. A member can be the substitute for any number of others, including none.
+
+    Create an ER diagram in **Chen notation** with all attributes and keys. On every relationship, give the Chen cardinality **and** the (min,max) values.
+  solution: |-
+    Diagram as text (rectangle = entity type, diamond = relationship type, ellipse = attribute). On every edge, at the entity type or role, the Chen value comes first, then the (min,max) value.
+
+    **Entity types and attributes**
+    - **Member:** <u>member no.</u>; name as a composite attribute with the partial ellipses first name and last name; qualification as a multivalued attribute (double ellipse).
+    - **Area:** <u>area no.</u>, designation, size_m².
+
+    **Relationship types**
+    ```
+    [Member] m (1,3) — ⟨maintains⟩ — n (0,n) [Area]
+             attribute on the diamond: weekday
+    [Member] 1 (0,1) — ⟨is sponsor of⟩ — 1 (0,1) [Area]
+    [Member] role Substitute         1 (0,n) — ⟨substitutes for⟩ —
+             role Substituted member n (0,1) [Member]   (both edges on the same rectangle)
+    ```
+
+    Notes:
+    - ⟨maintains⟩: A member has 1 to 3 entries, so (1,3) at Member; the Chen value at Area is n or the fixed number 3. The weekday belongs to the pair of member and area, so it goes on the diamond.
+    - ⟨is sponsor of⟩ is 1:1 and optional on both sides.
+    - ⟨substitutes for⟩ is recursive. Without role names on both edges, it would not be readable who substitutes for whom. Every member has at most one substitute, hence (0,1) at the role Substituted member and Chen 1 at the role Substitute.
+  rubric:
+    - criterion: "Member and Area with underlined key (0.5 each)"
+      points: 1
+    - criterion: "Name composite (0.5), qualification multivalued (0.5), remaining simple attributes complete on the correct type (0.5)"
+      points: 1.5
+    - criterion: "maintains: Chen m:n or m:3 (0.5); (min,max) Member (1,3) (0.5), Area (0,n) (0.5); weekday on the diamond (0.5)"
+      points: 2
+    - criterion: "is sponsor of: Chen 1:1 (0.5); (min,max) Member (0,1) (0.5), Area (0,1) (0.5)"
+      points: 1.5
+    - criterion: "substitutes for: recursive diamond with two edges to Member and two role names"
+      points: 1
+    - criterion: "substitutes for: Chen 1 at Substitute, n at Substituted member (0.5); (min,max) Substitute (0,n), Substituted member (0,1) (0.5)"
+      points: 1
+  space: box:190
+- id: e01-p005
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Beziehungen mit spezieller Semantik: Spezialisierung und Generalisierung (is-a; total, partial, disjoint, overlapping)"
+    - id: oer-informatik-erm
+      ref: "Erweiterte Notationsmittel (weak entity types); Kardinalitäten lesen"
+  tags: [erm-lesen, generalisierung, spezialisierung, disjunkt, partiell, subtyp-vs-schwach]
+  type: erm-read
+  difficulty: 2
+  points: 4
+  minutes: 4
+  prompt: |-
+    Another excerpt of the association's model (Chen notation; on every edge, first the Chen cardinality, then the (min,max) value of the entity type). According to the bylaws, nobody may be a garden advisor and a board member at the same time.
+
+    ```
+    [Member] (member no. underlined, name, joining date)
+        △ is-a  (disjoint, partial)
+        ├── [Garden advisor] (field, certified_until)
+        └── [Board member]   (office, elected_on)
+
+    [Garden advisor] 1 (0,n) — ⟨gives⟩ — n (1,1) [Training session]
+    [Training session] (session no. underlined, date, topic)
+    ```
+
+    a) Explain what “disjoint” and what “partial” mean here, each using a concrete member. (1.5 pts)
+    b) Which attributes does a garden advisor have? Describe ⟨gives⟩ in two sentences, one per direction, with lower and upper bound. (1.5 pts)
+    c) Compare the subtype Board member with a weak entity type: name one similarity and one difference. (1 pt)
+  solution: |-
+    a)
+    - **Disjoint:** A member belongs to at most one subtype. The treasurer is a board member and therefore may not be a garden advisor at the same time.
+    - **Partial:** Not every member belongs to a subtype. A new member without an office and without a field is just a member.
+
+    b) A garden advisor has the **inherited** attributes member no. (key), name and joining date, as well as the **own** attributes field and certified_until.
+    - Every training session is given by **exactly one** garden advisor.
+    - A garden advisor gives **zero to any number of** training sessions.
+    Ordinary members cannot give a training session, because the relationship is attached to the subtype.
+
+    c)
+    - **Similarity:** Both are existence-dependent in one direction: a board member exists only together with its Member entity, a weak entity only together with its owner. (Some accounts therefore also call subtypes “weak”.)
+    - **Difference:** The board member inherits the **complete** key (member no.) and needs no key part of its own. A weak entity type only becomes unique through the owner's key **plus** a partial key of its own via an identifying relationship. Equally valid: the connection is is-a instead of an identifying relationship.
+  rubric:
+    - criterion: "a) disjoint explained with a suitable example"
+      points: 0.75
+    - criterion: "a) partial explained with a suitable example (partial not confused here with participation in a relationship)"
+      points: 0.75
+    - criterion: "b) inherited and own attributes complete"
+      points: 0.75
+    - criterion: "b) two sentences with (1,1) at Training session and (0,n) at Garden advisor"
+      points: 0.75
+    - criterion: "c) Similarity: one-sided existence dependency (0.5); difference: inherited complete key or is-a instead of a partial key and identifying relationship (0.5)"
+      points: 1
+  space: lines:12
+- id: e01-p006
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: oer-informatik-relationenmodell
+      ref: "Transformationsschritte: transforming cardinalities into foreign keys (1:N, M:N); weak entity types"
+    - id: wp-objektrelationale-abbildung
+      ref: "Abbildung von Vererbungshierarchien (table per inheritance hierarchy, per subclass)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (PRIMARY KEY, FOREIGN KEY, ON DELETE/ON UPDATE)"
+  tags: [erm-relationen, erm-ddl, schwache-entitaet, generalisierung, anlage-reihenfolge]
+  type: erm-to-sql
+  difficulty: 3
+  points: 12
+  minutes: 9
+  prompt: |-
+    The association lends garden tools to its members. The following ER model is given. On every edge, at the entity type, first the Chen cardinality, then its (min,max) value.
+
+    **Entity types**
+    - **Member** and **Tool**, together with their other relationships, have already been translated:
+      - mitglied(<u>mitglied_nr</u>, vorname, nachname, …), `mitglied_nr INTEGER`
+      - geraet(<u>inventar_nr</u>, bezeichnung, anschaffungsjahr, …), `inventar_nr INTEGER`
+    - Specialization of Tool (is-a, **disjoint and partial**): **Power tool** (Kraftstoff, i.e. fuel) and **Battery tool** (Spannung_V, i.e. voltage). A wheelbarrow is only a tool.
+    - Weak entity type **Booking** (partial key Datum, i.e. date; also Abholzeit, i.e. pickup time): a tool can be booked at most once per day.
+
+    **Relationship types (still to be translated)**
+    ```
+    1. [Tool]   1 (0,n) — ⟨⟨has⟩⟩ (identifying) — n (1,1) [Booking]
+    2. [Member] 1 (0,n) — ⟨makes⟩ — n (1,1) [Booking]
+    3. [Member] m (0,n) — ⟨is instructed for⟩ — n (0,n) [Power tool]
+       attribute on the diamond: eingewiesen_am (instructed on)
+    ```
+
+    a) Give the relations for Power tool, Battery tool, Booking and relationship 3 in shorthand notation: primary key underlined, foreign keys with an arrow to the target table. Map the specialization with **vertical fragmentation** (Class Table Inheritance). State which foreign keys outside the primary key must be `NOT NULL`. (5 pts)
+    b) Write the statement `CREATE TABLE buchung` in Firebird 3 with all keys. Choose an action on delete for both foreign keys and justify it in one sentence each. (5 pts)
+    c) Give an order in which your tables from a) can be created. (1 pt)
+    d) Name a reason from **this** model why vertical fragmentation fits better here than a combined table for all tools (“virtual” fragmentation, Single Table Inheritance), and justify it. (1 pt)
+  solution: |-
+    a)
+    - motorgeraet(<u>inventar_nr → geraet</u>, kraftstoff)
+    - akkugeraet(<u>inventar_nr → geraet</u>, spannung_v)
+    - buchung(<u>inventar_nr → geraet, datum</u>, abholzeit, mitglied_nr → mitglied), `mitglied_nr NOT NULL`
+    - einweisung(<u>mitglied_nr → mitglied, inventar_nr → motorgeraet</u>, eingewiesen_am)
+
+    Justifications: The subtype tables have PK = FK to `geraet`. Booking is weak: PK = owner FK + partial key. ⟨makes⟩ is 1:n with Booking (1,1), so FK in `buchung` and `NOT NULL`. The instruction is m:n and becomes a junction table; its FK points to `motorgeraet`, not to `geraet`, because only power tools require an instruction.
+
+    b)
+    ```sql
+    CREATE TABLE buchung (
+      inventar_nr INTEGER NOT NULL,
+      datum       DATE    NOT NULL,
+      abholzeit   TIME,
+      mitglied_nr INTEGER NOT NULL,
+      CONSTRAINT pk_buchung PRIMARY KEY (inventar_nr, datum),
+      CONSTRAINT fk_buchung_geraet FOREIGN KEY (inventar_nr)
+        REFERENCES geraet (inventar_nr) ON DELETE CASCADE ON UPDATE CASCADE,
+      CONSTRAINT fk_buchung_mitglied FOREIGN KEY (mitglied_nr)
+        REFERENCES mitglied (mitglied_nr)
+    );
+    ```
+    - In Firebird 3, `PRIMARY KEY` in `CREATE TABLE` automatically sets the key columns to NOT NULL; the explicit `NOT NULL` on `inventar_nr` and `datum` does no harm but is not necessary. Only a subsequent `ALTER TABLE … ADD PRIMARY KEY` requires the columns to be NOT NULL already. `mitglied_nr`, on the other hand, needs the `NOT NULL` explicitly.
+    - FK to `geraet`: `ON DELETE CASCADE`, because a booking, as a weak type, makes no sense without its tool. `NO ACTION` is also defensible, with the justification that a tool with a booking history should not be deleted.
+    - FK to `mitglied`: no action (`NO ACTION`), so that deleting a member does not silently make traceable bookings disappear. `CASCADE` is also defensible, with the justification that bookings of members who have left (e.g. future dates) should be dropped.
+    - `SET NULL` is wrong for both, because both columns are mandatory; `SET DEFAULT` on the identifying FK `inventar_nr` would assign bookings to a different tool and likewise does not count.
+
+    For the foreign keys of `einweisung` and of the subtype tables, `ON DELETE CASCADE` (with `ON UPDATE CASCADE`) is the obvious choice; `NO ACTION` is also defensible there. In a), the delete action is not graded.
+
+    c) motorgeraet, akkugeraet, buchung (in any order among themselves) → einweisung. The given tables already exist. Every order is correct in which each table comes after all tables it references; here, therefore, einweisung after motorgeraet.
+
+    d) `einweisung` should only reference **power tools**. With vertical fragmentation, the FK points to the table `motorgeraet`, and the DBMS only allows inventory numbers of power tools. In a combined table there is only **one** table `geraet`; an FK there cannot be restricted to rows with a particular type attribute, so an instruction for a wheelbarrow would be possible.
+    Equally valid: mandatory values per subtype (e.g. fuel for power tools) could only be enforced in the combined table via a `CHECK` with the type attribute, not via `NOT NULL`, and for the wheelbarrow both columns would remain NULL.
+  rubric:
+    - criterion: "a) motorgeraet and akkugeraet with PK = FK to geraet and their own attribute"
+      points: 1.5
+    - criterion: "a) buchung with PK (inventar_nr, datum) as owner FK + partial key"
+      points: 1
+    - criterion: "a) buchung.mitglied_nr as FK, NOT NULL"
+      points: 0.5
+    - criterion: "a) einweisung with PK made of both FKs (1), FK to motorgeraet instead of geraet (0.5), attribute eingewiesen_am (0.5)"
+      points: 2
+    - criterion: "b) columns with suitable types, mitglied_nr NOT NULL (an explicit NOT NULL on the PK columns is not required)"
+      points: 1
+    - criterion: "b) PRIMARY KEY (inventar_nr, datum)"
+      points: 1
+    - criterion: "b) both FOREIGN KEY … REFERENCES correct"
+      points: 1
+    - criterion: "b) delete action for the FK to geraet justified (CASCADE or NO ACTION with justification; SET NULL/SET DEFAULT do not count)"
+      points: 1
+    - criterion: "b) delete action for the FK to mitglied justified (NO ACTION or CASCADE with justification; SET NULL does not count)"
+      points: 1
+    - criterion: "c) valid order, graded against the student's own schema from a)"
+      points: 1
+    - criterion: "d) suitable reason related to the model (0.5) with justification (0.5)"
+      points: 1
+  space: lines:30
+- id: e01-p007
+  topic: t07
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-normalisierung-datenbank
+      ref: "Normal forms 1NF, 2NF, 3NF"
+    - id: wp-funktionale-abhaengigkeit
+      ref: "Formale Definition, volle funktionale Abhängigkeit, Attributhülle"
+    - id: oer-informatik-datenbanken
+      ref: "Normalisierung (https://oer-informatik.de/normalisierung): anomalies, 2NF, 3NF"
+  tags: [normalisierung, schluesselkandidat, primattribut, 2nf, 3nf, aenderungsanomalie]
+  type: normalize
+  difficulty: 2
+  points: 12
+  minutes: 11
+  prompt: |-
+    The association rents out rooms of its clubhouse to members, e.g. for parties. The bookings are in this table (excerpt):
+
+    | Datum | Raum | SchluesselNr | Kapazitaet | MitgliedNr | MitgliedName | Anlass | Personen |
+    |---|---|---|---|---|---|---|---|
+    | 07.06.2025 | Saal | S-1 | 60 | M12 | Paula Brandt | Geburtstag | 40 |
+    | 07.06.2025 | Terrasse | S-3 | 25 | M31 | Jonas Ebert | Grillabend | 20 |
+    | 14.06.2025 | Saal | S-1 | 60 | M31 | Jonas Ebert | Jubiläum | 55 |
+    | 21.06.2025 | Küche | S-2 | 8 | M12 | Paula Brandt | Einkochkurs | 6 |
+
+    (Datum = date, Raum = room, SchluesselNr = key number, Kapazitaet = capacity, Anlass = occasion, Personen = number of persons.)
+
+    The following rules apply:
+    - Every room has exactly one key with its own key number, and every key number belongs to exactly one room. Every room has a fixed capacity.
+    - A room is let at most once per day, namely to exactly one member with occasion and number of persons. A member may book several rooms on the same day.
+    - Every member has a number and a name.
+
+    The table contains only atomic values and is in 1NF.
+
+    a) Give all non-trivial functional dependencies with a minimal left-hand side. You may omit dependencies that follow only by transitivity. (3 pts)
+    b) Determine all candidate keys and name the prime attributes (attributes that occur in at least one candidate key). (2 pts)
+    c) Which highest normal form does the table satisfy? Justify your answer with a concrete dependency and take all candidate keys into account. (2 pts)
+    d) Decompose the table losslessly into 3NF. Give all relations with primary key, foreign keys and, where applicable, `UNIQUE`. (4 pts)
+    e) Show an **update anomaly** using the original table. (1 pt)
+  solution: |-
+    a)
+    - F1: Raum → SchluesselNr, Kapazitaet
+    - F2: SchluesselNr → Raum
+    - F3: Datum, Raum → MitgliedNr, Anlass, Personen
+    - F4: MitgliedNr → MitgliedName
+
+    Any equivalent cover is equally valid, e.g. Raum → SchluesselNr, SchluesselNr → Raum, Kapazitaet and F3/F4 as above. (Derived and therefore optional: SchluesselNr → Kapazitaet or Raum → Kapazitaet; Datum, SchluesselNr → MitgliedNr, Anlass, Personen.)
+
+    b) Datum does not appear on any right-hand side and therefore belongs to every candidate key; on its own it is not enough. The candidate keys are **{Datum, Raum}** and **{Datum, SchluesselNr}**: all attributes can be derived from both, and no proper subset suffices. Prime attributes: **Datum, Raum, SchluesselNr**.
+
+    c) Only **1NF**. The non-key attribute Kapazitaet already depends on Raum, a proper part of the candidate key {Datum, Raum}, and likewise on SchluesselNr as part of {Datum, SchluesselNr}. This is a partial dependency; 2NF is violated. Raum → SchluesselNr, on the other hand, does not violate 2NF, because SchluesselNr is a prime attribute.
+
+    d)
+    - Raum(<u>Raum</u>, SchluesselNr, Kapazitaet), `SchluesselNr UNIQUE` (alternate key)
+    - Mitglied(<u>MitgliedNr</u>, MitgliedName)
+    - Belegung(<u>Datum, Raum → Raum</u>, MitgliedNr → Mitglied, Anlass, Personen)
+
+    Lossless, because the common attributes Raum and MitgliedNr are each a key of one of the partial relations. Equally valid is Raum with primary key SchluesselNr and Belegung(<u>Datum, SchluesselNr → Raum</u>, …). If SchluesselNr additionally remains in Belegung, this is formally still 3NF because of the prime attribute, but redundant (BCNF would be violated); this is not penalized.
+
+    e) **Update anomaly:** The hall (Saal) is remodeled and will hold 80 persons in the future. The capacity must be changed in both hall rows (07.06. and 14.06.). If one is forgotten, the hall has two different capacities. Equally valid: Paula Brandt changes her name, which appears in two rows.
+  rubric:
+    - criterion: "a) Raum → SchluesselNr and SchluesselNr → Raum (0.5 each); Kapazitaet dependent on Raum or on SchluesselNr (0.5); every equivalent cover counts"
+      points: 1.5
+    - criterion: "a) F3 with a composite left-hand side"
+      points: 1
+    - criterion: "a) F4"
+      points: 0.5
+    - criterion: "b) both candidate keys (0.75 each)"
+      points: 1.5
+    - criterion: "b) prime attributes Datum, Raum, SchluesselNr"
+      points: 0.5
+    - criterion: "c) only 1NF (consistent with the student's own FDs and keys from a) and b))"
+      points: 0.5
+    - criterion: "c) concrete partial dependency of a non-key attribute (Kapazitaet on Raum or SchluesselNr)"
+      points: 1
+    - criterion: "c) justification takes the second candidate key into account (e.g. Kapazitaet also partially dependent on SchluesselNr, or SchluesselNr recognized as a prime attribute)"
+      points: 0.5
+    - criterion: "d) Raum relation with capacity and UNIQUE on the alternate key"
+      points: 1.5
+    - criterion: "d) Mitglied moved to a separate relation"
+      points: 1
+    - criterion: "d) Belegung with primary key and both foreign keys; decompositions that follow consistently from the student's own FDs from a) receive the points in d)"
+      points: 1.5
+    - criterion: "e) update anomaly shown on concrete rows (capacity or member name stored more than once)"
+      points: 1
+  space: lines:28
+- id: e01-p008
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Selektion, Projektion, Umbenennung; Produkt und Verbund; Semijoin"
+    - id: wikibooks-relationenalgebra-und-sql
+      ref: "Umbenennung; Kartesisches Produkt; Join (equi, natural, semi-join)"
+  tags: [relationale-algebra, natuerlicher-join, umbenennung, selbstverbund, semi-join, kartesisches-produkt]
+  type: relalg
+  difficulty: 2
+  points: 6
+  minutes: 5
+  prompt: |-
+    On the association's orchard meadow, members harvest the trees. A simplified excerpt with three relations is given. A ⋈ without a condition denotes the natural join.
+
+    `Baum(bnr, sorte, pflanzjahr)`: (1, Apfel, 2008), (2, Birne, 2015), (3, Apfel, 2019), (4, Kirsche, 2012)
+
+    `Mitglied(mnr, name)`: (12, Brandt), (31, Ebert), (40, Wolf), (55, Yilmaz)
+
+    `Ernte(bnr, mnr, jahr)`: (1, 12, 2024), (1, 31, 2025), (2, 31, 2025), (3, 31, 2025), (4, 40, 2024)
+
+    (Baum = tree, sorte = variety, pflanzjahr = planting year, Ernte = harvest; Apfel = apple, Birne = pear, Kirsche = cherry.)
+
+    a) Give a relational algebra expression for the names of the members who harvested an apple tree in 2025, and the result. (2 pts)
+    b) Using the rename operator ρ, give an expression for all pairs of tree numbers whose trees have the same variety. Each pair should occur only once, no tree with itself. Give the result. (1.5 pts)
+    c) Evaluate `Ernte ⋊ Mitglied` (right semi-join: the result has only the attributes of the right relation) and describe in one sentence what the expression returns. (1.5 pts)
+    d) How many attributes and how many tuples does `Baum × Mitglied` have? (1 pt)
+  solution: |-
+    a) `π_{name}(σ_{sorte='Apfel'}(Baum) ⋈ σ_{jahr=2025}(Ernte) ⋈ Mitglied)`
+
+    The apple trees are 1 and 3; in 2025 both were harvested by member 31. Result: {(Ebert)}. Ebert appears only **once** in the result, because relations are sets and π removes duplicates. Equi-joins with explicit conditions are equally valid.
+
+    b) `π_{bnr, bnr2}(Baum ⋈_{sorte=sorte2 ∧ bnr<bnr2} ρ_{B2(bnr2, sorte2, pflanzjahr2)}(Baum))`
+
+    Result: {(1, 3)}. Without ρ, both sides would have the same attribute names, and the join could not be formulated. The condition `bnr<bnr2` excludes pairs with itself and mirrored pairs. A product followed by a selection is equally valid.
+
+    c) The members with at least one partner in Ernte are 12, 31 and 40. Result: {(12, Brandt), (31, Ebert), (40, Wolf)}. The expression returns the members who have harvested at least once; Yilmaz (55) is missing because there is no harvest for him.
+
+    d) 3 + 2 = **5 attributes** (bnr, sorte, pflanzjahr, mnr, name) and 4 · 4 = **16 tuples**.
+  rubric:
+    - criterion: "a) selections on variety and year (0.5), joins (0.5), projection on name (0.5)"
+      points: 1.5
+    - criterion: "a) result {Ebert}, only once"
+      points: 0.5
+    - criterion: "b) renaming a copy of Baum and join or product with equality of the variety (0.5); exclusion of self-pairs and mirrored pairs (0.5)"
+      points: 1
+    - criterion: "b) result {(1, 3)}; with the condition bnr > bnr2, correspondingly {(3, 1)}"
+      points: 0.5
+    - criterion: "c) result with the three members 12, 31, 40 and only their attributes"
+      points: 1
+    - criterion: "c) accurate description in one sentence"
+      points: 0.5
+    - criterion: "d) 5 attributes (0.5), 16 tuples (0.5)"
+      points: 1
+  space: lines:12
+- id: e01-p009
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-integritaetsbedingung
+      ref: "Section “Definition”"
+    - id: wp-referentielle-integritaet
+      ref: "Begriffe und ihre Bedeutung; Löschweitergabe"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (FOREIGN KEY with ON DELETE SET NULL/SET DEFAULT)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (Primary Keys, Foreign Keys)"
+  tags: [integritaet, entitaetsintegritaet, referenzielle-integritaet, domaene, set-null, set-default, bewertung]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 5
+  prompt: |-
+    The following schema is planned for the orchard meadow (shorthand notation, more detailed than the excerpt in the previous task):
+
+    - sorte(<u>sorte_nr</u>, name)
+    - baum(<u>baum_nr</u>, sorte_nr → sorte, pflanzjahr, pate_nr → mitglied); not every tree has a sponsor
+    - ernte(<u>ernte_nr</u>, baum_nr → baum, mitglied_nr → mitglied, datum, menge_kg)
+
+    Harvests are to be kept permanently for the annual statistics. In the design meeting, four proposals are made. For each, state which kind of integrity it concerns (entity, referential, domain or user-defined integrity), and evaluate it briefly. If it is not sensible, name a better solution.
+
+    1. “`pflanzjahr` becomes `VARCHAR(10)`, so that ‘ca. 1990’ can also be entered for old trees.”
+    2. “The foreign key `baum.pate_nr` gets `ON DELETE SET NULL`. If a sponsor is deleted, the tree simply has no sponsor anymore.”
+    3. “`ernte.baum_nr` gets `DEFAULT 0` and `ON DELETE SET DEFAULT`, so that the harvests of felled trees are kept.”
+    4. “`ernte` gets no primary key. Duplicate rows do no harm; we only compute sums anyway.”
+  solution: |-
+    1. **Domain integrity.** Not sensible: a text field accepts arbitrary values (“old”, “19xx”), and the year can no longer be used for calculations, comparisons or sorting. Better: `SMALLINT` with a `CHECK` on a plausible range, and the uncertainty as a column of its own, e.g. `pflanzjahr_geschaetzt BOOLEAN`.
+    2. **Referential integrity** (referential action). Sensible: the sponsorship is optional, `pate_nr` is nullable, and that is the prerequisite for `SET NULL`. The tree is kept. `NO ACTION` is also defensible if a new sponsor is to be appointed before the deletion.
+    3. **Referential integrity.** Viable only under one condition: `SET DEFAULT` sets `baum_nr` to 0. This only works if there is a placeholder row 0 in `baum` (e.g. “felled tree”); otherwise the deletion fails. In addition, the harvests lose their link to the specific tree. Better: do not delete trees, but mark them as felled (e.g. a column `gefaellt_am`) and leave the FK at `NO ACTION`.
+    4. **Entity integrity.** Not sensible: without a primary key, a single harvest cannot be addressed unambiguously (changed, deleted). A harvest recorded twice by mistake falsifies the sums and cannot be distinguished from a genuine second harvest. Keep `ernte_nr` as the primary key, e.g. as an identity column.
+  rubric:
+    - criterion: "1) domain integrity (0.5); not sensible, with justification and a better solution (1)"
+      points: 1.5
+    - criterion: "2) referential integrity (0.5); sensible, because optional and nullable (1); an equivalently justified different evaluation counts"
+      points: 1.5
+    - criterion: "3) referential integrity (0.5); placeholder row recognized as a prerequisite or loss of the tree link recognized, alternative named (1); an equivalently justified evaluation counts"
+      points: 1.5
+    - criterion: "4) entity integrity (0.5); not sensible, because rows cannot be identified or duplicates falsify sums (1)"
+      points: 1.5
+  space: lines:16
+- id: e01-p010
+  topic: t09
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 Data Definition (DDL) Statements: CREATE TABLE, CREATE DOMAIN, ALTER TABLE"
+    - id: postgresql-17-docs-sql-commands
+      ref: "CREATE TABLE; CREATE DOMAIN; ALTER TABLE"
+  tags: [ddl, create-table, constraints, identity, default, on-delete-cascade, domaene, alter-table]
+  type: sql-write
+  difficulty: 2
+  points: 9
+  minutes: 8
+  prompt: |-
+    For the seedling exchange, create the table `angebot` in **Firebird 3**. The table `mitglied` with the primary key `mitglied_nr INTEGER` already exists.
+
+    a) Table `angebot` (7 pts):
+    - `angebot_nr`: integer, primary key, assigned sequentially and automatically by the DBMS
+    - `anbieter_nr`: mandatory, references the offering member. If a member is deleted, their offers are to be deleted automatically as well.
+    - `pflanze`: text up to 40 characters, mandatory
+    - `stueck`: integer, mandatory, at least 1, default value 1
+    - `preis`: amount in euros with two decimal places, optional (empty = for swapping), not negative if specified
+    - `eingestellt_am`: date, mandatory, default value is the current date
+    - The same member may not post the same plant twice on the same day.
+
+    b) Later, every offer gets a category, namely 'Gemüse', 'Kräuter', 'Blumen' or 'Obst' (vegetables, herbs, flowers, fruit). Create a domain for this and use it to add the optional column `kategorie` to `angebot`. (2 pts)
+  solution: |-
+    a)
+    ```sql
+    CREATE TABLE angebot (
+      angebot_nr     INTEGER GENERATED BY DEFAULT AS IDENTITY,
+      anbieter_nr    INTEGER      NOT NULL,
+      pflanze        VARCHAR(40)  NOT NULL,
+      stueck         SMALLINT     DEFAULT 1 NOT NULL,
+      preis          NUMERIC(6,2),
+      eingestellt_am DATE         DEFAULT CURRENT_DATE NOT NULL,
+      CONSTRAINT pk_angebot PRIMARY KEY (angebot_nr),
+      CONSTRAINT fk_angebot_anbieter FOREIGN KEY (anbieter_nr)
+        REFERENCES mitglied (mitglied_nr) ON DELETE CASCADE,
+      CONSTRAINT uq_angebot UNIQUE (anbieter_nr, pflanze, eingestellt_am),
+      CONSTRAINT ck_angebot_stueck CHECK (stueck >= 1),
+      CONSTRAINT ck_angebot_preis CHECK (preis >= 0)
+    );
+    ```
+    - In Firebird, `DEFAULT` comes before `NOT NULL`. An identity column is automatically `NOT NULL`.
+    - If `preis` is NULL, the CHECK yields UNKNOWN and counts as satisfied. Swap offers are therefore accepted.
+    - Equally valid: a generator or sequence with a `BEFORE INSERT` trigger instead of the identity column; `INTEGER` instead of `SMALLINT`; `DECIMAL(p,2)` or a different precision for `preis`; constraints without names. `GENERATED ALWAYS AS IDENTITY` does not exist in Firebird 3.
+
+    b)
+    ```sql
+    CREATE DOMAIN d_kategorie AS VARCHAR(10)
+      CHECK (VALUE IN ('Gemüse', 'Kräuter', 'Blumen', 'Obst'));
+
+    ALTER TABLE angebot ADD kategorie d_kategorie;
+    ```
+    In Firebird without the keyword `COLUMN` (PostgreSQL allows `ADD COLUMN`). In Firebird 3, a domain has at most one CHECK. The existing rows receive NULL; this is allowed because the column is optional.
+  rubric:
+    - criterion: "a) angebot_nr as an identity column and PRIMARY KEY (generator/sequence with trigger equally valid; GENERATED ALWAYS, which does not exist in Firebird 3, 0.5)"
+      points: 1
+    - criterion: "a) suitable data types (integer, VARCHAR(40), NUMERIC/DECIMAL with 2 decimal places, DATE)"
+      points: 1
+    - criterion: "a) NOT NULL on all mandatory columns, preis nullable"
+      points: 0.5
+    - criterion: "a) stueck with DEFAULT 1 (0.5) and CHECK (stueck >= 1) (0.5)"
+      points: 1
+    - criterion: "a) CHECK (preis >= 0)"
+      points: 0.5
+    - criterion: "a) eingestellt_am with DEFAULT CURRENT_DATE; the order DEFAULT before NOT NULL is deducted only once, with −0.5, for the whole table"
+      points: 1
+    - criterion: "a) FOREIGN KEY to mitglied with ON DELETE CASCADE"
+      points: 1
+    - criterion: "a) UNIQUE (anbieter_nr, pflanze, eingestellt_am)"
+      points: 1
+    - criterion: "b) CREATE DOMAIN with base type and CHECK (VALUE IN (…)) with the four values"
+      points: 1
+    - criterion: "b) ALTER TABLE angebot ADD kategorie d_kategorie without COLUMN (0.5); column optional, so no NOT NULL in domain or column (0.5)"
+      points: 1
+  space: lines:24
+- id: e01-p011
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 DML: SELECT; Ch. 9 Aggregate Functions"
+    - id: oer-informatik-datenbanken
+      ref: "JOIN; Aggregatfunktionen; Unterabfragen"
+    - id: wp-dreiwertige-logik
+      ref: "NULL comparisons (UNKNOWN)"
+  tags: [select, join, group-by, having, not-exists, "null"]
+  type: sql-write
+  difficulty: 3
+  points: 11
+  minutes: 10
+  prompt: |-
+    The schema of the seedling exchange is given (Firebird 3):
+
+    ```
+    mitglied     (mitglied_nr, vorname, nachname, beitritt, email)
+    angebot      (angebot_nr, anbieter_nr → mitglied, pflanze, stueck, preis,
+                  eingestellt_am)
+    reservierung (angebot_nr → angebot, mitglied_nr → mitglied, stueck,
+                  abgeholt_am)
+    ```
+
+    - `email` can be NULL. `preis` is NULL for swap offers.
+    - The primary key of `reservierung` is (`angebot_nr`, `mitglied_nr`). `reservierung.stueck` is the reserved quantity; `abgeholt_am` is NULL as long as the reservation has not been picked up.
+
+    Write the queries in SQL.
+
+    a) All swap offers: offer number, plant, quantity and the provider's last name, most recently posted first. (3 pts)
+    b) Overbooked offers: offer number, plant, offered quantity and the sum of the reserved pieces, but only for offers for which more pieces are reserved in total than are offered. (4 pts)
+    c) Offers that were posted before May 1, 2025 and do **not** have a reservation yet: offer number, plant and the provider's last name. Use a subquery for “no reservation”. (4 pts)
+  solution: |-
+    a)
+    ```sql
+    SELECT a.angebot_nr, a.pflanze, a.stueck, m.nachname
+    FROM angebot a
+    JOIN mitglied m ON m.mitglied_nr = a.anbieter_nr
+    WHERE a.preis IS NULL
+    ORDER BY a.eingestellt_am DESC;
+    ```
+    `a.preis = NULL` would be wrong: the comparison yields UNKNOWN and returns no rows.
+
+    b)
+    ```sql
+    SELECT a.angebot_nr, a.pflanze, a.stueck, SUM(r.stueck) AS reserviert
+    FROM angebot a
+    JOIN reservierung r ON r.angebot_nr = a.angebot_nr
+    GROUP BY a.angebot_nr, a.pflanze, a.stueck
+    HAVING SUM(r.stueck) > a.stueck;
+    ```
+    All non-aggregated columns of the SELECT list are in the `GROUP BY`; that is why `a.stueck` may also appear in the `HAVING`. The condition on the sum belongs in the `HAVING`, not in the `WHERE`.
+
+    c)
+    ```sql
+    SELECT a.angebot_nr, a.pflanze, m.nachname
+    FROM angebot a
+    JOIN mitglied m ON m.mitglied_nr = a.anbieter_nr
+    WHERE a.eingestellt_am < DATE '2025-05-01'
+      AND NOT EXISTS (
+        SELECT 1
+        FROM reservierung r
+        WHERE r.angebot_nr = a.angebot_nr
+      );
+    ```
+    Equally valid: `a.angebot_nr NOT IN (SELECT angebot_nr FROM reservierung)`. This is safe here because `reservierung.angebot_nr`, as part of the primary key, is never NULL. For the date, `DATE '2025-05-01'`, `'2025-05-01'` and, in Firebird, also `'01.05.2025'` are equally valid; the ISO form with `DATE` is portable.
+  rubric:
+    - criterion: "a) join angebot–mitglied via anbieter_nr"
+      points: 1
+    - criterion: "a) preis IS NULL (not = NULL)"
+      points: 1
+    - criterion: "a) column list (0.5) and ORDER BY eingestellt_am DESC (0.5)"
+      points: 1
+    - criterion: "b) join angebot–reservierung"
+      points: 1
+    - criterion: "b) GROUP BY with all non-aggregated columns"
+      points: 1
+    - criterion: "b) SUM(r.stueck) in the output"
+      points: 0.5
+    - criterion: "b) HAVING SUM(r.stueck) > a.stueck"
+      points: 1
+    - criterion: "b) correct columns, quantities of angebot and reservierung not confused"
+      points: 0.5
+    - criterion: "c) NOT EXISTS or NOT IN as a subquery (1); correct link via angebot_nr, correlated with EXISTS (1)"
+      points: 2
+    - criterion: "c) date condition; DATE '2025-05-01', '2025-05-01' or, in Firebird, '01.05.2025' equally valid"
+      points: 0.5
+    - criterion: "c) join to mitglied for the last name"
+      points: 1
+    - criterion: "c) no inner join to reservierung in the outer query, correct columns"
+      points: 0.5
+  space: lines:28
+- id: e01-p012
+  topic: t11
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 DML: INSERT, UPDATE, DELETE"
+    - id: wp-referentielle-integritaet
+      ref: "Löschweitergabe, Kaskadierung"
+  tags: [dml, insert, update, delete, unterabfrage, kaskade]
+  type: sql-write
+  difficulty: 2
+  points: 4
+  minutes: 4
+  prompt: |-
+    Schema as in the previous task. The foreign keys behave as follows on delete:
+    - `angebot → mitglied`: offers are deleted together with their member (as required in task 10 a)).
+    - `reservierung → angebot`: reservations are deleted together with their offer.
+    - `reservierung → mitglied`: no delete action.
+
+    Write the statements in Firebird 3 SQL.
+
+    a) Member 31 reserves 2 pieces of offer 108. (1 pt)
+    b) Member 31 picks up this reservation on May 3, 2025. (1 pt)
+    c) Delete all reservations not yet picked up for offers that were posted before April 1, 2025. (1 pt)
+    d) Member 12 has two offers; member 40 has a reservation for one of them. Member 12 has not reserved anything. What is the effect of `DELETE FROM mitglied WHERE mitglied_nr = 12;`? (1 pt)
+  solution: |-
+    a)
+    ```sql
+    INSERT INTO reservierung (angebot_nr, mitglied_nr, stueck)
+    VALUES (108, 31, 2);
+    ```
+    `abgeholt_am` remains NULL.
+
+    b)
+    ```sql
+    UPDATE reservierung
+    SET abgeholt_am = DATE '2025-05-03'
+    WHERE angebot_nr = 108 AND mitglied_nr = 31;
+    ```
+    Both columns of the primary key belong in the condition; otherwise the change would affect all reservations of offer 108 or of member 31.
+
+    c)
+    ```sql
+    DELETE FROM reservierung
+    WHERE abgeholt_am IS NULL
+      AND angebot_nr IN (SELECT angebot_nr FROM angebot
+                         WHERE eingestellt_am < DATE '2025-04-01');
+    ```
+    For the date values, `DATE '2025-04-01'`, `'2025-04-01'` and, in Firebird, also `'01.04.2025'` are equally valid.
+
+    d) Member 12 is deleted. Their two offers are deleted as well. As a result, member 40's reservation for that offer is also deleted, because the deletion via `angebot` cascades further to `reservierung` (two-level cascade). Member 40 itself is kept.
+  rubric:
+    - criterion: "a) INSERT with column list and suitable values"
+      points: 1
+    - criterion: "b) UPDATE with a date value (DATE '2025-05-03', '2025-05-03' or, in Firebird, '03.05.2025' equally valid) and both PK columns in the condition"
+      points: 1
+    - criterion: "c) abgeholt_am IS NULL (0.5) and a subquery or equivalent condition on eingestellt_am (0.5); date forms as in b) equally valid"
+      points: 1
+    - criterion: "d) offers of member 12 deleted as well (0.5); member 40's reservation deleted as well via the second level (0.5)"
+      points: 1
+  space: lines:14
+- id: e01-p013
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbanktrigger
+      ref: "BEFORE/AFTER-Trigger"
+    - id: firebird-30-language-reference
+      ref: "Ch. 7 Procedural SQL (PSQL) Statements: Trigger, EXCEPTION"
+  tags: [trigger, check, tabellenuebergreifend, prozedurale-integritaet, ausloeseereignisse]
+  type: explain
+  difficulty: 3
+  points: 3
+  minutes: 3
+  prompt: |-
+    In the exchange, nobody may reserve their own offer: `reservierung.mitglied_nr` must not be equal to the `anbieter_nr` of the associated offer.
+
+    a) Why can this rule not be enforced reliably with a `CHECK` in `reservierung`? (1 pt)
+    b) The rule is to apply completely by means of triggers. State **on which tables** and **for which events** a trigger is needed, and briefly describe what each one checks. (2 pts)
+  solution: |-
+    a) A `CHECK` refers to the values of its own row. The `anbieter_nr`, however, is in a different table. PostgreSQL prohibits subqueries in a CHECK. Firebird allows them, but only checks them when the reservation row changes. The rule can, however, also be violated from the other side (see b).
+
+    b)
+    - **reservierung, BEFORE INSERT and BEFORE UPDATE** (of `angebot_nr` or `mitglied_nr`): The trigger reads the `anbieter_nr` of the offer `NEW.angebot_nr` and raises an exception if it is equal to `NEW.mitglied_nr`.
+    - **angebot, BEFORE UPDATE** (of `anbieter_nr`): The trigger checks whether there is a reservation by the new provider for this offer (`mitglied_nr = NEW.anbieter_nr`) and aborts in that case.
+
+    Inserting a new offer and deleting are uncritical: a new offer has no reservations yet, and deleting cannot violate the rule. An AFTER trigger with an exception is equally valid, because the exception undoes the statement; BEFORE is the usual timing for checks.
+  rubric:
+    - criterion: "a) CHECK only sees its own row, or the rule concerns a different table (with a subquery incomplete or prohibited in PostgreSQL)"
+      points: 1
+    - criterion: "b) trigger on reservierung for INSERT and UPDATE that looks up anbieter_nr and aborts if they are equal (AFTER with exception equally valid)"
+      points: 1
+    - criterion: "b) trigger on angebot for UPDATE of anbieter_nr that checks existing reservations of the new provider"
+      points: 1
+  space: lines:9
+- id: e01-p014
+  topic: t13
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-sql-injection
+      ref: "Funktionsweise; Gegenmaßnahmen"
+    - id: wp-prepared-statement
+      ref: "Parametrisierte Anweisungen"
+    - id: sqlite-documentation
+      ref: "Prepared Statements (sqlite3_prepare, parameter binding)"
+  tags: [sql-injection, prepared-statement, update]
+  type: explain
+  difficulty: 2
+  points: 1
+  minutes: 1
+  prompt: |-
+    In the association's app, a member can change their email address. The code inserts the input directly into the SQL text (pseudocode, `nr` is the number of the logged-in member):
+
+    ```
+    sql = "UPDATE mitglied SET email = '" + eingabe + "' WHERE mitglied_nr = " + nr
+    ```
+
+    Member 31 enters `x@beispiel.de' --`. Describe the effect and name the countermeasure. You do not need to write down the resulting SQL text. (1 pt)
+  solution: |-
+    What reaches the DBMS (for explanation):
+    ```sql
+    UPDATE mitglied SET email = 'x@beispiel.de' --' WHERE mitglied_nr = 31
+    ```
+    The apostrophe in the input closes the literal; `--` turns the rest of the line into a comment. The `WHERE` condition is dropped: **all** members receive this email address.
+
+    Countermeasure: a **prepared statement** (parameter binding), `UPDATE mitglied SET email = ? WHERE mitglied_nr = ?`, with both values passed as parameters. The input is then never interpreted as SQL text, but only inserted as a value.
+  rubric:
+    - criterion: "Effect: literal closed, WHERE commented out, all members receive the address"
+      points: 0.5
+    - criterion: "Prepared statement or parameter binding with placeholders"
+      points: 0.5
+  space: lines:6

@@ -1,13 +1,23 @@
 ---
+/** One 404 page for both languages: German first, then the same in English (#6). */
 import Base from '../layouts/Base.astro';
+import { routePath, ui } from '../lib/i18n';
 import { withBase } from '../lib/nav';
+
+const de = ui('de').pages.notFound;
+const en = ui('en').pages.notFound;
 ---
 
-<Base title="Seite nicht gefunden" noindex>
+<Base title={de.title} noindex lang="de">
   <header class="page-head">
     <p class="eyebrow"><span class="key">404</span></p>
-    <h1>Diese Seite gibt es nicht</h1>
-    <p class="lead">Vielleicht hat sich die Adresse geändert.</p>
+    <h1>{de.heading}</h1>
+    <p class="lead">{de.lead}</p>
   </header>
-  <p><a class="button" href={withBase('')}>Zum Dashboard</a></p>
+  <p><a class="button" href={withBase(routePath('de', 'home'))}>{de.toHome}</a></p>
+  <section lang="en" aria-labelledby="not-found-en">
+    <h2 id="not-found-en">{en.heading}</h2>
+    <p>{en.lead}</p>
+    <p><a class="button button--ghost" href={withBase(routePath('en', 'home'))} hreflang="en">{en.toHome}</a></p>
+  </section>
 </Base>

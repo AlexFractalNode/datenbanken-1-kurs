@@ -125,9 +125,11 @@ describe('new cards introduced today', () => {
     expect(localStorage.getItem(NEW_TODAY_KEY)).toBeNull();
   });
 
-  it('is not part of the progress export', () => {
+  it('travels with the progress export as its own field, not as a storage key (#19)', () => {
     recordIntroduced('t04-c001', day1);
-    expect(progress.export()).not.toContain('t04-c001');
+    const parsed = JSON.parse(progress.export(day1));
+    expect(parsed.newToday).toEqual({ day: '2026-11-06', ids: ['t04-c001'] });
+    expect(parsed.data).not.toHaveProperty(NEW_TODAY_KEY);
   });
 });
 

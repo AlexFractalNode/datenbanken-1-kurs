@@ -143,3 +143,25 @@ describe('Settings', () => {
     expect(localStorage.getItem(NEW_CARDS_KEY)).toBe('7');
   });
 });
+
+describe('Settings in English (#6)', () => {
+  it('labels everything in English and explains errors in English', async () => {
+    const { container } = render(<Settings lang="en" />);
+    await waitFor(() => expect(unit(container, 'settings').dataset.verifyState).toBe('ready'));
+    expect(screen.getByRole('heading', { name: 'Learning' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Progress' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeTruthy();
+    const input = screen.getByLabelText('New cards per day');
+    fireEvent.input(input, { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply limit' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Please enter a whole number between 0 and 500.'));
+  });
+
+  it('reports a failed import in English', async () => {
+    render(<Settings lang="en" />);
+    const input = await screen.findByLabelText('Import progress (JSON file)');
+    fireEvent.change(input, { target: { files: [new File(['{"format":"anderes"}'], 'x.json', { type: 'application/json' })] } });
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/^Import failed: /));
+    expect(screen.getByRole('alert').textContent).not.toMatch(/Format|Datei/);
+  });
+});

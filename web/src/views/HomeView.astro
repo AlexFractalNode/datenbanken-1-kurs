@@ -1,0 +1,101 @@
+---
+/** Dashboard (home page) in one language (#6): `src/pages/index.astro` and `src/pages/en/index.astro`. */
+import Dashboard from '../components/Dashboard';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getExams, getOverview } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { dashboardTopics } from '../lib/island-props';
+import { BONUS_CLASS, STATUS_CLASS } from '../lib/labels';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.dashboard;
+const overview = getOverview(undefined, lang);
+const exams = getExams(undefined, lang);
+const totals = overview.reduce(
+  (acc, o) => ({
+    cards: acc.cards + o.counts.cards,
+    quiz: acc.quiz + o.counts.quiz,
+    tasks: acc.tasks + o.counts.tasks,
+    sqlTasks: acc.sqlTasks + o.counts.sqlTasks,
+  }),
+  { cards: 0, quiz: 0, tasks: 0, sqlTasks: 0 },
+);
+// German: topics with a summary; English: topics that are completely translated.
+const done = overview.filter((o) => o.hasSummary && !o.pending).length;
+const coverage = overview.length === 0 ? 0 : Math.round((done / overview.length) * 100);
+// A topic is "being translated" only if there is a German text to translate.
+const germanDone = new Set(getOverview(undefined, 'de').filter((o) => o.hasSummary).map((o) => o.topic.id));
+const translating = (o: (typeof overview)[number]) => o.pending && germanDone.has(o.topic.id);
+const pendingCount = overview.filter(translating).length;
+const state = overview.length === 0 ? 'empty' : 'ready';
+const bonusCount = overview.filter((o) => o.topic.bonus).length;
+const topicCount = p.topicCount(overview.length, overview.length - bonusCount, bonusCount);
+---
+
+<Base title={t.nav.items.home} lang={lang}>
+  <div data-verify-unit="dashboard" data-verify-state={state} data-verify-count={overview.length}>
+    <header class="page-head">
+      <p class="eyebrow"><span class="key">DB1</span> {p.eyebrow}</p>
+      <h1>{p.heading}</h1>
+      <p class="lead">{p.lead(topicCount)}</p>
+    </header>
+
+    {lang !== 'de' && pendingCount > 0 && <TranslationNotice html={t.translation.listHtml(withBase(routePath('de', 'home')))} count={overview.length - pendingCount} lang={lang} />}
+
+    <ul class="stats" aria-label={p.statsLabel}>
+      <li><strong>{totals.cards}</strong> <span>{p.stats.cards}</span></li>
+      <li><strong>{totals.quiz}</strong> <span>{p.stats.quiz}</span></li>
+      <li><strong>{totals.tasks}</strong> <span>{p.stats.tasks}</span></li>
+      <li><strong>{totals.sqlTasks}</strong> <span>{p.stats.sqlTasks}</span></li>
+      <li><strong>{exams.filter((e) => e.tasks.length > 0).length}</strong> <span>{p.stats.exams}</span></li>
+    </ul>
+
+    <section class="panel" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">{p.progressHeading}</h2>
+      <Dashboard client:load topics={dashboardTopics(undefined, lang)} lang={lang} />
+      <p class="meta">{p.coverage(done, overview.length, coverage)}</p>
+    </section>
+
+    <section aria-labelledby="topics-heading">
+      <h2 id="topics-heading">{p.topicsHeading}</h2>
+      <ol class="register">
+        {
+          overview.map((o) => (
+            <li class="register__row" data-bonus={o.topic.bonus ? 'true' : undefined} data-pending={translating(o) ? 'true' : undefined}>
+              <span class="key">{o.topic.id}</span>
+              <span class="register__title">
+                <a href={withBase(routePath(lang, 'topics', `${o.topic.id}/`))}>{o.topic.title}</a>
+              </span>
+              <span class="register__meta">
+                {o.topic.bonus && <span class={BONUS_CLASS}>{t.labels.bonus}</span>}
+                {o.hasSummary ? (
+                  <>
+                    <span>{p.rowCards(o.counts.cards)}</span>
+                    <span>{p.rowQuiz(o.counts.quiz)}</span>
+                    <span>{p.rowTasks(o.counts.tasks + o.counts.sqlTasks)}</span>
+                    {translating(o) ? (
+                      <span class="badge badge--warn">{t.translation.badge}</span>
+                    ) : (
+                      o.status && <span class={STATUS_CLASS[o.status]}>{t.labels.status[o.status]}</span>
+                    )}
+                  </>
+                ) : translating(o) ? (
+                  <span class="badge badge--warn">{t.translation.badge}</span>
+                ) : (
+                  <span class="badge">{t.labels.inProgress}</span>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</Base>

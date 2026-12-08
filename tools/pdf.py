@@ -21,13 +21,11 @@ from pathlib import Path
 from typing import Any
 
 import typst
-from content import Content, load_all
+from content import Content, load_all, load_doc, rendered_diagram_candidates
 
 TEMPLATE_DIR = Path(__file__).parent / "typst"
 SPACE_RE = re.compile(r"^(lines|box):(\d+)$")
 SPACE_LIMITS = {"lines": (1, 40), "box": (10, 250)}  # lines: count, box: mm
-GLOSSARY_CHAR_BUDGET = 2200  # keeps the cheatsheet at two pages
-GLOSSARY_TRUNCATED_NOTE = "… weitere Begriffe: vollständig im Web-Glossar"
 
 
 class PdfError(Exception):
@@ -101,7 +99,7 @@ def _scan_images(md: str) -> tuple[str, list[ImageRef]]:
     return md, refs
 
 
-def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, bytes]) -> str:
+def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, bytes], lang: str = "de") -> str:
     """Local diagram images -> rendered SVG shipped into the work dir; remote ones -> text."""
     _, refs = _scan_images(md)
     for ref in reversed(refs):
@@ -112,7 +110,8 @@ def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, 
             name = Path(ref.dest).stem
             if Path(ref.dest).suffix.lower() not in (".dot", ".svg"):
                 raise PdfError(f"unsupported image {ref.dest!r} (only diagrams/*.dot are supported)")
-            svg = (diagrams or Path("dist/diagrams")) / tid / f"{name}.svg"
+            candidates = rendered_diagram_candidates(diagrams or Path("dist/diagrams"), lang, tid, name)
+            svg = next((p for p in candidates if p.is_file()), candidates[0])
             if not svg.is_file():
                 raise PdfError(
                     f"{ref.dest}: rendered diagram {svg} not found "
@@ -130,7 +129,7 @@ def _task_tid(t: dict) -> str:
     return m.group(1) if m else t.get("topic", "")
 
 
-def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] | None = None) -> dict:
+def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] | None = None, lang: str = "de") -> dict:
     space = t.get("space", "")
     if space == "none":
         space = ""
@@ -142,8 +141,8 @@ def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] |
         "id": t["id"],
         "topic": t.get("topic", ""),
         "points": t["points"],
-        "prompt": _rewrite_images(t["prompt"], tid, diagrams, assets),
-        "solution": _rewrite_images(t.get("solution", ""), tid, diagrams, assets),
+        "prompt": _rewrite_images(t["prompt"], tid, diagrams, assets, lang),
+        "solution": _rewrite_images(t.get("solution", ""), tid, diagrams, assets, lang),
         "rubric": [{"criterion": r["criterion"], "points": r["points"]} for r in t.get("rubric", [])],
         "space": space,
     }
@@ -151,7 +150,7 @@ def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] |
 
 def _exam_data(c: Content, eid: str, diagrams: Path | None = None, assets: dict | None = None) -> dict:
     exam = c.exams[eid]
-    tasks = [_task_data(t, diagrams, assets) for t in exam.get("tasks", [])]
+    tasks = [_task_data(t, diagrams, assets, c.lang) for t in exam.get("tasks", [])]
     return {
         "title": exam["title"],
         "minutes": exam.get("minutes", 90),
@@ -170,21 +169,27 @@ def build_exam(c: Content, eid: str, out: Path, diagrams: Path | None = None) ->
     return [a, b]
 
 
-def build_cheatsheet(c: Content, out: Path) -> Path:
-    topics = [
-        {"id": t["id"], "title": t["title"], "subtopics": list(t.get("subtopics", []))}
-        for t in c.topics
-    ]
-    glossary, used = [], 0
-    for g in c.glossary:
-        term, definition = g.get("de", g["id"]), g.get("def_de", "")
-        used += len(term) + len(definition) + 2
-        if used > GLOSSARY_CHAR_BUDGET:
-            glossary.append({"term": GLOSSARY_TRUNCATED_NOTE, "definition": ""})
-            break
-        glossary.append({"term": term, "definition": definition})
+def cheatsheet_data(c: Content, diagrams: Path | None = None, assets: dict[str, bytes] | None = None) -> dict | None:
+    """``content/<lang>/cheatsheet.md`` as the web page /cheatsheet/ shows it: H1 as title, rest as Markdown body."""
+    doc = load_doc(c.root, c.lang, "cheatsheet")
+    if doc is None:
+        return None
+    assets = assets if assets is not None else {}
+    return {
+        "title": doc.heading,
+        "status": doc.status,
+        "body": _rewrite_images(doc.body, "", diagrams, assets, c.lang),
+    }
+
+
+def build_cheatsheet(c: Content, out: Path, diagrams: Path | None = None) -> Path | None:
+    """Render the cheatsheet document; None (no PDF) if ``cheatsheet.md`` does not exist."""
+    assets: dict[str, bytes] = {}
+    data = cheatsheet_data(c, diagrams, assets)
+    if data is None:
+        return None
     target = out / "cheatsheet.pdf"
-    _compile("cheatsheet.typ", {"topics": topics, "glossary": glossary}, target)
+    _compile("cheatsheet.typ", data, target, assets)
     return target
 
 
@@ -196,7 +201,7 @@ def build_spickzettel(out: Path) -> Path:
 
 def build_topic_sheets(c: Content, tid: str, out: Path, diagrams: Path | None = None) -> list[Path]:
     assets: dict[str, bytes] = {}
-    tasks = [_task_data(t, diagrams, assets) for t in c.tasks.get(tid, [])]
+    tasks = [_task_data(t, diagrams, assets, c.lang) for t in c.tasks.get(tid, [])]
     if not tasks:
         return []
     title = next((t["title"] for t in c.topics if t["id"] == tid), tid)
@@ -223,7 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for eid in sorted(c.exams):
             build_exam(c, eid, out, diagrams)
-        build_cheatsheet(c, out)
+        if build_cheatsheet(c, out, diagrams) is None:
+            print(f"note: content/{args.lang}/cheatsheet.md not found, cheatsheet.pdf skipped", file=sys.stderr)
         build_spickzettel(out)
         for tid in sorted(c.tasks):
             build_topic_sheets(c, tid, out, diagrams)

@@ -17,7 +17,7 @@
     "properties": {
       "id": {
         "type": "string",
-        "pattern": "^t(0[1-9]|1[0-3])-q\\d{3}$"
+        "pattern": "^t(0[1-9]|1[0-4])-q\\d{3}$"
       },
       "status": {
         "enum": [

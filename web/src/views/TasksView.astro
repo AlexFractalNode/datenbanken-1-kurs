@@ -1,0 +1,115 @@
+---
+/** All paper tasks with solution and rubric, in one language (#6). */
+import SourceNote from '../components/SourceNote.astro';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getDiagram, getTopic, getTopics } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { renderMarkdownWithDiagrams } from '../lib/markdown';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.tasks;
+const labels = t.labels;
+const groups = getTopics(undefined, lang)
+  .map((topic) => ({ topic, tasks: getTopic(topic.id, undefined, lang).tasks }))
+  .filter((g) => g.tasks.length > 0);
+const total = groups.reduce((n, g) => n + g.tasks.length, 0);
+// Tasks that exist in German but are not translated yet.
+const germanTotal = lang === 'de' ? total : getTopics().reduce((n, topic) => n + getTopic(topic.id).tasks.length, 0);
+
+// Prompts and solutions may embed `![Alt](diagrams/x.dot)`; they become inline SVG like on the topic pages.
+const html = new Map<string, { prompt: string; solution: string }>();
+for (const { topic, tasks } of groups) {
+  const loadDot = (name: string) => getDiagram(topic.id, name, undefined, lang);
+  for (const task of tasks) {
+    html.set(task.id, {
+      prompt: await renderMarkdownWithDiagrams(task.prompt, loadDot, 4),
+      solution: await renderMarkdownWithDiagrams(task.solution, loadDot, 4),
+    });
+  }
+}
+---
+
+<Base title={p.title} description={p.description} lang={lang}>
+  <header class="page-head">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+
+  {germanTotal > total && <TranslationNotice html={t.translation.listHtml(withBase(routePath('de', 'tasks')))} count={total} lang={lang} />}
+
+  <div data-verify-unit="task-list" data-verify-state={total ? 'ready' : 'empty'} data-verify-count={total}>
+    {
+      total === 0 ? (
+        <section class="empty-state" aria-labelledby="no-tasks">
+          <h2 id="no-tasks">{p.emptyHeading}</h2>
+          <p set:html={p.emptyHtml(withBase(routePath(lang, 'topics')))} />
+        </section>
+      ) : (
+        groups.map(({ topic, tasks }) => (
+          <section id={topic.id} aria-labelledby={`${topic.id}-heading`}>
+            <h2 id={`${topic.id}-heading`}>
+              <span class="key">{topic.id}</span> {topic.title}
+            </h2>
+            <p>
+              <a href={withBase(routePath(lang, 'tasks', `${topic.id}/`))}>{p.withSelfAssessment(topic.id)}</a>
+            </p>
+            <div class="task-list">
+              {tasks.map((task) => (
+                <article class="card" id={task.id} aria-labelledby={`${task.id}-title`}>
+                  <div class="task__head">
+                    <span class="key">{task.id}</span>
+                    <h3 id={`${task.id}-title`} class="visually-hidden">
+                      {p.taskHeading(task.id, labels.taskType[task.type])}
+                    </h3>
+                    <ul class="task__facts">
+                      <li>{labels.taskType[task.type]}</li>
+                      <li>{labels.difficulty[task.difficulty]}</li>
+                      <li>{labels.points(task.points)}</li>
+                      <li>{labels.minutes(task.minutes)}</li>
+                    </ul>
+                  </div>
+                  <div class="prose" set:html={html.get(task.id)!.prompt} />
+                  <details>
+                    <summary>{p.showSolution}</summary>
+                    <div class="prose" set:html={html.get(task.id)!.solution} />
+                    <table class="rubric">
+                      <caption class="visually-hidden">{p.rubricCaption(task.id)}</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">{p.criterion}</th>
+                          <th scope="col">{p.pointsColumn}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {task.rubric.map((r) => (
+                          <tr>
+                            <td>{r.criterion}</td>
+                            <td>{r.points}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th scope="row">{p.sum}</th>
+                          <td>{task.points}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </details>
+                  <SourceNote sources={task.resolvedSources} lang={lang} />
+                </article>
+              ))}
+            </div>
+          </section>
+        ))
+      )
+    }
+  </div>
+</Base>

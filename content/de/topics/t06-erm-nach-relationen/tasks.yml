@@ -346,7 +346,7 @@
       OR (produktart = 'S' AND gewicht_g IS NULL AND mehlsorte IS NULL
                            AND durchmesser_cm IS NULL AND vorbestellfrist_tage IS NULL))
     ```
-    Das `NOT NULL` ist nötig: Bei `produktart = NULL` ergäbe jeder Vergleich UNKNOWN, und ein CHECK mit UNKNOWN gilt als erfüllt. Dann würde eine Zeile mit Brot- **und** Tortenwerten akzeptiert.
+    Das `NOT NULL` ist nötig: Bei `produktart = NULL` ergibt jeder Vergleich mit `produktart` UNKNOWN, und ein CHECK gilt schon als erfüllt, wenn seine Bedingung UNKNOWN ergibt. Dann würde z. B. eine Zeile nur mit Brotwerten oder ganz ohne Subtyp-Werte akzeptiert, die **keiner** Art angehört. Eine Zeile mit Brot- **und** Tortenwerten lehnt der CHECK dagegen auch bei `produktart = NULL` ab: In jedem OR-Glied ergibt eine der IS-NULL-Bedingungen FALSE, und UNKNOWN AND FALSE ist FALSE.
   rubric:
     - criterion: "a) Vertikale Fragmentierung bzw. Class Table Inheritance benannt (0,5) und korrekt skizziert, Subtyp-PK zugleich FK (1,5)"
       points: 2

@@ -35,7 +35,7 @@ from content import (
 )
 
 STAGES = ("fach", "aufgaben", "leak", "en")  # canonical order
-SCOPE_RE = re.compile(r"^(?:t(?:0[1-9]|1[0-3])|e0[1-9]|exam-0[1-9])$")
+SCOPE_RE = re.compile(r"^(?:t(?:0[1-9]|1[0-4])|e0[1-9]|exam-0[1-9])$")
 ITEM_RE = re.compile(r"^(?P<ind>\s*)- id:\s*(?P<id>\S+)\s*$")
 SCALAR_ITEM_RE = re.compile(r"^\s*-\s+[A-Za-z0-9_-]+\s*(#.*)?$")
 

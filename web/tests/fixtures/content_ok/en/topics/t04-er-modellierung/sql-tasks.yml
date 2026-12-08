@@ -1,0 +1,13 @@
+- id: t04-s001
+  status: draft
+  reviews: []
+  db: firma
+  kind: query
+  prompt: List the first three departments in alphabetical order.
+  solution: SELECT FIRST 3 bezeichnung FROM abteilung ORDER BY bezeichnung;
+  solution_pg: SELECT bezeichnung FROM abteilung ORDER BY bezeichnung LIMIT 3;
+  engines: [fb, pg]
+  ordered: true
+  hints:
+    - Sort by the name.
+  paper_mode: write

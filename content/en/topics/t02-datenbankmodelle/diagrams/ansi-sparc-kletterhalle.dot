@@ -1,0 +1,33 @@
+// ANSI/SPARC three-level architecture using the example of a climbing gym (architecture sketch, not an ER diagram).
+// At the top several external schemas (views), in the middle exactly one conceptual schema, at the bottom exactly one internal schema.
+// The edges stand for the mappings that the DBMS performs between the levels.
+digraph ansi_sparc_kletterhalle {
+  rankdir=TB;
+  node [shape=box, fontsize=10];
+  edge [fontsize=9, dir=both];
+  label="Three levels: changes below should not reach the levels above (physical or logical data independence).";
+  labelloc=b;
+  fontsize=11;
+
+  subgraph cluster_extern {
+    label="External level (many external schemas, e.g. CREATE VIEW)";
+    theke   [label="Front desk view\nmitglied_nr, name, tarif,\npass valid until, amount outstanding"];
+    routen  [label="Route-setting view\nroute, wand, grad, farbe,\nschraubdatum, Ø sterne"];
+    app     [label="Members' app view\nown visits only\nand own ratings"];
+  }
+
+  subgraph cluster_konzept {
+    label="Conceptual level (exactly one schema, e.g. CREATE TABLE)";
+    konzept [label="mitglied(mitglied_nr, vorname, nachname, geburtsdatum, tarif, abo_ende)\nbesuch(mitglied_nr, datum, uhrzeit)\nroute(route_nr, wand, grad, farbe, schraubdatum)\nbewertung(mitglied_nr, route_nr, sterne)\n+ keys, foreign keys, integrity constraints"];
+  }
+
+  subgraph cluster_intern {
+    label="Internal level (exactly one schema, e.g. CREATE INDEX)";
+    intern  [label="Database file on SSD, page size 8 KB\nIndex on besuch(datum), index on mitglied(nachname)\nFile organization, record format, buffer management"];
+  }
+
+  theke  -> konzept [label="Mapping\nexternal/conceptual\n(query downwards,\nresult upwards)"];
+  routen -> konzept;
+  app    -> konzept;
+  konzept -> intern [label="Mapping\nconceptual/internal\n(query downwards,\nresult upwards)"];
+}

@@ -1,0 +1,462 @@
+- id: t06-q001
+  status: draft
+  reviews: []
+  tags: [1-n, chen]
+  type: single
+  question: |-
+    Chen notation: `Instructor —1— leads —n— Course`. How is the relationship mapped in the relation schema?
+  options:
+    - text: "kurs gets the column ausbilder_nr → ausbilder."
+      correct: true
+      explain: "The PK of the 1 side becomes an FK on the n side. Each course has at most one leader, which fits into one column."
+    - text: "ausbilder gets the column kurs_nr → kurs."
+      correct: false
+      explain: "An instructor can lead several courses. A single column cannot hold several course numbers."
+    - text: "A junction table leitet(ausbilder_nr, kurs_nr) with a composite PK is created."
+      correct: false
+      explain: "A junction table with a PK made of both columns would allow m:n, i.e. several leaders per course. For 1:n, one FK is enough."
+    - text: "Each of the two tables gets a foreign key to the other."
+      correct: false
+      explain: "That would be redundant, and the two references could contradict each other. It would also create an unnecessary cycle."
+- id: t06-q002
+  status: draft
+  reviews: []
+  tags: [min-max, not-null, umrechnung]
+  type: single
+  question: |-
+    (min,max) notation: `Team (0,n) — plays — (1,1) Match`. A team plays any number of matches, every match belongs to exactly one team. What does the correct mapping look like?
+  options:
+    - text: "spieltermin gets team_nr → team with NOT NULL."
+      correct: true
+      explain: "In (min,max), the FK goes on the side with max = 1 (Match). min = 1 there means NOT NULL."
+    - text: "team gets spieltermin_nr → spieltermin with NOT NULL."
+      correct: false
+      explain: "Here (min,max) was read like Chen. A team has up to n matches, and they do not fit into one column."
+    - text: "spieltermin gets team_nr → team, NULL allowed."
+      correct: false
+      explain: "The side is correct, but (1,1) means that every match has exactly one team. Without NOT NULL, matches without a team would be possible."
+    - text: "spieltermin gets team_nr → team with NOT NULL UNIQUE."
+      correct: false
+      explain: "UNIQUE would allow each team at most one match. That contradicts (0,n) at Team."
+- id: t06-q003
+  status: draft
+  reviews: []
+  tags: [m-n, zwischentabelle]
+  type: multi
+  question: |-
+    An m:n relationship `Participant books Course` with the attribute booking date is to be translated. Which statements are correct?
+  options:
+    - text: "A junction table with the foreign keys teilnehmer_nr and kurs_nr is created."
+      correct: true
+      explain: "m:n is always mapped via a table of its own with the PKs of both sides as FKs."
+    - text: "The primary key of the junction table is (teilnehmer_nr, kurs_nr) if each person books a course at most once."
+      correct: true
+      explain: "The composite PK made of both FKs prevents duplicate bookings of the same pair."
+    - text: "The booking date becomes a column of the table kurs."
+      correct: false
+      explain: "The date belongs to the combination of person and course. In kurs, there could only be one date per course."
+    - text: "It is enough to create a column teilnehmer_nr in kurs."
+      correct: false
+      explain: "Then each course would have at most one person. That is 1:n, not m:n."
+- id: t06-q004
+  status: draft
+  reviews: []
+  tags: [1-1, unique]
+  type: single
+  question: |-
+    Every rider rides exactly one cargo bike (1,1). A cargo bike is permanently assigned to at most one rider, spare bikes to none (0,1). Two tables are to be created, **without NULL values in the FK column**, and both upper bounds are to be enforced. Which mapping achieves this?
+  options:
+    - text: "fahrer gets rad_nr → lastenrad with NOT NULL UNIQUE."
+      correct: true
+      explain: "FK on the mandatory side (1,1): NOT NULL without empty cells, and UNIQUE ensures at most one rider per bike."
+    - text: "lastenrad gets fahrer_nr → fahrer with NOT NULL UNIQUE."
+      correct: false
+      explain: "Spare bikes have no rider, and NOT NULL would forbid them. A nullable UNIQUE FK in lastenrad would be a permissible 1:1 mapping (the side is freely selectable), but it violates the requirement “without NULL values”."
+    - text: "fahrer gets rad_nr → lastenrad with NOT NULL, without UNIQUE."
+      correct: false
+      explain: "Without UNIQUE, several riders could have the same bike. That would be 1:n."
+    - text: "Rider and cargo bike are merged into one table."
+      correct: false
+      explain: "Two tables are required. Merging is a recognized 1:1 mapping, but it fits best when participation is mandatory on both sides. Spare bikes without a rider would have no sensible row here."
+- id: t06-q005
+  status: draft
+  reviews: []
+  tags: [1-1, unique]
+  type: truefalse
+  question: |-
+    A foreign key that is additionally constrained with `UNIQUE` maps a relationship with the upper bound 1 on both sides (1:1).
+  options:
+    - text: "True"
+      correct: true
+      explain: "The FK allows at most one partner per row. UNIQUE prevents a partner from being referenced by several rows."
+    - text: "False"
+      correct: false
+      explain: "Without UNIQUE it would be 1:n. It is precisely the UNIQUE that makes the difference."
+- id: t06-q006
+  status: draft
+  reviews: []
+  tags: [ternaer, schluessel]
+  type: single
+  question: |-
+    Ternary relationship `is assigned` between Course (m), Participant (n) and Boat (1). So for each course and participant there is at most one boat. Which primary key is correct for einteilung(kurs_nr, teilnehmer_nr, boot_nr)?
+  options:
+    - text: "(kurs_nr, teilnehmer_nr)"
+      correct: true
+      explain: "The combination of course and participant determines the boat. The FK of the participant with a Chen 1, i.e. boot_nr, therefore does not belong in the PK. kurs_nr and teilnehmer_nr (m and n) do."
+    - text: "(kurs_nr, teilnehmer_nr, boot_nr)"
+      correct: false
+      explain: "Then the same person could be assigned to several boats in the same course. That contradicts the 1 at Boat."
+    - text: "(kurs_nr, boot_nr)"
+      correct: false
+      explain: "Then only one person could sit in a boat per course. According to the n at Participant, there are several."
+    - text: "boot_nr alone"
+      correct: false
+      explain: "A boat is used in many courses and with many people. boot_nr is not unique here at all."
+- id: t06-q007
+  status: draft
+  reviews: []
+  tags: [rekursiv]
+  type: single
+  question: |-
+    Recursive 1:n relationship: An instructor can be the mentor of several other instructors, and each has at most one mentor. Which mapping is correct?
+  options:
+    - text: "ausbilder(ausbilder_nr, …, mentor_nr → ausbilder), mentor_nr may be NULL."
+      correct: true
+      explain: "FK to the same table, column name after the role. NULL is necessary because not every person has a mentor."
+    - text: "Separate table mentor(mentor_nr, vorname, nachname) with an FK from ausbilder."
+      correct: false
+      explain: "Mentors are instructors themselves. A second table of persons would store the same people twice. A pure relationship relation mentoring(schuetzling_nr → ausbilder, mentor_nr → ausbilder) without personal data, on the other hand, would be permissible."
+    - text: "ausbilder(ausbilder_nr, …, ausbilder_nr → ausbilder)"
+      correct: false
+      explain: "A column name cannot occur twice in one table. The FK column needs the role name."
+    - text: "ausbilder(ausbilder_nr, …, mentor_nr → ausbilder) with mentor_nr NOT NULL."
+      correct: false
+      explain: "With NOT NULL, even the very first instructor would need a mentor. That contradicts (0,1) and makes the first insert impossible."
+- id: t06-q008
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  type: single
+  question: |-
+    Audiobook publisher: chapters are numbered from 1 within each audiobook (weak entity type Chapter, owner Audiobook). Which primary key is correct?
+  options:
+    - text: "kapitel(hoerbuch_nr → hoerbuch, kapitel_nr, …) with PK (hoerbuch_nr, kapitel_nr)"
+      correct: true
+      explain: "PK = FK of the owner + partial key. Only the combination is unique."
+    - text: "kapitel(kapitel_nr, hoerbuch_nr → hoerbuch, …) with PK kapitel_nr"
+      correct: false
+      explain: "Every audiobook has a chapter 1. kapitel_nr alone is not unique."
+    - text: "Separate junction table hoerbuch_kapitel(hoerbuch_nr, kapitel_nr) for the identifying relationship"
+      correct: false
+      explain: "The identifying relationship is 1:n and is already contained in the FK of the weak table. A junction table is superfluous."
+    - text: "hoerbuch gets a column kapitel_nr."
+      correct: false
+      explain: "An audiobook has many chapters. The FK belongs on the n side."
+- id: t06-q009
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  type: multi
+  question: |-
+    A boat rental specializes Boat into Dinghy and Keelboat. The specialization is **disjoint and partial**: there are also rowboats without a subtype of their own. The mapping uses horizontal fragmentation (Concrete Table Inheritance): only jolle(boot_nr, bootsname, baujahr, schwertart) and kielboot(boot_nr, bootsname, baujahr, tiefgang_m, kojen). What are the drawbacks?
+  options:
+    - text: "Rowboats that are neither a dinghy nor a keelboat cannot be stored."
+      correct: true
+      explain: "Without a supertype table, partial specialization leaves no place for entities without a subtype."
+    - text: "Another table cannot set a single foreign key to “all boats”."
+      correct: true
+      explain: "An FK has exactly one target table. Here, however, the boats are spread over two."
+    - text: "The same boot_nr could occur in both tables without the DBMS preventing it."
+      correct: true
+      explain: "Each PK applies only within its own table. Uniqueness across two tables is not ensured declaratively."
+    - text: "The data of a dinghy always require a join."
+      correct: false
+      explain: "That is precisely an advantage of the horizontal variant: all attributes of a dinghy are in one row. Joins are needed by the vertical variant (Class Table Inheritance)."
+- id: t06-q010
+  status: draft
+  reviews: []
+  tags: [generalisierung, ueberlappend]
+  type: single
+  question: |-
+    The people in a club can be a member and/or a coach, and some are neither (overlapping, partial). Both subtypes have several attributes and relationships of their own. Which mapping fits best?
+  options:
+    - text: "Vertical fragmentation (Class Table Inheritance): person plus mitglied and uebungsleiter, whose PK is in each case an FK to person."
+      correct: true
+      explain: "Overlapping means rows in both subtables, partial means no subtable row. Subtype relationships can point specifically to the subtable."
+    - text: "Horizontal fragmentation (Concrete Table Inheritance): only mitglied and uebungsleiter with all person attributes."
+      correct: false
+      explain: "People without a subtype would have no place. With overlap, name etc. would be stored twice."
+    - text: "Combined table (Single Table Inheritance) with a single type attribute art IN ('M', 'U')."
+      correct: false
+      explain: "A single type attribute allows only one subtype per person, i.e. only disjoint. One flag per subtype would be needed."
+    - text: "Do not map it at all; the relational model cannot represent specialization."
+      correct: false
+      explain: "It has no inheritance, but each of the three variants emulates the specialization."
+- id: t06-q011
+  status: draft
+  reviews: []
+  tags: [reihenfolge]
+  type: single
+  question: |-
+    Given: kurs(… ausbilder_nr → ausbilder), buchung(… teilnehmer_nr → teilnehmer, kurs_nr → kurs), ausbilder(…), teilnehmer(…). Which creation order is valid?
+  options:
+    - text: "ausbilder, teilnehmer, kurs, buchung"
+      correct: true
+      explain: "Each table is created only once all the tables it references exist."
+    - text: "buchung, kurs, teilnehmer, ausbilder"
+      correct: false
+      explain: "That is the deletion order. When creating, buchung would refer to tables that do not exist yet."
+    - text: "kurs, ausbilder, teilnehmer, buchung"
+      correct: false
+      explain: "kurs refers to ausbilder, which does not exist yet at this point."
+    - text: "teilnehmer, buchung, ausbilder, kurs"
+      correct: false
+      explain: "buchung needs kurs, and kurs needs ausbilder. Both are still missing."
+- id: t06-q012
+  status: draft
+  reviews: []
+  tags: [zyklus, firebird]
+  type: truefalse
+  question: |-
+    Two tables reference each other. To be able to insert rows in Firebird 3 without removing constraints, at least one of the two foreign key columns must allow NULL.
+  options:
+    - text: "True"
+      correct: true
+      explain: "Firebird checks every FK immediately and has no deferred checking. One row must first be inserted without a partner (NULL) and completed later via UPDATE."
+    - text: "False"
+      correct: false
+      explain: "With two NOT NULL columns, every new row would need an already existing partner. No row could then be the first."
+- id: t06-q013
+  status: draft
+  reviews: []
+  tags: [attribute, mehrwertig]
+  type: single
+  question: |-
+    A product can contain several allergens (multivalued attribute). How is this mapped correctly?
+  options:
+    - text: "produkt_allergen(produkt_nr → produkt, allergen) with PK (produkt_nr, allergen)"
+      correct: true
+      explain: "Multivalued attributes become a table of their own made of the owner FK and the value. Together, the two are unique."
+    - text: "Column allergene VARCHAR(200) in produkt with values such as “gluten, sesame”"
+      correct: false
+      explain: "A list in a cell is not atomic. Searching, counting and checking individual allergens become error-prone."
+    - text: "Columns allergen1, allergen2, allergen3 in produkt"
+      correct: false
+      explain: "That sets an arbitrary upper limit and creates many NULL values. Queries have to search all the columns."
+    - text: "produkt_allergen(produkt_nr → produkt, allergen) with PK produkt_nr"
+      correct: false
+      explain: "The table is right, but with PK produkt_nr alone only one allergen per product would be possible."
+- id: t06-q014
+  status: draft
+  reviews: []
+  tags: [min-max, grenzen]
+  type: multi
+  question: |-
+    Relationship `Instructor (1,n) — leads — (1,1) Course`. In addition: a course has at most 8 participants. Which of these rules can be enforced with PRIMARY KEY, FOREIGN KEY, NOT NULL and UNIQUE alone?
+  options:
+    - text: "Every course has exactly one leading instructor."
+      correct: true
+      explain: "FK kurs.ausbilder_nr with NOT NULL: at most one value per row, and it must be present."
+    - text: "Every instructor leads at least one course."
+      correct: false
+      explain: "This concerns the referenced side. Whether referencing course rows exist is not checked by any declarative constraint; that requires triggers or the application."
+    - text: "A course has at most 8 participants."
+      correct: false
+      explain: "Fixed upper bounds above 1 cannot be expressed with FK/UNIQUE. They need a trigger or a check in the application."
+    - text: "The ausbilder_nr given for a course really exists in ausbilder."
+      correct: true
+      explain: "That is exactly what the foreign key ensures (referential integrity)."
+- id: t06-q015
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion, firebird]
+  type: single
+  question: |-
+    Which referential action is **not** part of the `ON DELETE` syntax of Firebird 3?
+  options:
+    - text: "RESTRICT"
+      correct: true
+      explain: "Firebird 3 supports NO ACTION, CASCADE, SET NULL and SET DEFAULT. RESTRICT exists e.g. in PostgreSQL."
+    - text: "CASCADE"
+      correct: false
+      explain: "CASCADE passes the delete on to the referencing rows and is allowed in Firebird."
+    - text: "SET NULL"
+      correct: false
+      explain: "SET NULL sets the FK columns of the referencing rows to NULL and is allowed in Firebird."
+    - text: "NO ACTION"
+      correct: false
+      explain: "NO ACTION is the default in Firebird: the delete is rejected as long as references exist."
+- id: t06-q016
+  status: draft
+  reviews: []
+  tags: [attribute]
+  type: single
+  question: |-
+    How is a customer's composite attribute “delivery address (street, postal code, city)” mapped?
+  options:
+    - text: "Three columns strasse, plz, ort in the table kunde."
+      correct: true
+      explain: "Composite attributes are broken up into their component attributes. Each component becomes a separate, atomic column."
+    - text: "One column lieferadresse with the entire text."
+      correct: false
+      explain: "Then, for example, the postal code or city cannot be queried or checked specifically."
+    - text: "A separate table adresse with a composite PK made of strasse, plz, ort."
+      correct: false
+      explain: "A table of its own is the rule for multivalued attributes. A single address per customer does not need one."
+    - text: "Not at all; composite attributes are derived and are not stored."
+      correct: false
+      explain: "Composite is not the same as derived. The address is genuine information and must be stored."
+- id: t06-q017
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  type: truefalse
+  question: |-
+    With the vertical fragmentation of a generalization (Class Table Inheritance: one table per supertype and subtype), the primary key of the subtype table is also a foreign key to the supertype table.
+  options:
+    - text: "True"
+      correct: true
+      explain: "Subtypes inherit the key. jolle(boot_nr → boot) uses boot_nr as its PK and as the reference to the supertype."
+    - text: "False"
+      correct: false
+      explain: "A separate subtype key would be wrong, because subtypes do not have a key of their own (t04). The inherited key connects the rows."
+- id: t06-q018
+  status: draft
+  reviews: []
+  tags: [reihenfolge, zyklus]
+  type: single
+  question: |-
+    `ausbilder.stammboot_nr → boot` was added via `ALTER TABLE` as the constraint `fk_ausbilder_stammboot`; `boot.bootswart_nr → ausbilder` is in `CREATE TABLE boot`. How do you drop both tables in Firebird?
+  options:
+    - text: "ALTER TABLE ausbilder DROP CONSTRAINT fk_ausbilder_stammboot; DROP TABLE boot; DROP TABLE ausbilder;"
+      correct: true
+      explain: "First open the cycle, then delete in reverse dependency order: boot refers to ausbilder, so boot comes first."
+    - text: "DROP TABLE ausbilder; DROP TABLE boot;"
+      correct: false
+      explain: "ausbilder is still referenced by boot. The DROP is rejected."
+    - text: "DROP TABLE boot; DROP TABLE ausbilder;"
+      correct: false
+      explain: "boot is still referenced via fk_ausbilder_stammboot. The cycle must be resolved first."
+    - text: "DROP TABLE boot CASCADE; DROP TABLE ausbilder;"
+      correct: false
+      explain: "The question is about Firebird 3, and DROP TABLE … CASCADE does not exist there. In the SQL standard and in PostgreSQL, this form would be allowed. There, CASCADE also removes the referencing constraint."
+- id: t06-q019
+  status: draft
+  reviews: []
+  tags: [generalisierung, begriffe]
+  type: single
+  question: |-
+    A zoo has the supertype Animal (tier_nr, name, geburtsdatum) with the subtypes Bird (spannweite_cm) and Fish (wassertyp). It is mapped as: tier(tier_nr, name, geburtsdatum, tierklasse, spannweite_cm, wassertyp). What is this mapping variant called?
+  options:
+    - text: "Single Table Inheritance (“virtual” fragmentation, combined table)"
+      correct: true
+      explain: "One table for the whole hierarchy; the type attribute tierklasse distinguishes the subtypes, and columns that do not apply remain NULL."
+    - text: "Class Table Inheritance (vertical fragmentation)"
+      correct: false
+      explain: "There would be a supertype table tier and one subtype table each, vogel and fisch, whose PK is also an FK to tier."
+    - text: "Concrete Table Inheritance (horizontal fragmentation)"
+      correct: false
+      explain: "There would be only the tables vogel and fisch, each with name and geburtsdatum, but no table tier."
+    - text: "No variant at all, because without separate subtype tables the specialization is lost."
+      correct: false
+      explain: "The specialization is preserved via the type attribute. With NOT NULL and CHECK, disjoint and total can even be enforced."
+- id: t06-q020
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion]
+  type: multi
+  question: |-
+    Given: ausleihe(… werkzeug_nr → werkzeug) in a tool library. Tool 12 has two loans. `DELETE FROM werkzeug WHERE werkzeug_nr = 12` is executed. Which statements about the effect of the foreign key's ON DELETE action are correct?
+  options:
+    - text: "With NO ACTION, the delete is rejected; both loans and the tool remain."
+      correct: true
+      explain: "NO ACTION is the default. As long as references exist, deleting the referenced row fails."
+    - text: "With CASCADE, the tool and both loans are deleted."
+      correct: true
+      explain: "CASCADE passes the delete on to all referencing rows."
+    - text: "With SET NULL, the tool is deleted, and werkzeug_nr of the two loans becomes NULL, provided the column allows NULL."
+      correct: true
+      explain: "SET NULL clears the references. If werkzeug_nr is NOT NULL, the operation fails."
+    - text: "With SET DEFAULT, the tool is kept, and only the loans get the default value."
+      correct: false
+      explain: "The tool is deleted. The loans get the default of the FK column, and this value must itself exist in werkzeug."
+- id: t06-q021
+  status: draft
+  reviews: []
+  tags: [ternaer, schluessel, zeitbezug]
+  type: single
+  question: |-
+    Ternary relationship `examines` between Instructor (n), Participant (m) and Exam type (p) with the attribute date. The same instructor may examine the same participant several times in the same exam type (retake). Which primary key fits pruefung(ausbilder_nr, teilnehmer_nr, art_nr, datum, ergebnis)?
+  options:
+    - text: "(ausbilder_nr, teilnehmer_nr, art_nr, datum)"
+      correct: true
+      explain: "The three FKs alone would not be unique with retakes. As with m:n with history, the time attribute goes into the PK."
+    - text: "(ausbilder_nr, teilnehmer_nr, art_nr)"
+      correct: false
+      explain: "That is the standard rule for n/m everywhere. But it forbids a second examination of the same combination."
+    - text: "(teilnehmer_nr, art_nr, datum)"
+      correct: false
+      explain: "That would only work if exactly one instructor examines per person, type and day. That is not given; ausbilder_nr has n here."
+    - text: "datum alone"
+      correct: false
+      explain: "Many examinations take place on the same day. A date does not identify an examination."
+- id: t06-q022
+  status: draft
+  reviews: []
+  tags: [rekursiv, zeitbezug]
+  type: multi
+  question: |-
+    In a club, every member can have at most one sponsor, and a sponsor looks after any number of new members (recursive 1:n). In addition, the date since which the sponsorship has existed is to be stored. Which mappings are correct?
+  options:
+    - text: "mitglied(mitglieds_nr, …, pate_nr → mitglied, pate_seit), both new columns nullable"
+      correct: true
+      explain: "FK to the same table with a role name. The relationship attribute goes along to the n side, i.e. into the same row."
+    - text: "patenschaft(neumitglied_nr → mitglied, pate_nr → mitglied, seit) with PK neumitglied_nr and pate_nr NOT NULL"
+      correct: true
+      explain: "Separate relationship relation: PK on the role with n, i.e. at most one sponsor per new member, and no NULL values."
+    - text: "patenschaft(neumitglied_nr → mitglied, pate_nr → mitglied, seit) with PK pate_nr"
+      correct: false
+      explain: "Then each sponsor would have at most one new member. That reverses the cardinality."
+    - text: "mitglied(mitglieds_nr, …, neumitglied_nr → mitglied)"
+      correct: false
+      explain: "The FK would be on the 1 side (sponsor). A sponsor with several new members would need several values in one cell."
+- id: t06-q023
+  status: draft
+  reviews: []
+  tags: [rekursiv, m-n, zwischentabelle]
+  type: single
+  question: |-
+    In a cooking course program, a recipe can contain other recipes as components (e.g. “lasagna” contains “béchamel sauce”), and a recipe can be a component of several recipes. The quantity is stored for each component. Which mapping is correct?
+  options:
+    - text: "bestandteil(rezept_nr → rezept, teil_nr → rezept, menge) with PK (rezept_nr, teil_nr)"
+      correct: true
+      explain: "Recursive m:n becomes a junction table with two FKs to the same table, named after the roles. The relationship attribute menge belongs there."
+    - text: "rezept gets a column teil_nr → rezept and a column menge."
+      correct: false
+      explain: "A column holds only one component per recipe. That is only enough for a recursive 1:n relationship."
+    - text: "bestandteil(rezept_nr → rezept, rezept_nr → rezept, menge)"
+      correct: false
+      explain: "A column name cannot occur twice. The two FK columns need different role names."
+    - text: "bestandteil(rezept_nr → rezept, teil_nr → rezept, menge) with PK rezept_nr"
+      correct: false
+      explain: "With PK rezept_nr alone, each recipe would have at most one component. That would be 1:n, not m:n."
+- id: t06-q024
+  status: draft
+  reviews: []
+  tags: [1-n, zeitbezug]
+  type: single
+  question: |-
+    In a youth fire brigade, every group has exactly one supervisor at any point in time, and a supervisor can look after several groups (1:n). Changes of supervisor are to be stored permanently with their period (von, bis). Which mapping is correct?
+  options:
+    - text: "betreuung(gruppe_nr → gruppe, von, bis, betreuer_nr → betreuer) with PK (gruppe_nr, von)"
+      correct: true
+      explain: "Over time, a group has several supervisors. The relationship becomes a separate relation, and the start belongs in the PK."
+    - text: "gruppe gets betreuer_nr → betreuer NOT NULL as well as von and bis."
+      correct: false
+      explain: "That is the standard solution without history. A change overwrites the old assignment."
+    - text: "betreuung(gruppe_nr → gruppe, betreuer_nr → betreuer, von, bis) with PK gruppe_nr"
+      correct: false
+      explain: "With PK gruppe_nr alone, only one single supervision for all time is possible per group."
+    - text: "betreuung(gruppe_nr → gruppe, betreuer_nr → betreuer, von, bis) with PK (gruppe_nr, betreuer_nr)"
+      correct: false
+      explain: "Then the same person could not supervise the same group a second time, for example after a break. The point in time belongs in the PK."

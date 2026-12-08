@@ -254,7 +254,7 @@
   options:
     - text: "Mitglied als Oberbegriff übernehmen und Spieler:in als Spezialisierung (is-a) mit Trikotnummer und Mannschaftszugehörigkeit modellieren."
       correct: true
-      explain: "Spieler:in ist ein Unterbegriff, die Menge ist eine echte Teilmenge. Die Spezialisierung behält die Regel „genau eine Mannschaft“ für Spieler:innen, ohne sie allen Mitgliedern aufzuzwingen. Gleichwertig: Mitglied mit optionaler Mannschaft (0,1) und optionaler Trikotnummer."
+      explain: "Spieler:in ist ein Unterbegriff, die Menge ist eine echte Teilmenge. Die Spezialisierung behält die Regel „genau eine Mannschaft“ für Spieler:innen, ohne sie allen Mitgliedern aufzuzwingen. Vertretbar, aber schwächer: Mitglied mit optionaler Mannschaft (0,1) und optionaler Trikotnummer. Dann ist nicht mehr erkennbar, wer Spieler:in ist, und die Regel „genau eine Mannschaft“ muss als zusätzliche Integritätsbedingung festgehalten werden."
     - text: "Beide als Synonyme zu einem Entitätstyp Mitglied zusammenfassen und „genau eine Mannschaft“ (1,1) für alle Mitglieder übernehmen."
       correct: false
       explain: "Die Mengen sind nicht gleich. Mit (1,1) könnten Mitglieder ohne Mannschaft nicht mehr gespeichert werden."

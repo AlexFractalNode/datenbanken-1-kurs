@@ -1,0 +1,360 @@
+- id: t03-p001
+  status: draft
+  reviews: []
+  tags: [informationsanforderung, verarbeitungsanforderung, anforderungsanalyse]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 8
+  prompt: |-
+    Explain the terms **information requirement** and **processing requirement**.
+    a) Choose a project of **your own** (not from the course text) and give **two** examples of each kind of requirement for this project. At least one of your processing requirements should contain a frequency, a response time or an authorization.
+    b) For each of the two kinds of requirement, name **one** later phase in which it is used, and say what it is used for in each case.
+    c) Two requirements have been noted for a tool library:
+       (1) “For every loan, an agreed return date is stored. It is at most 14 days after the loan date.”
+       (2) “If a loan is still open on the day after the agreed return date, the borrower receives a reminder email.”
+       A colleague classifies both as processing requirements “because they are rules”. Comment on both requirements.
+  solution: |-
+    - **Information requirement:** describes the **stored data**, i.e. which objects, properties and relationships are stored and which integrity constraints (domains, uniqueness, cardinalities) apply.
+    - **Processing requirement** (also data processing or handling requirement): describes **what is done with the data**, i.e. which queries, reports and change operations occur, how often, how fast, with which data volumes and who may perform them.
+
+    a) Example (model solution, other projects of your own are equally valid): vegetable box subscription of a farm shop.
+    - Information 1: For every customer, customer number (unique), name and delivery address are stored.
+    - Information 2: Every subscription belongs to exactly one customer and has exactly one box size (S, M or L).
+    - Processing 1: Every Thursday, a packing list of all active subscriptions by box size is produced, about 150 subscriptions.
+    - Processing 2: Only the farm management may change the prices of the box sizes.
+
+    b) One of the following phases with a suitable purpose is accepted for each kind (exhaustive list; names from the seven-phase variant are equally valid):
+    - Information requirements:
+      - conceptual design: entity types, attributes, relationships, cardinalities
+      - logical design: relations, keys, integrity constraints
+      - data definition: constraints such as `NOT NULL` and `CHECK`; in the seven-phase variant correspondingly physical design (constraints in the DDL script)
+      - validation as an accompanying task: checking constraints with sample data
+    - Processing requirements:
+      - data definition: views and privileges
+      - physical design: indexes and storage for frequent or time-critical access
+      - implementation and maintenance: developing or connecting application programs
+      - validation as an accompanying task, if named as such: touchstone for whether the schema can answer every report
+
+    c)
+    - (1) is an **information requirement**. It specifies which values are permitted in the stored data: the stored agreed return date may be at most 14 days after the stored loan date. This is an integrity constraint over two attributes, later a `CHECK` constraint. It concerns the target date, not the actual return. Late returns therefore remain possible.
+    - (2) is a **processing requirement**. It describes an operation (sending a reminder) with a trigger and frequency (daily check of open loans). Here the colleague is right. The word “rule” is not a criterion.
+  rubric:
+    - criterion: "Information requirement explained correctly (stored data: objects, properties, relationships, integrity constraints)"
+      points: 1
+    - criterion: "Processing requirement explained correctly (operations, queries, frequency/response time/volume or authorization)"
+      points: 1
+    - criterion: "a) Own project (not from the course text) with two suitable information requirements (0.5 each)"
+      points: 1
+    - criterion: "a) Two suitable processing requirements for the same project, at least one with a frequency, response time or authorization (0.5 each)"
+      points: 1
+    - criterion: "b) For each kind of requirement, one phase from the list in the model solution with a suitable purpose (0.5 each)"
+      points: 1
+    - criterion: "c) (1) classified as an information requirement (integrity constraint on stored data) and (2) as a processing requirement (operation with a trigger), each with a justification (0.5 each)"
+      points: 1
+  space: lines:18
+- id: t03-p002
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, synonym, homonym, strukturkonflikt]
+  type: define-example
+  difficulty: 2
+  points: 8
+  minutes: 11
+  prompt: |-
+    Explain the term **view integration** (consolidation): what is integrated, in which design phase, with what result, and why is it necessary?
+    Then explain the kinds of conflict **synonym**, **homonym** and **structural conflict**. For each kind of conflict, give an example of **your own** from two views of a project of your choice (not from the course text) and describe how the conflict is resolved.
+  solution: |-
+    **View integration:** In conceptual design, a separate view (partial schema, usually a small ER model) is first created for each user group. View integration merges these partial schemas into **one** conceptual overall schema free of contradictions and redundancy. This is necessary because each group uses its own terms and models the same fact differently. Simply placing them side by side would result in duplicated, mixed-up or contradictory elements.
+
+    Example project (model solution, others equally valid): management of a dance school with the views **teaching** and **accounts**.
+
+    - **Synonym** (naming conflict): different names for the same thing. Teaching speaks of “dance student”, accounts of “customer”. Both mean the same people with the same customer no. Resolution: check whether it really is the same set of objects, then one entity type “Customer” with the merged attributes, term added to the glossary.
+    - **Homonym** (naming conflict): same name, different meaning. In teaching, a “lesson” is a single dance lesson with date and hall; in accounts, it is a teacher's billed working hour with a fee rate. Resolution: rename to “teaching unit” and “fee hour” and include them as separate elements.
+    - **Structural conflict:** the same fact with different modeling elements. In teaching, “hall” is an attribute of the course; in accounts, it is an entity type with name, floor area and rent per hour. Resolution: agree on the more expressive form, i.e. entity type Hall with the relationship Course —n— ⟨takes place in⟩ —1— Hall.
+  rubric:
+    - criterion: "View integration explained correctly: partial schemas of the user groups are merged into one overall schema during conceptual design"
+      points: 1
+    - criterion: "Reason given (different terms or ways of modeling; otherwise duplicates or contradictions)"
+      points: 1
+    - criterion: "Synonym explained correctly"
+      points: 0.5
+    - criterion: "Synonym supported with a suitable example of your own from two views"
+      points: 0.5
+    - criterion: "Resolution of the synonym (common name, merge attributes; check for an identical set of objects or glossary mentioned)"
+      points: 1
+    - criterion: "Homonym explained correctly"
+      points: 0.5
+    - criterion: "Homonym supported with a suitable example of your own from two views"
+      points: 0.5
+    - criterion: "Resolution of the homonym by renaming into two separate elements"
+      points: 1
+    - criterion: "Structural conflict explained correctly"
+      points: 0.5
+    - criterion: "Structural conflict supported with a suitable example of your own (e.g. attribute vs. entity type)"
+      points: 0.5
+    - criterion: "Resolution of the structural conflict justified (agreement on one form, justification e.g. own attributes or relationships)"
+      points: 1
+  space: lines:22
+- id: t03-p003
+  status: draft
+  reviews: []
+  tags: [phasenmodell, ergebnisdokument, zuordnung]
+  type: explain
+  difficulty: 2
+  points: 11
+  minutes: 12
+  prompt: |-
+    a) Name the phases of database design in the correct order. Use the course standard or the seven-phase variant and state which division you are using.
+    b) Describe each phase in one sentence (goal or activity) and name its typical result document. Also state what role validation plays in the process.
+    c) A database is being developed for a bouldering center. Assign each activity to a phase:
+       1. Interview with the center management about which reports they need every month.
+       2. Decision that “Route” becomes an entity type of its own with difficulty grade and color.
+       3. The already created partial ER models of the front desk and route setting are merged. It turns out that “customer” (front desk) and “visitor” (route setting) denote the same people. Both become one entity type.
+       4. The relation besuch is decomposed so that the rate price is no longer stored in every row.
+       5. In the table definition, the column email is specified as `VARCHAR(254) NOT NULL`.
+       6. An index is created for the column besuch.datum because the monthly report filters by date.
+       7. 3000 customer records from the old point-of-sale system are imported.
+       8. After the legacy data have been imported, it is checked whether the monthly report delivers the expected figures with these data.
+       9. After one year of operation, climbing courses are added, and a new table is created for them.
+    d) Justify for the course standard why activity 6 does not belong to data definition, even though `CREATE INDEX` is a DDL statement.
+  solution: |-
+    a) and b) Course standard:
+
+    | No. | Phase | Goal or activity | Result document |
+    |---|---|---|---|
+    | 1 | requirements analysis | delimit the mini-world, gather information and processing requirements | requirements specification with glossary |
+    | 2 | conceptual design | model the mini-world independently of the DBMS, integrate views | integrated ER model with description |
+    | 3 | logical design | transfer the ER model into the relational model and normalize | normalized relation schema with PK/FK |
+    | 4 | data definition | describe the logical schema and views in the DDL of the DBMS | DDL script (tables, constraints, views, privileges) |
+    | 5 | physical design | design internal storage and access paths for performance | index and storage concept |
+    | 6 | implementation and maintenance | create the database, populate it, connect the application, adapt it later | populated database, import and change scripts |
+
+    Validation: not a phase of its own, but a cross-cutting task. Every result is checked against the requirements, e.g. with sample data, by trying out a preliminary version or by formal checking.
+
+    Exactly two divisions are accepted:
+    - the course standard (above),
+    - the seven-phase variant: requirements analysis → conceptual design → logical design → physical design (including the DDL script with tables, data types and constraints) → implementation → validation (testing) → operation and maintenance.
+
+    Coarser divisions (two or three steps, physical design as part of implementation) do not fulfill the task because they do not show physical design as a step of its own.
+
+    b) is assessed, regardless of the chosen division, against the six content blocks of the course standard:
+    1. gather requirements
+    2. model conceptually and integrate views
+    3. form the relation schema and normalize
+    4. describe the schema with DDL (tables, data types, constraints, views, privileges)
+    5. specify internal storage and access paths
+    6. create, populate, connect and later maintain
+
+    In the seven-phase variant, blocks 4 and 5 are expected within physical design; block 6 is split between implementation and operation and maintenance.
+
+    c) Assignment per division:
+
+    | Activity | Course standard | Seven-phase variant |
+    |---|---|---|
+    | 1 | requirements analysis (gathering a processing requirement) | requirements analysis |
+    | 2 | conceptual design | conceptual design |
+    | 3 | conceptual design, view integration (synonym) | conceptual design |
+    | 4 | logical design (normalization) | logical design |
+    | 5 | data definition | physical design |
+    | 6 | physical design | physical design |
+    | 7 | implementation and maintenance (loading or migrating data) | implementation |
+    | 8 | validation as an accompanying task, in terms of timing within implementation (both answers correct) | validation (testing) |
+    | 9 | implementation and maintenance (maintenance) | operation and maintenance |
+
+    d) The index changes neither the structure nor the meaning of the data. It only creates an access path on the internal level to speed up the report. What counts for the assignment is what is specified (performance, internal level), not the language in which it is written.
+  rubric:
+    - criterion: "a) Course standard or named seven-phase variant complete (complete 1; one phase missing 0.5; two or more phases missing 0). Other or coarser divisions: 0"
+      points: 1
+    - criterion: "a) Order of the phases named is correct"
+      points: 1
+    - criterion: "b) For each content block of the course standard (6), an accurate sentence on goal/activity with a suitable result document, regardless of the grouping (0.5 each)"
+      points: 3
+    - criterion: "b) Role of validation described: checking against the requirements throughout. In the seven-phase variant, the validation phase is assessed only here, not additionally under the content blocks."
+      points: 0.5
+    - criterion: "c) Correct assignment for each activity (0.5 each). Follow-on error rule: c) is assessed against the division named in a); the matching column of the solution table applies."
+      points: 4.5
+    - criterion: "d) Index recognized as an access path on the internal level or as a performance measure"
+      points: 0.5
+    - criterion: "d) Justified that the meaning and structure of the data remain unchanged or that the language (DDL) is not a criterion for the assignment"
+      points: 0.5
+  space: lines:30
+- id: t03-p004
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, erm, chen, min-max]
+  type: erm-model
+  difficulty: 3
+  points: 12
+  minutes: 16
+  prompt: |-
+    Two views have been gathered for a Repair Café.
+
+    **View A (reception desk):**
+    - A visitor (visitor no., name, phone) brings one or more devices.
+    - Every device (device no., designation, category, condition) belongs to exactly one visitor.
+    - The device no. is the sequential number from the intake slip, e.g. 42.
+    - “Condition” is the fault description at intake, e.g. “toaster does not heat up”.
+    - Category is a text such as “electrical” or “textiles”.
+    - Every device taken in is **assigned** to exactly one volunteer.
+
+    **View B (head of the repair team):**
+    - A volunteer (volunteer no., name) **repairs** items (device no., designation, condition).
+    - Here the device no. is kept as text with a prefix, e.g. “G-0042” for intake slip 42.
+    - Here “condition” is the repair result: repaired, not repairable or spare part needed.
+    - Every item belongs to exactly one category (name, table number).
+    - A volunteer is skilled in at least one category; any number of volunteers can be skilled in a category.
+    - Items that cannot be dealt with on a given day remain without a volunteer.
+
+    a) Name all conflicts between the two views with their kind of conflict and state how you resolve them.
+    b) Draw the integrated ER diagram in Chen notation with **all attributes** and underlined keys. On every relationship, give the Chen cardinality **and** the (min,max) values.
+  solution: |-
+    a) Conflicts and resolution:
+    - **Naming conflict (synonym):** “device” (A) and “item” (B) denote the same objects → one entity type **Device**.
+    - **Type conflict:** The device no. is the number 42 in A and the text “G-0042” in B. The values can be converted unambiguously → fix one representation, e.g. number, with the prefix only for display. It is not a domain conflict: the values can be converted into each other unambiguously, so only the representation differs.
+    - **Naming conflict (homonym):** “Condition” means the fault description at intake in A and the repair result in B → two attributes **Fault description** and **Repair result**.
+    - **Structural conflict:** Category is an attribute of Device in A and an entity type with table number and a relationship of its own to Volunteer in B → **entity type Category**, Device loses the attribute.
+    - **Constraint conflict (cardinality):** In A every device has exactly one volunteer (1,1); in B a device can remain without a volunteer → after consultation **(0,1)** on the Device side, because the overall schema must also allow devices that have not been dealt with.
+    - **Relationship level:** A speaks of “assigned”, B of “repairs”.
+      - Variant 1: The assigned volunteer is also the one who repairs. Then it is a synonym at relationship level → one relationship, e.g. ⟨handles⟩.
+      - Variant 2: Assignment (plan) and repair (actual) can differ. Then, with a justification, there are two relationships ⟨is assigned⟩ and ⟨repairs⟩. The cardinality conflict is resolved by the separation: the statement from A (“exactly one volunteer”) concerns the assignment, the statement from B (“remains without a volunteer”) the repair.
+      - Both variants are equally valid. The solution below shows variant 1; the details for variant 2 follow it.
+
+    b) Integrated model (Chen; edge labels each “Chen cardinality / (min,max)” on the side of the named entity type):
+    - Entity types with all attributes, keys underlined:
+      - Visitor(<u>Visitor no.</u>, Name, Phone)
+      - Device(<u>Device no.</u>, Designation, Fault description, Repair result)
+      - Category(<u>Name</u>, Table number)
+      - Volunteer(<u>Volunteer no.</u>, Name)
+    - Visitor —1— ⟨brings⟩ —n— Device; (min,max): Visitor (1,*), Device (1,1)
+    - Device —n— ⟨belongs to⟩ —1— Category; (min,max): Device (1,1), Category (0,*)
+    - Volunteer —1— ⟨handles⟩ —n— Device; (min,max): Volunteer (0,*), Device (0,1)
+    - Volunteer —m— ⟨is skilled in⟩ —n— Category; (min,max): Volunteer (1,*), Category (0,*)
+
+    Variant 2: two relationships instead of ⟨handles⟩.
+    - Volunteer —1— ⟨is assigned⟩ —n— Device; (min,max): Volunteer (0,*), Device (1,1). According to A, every device taken in is assigned. (0,1) with a justification is also correct, e.g. if assignment happens only later.
+    - Volunteer —1— ⟨repairs⟩ —n— Device; (min,max): Volunteer (0,*), Device (0,1), because not every device gets dealt with.
+
+    Reading aid: In Chen, the 1 is next to Category because every device has at most one category (read across). In (min,max), (1,1) is next to Device because every device takes part in exactly one “belongs to” relationship (read at the own type).
+
+    Default assumptions where the text leaves things open:
+    - Category (0,*) in “belongs to”: a category may (as yet) have no device. (1,*) with a justification is also accepted.
+    - Volunteer (0,*) in “handles”: new volunteers have not handled anything yet. (1,*) with a justification is also accepted.
+
+    Other relationship names are equally valid.
+  rubric:
+    - criterion: "a) Synonym device/item: kind of conflict named (0.5) and resolved by one entity type (0.5)"
+      points: 1
+    - criterion: "a) Device no. number vs. text: named as a type conflict (0.5; “domain conflict” scores 0 here), fixed to one representation (0.5)"
+      points: 1
+    - criterion: "a) Homonym condition: kind of conflict named (0.5) and resolved into two attributes (0.5)"
+      points: 1
+    - criterion: "a) Structural conflict category: kind of conflict named (0.5) and resolved, with a justification, as an entity type (0.5)"
+      points: 1
+    - criterion: "a) Constraint/cardinality conflict Device–Volunteer: kind of conflict named (0.5) and resolved (0.5), either to (0,1) in variant 1 or, with a justification, by separating assignment and repair (variant 2)"
+      points: 1
+    - criterion: "a) “assigned” vs. “repairs” dealt with: merged as a synonym at relationship level or modeled, with a justification, as two relationships. Additional, correctly justified conflicts do not lead to deductions."
+      points: 1
+    - criterion: "b) Four entity types with Chen symbols (rectangle, diamond, ellipse), all attributes and underlined keys; no attribute Category or Condition on Device (−0.5 per violation, min. 0)"
+      points: 2
+    - criterion: "b) Relationship types with the correct participants (0.25 per relationship; with two Volunteer–Device relationships, 0.25 for both together)"
+      points: 1
+    - criterion: "b) Chen cardinalities correct (0.25 per relationship; in variant 2, both Volunteer–Device relationships together count as one, 0.25)"
+      points: 1
+    - criterion: "b) (min,max) values correct and noted at the own entity type (0.5 per relationship; in variant 2, both Volunteer–Device relationships together 0.5). Follow-on error rule: b) is assessed against the resolution chosen in a); an error from a) is not deducted again in b)."
+      points: 2
+  space: box:230
+- id: t03-p005
+  status: draft
+  reviews: []
+  tags: [informationsanforderung, verarbeitungsanforderung, klassifizieren]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    The following requirements exist for the database of a youth hostel. Classify each one as an **information requirement (I)** or a **processing requirement (P)**.
+    1. Every room has a number and a number of beds and is on exactly one floor.
+    2. At check-in, the staff look up the booking by surname; the answer comes in at most 3 seconds.
+    3. A booking comprises one or more rooms.
+    4. Every Monday, the hostel management receives an occupancy overview for the week.
+    5. The number of guests in a booking is between 1 and 60.
+    6. Only the reception may cancel bookings.
+    7. For every guest, the name, date of birth and, if applicable, the school class are stored.
+    8. On departure, the system calculates the invoice amount from the nights and the rate.
+
+    Also justify why requirement 5, despite its rule-like character, belongs to the same group as requirement 1.
+  solution: |-
+    1. I (object, attributes, cardinality)
+    2. P (search operation with response time)
+    3. I (cardinality of the relationship Booking–Room)
+    4. P (regular report)
+    5. I (integrity constraint: domain)
+    6. P (authorization for an operation)
+    7. I (attributes, including an optional one)
+    8. P (calculation of a derived value; the amount is calculated, not collected as basic data)
+
+    Justification for 5: Like requirement 1, it describes which states of the **stored data** are permitted. It is an integrity constraint (domain), which is later implemented as a constraint (e.g. `CHECK`). It contains no operation, frequency or response time.
+  rubric:
+    - criterion: "Correct classification of each requirement (0.5 each)"
+      points: 4
+    - criterion: "Justification for 5: describes permitted states of the stored data or an integrity constraint, not an operation"
+      points: 1
+  space: lines:10
+- id: t03-p006
+  status: draft
+  reviews: []
+  tags: [anforderungsspezifikation, tabellenform, anforderungsanalyse]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 10
+  prompt: |-
+    A chess club wants to manage its club tournaments. The following is known from the interviews:
+    - For every player, a player number assigned by the club, the name, the year of birth and, if available, the Elo rating (1000 to 2900) are stored. The club has about 80 players, around a third have an Elo rating.
+    - A tournament has a name, a start date and a time control. About 6 tournaments take place per year.
+    - Players register for tournaments, 10 to 40 people per tournament. A player can take part in any number of tournaments.
+    - A tournament has about 7 rounds. After each round, the tournament director enters all results and prints the current standings. This should take less than 5 seconds.
+    - Once a year, the number of games played is evaluated for each player.
+
+    Draw up the requirements specification in table form:
+    a) Object description for **Player** with the columns type/length, domain/rule, multiple values, fill rate, identifying.
+    b) Relationship description for **registers for** with the columns participating objects, cardinality, attributes, volume estimate.
+    c) Operation description for the two operations **enter round results and print standings** and **annual evaluation** with the columns trigger and frequency, urgency, data read/changed, volume per execution.
+    Equivalent column names (e.g. “number of values” instead of “multiple values”, “mandatory/optional” instead of fill rate, “priority” instead of urgency) are allowed. You may make sensible assumptions for missing information, but then mark them as assumptions.
+  solution: |-
+    a) Object Player (approx. 80):
+
+    | Attribute | Type, length | Domain/rule | Multiple values | Fill rate | identifying |
+    |---|---|---|---|---|---|
+    | Player number | integer, 4 (assumption) | assigned by the club, unique | no (or 1) | 100 % (mandatory) | yes |
+    | Name | string, 60 (assumption) | not stated in the text | no (or 1) | 100 % (mandatory) | no |
+    | Year of birth | integer, 4 | not stated in the text; e.g. 1920 to current year (assumption) | no (or 1) | 100 % (mandatory) | no |
+    | Elo rating | integer, 4 | 1000 to 2900 | no (or 0 to 1) | approx. 33 % (optional) | no |
+
+    For type information, business-level names (“number”, “text”) and general type names (“integer”, “string”) are both correct. Multiple values may be given as yes/no or as a number or range.
+
+    b) Relationship registers for:
+
+    | Participating objects | Cardinality | Attributes | Volume estimate |
+    |---|---|---|---|
+    | Player, Tournament | m:n; 10 to 40 players per tournament, any number of tournaments per player | none according to the text (registration date allowed as a marked assumption) | 6 tournaments × 10 to 40 = 60 to 240 registrations per year |
+
+    c) Operations:
+
+    | Operation | Trigger and frequency | Urgency | data read/changed | Volume per execution |
+    |---|---|---|---|---|
+    | Enter round results and print standings | end of every round, approx. 7 per tournament, approx. 42 per year | high (assumption, justified by tournament play and under 5 s) | Tournament, registrations, games of the round with result, players (name) | 5 to 20 games per round, standings with 10 to 40 rows |
+    | Annual evaluation | end of the year, once a year | low (assumption: no time limit in the text) | players, games of the year | all games of a year, roughly 6 × 7 × up to 20 = up to 840 (assumption: everyone plays every round) |
+
+    Different urgencies with a justification are also correct.
+  rubric:
+    - criterion: "a) For each attribute (4) a correct row: type/length plausible (business-level or general type names), domain or rule from the text (if not stated in the text: empty, “none” or a marked assumption), multiple values (yes/no or number/range), fill rate (percentage or mandatory/optional) and identification correct (0.75 per row; −0.25 per incorrect entry, min. 0 per row)"
+      points: 3
+    - criterion: "b) Participating objects and cardinality m:n with the limits 10 to 40 per tournament"
+      points: 1
+    - criterion: "b) Attributes (none or a marked assumption) and volume estimate derived from the information given (0.5 each)"
+      points: 1
+    - criterion: "c) For each operation trigger/frequency (0.5), data read/changed (0.5) as well as urgency and volume (0.5); different column names equally valid, different urgency with a justification correct"
+      points: 3
+  space: box:160

@@ -1,13 +1,5 @@
 ---
-import Settings from '../components/Settings';
-import Base from '../layouts/Base.astro';
+import SettingsView from '../views/SettingsView.astro';
 ---
 
-<Base title="Einstellungen" description="Farbschema und Kartenlimit wählen, Lernfortschritt sichern." noindex>
-  <header class="page-head">
-    <h1>Einstellungen</h1>
-    <p class="lead">Alles bleibt lokal in deinem Browser. Es gibt kein Konto und keinen Server, der deine Daten sieht.</p>
-  </header>
-
-  <Settings client:load />
-</Base>
+<SettingsView lang="de" />

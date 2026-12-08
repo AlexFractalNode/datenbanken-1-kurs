@@ -1,0 +1,271 @@
+- id: t01-q001
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  type: single
+  question: |-
+    A text file contains the line `17;2025;38` without any further explanation. How should this line be classified?
+  options:
+    - text: "As data"
+      correct: true
+      explain: "The string follows a syntax (three fields, semicolon as separator), but without context it is unclear what it means."
+    - text: "As information"
+      correct: false
+      explain: "Information only arises once it is clear what the fields mean, e.g. plot 17, year 2025, 38 m³ water consumption."
+    - text: "As knowledge"
+      correct: false
+      explain: "Knowledge requires information that is linked with experience and enables action. A bare string is a long way from that."
+    - text: "As metadata"
+      correct: false
+      explain: "Metadata describe other data, e.g. 'field 3 is the consumption in m³'. The line itself is a record of application data."
+- id: t01-q002
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  type: single
+  question: |-
+    A sports club stores the bookings of its halls. Which statement is at the level of **knowledge**?
+  options:
+    - text: "Because the hall has been overbooked on Tuesdays for months and the youth group is growing, the board moves the seniors' gymnastics to Thursday."
+      correct: true
+      explain: "Here several pieces of information are linked with experience and turned into a decision. That is the link to action that characterizes knowledge."
+    - text: "Hall 2 is booked on 14 October from 6 to 8 pm by the group 'Jugend-Volleyball'."
+      correct: false
+      explain: "This is a single, interpreted statement, i.e. information."
+    - text: "H2|2025-10-14|18-20|JVB"
+      correct: false
+      explain: "This is a string without an explained context, i.e. data."
+    - text: "The column Uhrzeit has the data type TIME."
+      correct: false
+      explain: "This is a statement about the structure of the data, i.e. metadata from the schema or data dictionary."
+- id: t01-q003
+  status: draft
+  reviews: []
+  tags: [persistenz]
+  type: multi
+  question: |-
+    A program produces the annual statement of an allotment association and writes the result to the database. Which data are **transient**?
+  options:
+    - text: "The subtotal of the water charges in a program variable during the calculation"
+      correct: true
+      explain: "It exists only in main memory while the program is running."
+    - text: "A meter reading typed into the form but not yet saved"
+      correct: true
+      explain: "If the program crashes before saving, the value is lost. So it is not yet persistent."
+    - text: "The invoice stored in the database after successful completion"
+      correct: false
+      explain: "Confirmed changes in the database outlast the end of the program and a restart; they are persistent."
+    - text: "The rent of a plot, which is adjusted in the database every year"
+      correct: false
+      explain: "Persistent does not mean immutable. The value is changed, but it remains permanently stored."
+- id: t01-q004
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz, dateisystem-vs-dbs]
+  type: single
+  question: |-
+    In a club, the chairwoman keeps the members' addresses in a file, and the treasurer keeps his own copy for invoices. After a member moves house, only the chairwoman changes the address, and the invoice goes to the old address. Which terms describe what happened most accurately?
+  options:
+    - text: "Uncontrolled redundancy has led to an inconsistency."
+      correct: true
+      explain: "The address is stored twice without planning (redundancy). Because only one copy was changed, the data sets contradict each other (inconsistency)."
+    - text: "Controlled redundancy has led to an inconsistency."
+      correct: false
+      explain: "Controlled redundancy has a known purpose and a defined way of handling the copies. Here nobody is responsible for keeping them in line."
+    - text: "This is a multi-user operation problem (lost update)."
+      correct: false
+      explain: "The two did not edit the same file at the same time; they maintained two separate copies."
+    - text: "All that is missing is data independence."
+      correct: false
+      explain: "Data independence concerns how far programs depend on the storage layout, not values stored twice."
+- id: t01-q005
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs]
+  type: multi
+  question: |-
+    Which statements describe advantages of a database system over keeping data in separate files per application?
+  options:
+    - text: "Integrity constraints are defined once, centrally, and checked by the DBMS on every change."
+      correct: true
+      explain: "With files, every program would have to check the rules itself, and a forgotten program violates them."
+    - text: "The structure of the data is in the catalog instead of in every program, so applications are decoupled from changes to the storage."
+      correct: true
+      explain: "This is program-data independence. A new index, for example, requires no change to the programs."
+    - text: "Concurrent changes by several users are coordinated through transactions and synchronization."
+      correct: true
+      explain: "This prevents lost updates, which are typical of files edited jointly."
+    - text: "A database system always stores every value exactly once, including in backups and indexes."
+      correct: false
+      explain: "Backups and indexes are deliberate, controlled redundancy. A DBS avoids uncontrolled redundancy, not every kind of storing data more than once."
+- id: t01-q006
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  type: multi
+  question: |-
+    A club runs Firebird with a members' database. In addition, there is a self-written web application for course registration. What is part of the **database system**?
+  options:
+    - text: "The Firebird software"
+      correct: true
+      explain: "Firebird is the DBMS and therefore part of the database system."
+    - text: "The stored data set of member and course data"
+      correct: true
+      explain: "This is the database (data base). DBMS and database together form the database system."
+    - text: "The metadata maintained by the DBMS (data dictionary)"
+      correct: true
+      explain: "The catalog resides in the database and is managed by the DBMS. It is therefore part of the database system."
+    - text: "The web application for course registration"
+      correct: false
+      explain: "It is a database application that uses the database system but is not part of it."
+- id: t01-q007
+  status: draft
+  reviews: []
+  tags: [data-dictionary]
+  type: single
+  question: |-
+    Which statement is **not** contained in the data dictionary of a relational database?
+  options:
+    - text: "Plot 12 costs 180 euros rent per year."
+      correct: true
+      explain: "This is an item of application data in the instance. The data dictionary contains data about the data, not the data themselves."
+    - text: "The column Pacht_EUR has the data type NUMERIC(7,2)."
+      correct: false
+      explain: "Columns and data types are metadata and are held in the catalog."
+    - text: "The column PaechterNr of the table Parzelle references the table Paechter."
+      correct: false
+      explain: "Foreign keys and other integrity constraints are part of the schema and are held in the catalog."
+    - text: "The user KASSE may read and change the table Zahlung."
+      correct: false
+      explain: "The DBMS also manages users and access rights in the catalog."
+- id: t01-q008
+  status: draft
+  reviews: []
+  tags: [schema-auspraegung]
+  type: truefalse
+  question: |-
+    If a new row is inserted into the table Mitglied with `INSERT`, the schema of the database changes.
+  options:
+    - text: "True"
+      correct: false
+      explain: "An INSERT only changes the instance, i.e. the current data set. The schema (tables, columns, constraints) stays the same."
+    - text: "False"
+      correct: true
+      explain: "Correct. The schema changes only through DDL such as CREATE or ALTER, the instance through DML such as INSERT, UPDATE and DELETE."
+- id: t01-q009
+  status: draft
+  reviews: []
+  tags: [miniwelt]
+  type: single
+  question: |-
+    A rowing club wants to manage its boat reservations in a database. Which statement about the **mini-world** is correct?
+  options:
+    - text: "It is the section of the world relevant to reservation management, e.g. boats, members, reservations and the rules that apply to them."
+      correct: true
+      explain: "The mini-world is delimited by the purpose. Depending on the purpose, more can belong to it (such as damage to boats, if it blocks reservations), but not the members' favorite color."
+    - text: "It comprises everything there is to know about the club, so that the database will later be suitable for any purpose."
+      correct: false
+      explain: "A mini-world is always a purpose-related section. 'Capturing everything' leads to unnecessary, poorly maintained data."
+    - text: "It is the database schema, i.e. the tables with their columns."
+      correct: false
+      explain: "The schema is the model of the mini-world in the database. The mini-world itself is the real section."
+    - text: "It is the current content of the database."
+      correct: false
+      explain: "That is the instance. It represents a state of the mini-world but is not the mini-world."
+- id: t01-q010
+  status: draft
+  reviews: []
+  tags: [benutzerrollen]
+  type: single
+  question: |-
+    In a sports club, one person sets up nightly backups, grants the new treasurer read access to the membership fees table and creates an index because the member search is slow. Which role is this person performing?
+  options:
+    - text: "Database administrator (DBA)"
+      correct: true
+      explain: "Backup, privilege management and performance tuning are typical DBA tasks."
+    - text: "Application developer"
+      correct: false
+      explain: "Application developers write programs that access the database. Backups and privileges are not at the core of their work."
+    - text: "End user"
+      correct: false
+      explain: "End users query and maintain data, but they do not operate the system."
+    - text: "None of the roles, because a club member cannot be a DBA"
+      correct: false
+      explain: "Roles depend on activities, not on professions. Whoever takes on these tasks is acting in the DBA role."
+- id: t01-q011
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen]
+  type: single
+  question: |-
+    In a sports club's database, the managing director and the treasurer open the record of the same member at the same time. She enters a new telephone number, he a new IBAN, and both save almost simultaneously. In the end both changes are present; neither has overwritten the other. Which of the nine requirements for a DBMS **primarily** ensured this?
+  options:
+    - text: "Synchronization (multi-user capability)"
+      correct: true
+      explain: "Two processes run at the same time on the same data. Making sure that neither loses the other's change is the task of synchronization."
+    - text: "Consistency monitoring (integrity enforcement)"
+      correct: false
+      explain: "It checks whether new values satisfy the defined constraints, e.g. whether an IBAN has the correct format. It does not govern whether concurrent changes overwrite each other."
+    - text: "Backup (recovery)"
+      correct: false
+      explain: "Backup restores a data set after failures or accidental deletion. Nothing has been lost here that would need to be recovered."
+    - text: "User views"
+      correct: false
+      explain: "User views show different groups different sections of the data. They have nothing to do with concurrent writing."
+- id: t01-q012
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen]
+  type: multi
+  question: |-
+    Which items belong to the nine requirements for a DBMS that go back to Codd?
+  options:
+    - text: "Catalog (data dictionary)"
+      correct: true
+      explain: "Programs, tools and people should be able to ask the DBMS which tables, columns and constraints exist. Without this self-description, the structure would have to be documented elsewhere."
+    - text: "Access control (data protection)"
+      correct: true
+      explain: "The DBMS decides for every action whether the requesting person may carry it out. Without it, anyone with network access could read and change all the data."
+    - text: "Backup (recovery)"
+      correct: true
+      explain: "If something is lost through a defect, a crash or an operating error, it must be possible to restore a usable earlier state."
+    - text: "Normalization of all tables up to third normal form"
+      correct: false
+      explain: "Normalization is a design task for people (see t07), not a function the DBMS provides."
+    - text: "Modeling the mini-world as an ER diagram"
+      correct: false
+      explain: "The ER model is designed by people in the role of database designer (see t04) before a schema exists. The DBMS only manages the finished schema. Different access paths such as graphical interfaces, on the other hand, do belong to the requirement operations (language)."
+- id: t01-q013
+  status: draft
+  reviews: []
+  tags: [codd-regeln]
+  type: single
+  question: |-
+    For what purpose did Codd formulate his twelve rules (numbered from 0 to 12, so actually 13)?
+  options:
+    - text: "As test criteria for whether a DBMS may be considered relational"
+      correct: true
+      explain: "The rules are aimed at relational DBMSs and were intended to stop vendors from advertising systems as relational that do not really work relationally."
+    - text: "As a performance benchmark for comparing the query speed of different DBMSs"
+      correct: false
+      explain: "The rules say nothing about how fast a system answers queries. They describe properties such as the treatment of NULL or the online catalog by which a relational system can be recognized. Speed comparisons are the job of benchmarks."
+    - text: "As rules for designing normalized tables"
+      correct: false
+      explain: "The rules assess the DBMS, not the table design. For design there are the normal forms (see t07)."
+    - text: "As evaluation criteria for OLAP analysis tools"
+      correct: false
+      explain: "Codd also drew up twelve rules for these, but that is a different, later set of rules."
+- id: t01-q014
+  status: draft
+  reviews: []
+  tags: [codd-regeln, datenunabhaengigkeit]
+  type: truefalse
+  question: |-
+    According to Codd's rule 8 (physical data independence), application programs must not need to be changed when the DBA creates an additional index on a table.
+  options:
+    - text: "True"
+      correct: true
+      explain: "An index only changes the storage and access structure. The applications formulate the same queries as before."
+    - text: "False"
+      correct: false
+      explain: "It is precisely such physical changes that are meant to remain hidden from the applications. That is the core of rule 8."

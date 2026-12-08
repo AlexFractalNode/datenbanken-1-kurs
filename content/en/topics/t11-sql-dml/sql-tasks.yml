@@ -1,0 +1,313 @@
+- id: t11-s001
+  status: draft
+  reviews: []
+  tags: [insert, spaltenliste, default, identity]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    The music school has two new rooms:
+
+    - `R203` on the 2nd floor with 4 places, **without** a piano
+    - `Studio` on the ground floor (floor 0) with 8 places, **with** a piano
+
+    Insert both rooms into `raum`, first `R203`, then `Studio`. The database assigns the room number. For “without a piano”, the default of the column `hat_klavier` is to apply, so do not write the value.
+  solution: |-
+    INSERT INTO raum (bezeichnung, etage, plaetze)
+    VALUES ('R203', 2, 4);
+
+    INSERT INTO raum (bezeichnung, etage, plaetze, hat_klavier)
+    VALUES ('Studio', 0, 8, TRUE);
+  check: SELECT raum_id, bezeichnung, etage, plaetze, hat_klavier FROM raum WHERE raum_id > 6
+  dialect_note: "Firebird 3 allows only **one** row per `INSERT … VALUES`, and it rejects `DEFAULT` as a value in the list (tested on a Firebird 3 server). PostgreSQL additionally allows several rows in one statement (`VALUES ('R203', 2, 4, DEFAULT), ('Studio', 0, 8, TRUE)`). The solution above runs in both systems. The new rooms get the IDs 7 and 8 because the sample data contain six rooms. Note on the automatic check: if you explicitly enter `FALSE` for `R203`, you get the same result and pass the comparison. Conceptually, however, that does not match the task, because the default applies only if the column is missing."
+  hints:
+    - "In the column list, name only the columns for which you supply a value. `raum_id` is not one of them."
+    - "A column that is missing from the column list gets its default, here `FALSE` for `hat_klavier`."
+    - "For two rows, you write two `INSERT` statements in Firebird 3."
+  paper_mode: write
+- id: t11-s002
+  status: draft
+  reviews: []
+  tags: [insert, ohne-spaltenliste, fremdschluessel, reihenfolge]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    Lotte Becker (`person_id` 39) has so far been in the database only as a person. On January 20, 2025, she joins as a student without a reduced fee and on the same day enrolls in the course “Trompete Grundkurs” (`kurs_id` 13), without a discount and without a withdrawal.
+
+    Write the necessary `INSERT` statements **without a column list**. The columns of `schueler` are defined in this order: `person_id`, `eintritt`, `ermaessigt`. The columns of `belegung`: `schueler_id`, `kurs_id`, `angemeldet_am`, `abgemeldet_am`, `rabatt_prozent`.
+
+    In which order must the statements be, and why?
+  solution: |-
+    -- Order: first schueler, then belegung.
+    -- belegung.schueler_id is a foreign key referencing schueler.person_id.
+    -- When the enrollment is inserted, the student row 39 must therefore already exist;
+    -- otherwise the INSERT is rejected for violating referential integrity.
+    -- schueler itself needs person 39, which already exists.
+    INSERT INTO schueler VALUES (39, DATE '2025-01-20', FALSE);
+
+    INSERT INTO belegung VALUES (39, 13, DATE '2025-01-20', NULL, 0);
+  check: SELECT p.vorname, p.nachname, s.eintritt, s.ermaessigt, b.kurs_id, b.angemeldet_am, b.abgemeldet_am, b.rabatt_prozent FROM person p JOIN schueler s ON s.person_id = p.person_id JOIN belegung b ON b.schueler_id = s.person_id WHERE p.person_id = 39
+  dialect_note: "Without a column list, every column needs a value, in the order of the table definition. Defaults then do not apply, which is why `FALSE`, `NULL` and `0` are written explicitly. Neither table has an identity column: `schueler.person_id` and the key columns of `belegung` are foreign keys."
+  hints:
+    - "`belegung.schueler_id` references `schueler`. The student row must therefore exist first."
+    - "Without a column list, you also have to write a value for `abgemeldet_am`, here `NULL`."
+  paper_mode: write
+- id: t11-s003
+  status: draft
+  reviews: []
+  tags: [insert-select, berechnete-spalte, join]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    For the course “Gitarre in der Gruppe”, the December fee is due. Create an open payment for **every enrollment in this course that has not been withdrawn**:
+
+    - `schueler_id` and `kurs_id` from the enrollment
+    - `betrag` = monthly fee of the course minus the discount of the enrollment (in percent)
+    - `faellig_am` = December 15, 2024
+    - `ausleihe_id`, `bezahlt_am` and `zahlungsart` stay empty
+
+    Write **one** statement. The database assigns the payment number, and you are not to insert the `kurs_id` by hand.
+  solution: |-
+    INSERT INTO zahlung (schueler_id, kurs_id, betrag, faellig_am)
+    SELECT b.schueler_id,
+           b.kurs_id,
+           k.gebuehr_monat * (100 - b.rabatt_prozent) / 100,
+           DATE '2024-12-15'
+    FROM belegung b
+    JOIN kurs k ON k.kurs_id = b.kurs_id
+    WHERE k.titel = 'Gitarre in der Gruppe'
+      AND b.abgemeldet_am IS NULL;
+  check: SELECT schueler_id, kurs_id, ausleihe_id, betrag, faellig_am, bezahlt_am, zahlungsart FROM zahlung WHERE faellig_am = DATE '2024-12-15'
+  hints:
+    - "`INSERT INTO … SELECT …` inserts every result row of the query as a new row. The word `VALUES` is dropped, and constants may appear in the SELECT list, such as `DATE '2024-12-15'`."
+    - "You recognize withdrawn enrollments by `abgemeldet_am IS NOT NULL`."
+    - "Careful with `gebuehr_monat * (1 - rabatt_prozent / 100)`: `rabatt_prozent / 100` is a division of two integers and yields 0, so the discount would be lost. Multiply first, then divide, or divide by `100.0`."
+  paper_mode: write
+- id: t11-s004
+  status: draft
+  reviews: []
+  tags: [update, where, berechneter-wert]
+  db: firma
+  kind: dml
+  prompt: |-
+    The development department (`abteilung_id` 3) rewards long-serving employees. The cutoff date is December 10, 2024: anyone who works there and has been with the company for **more than ten years** on that day, i.e. joined **before December 10, 2014**, gets a 3 % raise. Anyone who joined exactly on December 10, 2014, has only ten years and is not included. All other employees of the company keep their salary.
+
+    Write the `UPDATE` statement.
+  solution: |-
+    UPDATE mitarbeiter
+    SET gehalt = gehalt * 1.03
+    WHERE abteilung_id = 3
+      AND eintritt < DATE '2014-12-10';
+  check: SELECT mitarbeiter_id, nachname, eintritt, gehalt FROM mitarbeiter
+  hints:
+    - "To the right of the equals sign in the SET, you may use the old value of the column."
+    - "3 % more means: new value = old value · 1.03."
+    - "Without the condition on the department, early joiners from other departments would also get a higher salary. Also check whether you need `<` or `<=`."
+  paper_mode: write
+- id: t11-s005
+  status: draft
+  reviews: []
+  tags: [update, unterabfrage, in, "null"]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    The plucked string instruments (family `'Zupf'`) are being overhauled in February. Therefore all **still open** loans of plucked string instruments count as returned on January 31, 2025. Write an `UPDATE` statement with a subquery.
+
+    Then predict the result of the check query:
+
+    ```sql
+    SELECT ausleihe_id, inventar_nr, rueckgabe
+    FROM ausleihe
+    WHERE rueckgabe IS NULL OR rueckgabe = DATE '2025-01-31';
+    ```
+
+    Beforehand, exactly four loans are open: no. 1 (electric bass, `EB-022`), no. 4 (viola, `VA-030`), no. 7 (guitar, `GI-005`) and no. 10 (guitar, `GI-035`). Electric bass and guitar belong to the family `'Zupf'`, the viola to `'Streich'`. No loan has January 31, 2025, as its return date so far.
+  solution: |-
+    UPDATE ausleihe
+    SET rueckgabe = DATE '2025-01-31'
+    WHERE rueckgabe IS NULL
+      AND instrument_id IN (SELECT instrument_id
+                            FROM instrument
+                            WHERE familie = 'Zupf');
+
+    -- Prediction of the check query (4 rows):
+    --   1  | EB-022 | 2025-01-31   (electric bass, Zupf, returned)
+    --   4  | VA-030 | NULL         (viola, Streich, stays open)
+    --   7  | GI-005 | 2025-01-31   (guitar, Zupf)
+    --   10 | GI-035 | 2025-01-31   (guitar, Zupf)
+    -- The UPDATE changes 3 rows. Completed loans are not included,
+    -- because they do not satisfy the condition rueckgabe IS NULL.
+  check: SELECT ausleihe_id, inventar_nr, rueckgabe FROM ausleihe WHERE rueckgabe IS NULL OR rueckgabe = DATE '2025-01-31'
+  hints:
+    - "Open means `rueckgabe IS NULL`. With `= NULL`, you would hit no row."
+    - "The family is in `instrument`, not in `ausleihe`. The subquery returns the matching `instrument_id` values."
+    - "Without the condition `rueckgabe IS NULL`, you would also overwrite loans that were completed long ago."
+  paper_mode: predict
+- id: t11-s006
+  status: draft
+  reviews: []
+  tags: [delete, unterabfrage, in]
+  db: firma
+  kind: dml
+  prompt: |-
+    Completed projects are recognizable by the fact that `enddatum` is set. For these projects, all entries in `mitarbeit` that have **no role** are to be deleted. The other entries remain.
+
+    Write the `DELETE` statement with a subquery.
+  solution: |-
+    DELETE FROM mitarbeit
+    WHERE rolle IS NULL
+      AND projekt_id IN (SELECT projekt_id
+                         FROM projekt
+                         WHERE enddatum IS NOT NULL);
+  check: SELECT mitarbeiter_id, projekt_id, rolle FROM mitarbeit
+  hints:
+    - "Whether a project is completed is stored in `projekt`. The subquery returns the numbers of these projects."
+    - "A correlated subquery with `EXISTS (SELECT 1 FROM projekt p WHERE p.projekt_id = mitarbeit.projekt_id AND p.enddatum IS NOT NULL)` is equivalent."
+    - "Test the condition beforehand with `SELECT * FROM mitarbeit WHERE …` and compare the number of rows with the message of the DELETE."
+  paper_mode: write
+- id: t11-s007
+  status: draft
+  reviews: []
+  tags: [delete, referenzielle-aktionen, cascade, set-null]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    The course “Schlagzeug-Workshop” was only offered on a trial basis and is to be removed completely. Delete it from `kurs` with **one** statement.
+
+    The foreign keys referencing `kurs`:
+
+    - `belegung.kurs_id`: `ON DELETE CASCADE`
+    - `termin.kurs_id`: `ON DELETE CASCADE`
+    - `zahlung.kurs_id`: `ON DELETE SET NULL`
+
+    Beforehand, the course has 5 enrollments, 8 sessions and 15 payments. In total there are 50 enrollments, 88 sessions and 154 payments. So far, every payment belongs either to a course or to a loan.
+
+    Predict what the check query returns afterwards:
+
+    ```sql
+    SELECT 'belegung' AS tabelle, COUNT(*) AS zeilen FROM belegung
+    UNION ALL SELECT 'termin', COUNT(*) FROM termin
+    UNION ALL SELECT 'zahlung', COUNT(*) FROM zahlung
+    UNION ALL SELECT 'zahlung ohne Bezug', COUNT(*) FROM zahlung
+              WHERE kurs_id IS NULL AND ausleihe_id IS NULL;
+    ```
+  solution: |-
+    DELETE FROM kurs
+    WHERE titel = 'Schlagzeug-Workshop';
+
+    -- Prediction of the check query:
+    --   belegung           | 45    (50 - 5, CASCADE)
+    --   termin             | 80    (88 - 8, CASCADE)
+    --   zahlung            | 154   (SET NULL deletes no payment)
+    --   zahlung ohne Bezug | 15    (the 15 course payments now have kurs_id NULL
+    --                               and never belonged to a loan)
+  check: SELECT 'belegung' AS tabelle, COUNT(*) AS zeilen FROM belegung UNION ALL SELECT 'termin', COUNT(*) FROM termin UNION ALL SELECT 'zahlung', COUNT(*) FROM zahlung UNION ALL SELECT 'zahlung ohne Bezug', COUNT(*) FROM zahlung WHERE kurs_id IS NULL AND ausleihe_id IS NULL
+  hints:
+    - "CASCADE deletes the child rows as well; SET NULL leaves them in place and only empties the foreign key."
+    - "For each of the three tables, consider whether it loses rows through the action or keeps its rows."
+  paper_mode: predict
+- id: t11-s008
+  status: draft
+  reviews: []
+  tags: [delete, referenzielle-aktionen, cascade, mehrstufig]
+  db: musikschule
+  kind: dml
+  prompt: |-
+    Emma Vogel (`person_id` 36) is leaving the music school, and her data are to be deleted. Delete her from `person` with **one** statement.
+
+    The foreign keys involved:
+
+    - `schueler.person_id` → `person`: `ON DELETE CASCADE`
+    - `lehrkraft.person_id` → `person`: `ON DELETE CASCADE`
+    - `belegung.schueler_id` → `schueler`: `ON DELETE CASCADE`
+    - `zahlung.schueler_id` → `schueler`: `ON DELETE CASCADE`
+    - `ausleihe.schueler_id` → `schueler`: no action (`NO ACTION`)
+
+    Emma is a student but not a teacher. She has 3 enrollments, 8 payments and no loan. Beforehand there are 39 persons, 31 students, 50 enrollments and 154 payments.
+
+    a) Predict what the check query returns afterwards:
+
+    ```sql
+    SELECT 'person' AS tabelle, COUNT(*) AS zeilen FROM person
+    UNION ALL SELECT 'schueler', COUNT(*) FROM schueler
+    UNION ALL SELECT 'belegung', COUNT(*) FROM belegung
+    UNION ALL SELECT 'zahlung', COUNT(*) FROM zahlung;
+    ```
+
+    b) What would happen if a student with a loan were to be deleted?
+  solution: |-
+    DELETE FROM person
+    WHERE person_id = 36;
+
+    -- a) Prediction of the check query:
+    --   person   | 38    (39 - 1)
+    --   schueler | 30    (31 - 1, CASCADE from person)
+    --   belegung | 47    (50 - 3, CASCADE from schueler)
+    --   zahlung  | 146   (154 - 8, CASCADE from schueler)
+    --
+    -- b) If the student has a loan, the cascade reaches the table ausleihe.
+    --    NO ACTION applies there, and there is a referencing row.
+    --    The DBMS therefore rejects the whole statement: person, student row,
+    --    enrollments and payments are completely preserved.
+    --    In the sample data, this applies to person 37, for example.
+  check: SELECT 'person' AS tabelle, COUNT(*) AS zeilen FROM person UNION ALL SELECT 'schueler', COUNT(*) FROM schueler UNION ALL SELECT 'belegung', COUNT(*) FROM belegung UNION ALL SELECT 'zahlung', COUNT(*) FROM zahlung
+  hints:
+    - "The cascade runs over two levels: `person` → `schueler` → `belegung` and `zahlung`."
+    - "A single `NO ACTION` rule anywhere in the chain that hits an existing row aborts the whole statement."
+  paper_mode: predict
+- id: t11-s009
+  status: draft
+  reviews: []
+  tags: [update-or-insert, upsert, firebird]
+  db: musikschule
+  kind: dml
+  engines: [fb]
+  prompt: |-
+    Firebird only: The school office maintains enrollments with `UPDATE OR INSERT`. If the combination of student and course already exists, it is changed; otherwise it is created. Write one statement for each of the two cases with `MATCHING (schueler_id, kurs_id)`:
+
+    1. Student 25 will get a 10 % discount in course 2 (enrolled on October 1, 2024) from now on. The enrollment already exists.
+    2. Student 16 enrolls in course 12 on January 20, 2025, with a 20 % discount. This enrollment does not exist yet.
+
+    In each case, specify `schueler_id`, `kurs_id`, `angemeldet_am` and `rabatt_prozent`.
+  solution: |-
+    UPDATE OR INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (25, 2, DATE '2024-10-01', 10)
+    MATCHING (schueler_id, kurs_id);
+
+    UPDATE OR INSERT INTO belegung (schueler_id, kurs_id, angemeldet_am, rabatt_prozent)
+    VALUES (16, 12, DATE '2025-01-20', 20)
+    MATCHING (schueler_id, kurs_id);
+  check: SELECT schueler_id, kurs_id, angemeldet_am, abgemeldet_am, rabatt_prozent FROM belegung WHERE kurs_id IN (2, 12)
+  dialect_note: "`UPDATE OR INSERT` exists only in Firebird. In the update case, it overwrites **all** named columns, which is why the old enrollment date is written again. Without `MATCHING`, Firebird compares via the primary key. The equivalent PostgreSQL form also sets all named columns: `INSERT … ON CONFLICT (schueler_id, kurs_id) DO UPDATE SET angemeldet_am = EXCLUDED.angemeldet_am, rabatt_prozent = EXCLUDED.rabatt_prozent`. If you omit `angemeldet_am` in the `DO UPDATE`, the old date remains. With these data that changes nothing, because the date is the same, but in general it does. The SQL standard provides `MERGE` for this, which Firebird 3 and PostgreSQL from version 15 support."
+  hints:
+    - "`MATCHING` names the columns by which Firebird recognizes whether the row already exists."
+    - "For the insert case, all NOT NULL columns without a default must get a value, so here `angemeldet_am` as well."
+  paper_mode: write
+- id: t11-s010
+  status: draft
+  reviews: []
+  tags: [update, korrelierte-unterabfrage, aggregat, "null"]
+  db: firma
+  kind: dml
+  prompt: |-
+    For projects that have **no budget** yet, a provisional budget is to be entered: €100 per project hour booked so far (sum of `mitarbeit.stunden` of the project). Projects with a budget remain unchanged.
+
+    Write **one** `UPDATE` statement with a correlated subquery. What would happen to a project without a budget on which nobody has booked any hours yet?
+  solution: |-
+    UPDATE projekt
+    SET budget = (SELECT SUM(m.stunden) * 100
+                  FROM mitarbeit m
+                  WHERE m.projekt_id = projekt.projekt_id)
+    WHERE budget IS NULL;
+
+    -- Project without a budget and without booked hours:
+    -- SUM over no rows returns NULL, NULL * 100 is NULL.
+    -- The budget would therefore remain NULL, without an error message.
+    -- If you want to enter 0 instead, write COALESCE(SUM(m.stunden), 0) * 100.
+    -- In the sample data, only one project has no budget, and hours are booked
+    -- on it. So the case does not occur here.
+  check: SELECT projekt_id, titel, budget FROM projekt
+  dialect_note: "Firebird and PostgreSQL both allow referring to the target table by its name (`projekt.projekt_id`). PostgreSQL additionally knows `UPDATE … FROM`, Firebird 3 does not. The solution above is neutral."
+  hints:
+    - "The subquery in the SET is evaluated anew for every row to be changed and refers to this row via `projekt.projekt_id`."
+    - "Consider what an aggregate over an empty set returns. For `SUM`, that is not 0."
+  paper_mode: write

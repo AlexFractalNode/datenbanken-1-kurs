@@ -1,0 +1,49 @@
+---
+/**
+ * Main navigation (#10): the sections in four groups, each a list named by its visible label.
+ * Plain links, no ARIA menu: Tab moves through the entries; on small screens the menu button in
+ * Base.astro shows and hides the whole navigation (disclosure pattern, Escape closes it).
+ * Labels and paths follow the page language (#6).
+ */
+import { routeOfPath, ui, type Lang } from '../lib/i18n';
+import { navGroups, withBase } from '../lib/nav';
+
+interface Props {
+  /** Current URL path including the base, e.g. `/datenbanken-1-kurs/themen/t04/`. */
+  pathname: string;
+  /** Site base; defaults to the configured `base` (tests pass it explicitly). */
+  base?: string;
+  lang?: Lang;
+}
+
+const { pathname, base = import.meta.env.BASE_URL, lang = 'de' } = Astro.props;
+const groups = navGroups(lang);
+// Section of the current page (none on pages outside the navigation, e.g. 404).
+const current = routeOfPath(pathname, base)?.key ?? null;
+const count = groups.reduce((n, g) => n + g.items.length, 0);
+let index = 0;
+---
+
+<nav id="site-nav" class="rail__nav" aria-label={ui(lang).nav.label} data-verify-unit="site-nav" data-verify-state="ready" data-verify-count={count}>
+  {
+    groups.map((group) => (
+      <div class="nav-group" data-verify-group={group.id} data-verify-count={group.items.length}>
+        <span class="nav-group__label" id={`nav-group-${group.id}`}>
+          {group.label}
+        </span>
+        <ul class="nav-list" aria-labelledby={`nav-group-${group.id}`}>
+          {group.items.map((item) => (
+            <li>
+              <a href={withBase(item.path, base)} aria-current={item.key === current ? 'page' : undefined}>
+                <span class="nav-list__index" aria-hidden="true">
+                  {String(++index).padStart(2, '0')}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

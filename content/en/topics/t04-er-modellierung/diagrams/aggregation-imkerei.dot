@@ -1,0 +1,61 @@
+// Aggregation in the part-whole sense (is-part-of), combined with an is-a specialization.
+// Aggregate: Hive (beehive box). Components:
+//   Bottom board and Cover -> role aggregation (different kinds of parts, at most one each: 1:c)
+//   Box                    -> set aggregation (many parts of the same kind: 1:nc)
+// The component Box is itself specialized (is-a, triangle): disjoint and total.
+// Cardinalities in MC notation (look-across) on the edges: "1" at Hive = every recorded
+// part belongs to exactly one hive; "c" = none or one part per hive; "nc" = any number per hive, including none.
+graph aggregation_imkerei {
+  rankdir=TB;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  beute   [shape=box, label="Hive"];
+  b_nr    [shape=ellipse, label=<<u>Hive no.</u>>];
+  b_mass  [shape=ellipse, label="Frame size"];
+
+  teil_boden [shape=diamond, label="is-part-of\n(bottom board)"];
+  teil_deckel [shape=diamond, label="is-part-of\n(cover)"];
+  teil_zarge [shape=diamond, label="is-part-of\n(boxes)"];
+
+  boden   [shape=box, label="Bottom board"];
+  deckel  [shape=box, label="Cover"];
+  zarge   [shape=box, label="Box"];
+
+  bo_nr   [shape=ellipse, label=<<u>Bottom board no.</u>>];
+  bo_git  [shape=ellipse, label="Screened bottom"];
+  de_nr   [shape=ellipse, label=<<u>Cover no.</u>>];
+  za_nr   [shape=ellipse, label=<<u>Box no.</u>>];
+  za_hoe  [shape=ellipse, label="Height"];
+
+  isa     [shape=triangle, label="is-a\n(disjoint, total)"];
+  brut    [shape=box, label="Brood box"];
+  honig   [shape=box, label="Honey super"];
+  br_gitt [shape=ellipse, label="Queen excluder"];
+  ho_ernte [shape=ellipse, label="Last harvest"];
+
+  beute -- b_nr;
+  beute -- b_mass;
+
+  // Role aggregation: at most one bottom board or cover per hive, every part in at most one hive
+  beute -- teil_boden  [label="1"];
+  teil_boden -- boden  [label="c"];
+  beute -- teil_deckel [label="1"];
+  teil_deckel -- deckel [label="c"];
+
+  // Set aggregation: a hive consists of any number of boxes
+  beute -- teil_zarge  [label="1"];
+  teil_zarge -- zarge  [label="nc"];
+
+  boden -- bo_nr;
+  boden -- bo_git;
+  deckel -- de_nr;
+  zarge -- za_nr;
+  zarge -- za_hoe;
+
+  zarge -- isa;
+  isa -- brut;
+  isa -- honig;
+  brut -- br_gitt;
+  honig -- ho_ernte;
+}

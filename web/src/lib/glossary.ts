@@ -4,6 +4,7 @@
  * to prepare the island props and in the browser to filter.
  */
 import type { GlossaryEntry } from './content';
+import type { Lang } from './i18n';
 
 export interface GlossaryTopicLink {
   id: string;
@@ -13,8 +14,13 @@ export interface GlossaryTopicLink {
 /** One entry as the island renders it. `defHtml` is escaped and contains only anchor links. */
 export interface GlossaryItem {
   id: string;
+  /** Language of the page: the term, definition, letter and order follow it (#6). */
+  lang: Lang;
   de: string;
   en: string;
+  /** The term shown on the page and its language (English pages keep the German term if there is no English one). */
+  term: string;
+  termLang: Lang;
   keepEnglish: boolean;
   letter: string;
   defHtml: string;
@@ -39,7 +45,7 @@ export function searchKey(text: string): string {
     .replace(/[̀-ͯ]/g, '');
 }
 
-const TOPIC_SUFFIX = /\s*\((t(?:0[1-9]|1[0-3])(?:\s*,\s*t(?:0[1-9]|1[0-3]))*)\)\s*$/;
+const TOPIC_SUFFIX = /\s*\((t(?:0[1-9]|1[0-4])(?:\s*,\s*t(?:0[1-9]|1[0-4]))*)\)\s*$/;
 
 /** Splits the trailing topic marker `(t04)` / `(t08, t10)` off; unknown topics stay in the text. */
 export function parseDefinition(def: string, topicIds: ReadonlySet<string>): { text: string; topics: string[] } {
@@ -70,26 +76,43 @@ function linkRefs(text: string, terms: ReadonlyMap<string, string>): string {
   return out + escapeAttr(text.slice(last));
 }
 
+/** Some entries have no English term of their own (`en: –`). */
+function hasEnglishTerm(e: GlossaryEntry): boolean {
+  return /[\p{L}\p{N}]/u.test(e.en);
+}
+
+/**
+ * Items for the glossary page of a language: German pages show `de`/`def_de`, English pages
+ * `en`/`def_en` (sorted in English; the topics come from the German marker if the English one has none).
+ */
 export function buildGlossaryItems(
   entries: readonly GlossaryEntry[],
   topicIds: ReadonlySet<string>,
   hrefTopic: (id: string) => string,
+  lang: Lang = 'de',
 ): GlossaryItem[] {
-  const terms = new Map(entries.map((e) => [e.id, e.de]));
+  const termLangOf = (e: GlossaryEntry): Lang => (lang === 'en' && hasEnglishTerm(e) ? 'en' : 'de');
+  const termOf = (e: GlossaryEntry) => (termLangOf(e) === 'en' ? e.en : e.de);
+  const terms = new Map(entries.map((e) => [e.id, termOf(e)]));
   return [...entries]
-    .sort((a, b) => a.de.localeCompare(b.de, 'de'))
+    .sort((a, b) => termOf(a).localeCompare(termOf(b), lang) || a.id.localeCompare(b.id))
     .map((e) => {
-      const def = parseDefinition(e.def_de, topicIds);
+      const defDe = parseDefinition(e.def_de, topicIds);
       const defEn = parseDefinition(e.def_en, topicIds);
+      const def = lang === 'en' ? defEn : defDe;
+      const topics = def.topics.length > 0 ? def.topics : defDe.topics;
       return {
         id: e.id,
+        lang,
         de: e.de,
         en: e.en,
+        term: termOf(e),
+        termLang: termLangOf(e),
         keepEnglish: e.keep_english,
-        letter: letterOf(e.de),
+        letter: letterOf(termOf(e)),
         defHtml: linkRefs(def.text, terms),
-        topics: def.topics.map((id) => ({ id, href: hrefTopic(id) })),
-        search: searchKey([e.de, e.en, def.text, defEn.text, e.id].join(' ')),
+        topics: topics.map((id) => ({ id, href: hrefTopic(id) })),
+        search: searchKey([e.de, e.en, defDe.text, defEn.text, e.id].join(' ')),
       };
     });
 }

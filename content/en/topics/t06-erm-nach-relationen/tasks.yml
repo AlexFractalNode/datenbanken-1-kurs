@@ -1,0 +1,747 @@
+- id: t06-p001
+  status: draft
+  reviews: []
+  tags: [m-n, zwischentabelle, fremdschluessel]
+  type: define-example
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    Explain the terms **foreign key**, **junction table** and **composite primary key**.
+    For this, choose an example of **your own** with an m:n relationship that has at least one relationship attribute, and give the complete relation schema in shorthand notation (PK underlined, FK with an arrow).
+  solution: |-
+    - **Foreign key:** column(s) of a table whose values refer to the primary key (or a UNIQUE key) of another table or of the same table. The DBMS only allows values that exist there (or NULL, if permitted).
+    - **Junction table:** a table of its own used to map an m:n relationship. It contains the primary keys of both participating tables as foreign keys, plus the attributes of the relationship. This resolves m:n into two 1:n relationships.
+    - **Composite primary key:** a primary key made of several columns. Only the combination is unique. In a junction table, it typically consists of both foreign keys.
+
+    Example (model solution, other suitable examples equally valid): A choir. Singers perform in any number of concerts, and many singers take part in a concert. For each performance, it is recorded whether the person sings a solo.
+    - saenger(<u>saenger_nr</u>, vorname, nachname, stimmlage)
+    - konzert(<u>konzert_nr</u>, datum, ort)
+    - auftritt(<u>saenger_nr → saenger, konzert_nr → konzert</u>, solo)
+
+    `solo` is in the junction table because it belongs to the combination of person and concert.
+  rubric:
+    - criterion: "Foreign key explained correctly (reference to the PK/UNIQUE key of another table or of the same table)"
+      points: 1
+    - criterion: "Junction table explained as the mapping of an m:n relationship with both PKs as FKs"
+      points: 1
+    - criterion: "Composite primary key explained correctly (uniqueness only through the combination)"
+      points: 1
+    - criterion: "Own m:n example with a complete, correctly written relation schema"
+      points: 1
+    - criterion: "Relationship attribute placed correctly in the junction table"
+      points: 1
+  space: lines:12
+- id: t06-p002
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet, mehrwertig, referenzielle-aktion]
+  type: define-example
+  difficulty: 2
+  points: 7
+  minutes: 8
+  prompt: |-
+    Explain how (a) a **weak entity type** and (b) a **multivalued attribute** are translated into the relational model.
+    For each of the two, give an example of **your own** as a relation schema.
+    (c) Justify why `ON DELETE CASCADE` and `ON UPDATE CASCADE` make sense for the foreign keys from (a) and (b), and name a foreign key for which `ON DELETE CASCADE` would be dangerous.
+  solution: |-
+    (a) The weak entity type becomes a table of its own. It contains the primary key of the owner as a foreign key. **PK = owner FK + partial key.** The identifying relationship does not need a table of its own.
+    Example: the cars of a train are numbered from 1 within each train.
+    - zug(<u>zug_nr</u>, bezeichnung)
+    - wagen(<u>zug_nr → zug, wagen_nr</u>, klasse, sitzplaetze)
+
+    (b) The multivalued attribute becomes a table of its own made of the owner's foreign key and the value. **Together, the two form the PK.**
+    Example: a vacation apartment has several amenities (balcony, sauna, fireplace …).
+    - ferienwohnung(<u>whg_nr</u>, ort, zimmer)
+    - whg_ausstattung(<u>whg_nr → ferienwohnung, merkmal</u>)
+
+    (c) Cars or amenity entries have no meaning without their owner and could not even be assigned unambiguously. If the train or the apartment is deleted, they should disappear automatically (`ON DELETE CASCADE`). If the owner's number changes, they should be carried along (`ON UPDATE CASCADE`) instead of blocking the change. `ON DELETE CASCADE` would be dangerous, e.g., for ausleihe.mitglied_nr → mitglied in a library: deleting a member would silently destroy the entire loan history (business data).
+  rubric:
+    - criterion: "(a) Rule correct: table of its own, PK = owner's FK + partial key"
+      points: 1.5
+    - criterion: "(a) own example with a correct schema"
+      points: 1
+    - criterion: "(b) Rule correct: table of its own made of owner FK and value, both as PK"
+      points: 1.5
+    - criterion: "(b) own example with a correct schema"
+      points: 1
+    - criterion: "(c) cascading delete and cascading update justified with the dependence on the owner (0.5 each)"
+      points: 1
+    - criterion: "(c) Counterexample: FK to business data whose loss on deletion causes harm"
+      points: 1
+  space: lines:18
+- id: t06-p003
+  status: draft
+  reviews: []
+  tags: [erm-to-sql, 1-n, m-n, schwache-entitaet, check]
+  type: erm-to-sql
+  difficulty: 2
+  points: 11
+  minutes: 12
+  prompt: |-
+    An escape room business uses the following ER model. In the diagram, each edge shows the Chen cardinality, with the (min,max) value of the respective entity type below it. In the text version, the (min,max) value comes directly after the Chen cardinality.
+
+    ![ERM escape room: game master supervises room, team plays room, room has hints (weak)](diagrams/escape-room.dot)
+
+    ```
+    Game master  (GM no., first name, last name)
+    Room         (room no., title, difficulty, max. players)
+    Team         (team no., team name, contact email)
+    Hint         weak, owner Room; partial key hint no.; text, penalty minutes
+
+    Game master 1 (0,n) —supervises— n (1,1) Room
+    Team        m (0,n) —plays—      n (0,n) Room      attributes: date, duration (min)
+    Room        1 (0,n) —has—        n (1,1) Hint      (identifying)
+    ```
+
+    In addition: the difficulty is between 1 and 5, the maximum number of players between 2 and 8. The contact email is unique per team. A team plays each room at most once. The duration is entered only after the game and is then positive. Penalty minutes are never negative.
+
+    a) Give the relation schema of all five tables in shorthand notation.
+    b) Give a valid creation order for all five tables. The tables `spielleitung` and `team` already exist. Write the `CREATE TABLE` statements for the tables for **Room** and **Hint** in Firebird 3 syntax with all suitable PRIMARY KEY, FOREIGN KEY, NOT NULL and CHECK constraints. For the foreign key of the weak entity type, specify suitable referential actions for delete and update.
+  solution: |-
+    **a) Relation schema**
+    - spielleitung(<u>sl_nr</u>, vorname, nachname)
+    - team(<u>team_nr</u>, teamname, kontakt_email) with kontakt_email UNIQUE
+    - raum(<u>raum_nr</u>, titel, schwierigkeit, max_spielende, sl_nr → spielleitung) with sl_nr NOT NULL, because of (1,1)
+    - hinweis(<u>raum_nr → raum, hinweis_nr</u>, hinweistext, strafminuten): weak type, PK = owner FK + partial key
+    - spiel(<u>team_nr → team, raum_nr → raum</u>, datum, dauer_min): m:n as a junction table. The PK made of both FKs is sufficient, because each pair occurs at most once.
+
+    **b) Order:** spielleitung, team → raum → hinweis, spiel (team may also come later, just before spiel).
+    ```sql
+    CREATE TABLE raum (
+      raum_nr       INTEGER     NOT NULL,
+      titel         VARCHAR(60) NOT NULL,
+      schwierigkeit SMALLINT    NOT NULL,
+      max_spielende SMALLINT    NOT NULL,
+      sl_nr         INTEGER     NOT NULL,
+      CONSTRAINT pk_raum PRIMARY KEY (raum_nr),
+      CONSTRAINT fk_raum_spielleitung FOREIGN KEY (sl_nr)
+        REFERENCES spielleitung (sl_nr),
+      CONSTRAINT ck_raum_schwierigkeit CHECK (schwierigkeit BETWEEN 1 AND 5),
+      CONSTRAINT ck_raum_max CHECK (max_spielende BETWEEN 2 AND 8)
+    );
+
+    CREATE TABLE hinweis (
+      raum_nr      INTEGER      NOT NULL,
+      hinweis_nr   SMALLINT     NOT NULL,
+      hinweistext  VARCHAR(300) NOT NULL,
+      strafminuten SMALLINT DEFAULT 0 NOT NULL,
+      CONSTRAINT pk_hinweis PRIMARY KEY (raum_nr, hinweis_nr),
+      CONSTRAINT fk_hinweis_raum FOREIGN KEY (raum_nr)
+        REFERENCES raum (raum_nr) ON DELETE CASCADE ON UPDATE CASCADE,
+      CONSTRAINT ck_hinweis_strafe CHECK (strafminuten >= 0)
+    );
+    ```
+    Grading notes: data types and constraint names may differ, and unnamed constraints are also correct. The column is called `hinweistext` instead of `text` because `TEXT` is a data type name in other systems (e.g. PostgreSQL). In `spiel`, `dauer_min` remains nullable because the duration is entered later. A `CHECK (dauer_min > 0)` would allow NULL, because a condition that yields UNKNOWN counts as satisfied. `ON DELETE CASCADE` would be inappropriate for spiel, because games that have been played are business data. The primary keys are only graded in a).
+  rubric:
+    - criterion: "a) spielleitung and team with PK, kontakt_email marked as UNIQUE"
+      points: 1
+    - criterion: "a) raum with sl_nr → spielleitung, NOT NULL because of (1,1)"
+      points: 1
+    - criterion: "a) hinweis with PK (raum_nr, hinweis_nr)"
+      points: 1.5
+    - criterion: "a) spiel as a junction table with PK (team_nr, raum_nr) as well as date and duration (dauer_min marked as nullable)"
+      points: 1.5
+    - criterion: "b) raum: FK clause (0.5), NOT NULL on sl_nr (0.5), CHECK difficulty (0.5), CHECK number of players (0.5)"
+      points: 2
+    - criterion: "b) hinweis: FK with ON DELETE CASCADE (0.5) and ON UPDATE CASCADE (0.5), CHECK strafminuten >= 0 (0.5)"
+      points: 1.5
+    - criterion: "b) Valid creation order of all five tables (referenced tables first)"
+      points: 1.5
+    - criterion: "b) Syntactically correct Firebird SQL (data types, constraint clauses, DEFAULT before NOT NULL)"
+      points: 1
+  space: box:250
+- id: t06-p004
+  status: draft
+  reviews: []
+  tags: [erm-to-sql, 1-1, 1-n, m-n, zeitbezug]
+  type: erm-to-sql
+  difficulty: 2
+  points: 14
+  minutes: 16
+  prompt: |-
+    An animal shelter manages its animals with the following ER model. For each relationship, directly next to each entity type, first the Chen cardinality is given, then that type's (min,max) value.
+
+    ```
+    Entity types (key first in each case)
+      Species    (species no., name)
+      Animal     (animal no., call name, year of birth, admitted on)
+      Chip       (chip no. (15 digits), manufacturer, implanted on)
+      Vaccine    (vaccine no., name)
+
+    Relationship types
+      Species  1 (0,n) —comprises—       n (1,1) Animal
+      Animal   1 (0,1) —carries—         1 (1,1) Chip
+      Animal   m (1,n) —vaccinated with— n (0,n) Vaccine   attributes: date, batch
+    ```
+
+    In addition: the year of birth is often unknown. A chip is only recorded once it has been implanted in an animal. An animal can receive the same vaccine several times (booster), but not twice on the same day. The batch is always recorded.
+
+    a) Give the relation schema of all five tables in shorthand notation. Briefly justify
+       (1) on which side you put the foreign key of the 1:1 relationship so that no NULL values arise, and name another permissible mapping of this relationship,
+       (2) the primary key of the table for “vaccinated with”.
+    b) Give a valid creation order for all five tables. Write the `CREATE TABLE` statements for the tables for **Chip** and **vaccinated with** in Firebird 3 syntax with all suitable PRIMARY KEY, FOREIGN KEY, NOT NULL and UNIQUE constraints.
+    c) Which (min,max) value can **not** be enforced with these constraints? Justify your answer.
+  solution: |-
+    **a) Relation schema**
+    - tierart(<u>art_nr</u>, bezeichnung)
+    - tier(<u>tier_nr</u>, rufname, geburtsjahr, aufgenommen_am, art_nr → tierart) with art_nr NOT NULL because of (1,1), geburtsjahr nullable
+    - chip(<u>chip_nr</u>, hersteller, implantiert_am, tier_nr → tier) with tier_nr NOT NULL UNIQUE
+    - impfstoff(<u>impfstoff_nr</u>, bezeichnung)
+    - impfung(<u>tier_nr → tier, impfstoff_nr → impfstoff, datum</u>, charge)
+
+    (1) Chip has (1,1), Animal only (0,1). The FK goes on the mandatory side `chip`. There it is always filled (`NOT NULL`), and `UNIQUE` prevents two chips for the same animal. Further permissible mappings (one is enough): FK `chip_nr → chip` with `UNIQUE` in `tier`, then nullable for animals without a chip, and the (1,1) of the chip cannot be enforced. Or merging: chip attributes as nullable columns in `tier`, `chip_nr UNIQUE`. This fits because there is no chip without an animal.
+    (2) Because of the boosters, the same pair (animal, vaccine) can occur several times. Only with the date is the row unique. The same vaccine is not given twice on the same day, so `datum` is sufficient.
+
+    **b) Order:** tierart, impfstoff → tier → chip, impfung
+    ```sql
+    CREATE TABLE chip (
+      chip_nr        CHAR(15)    NOT NULL,
+      hersteller     VARCHAR(40) NOT NULL,
+      implantiert_am DATE        NOT NULL,
+      tier_nr        INTEGER     NOT NULL,
+      CONSTRAINT pk_chip PRIMARY KEY (chip_nr),
+      CONSTRAINT uq_chip_tier UNIQUE (tier_nr),
+      CONSTRAINT fk_chip_tier FOREIGN KEY (tier_nr) REFERENCES tier (tier_nr)
+    );
+
+    CREATE TABLE impfung (
+      tier_nr      INTEGER     NOT NULL,
+      impfstoff_nr INTEGER     NOT NULL,
+      datum        DATE        NOT NULL,
+      charge       VARCHAR(20) NOT NULL,
+      CONSTRAINT pk_impfung PRIMARY KEY (tier_nr, impfstoff_nr, datum),
+      CONSTRAINT fk_impfung_tier FOREIGN KEY (tier_nr) REFERENCES tier (tier_nr),
+      CONSTRAINT fk_impfung_stoff FOREIGN KEY (impfstoff_nr)
+        REFERENCES impfstoff (impfstoff_nr)
+    );
+    ```
+    Anyone who chose the alternative with the FK in `tier` in a) writes `chip` without `tier_nr` and receives the points for b) if `tier.chip_nr` is described as a UNIQUE FK. The model solution above follows the requirement “no NULL values”.
+
+    **c)** Animal (1,n) at “vaccinated with”: every animal is to have at least one vaccination. This is a minimum participation of the **referenced** side. Whether rows exist in `impfung` for an animal is not checked by any PK, FK, NOT NULL or UNIQUE constraint. You would need a trigger or a check in the application. All other lower bounds are 0 or are enforced via `NOT NULL`.
+  rubric:
+    - criterion: "a) tierart, impfstoff and tier with PKs; art_nr → tierart in tier with NOT NULL"
+      points: 1.5
+    - criterion: "a) chip with tier_nr → tier, NOT NULL and UNIQUE; side justified (no NULL, (1,1) enforced)"
+      points: 2
+    - criterion: "a) another permissible 1:1 mapping named (UNIQUE FK in tier or merging)"
+      points: 1
+    - criterion: "a) impfung as a junction table with PK (tier_nr, impfstoff_nr, datum), justified with the boosters (PK made of the two FKs only: 0.5)"
+      points: 2
+    - criterion: "b) Valid creation order of all five tables"
+      points: 1.5
+    - criterion: "b) chip: UNIQUE and FK clause, NOT NULL on tier_nr"
+      points: 1.5
+    - criterion: "b) impfung: both FK clauses, NOT NULL on all mandatory columns incl. charge"
+      points: 1.5
+    - criterion: "b) Syntactically correct Firebird SQL"
+      points: 1.5
+    - criterion: "c) Animal (1,n) at “vaccinated with” recognized as not enforceable (0.5) and justified with the referenced side (1)"
+      points: 1.5
+  space: box:250
+- id: t06-p005
+  status: draft
+  reviews: []
+  tags: [erm-to-sql, ternaer, rekursiv, 1-1]
+  type: erm-to-sql
+  difficulty: 3
+  points: 10
+  minutes: 10
+  prompt: |-
+    A community garden manages its members with the following ER model (Chen cardinality, with the (min,max) value of the respective entity type below it):
+
+    ![ERM community garden: gardener, working group, bed, plant species](diagrams/gemeinschaftsgarten.dot)
+
+    ```
+    Gardener       (member no., first name, last name, email)
+    Working group  (group no., name)
+    Bed            (bed no., area (m²), location)
+    Plant species  (species no., species name, harvest month)
+
+    Gardener        n (1,1) —belongs to—     1 (1,n) Working group
+    Gardener        1 (0,1) —speaks for—     1 (1,1) Working group
+    Gardener        recursive —is sponsor of—: role sponsor 1 (0,n), role new member n (0,1)
+    tends (ternary): Gardener 1 (0,n), Bed m (0,n), Plant species n (0,n); attribute: planted on
+    ```
+
+    Email addresses are unique.
+
+    a) Give the relation schema in shorthand notation (with NOT NULL and UNIQUE where necessary). Put the foreign key of the 1:1 relationship “speaks for” on a side of your choice.
+    b) Justify the primary key of the table for “tends”.
+    c) For “speaks for” there are two sides for the foreign key. For **both**, state whether the FK column would have to be `NOT NULL` according to the ER model and whether, together with “belongs to”, a cycle between the tables arises.
+  solution: |-
+    **a) Relation schema** (FK of “speaks for” here in arbeitsgruppe)
+    - arbeitsgruppe(<u>ag_nr</u>, bezeichnung, sprecher_nr → gaertner) with sprecher_nr UNIQUE
+    - gaertner(<u>mitglieds_nr</u>, vorname, nachname, email, ag_nr → arbeitsgruppe, pate_nr → gaertner) with email UNIQUE, ag_nr NOT NULL (1,1), pate_nr nullable (role name as column name, recursive)
+    - beet(<u>beet_nr</u>, flaeche_qm, lage)
+    - pflanzenart(<u>art_nr</u>, artname, erntemonat)
+    - betreuung(<u>beet_nr → beet, art_nr → pflanzenart</u>, mitglieds_nr → gaertner, gepflanzt_am) with mitglieds_nr NOT NULL
+
+    Equally valid: FK in gaertner, e.g. spricht_fuer_ag → arbeitsgruppe with UNIQUE and nullable, then without sprecher_nr in arbeitsgruppe.
+
+    **b)** The Chen 1 at Gardener means: for every combination of bed and plant species there is at most one gardener. So (beet_nr, art_nr) determines the gardener, and the gardener's FK does not belong in the PK but is only NOT NULL. Bed and plant species have m and n, so their FKs belong to the PK. A PK made of all three FKs (the case that many examples show) would be too weak here. It would allow several gardeners for the same bed and the same species.
+
+    **c)**
+    - FK in **arbeitsgruppe** (`sprecher_nr`): Working group has (1,1), so the column would have to be `NOT NULL UNIQUE`. Together with `gaertner.ag_nr → arbeitsgruppe`, the two tables reference each other: a **cycle**. Because Firebird checks immediately, one of the two columns must nevertheless remain nullable.
+    - FK in **gaertner** (`spricht_fuer_ag`): Gardener has (0,1), the column is nullable and `UNIQUE`. Both foreign keys then point from gaertner to arbeitsgruppe: **no cycle**. On the other hand, the (1,1) of the working group (every group has a spokesperson) cannot be enforced.
+  rubric:
+    - criterion: "a) arbeitsgruppe, beet, pflanzenart with correct PKs"
+      points: 1
+    - criterion: "a) gaertner with email UNIQUE and ag_nr → arbeitsgruppe NOT NULL"
+      points: 1.5
+    - criterion: "a) recursive: pate_nr → gaertner with role name, nullable"
+      points: 1
+    - criterion: "a) betreuung with three FKs, mitglieds_nr NOT NULL"
+      points: 1
+    - criterion: "a) speaks for: FK on one of the two sides with UNIQUE (both sides equally valid)"
+      points: 1
+    - criterion: "b) PK (beet_nr, art_nr) justified with the Chen 1 (PK made of all three FKs with an otherwise correct justification: 1)"
+      points: 2
+    - criterion: "c) arbeitsgruppe side: NOT NULL according to the ERM, cycle recognized, one column must remain nullable"
+      points: 1.5
+    - criterion: "c) gaertner side: nullable, no cycle, (1,1) of the working group not enforceable"
+      points: 1
+  space: box:160
+- id: t06-p006
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  type: explain
+  difficulty: 2
+  points: 13
+  minutes: 13
+  prompt: |-
+    In the ER model of a bakery, the entity type **Product** (product no., name, price) is specialized into the subtypes **Bread** (weight in g, flour type) and **Cake** (diameter in cm, advance ordering period in days). The specialization is **disjoint and partial**: drinks and coffee are only kept as products.
+
+    a) Name the three variants for translating a generalization into the relational model, with their technical term, and sketch the resulting tables in shorthand notation for each.
+    b) Name one advantage and one drawback for each variant.
+    c) Which variant do you recommend for this case? Justify your answer, and state which variant is ruled out and why.
+    d) In the variant with a combined table, how can you ensure that every product belongs to exactly one kind and does not have bread and cake values at the same time? Use the type attribute `produktart` with the values 'B' (bread), 'T' (cake) and 'S' (other product), and give its column definition and the CHECK.
+  solution: |-
+    **a)** The fragmentation term **or** the ORM pattern name counts as the name. An unambiguous description such as “one table per supertype and subtype” is equally valid, a mere number is not, because sources number differently.
+    1. **Vertical fragmentation / Class Table Inheritance** (one table per supertype and subtype, subtype PK = FK to the supertype):
+       - produkt(<u>produkt_nr</u>, bezeichnung, preis)
+       - brot(<u>produkt_nr → produkt</u>, gewicht_g, mehlsorte)
+       - torte(<u>produkt_nr → produkt</u>, durchmesser_cm, vorbestellfrist_tage)
+    2. **Horizontal fragmentation / Concrete Table Inheritance** (only subtype tables with inherited attributes):
+       - brot(<u>produkt_nr</u>, bezeichnung, preis, gewicht_g, mehlsorte)
+       - torte(<u>produkt_nr</u>, bezeichnung, preis, durchmesser_cm, vorbestellfrist_tage)
+    3. **“Virtual” fragmentation or combined table / Single Table Inheritance** (one table with a type attribute):
+       - produkt(<u>produkt_nr</u>, bezeichnung, preis, produktart, gewicht_g, mehlsorte, durchmesser_cm, vorbestellfrist_tage)
+
+    **b)** (one applicable pair each is enough)
+    1. Advantage: no NULL columns and no redundancy. Foreign keys to all products or specifically to one subtype are possible, and the DBMS knows what belongs together (PK = FK). Drawback: join of two tables for complete data, disjoint/total not declaratively enforceable.
+    2. Advantage: a subtype is stored completely in one row, queries without a join, compact. Drawback: no place for products without a subtype, no common FK target (e.g. for order items), uniqueness of the number across both tables not ensured, union for “all products”, a change to supertype attributes affects every subtype table.
+    3. Advantage: always only one table access, one FK target for all products, disjoint enforceable via CHECK. Drawback: many NULL values (storage). Mandatory subtype fields can only be enforced via CHECK, subtype-specific relationships cannot be restricted via an FK.
+
+    **c)** Vertical fragmentation (or the combined table with few subtype attributes, as is defensible here). Both can store products without a subtype and offer a table `produkt` as the target for foreign keys. **Horizontal fragmentation is ruled out** because the specialization is partial: drinks and coffee would have no table.
+
+    **d)** Type attribute `produktart CHAR(1) NOT NULL` with the values 'B', 'T' and 'S' and a CHECK that forces the columns of the other kinds to NULL for each type:
+    ```sql
+    produktart CHAR(1) NOT NULL,
+    ...
+    CONSTRAINT ck_produkt_art CHECK (
+         (produktart = 'B' AND durchmesser_cm IS NULL AND vorbestellfrist_tage IS NULL)
+      OR (produktart = 'T' AND gewicht_g IS NULL AND mehlsorte IS NULL)
+      OR (produktart = 'S' AND gewicht_g IS NULL AND mehlsorte IS NULL
+                           AND durchmesser_cm IS NULL AND vorbestellfrist_tage IS NULL))
+    ```
+    The `NOT NULL` is necessary: with `produktart = NULL`, every comparison with `produktart` yields UNKNOWN, and a CHECK already counts as satisfied if its condition yields UNKNOWN. Then, for example, a row with only bread values or with no subtype values at all would be accepted that belongs to **no** kind. A row with bread **and** cake values, on the other hand, is rejected by the CHECK even with `produktart = NULL`: in every OR branch, one of the IS NULL conditions yields FALSE, and UNKNOWN AND FALSE is FALSE.
+  rubric:
+    - criterion: "a) Vertical fragmentation or Class Table Inheritance named (0.5) and sketched correctly, subtype PK also FK (1.5)"
+      points: 2
+    - criterion: "a) Horizontal fragmentation or Concrete Table Inheritance named (0.5) and sketched correctly, inherited attributes in every subtype table (1.5)"
+      points: 2
+    - criterion: "a) Combined table or Single Table Inheritance named (0.5) and sketched correctly, type attribute and all subtype columns (1.5)"
+      points: 2
+    - criterion: "b) One applicable advantage and drawback per variant (1 point each)"
+      points: 3
+    - criterion: "c) Suitable recommendation justified, exclusion of the horizontal variant because of the partial specialization"
+      points: 2
+    - criterion: "d) Type attribute with NOT NULL (0.5) and CHECK that excludes the other subtype columns for all three values 'B', 'T', 'S' (0.5 per case)"
+      points: 2
+  space: box:230
+- id: t06-p007
+  status: draft
+  reviews: []
+  tags: [reihenfolge, zyklus]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    The following relation schema is given for a music festival (PK underlined):
+
+    - band(<u>band_nr</u>, bandname, genre)
+    - buehne(<u>buehne_nr</u>, bezeichnung, leitung_nr → crew), leitung_nr NOT NULL UNIQUE
+    - crew(<u>crew_nr</u>, vorname, nachname, buehne_nr → buehne), buehne_nr NULL allowed
+    - auftritt(<u>band_nr → band, buehne_nr → buehne, beginn</u>, dauer_min)
+    - einsatz(<u>crew_nr → crew, band_nr, buehne_nr, beginn</u>) with (band_nr, buehne_nr, beginn) → auftritt
+
+    a) Which tables form a cycle?
+    b) Give a valid order in which the tables can be created. Write out the statement with which you close the cycle.
+    c) In which order are a new stage and its manager inserted? Justify your answer.
+    d) In which order are all tables dropped again?
+  solution: |-
+    **a)** `buehne` and `crew` reference each other (leitung_nr → crew, buehne_nr → buehne).
+
+    **b)** For example: `band`, `crew` (initially **without** the FK to buehne), `buehne` (with the FK to crew), then close the cycle, after that `auftritt`, `einsatz`.
+    ```sql
+    ALTER TABLE crew ADD CONSTRAINT fk_crew_buehne
+      FOREIGN KEY (buehne_nr) REFERENCES buehne (buehne_nr);
+    ```
+    `band` may be placed anywhere before `auftritt`. `einsatz` must come after `crew` and `auftritt`, because its composite FK points to `auftritt`. Equally valid: first `buehne` without the FK, then `crew`, then `ALTER TABLE buehne ADD CONSTRAINT …`.
+
+    **c)** Since `buehne.leitung_nr` is NOT NULL, the manager must exist first: 1. insert the crew member with `buehne_nr = NULL`, 2. insert the stage with that member's `crew_nr` as `leitung_nr`. Optionally, if the manager is also to belong to the crew of this stage: 3. `UPDATE crew SET buehne_nr = …` for the crew member. The schema does not require this step.
+
+    **d)** In reverse order of dependency: `einsatz`, `auftritt`, then open the cycle (`ALTER TABLE crew DROP CONSTRAINT fk_crew_buehne;`), then `buehne`, `crew`. `band` at any time after `auftritt`.
+    With the equally valid variant from b) (FK from buehne to crew added via ALTER), you open the cycle with `ALTER TABLE buehne DROP CONSTRAINT fk_buehne_leitung;` and then drop `crew` before `buehne`.
+  rubric:
+    - criterion: "a) Cycle buehne ↔ crew recognized"
+      points: 1
+    - criterion: "b) Valid creation order with one table initially without the cyclic FK"
+      points: 2
+    - criterion: "b) ALTER TABLE … ADD CONSTRAINT … FOREIGN KEY … REFERENCES … formulated correctly"
+      points: 1
+    - criterion: "b) einsatz placed after auftritt (composite FK)"
+      points: 1
+    - criterion: "c) Crew member (buehne_nr NULL) inserted before the stage (1), justified with NOT NULL on leitung_nr (0.5); an additional UPDATE is optional"
+      points: 1.5
+    - criterion: "d) Deletion order reversed, cycle opened beforehand via DROP CONSTRAINT"
+      points: 1.5
+  space: lines:16
+- id: t06-p008
+  status: draft
+  reviews: []
+  tags: [min-max, umrechnung, not-null, unique]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    A repair café describes its relationships only in **(min,max) notation** (the value is given at the respective entity type):
+
+    1. Repairer (0,n) — repairs — (1,1) Device
+    2. Device (0,1) — receives — (1,1) Warranty certificate
+    3. Visitor (1,n) — brings — (1,1) Device
+    4. Repairer (0,n) — masters — (1,n) Area of expertise
+
+    For each relationship, state: the Chen cardinality (1:1, 1:n or m:n), how it is mapped in the relation schema (which table gets which foreign key, or which junction table is created), whether the FK column needs `NOT NULL` and/or `UNIQUE`, and which (min,max) value can **not** be enforced declaratively in the process.
+  solution: |-
+    1. **1:n** (Chen: 1 at Repairer, n at Device). Device has max = 1, so the FK goes there: `geraet.reparateur_nr → reparateur`, **NOT NULL** because of (1,1), no UNIQUE. Everything enforceable (Repairer has min = 0).
+    2. **1:1**. FK on the mandatory side Warranty certificate: `garantieschein.geraet_nr → geraet`, **NOT NULL UNIQUE**. Everything enforceable. (A UNIQUE FK in `geraet` would also be permissible; it would then be nullable, and the (1,1) of the warranty certificate would not be enforceable.)
+    3. **1:n** (Chen: 1 at Visitor, n at Device). `geraet.besucher_nr → besucher`, **NOT NULL**. **Not enforceable:** Visitor (1,n), i.e. that every visitor brings at least one device (minimum participation of the referenced side).
+    4. **m:n**. Junction table beherrscht(<u>reparateur_nr → reparateur, fachgebiet_nr → fachgebiet</u>), both columns NOT NULL as the PK. **Not enforceable:** Area of expertise (1,n), i.e. that every area of expertise has at least one person.
+
+    Rule to remember: in (min,max), the FK goes on the side with max = 1. min = 1 there gives NOT NULL. max = 1 on both sides additionally gives UNIQUE. min ≥ 1 on the referenced side needs triggers or the application.
+  rubric:
+    - criterion: "Relationship 1: 1:n, FK in geraet with NOT NULL"
+      points: 1.5
+    - criterion: "Relationship 2: 1:1, FK with UNIQUE, additionally NOT NULL at Warranty certificate (UNIQUE FK in geraet with the correct restriction also full marks)"
+      points: 2
+    - criterion: "Relationship 3: 1:n, FK in geraet with NOT NULL; minimum participation of the visitor recognized as not enforceable"
+      points: 2
+    - criterion: "Relationship 4: m:n as a junction table with a PK made of both FKs; minimum participation of the area of expertise recognized as not enforceable"
+      points: 2.5
+  space: lines:14
+- id: t06-p009
+  status: draft
+  reviews: []
+  tags: [erm-to-sql, zyklus, rekursiv, 1-1]
+  type: erm-to-sql
+  difficulty: 3
+  points: 13
+  minutes: 14
+  prompt: |-
+    A community garden organizes its members in working groups. The following excerpt of the relation schema has been fixed:
+
+    - arbeitsgruppe(<u>ag_nr</u>, bezeichnung, sprecher_nr → gaertner), sprecher_nr UNIQUE
+    - gaertner(<u>mitglieds_nr</u>, vorname, nachname, email, ag_nr → arbeitsgruppe, pate_nr → gaertner), email UNIQUE
+
+    Business rules: every working group has exactly one spokesperson (1,1) and at least one member (1,n). A gardener speaks for at most one working group. Every gardener belongs to exactly one working group (1,1). New members can have a sponsor (pate_nr, role “sponsor”, optional); nobody is their own sponsor.
+
+    a) Write the DDL statements for both tables in Firebird 3 syntax in a valid order, with all suitable constraints.
+    b) According to the rules, `sprecher_nr` and `ag_nr` would both be mandatory. Justify why one of the two columns must nevertheless remain nullable, and which one you choose for this.
+    c) Describe step by step how a new working group is inserted together with its first gardener, who is also its spokesperson. Which value from the ER model remains declaratively unenforced even afterwards?
+  solution: |-
+    **a)**
+    ```sql
+    CREATE TABLE arbeitsgruppe (
+      ag_nr       INTEGER     NOT NULL,
+      bezeichnung VARCHAR(50) NOT NULL,
+      sprecher_nr INTEGER,                  -- (1,1), nullable because of the cycle
+      CONSTRAINT pk_arbeitsgruppe PRIMARY KEY (ag_nr),
+      CONSTRAINT uq_ag_sprecher UNIQUE (sprecher_nr)
+    );
+
+    CREATE TABLE gaertner (
+      mitglieds_nr INTEGER      NOT NULL,
+      vorname      VARCHAR(40)  NOT NULL,
+      nachname     VARCHAR(40)  NOT NULL,
+      email        VARCHAR(100) NOT NULL,
+      ag_nr        INTEGER      NOT NULL,
+      pate_nr      INTEGER,
+      CONSTRAINT pk_gaertner PRIMARY KEY (mitglieds_nr),
+      CONSTRAINT uq_gaertner_email UNIQUE (email),
+      CONSTRAINT fk_gaertner_ag FOREIGN KEY (ag_nr)
+        REFERENCES arbeitsgruppe (ag_nr),
+      CONSTRAINT fk_gaertner_pate FOREIGN KEY (pate_nr)
+        REFERENCES gaertner (mitglieds_nr),
+      CONSTRAINT ck_gaertner_pate CHECK (pate_nr <> mitglieds_nr)
+    );
+
+    ALTER TABLE arbeitsgruppe ADD CONSTRAINT fk_ag_sprecher
+      FOREIGN KEY (sprecher_nr) REFERENCES gaertner (mitglieds_nr);
+    ```
+    The reverse choice is equally valid: `ag_nr` nullable and `sprecher_nr NOT NULL`. Then you first create `gaertner` without the FK to `arbeitsgruppe`, then `arbeitsgruppe` with the FK, then `ALTER TABLE gaertner ADD CONSTRAINT …`. What is graded is whether the DDL, b) and c) match the chosen column. The CHECK allows `pate_nr = NULL`, because UNKNOWN counts as satisfied. `pate_nr IS NULL OR …` is also correct.
+
+    **b)** Firebird checks foreign keys immediately and has no deferred checking. If `ag_nr` and `sprecher_nr` were both `NOT NULL`, every new row would need an already existing partner, and neither the first working group nor the first gardener could be inserted. Here `sprecher_nr` remains nullable: a working group without a spokesperson is a brief transitional state, whereas a gardener without a working group would more often be wrong in business terms. The reverse choice with a justification is also correct.
+
+    **c)**
+    1. Insert the working group with `sprecher_nr = NULL`.
+    2. Insert the gardener with the `ag_nr` of this working group.
+    3. `UPDATE arbeitsgruppe SET sprecher_nr = … WHERE ag_nr = …`.
+
+    (With the reverse choice: gardener with `ag_nr = NULL`, then the working group with `sprecher_nr`, then `UPDATE gaertner SET ag_nr = …`.)
+    What remains unenforced: the minimum participation (1,n) of the working group in “belongs to” (referenced side), the obligation to have a spokesperson as long as `sprecher_nr` is nullable, and that the spokesperson is a member of their own working group. One of these is enough.
+  rubric:
+    - criterion: "a) arbeitsgruppe: PK and UNIQUE on sprecher_nr"
+      points: 1
+    - criterion: "a) gaertner: PK, UNIQUE on email, FK ag_nr → arbeitsgruppe; exactly one of the columns ag_nr/sprecher_nr NOT NULL, consistent with b)"
+      points: 2
+    - criterion: "a) recursive FK pate_nr → gaertner, nullable (1), CHECK against self-reference (1)"
+      points: 2
+    - criterion: "a) Cycle resolved: one table initially without the cyclic FK, then ALTER TABLE … ADD CONSTRAINT … FOREIGN KEY … REFERENCES correct"
+      points: 2
+    - criterion: "a) Syntactically correct Firebird SQL"
+      points: 1.5
+    - criterion: "b) Immediate FK checking recognized as the reason (1), choice of column justified in business terms (1)"
+      points: 2
+    - criterion: "c) Insert steps consistent with the chosen column: NULL, partner, UPDATE"
+      points: 1.5
+    - criterion: "c) One declaratively unenforced value named and justified"
+      points: 1
+  space: box:250
+- id: t06-p010
+  status: draft
+  reviews: []
+  tags: [ddl, fehler-finden, reihenfolge, firebird]
+  type: explain
+  difficulty: 2
+  points: 10
+  minutes: 10
+  prompt: |-
+    A climbing gym wants to create the following schema: routensetzer(<u>setzer_nr</u>, name), wand(<u>wand_nr</u>, hoehe_m), route(<u>route_nr</u>, name, grad, wand_nr → wand, setzer_nr → routensetzer) and the weak entity type umschraubung(<u>route_nr → route, lfd_nr</u>, datum). The following Firebird 3 statements are executed in this order. They contain **six errors**.
+
+    ```sql
+    CREATE TABLE route (
+      route_nr  INTEGER     NOT NULL,
+      name      VARCHAR(40) NOT NULL,
+      grad      VARCHAR(3)  NOT NULL,
+      wand_nr   INTEGER     NOT NULL,
+      CONSTRAINT pk_route PRIMARY KEY (route_nr),
+      CONSTRAINT fk_route_wand FOREIGN KEY (wand_nr)
+        REFERENCES wand (wand_nr),
+      CONSTRAINT fk_route_setzer FOREIGN KEY (setzer_nr)
+        REFERENCES routensetzer (setzer_nr)
+    );
+
+    CREATE TABLE wand (
+      wand_nr INTEGER      NOT NULL,
+      hoehe_m NUMERIC(4,1) NOT NULL,
+      CONSTRAINT pk_wand PRIMARY KEY (wand_nr)
+    );
+
+    CREATE TABLE routensetzer (
+      setzer_nr INTEGER     NOT NULL,
+      name      VARCHAR(40) NOT NULL
+    );
+
+    CREATE TABLE umschraubung (
+      route_nr VARCHAR(10) NOT NULL,
+      lfd_nr   SMALLINT    NOT NULL,
+      datum    DATE        NOT NULL,
+      CONSTRAINT pk_umschraubung PRIMARY KEY (route_nr, lfd_nr),
+      CONSTRAINT fk_umschraubung_route FOREIGN KEY (route_nr)
+        REFERENCES routen (route_nr) ON DELETE RESTRICT
+    );
+    ```
+
+    Name each error, justify why it leads to an error or an incorrect mapping, and give the correction. Finally, give a corrected creation order.
+  solution: |-
+    1. **Wrong order:** `route` is created before `wand` and `routensetzer`. An FK can only point to a table that already exists. Correction: create `route` after `wand` and `routensetzer`.
+    2. **Missing FK column:** `route` does not declare a column `setzer_nr`, but the constraint `fk_route_setzer` refers to it. Correction: add `setzer_nr INTEGER NOT NULL` (or nullable, if a route without a route setter is allowed), with the same type as in `routensetzer`.
+    3. **Target without a key:** `routensetzer` has no PRIMARY KEY. An FK may only point to a PK or UNIQUE key. Correction: `CONSTRAINT pk_routensetzer PRIMARY KEY (setzer_nr)`.
+    4. **Type conflict:** `umschraubung.route_nr` is `VARCHAR(10)`, but `route.route_nr` is `INTEGER`. The FK column and the target column must match. Correction: `route_nr INTEGER NOT NULL`.
+    5. **Typo in the table name:** `REFERENCES routen` instead of `route`. The table `routen` does not exist. Correction: `REFERENCES route (route_nr)`.
+    6. **Unknown referential action:** Firebird 3 does not support `ON DELETE RESTRICT`, and for a weak entity type cascading delete would be appropriate anyway. Correction: `ON DELETE CASCADE ON UPDATE CASCADE` (or omit the clause, in which case `NO ACTION` applies).
+
+    Corrected order: `wand`, `routensetzer` (in either order) → `route` → `umschraubung`.
+  rubric:
+    - criterion: "Error 1 order (route before wand and routensetzer counts as one error): recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Error 2 missing column setzer_nr: recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Error 3 no PK in routensetzer: recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Error 4 type conflict route_nr: recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Error 5 table name routen: recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Error 6 RESTRICT in Firebird 3: recognized, justified, corrected (0.5 each)"
+      points: 1.5
+    - criterion: "Corrected creation order complete and valid"
+      points: 1
+  space: lines:22
+- id: t06-p011
+  status: draft
+  reviews: []
+  tags: [1-1, alternativen, zeitbezug]
+  type: explain
+  difficulty: 2
+  points: 11
+  minutes: 12
+  prompt: |-
+    A city library models: `Reader (0,1) — holds — (1,1) Library card` with the relationship attributes “issued on” and “valid until”. Reader (reader no., name), Library card (card no., card type). A card is only recorded when it is issued.
+
+    a) Give three correct mappings of this relationship: with **one**, with **two** and with **three** tables (shorthand notation, state NOT NULL and UNIQUE).
+    b) Compare the three mappings with regard to NULL values, necessary joins and which (min,max) values are enforced declaratively.
+    c) In future, expired cards are to be reissued to other readers, and all earlier issues are to be kept. Which mapping fits then, and how do you have to change it?
+  solution: |-
+    **a)**
+    1. **One table (merging):** leser(<u>leser_nr</u>, name, ausweis_nr, ausweistyp, ausgestellt_am, gueltig_bis) with ausweis_nr UNIQUE, all card columns nullable.
+    2. **Two tables (FK with UNIQUE):** leser(<u>leser_nr</u>, name), ausweis(<u>ausweis_nr</u>, ausweistyp, ausgestellt_am, gueltig_bis, leser_nr → leser) with leser_nr NOT NULL UNIQUE.
+       Also permissible: FK in the other direction, leser(<u>leser_nr</u>, name, ausweis_nr → ausweis) with ausweis_nr UNIQUE and nullable. The relationship attributes can then be in `ausweis` or in `leser`. In that case, the (1,1) of the card cannot be enforced, because a card could exist without a reader.
+    3. **Three tables (separate relationship relation):** leser(<u>leser_nr</u>, name), ausweis(<u>ausweis_nr</u>, ausweistyp), ausgabe(<u>ausweis_nr → ausweis</u>, leser_nr → leser, ausgestellt_am, gueltig_bis) with leser_nr NOT NULL UNIQUE.
+
+    **b)**
+    - 1 table: no join. NULL values for all readers without a card. A card without a reader is ruled out, which matches (1,1). At most one card per reader follows from the row structure (one row, one card column). `UNIQUE` on `ausweis_nr` prevents the same card from being listed for two readers.
+    - 2 tables (FK in ausweis): one join, no NULL values. (1,1) of the card enforced via NOT NULL, (0,1) of the reader via UNIQUE. Best coverage. With the variant with the FK in `leser`: NULL values for readers without a card, (1,1) of the card not enforceable.
+    - 3 tables: two joins, no NULL values. The (1,1) of the card is **not** enforceable, because a card can exist without a row in `ausgabe`. Advantage: the easiest to extend with a history.
+
+    **c)** The mapping with three tables. Over time, a card has several readers and a reader has several cards. With the time reference, the relationship becomes m:n. Change: extend the PK by the start and drop the UNIQUE on leser_nr: ausgabe(<u>ausweis_nr → ausweis, ausgestellt_am</u>, gueltig_bis, leser_nr → leser) with leser_nr NOT NULL. That validity periods do not overlap (1:1 at any point in time) cannot be checked declaratively.
+  rubric:
+    - criterion: "a) One table: card data in leser, ausweis_nr UNIQUE and nullable"
+      points: 2
+    - criterion: "a) Two tables: FK leser_nr in ausweis with NOT NULL and UNIQUE, or FK ausweis_nr in leser with UNIQUE and nullable (both full marks), relationship attributes placed sensibly"
+      points: 2
+    - criterion: "a) Three tables: relationship relation with a PK made of one FK and UNIQUE on the other"
+      points: 2
+    - criterion: "b) Comparison of NULL values and joins for all three mappings"
+      points: 1.5
+    - criterion: "b) Enforceability: (1,1) of the card ensured with 1 table and with the FK in ausweis, not with the FK in leser and with 3 tables (consistent with the chosen variant)"
+      points: 1.5
+    - criterion: "c) Three-table variant chosen, PK extended by ausgestellt_am, UNIQUE on leser_nr dropped"
+      points: 2
+  space: box:180
+- id: t06-p012
+  status: draft
+  reviews: []
+  tags: [generalisierung, rekursiv, beispieldaten]
+  type: explain
+  difficulty: 2
+  points: 13
+  minutes: 14
+  prompt: |-
+    A neighborhood library keeps media items (media no., title, year) with the subtypes Book (pages) and Audiobook (running time in min). The specialization is **disjoint and partial**: magazines are only media items. In addition, there is the recursive 1:1 relationship “is sequel of” (every media item has at most one direct predecessor and at most one direct sequel).
+
+    Sample data:
+    - No. 1 “Sturmflut”, 2019, book with 320 pages
+    - No. 2 “Nachtzug”, 2021, audiobook with 410 min
+    - No. 3 “Gartenjahr”, 2023, magazine
+    - No. 4 “Funkenflug”, 2020, book with 188 pages, sequel of no. 1
+
+    a) Enter the four media items (without “is sequel of”) into the tables of the **vertical fragmentation** (Class Table Inheritance) and of the **combined table** (Single Table Inheritance, type attribute `art` with 'B', 'H', 'Z'). Count the NULL values in the combined table.
+    b) Enter the data into the tables of the **horizontal fragmentation** (Concrete Table Inheritance). What do you notice?
+    c) Map “is sequel of” (i) as a foreign key in the table `medium` of the vertical variant and (ii) as a separate relation. In each case, give the table contents for this column or these columns and briefly compare the two solutions.
+  solution: |-
+    **a) Vertical:**
+    - medium(medien_nr, titel, jahr): (1, Sturmflut, 2019), (2, Nachtzug, 2021), (3, Gartenjahr, 2023), (4, Funkenflug, 2020)
+    - buch(medien_nr → medium, seiten): (1, 320), (4, 188)
+    - hoerbuch(medien_nr → medium, laufzeit_min): (2, 410)
+
+    **Combined table:** medium(medien_nr, titel, jahr, art, seiten, laufzeit_min):
+    - (1, Sturmflut, 2019, 'B', 320, NULL)
+    - (2, Nachtzug, 2021, 'H', NULL, 410)
+    - (3, Gartenjahr, 2023, 'Z', NULL, NULL)
+    - (4, Funkenflug, 2020, 'B', 188, NULL)
+
+    That makes **5 NULL values**.
+
+    **b) Horizontal:**
+    - buch(medien_nr, titel, jahr, seiten): (1, Sturmflut, 2019, 320), (4, Funkenflug, 2020, 188)
+    - hoerbuch(medien_nr, titel, jahr, laufzeit_min): (2, Nachtzug, 2021, 410)
+
+    The magazine no. 3 has **no place**, because it does not belong to any subtype (partial). An additional table for media items without a subtype would be needed.
+
+    **c)**
+    (i) medium(…, vorgaenger_nr → medium) with vorgaenger_nr UNIQUE: no. 1 → NULL, no. 2 → NULL, no. 3 → NULL, no. 4 → 1.
+    (ii) fortsetzung(<u>medien_nr → medium</u>, vorgaenger_nr → medium) with vorgaenger_nr NOT NULL UNIQUE: one row (4, 1).
+    Comparison: (i) needs no join, but here produces 3 NULL values. (ii) has no NULL values and stores only existing sequels, but needs one more table and one more join.
+  rubric:
+    - criterion: "a) Vertical fragmentation: all rows distributed correctly over medium, buch, hoerbuch, magazine only in medium"
+      points: 2.5
+    - criterion: "a) Combined table correct with type attribute (2), 5 NULL values counted (0.5)"
+      points: 2.5
+    - criterion: "b) Horizontal tables filled correctly (1.5), missing place for the magazine recognized and justified with partial (1.5)"
+      points: 3
+    - criterion: "c) (i) FK column in medium with UNIQUE and content (only no. 4 filled)"
+      points: 1.5
+    - criterion: "c) (ii) separate relation with PK and UNIQUE, content (4, 1)"
+      points: 1.5
+    - criterion: "c) Comparison: NULL values (1) vs. additional table and join (1)"
+      points: 2
+  space: box:250
+- id: t06-p013
+  status: draft
+  reviews: []
+  tags: [alter-table, rekursiv, m-n]
+  type: erm-to-sql
+  difficulty: 2
+  points: 8
+  minutes: 9
+  prompt: |-
+    A hiking club already has the populated tables fuehrer(<u>fuehrer_nr</u> INTEGER, name) and tour(<u>tour_nr</u> INTEGER, titel, km). The ER model is extended by two relationships:
+
+    1. Tour guide 1 (0,n) —leads— n (0,1) Tour
+    2. Tour —requires— Tour, recursive m:n with the roles “tour” and “prerequisite” (e.g. the glacier tour requires the via ferrata tour)
+
+    a) Add relationship 1 to the existing table with `ALTER TABLE` (Firebird 3). Justify whether the new column can be `NOT NULL`.
+    b) Map relationship 2: give the relation schema in shorthand notation and the `CREATE TABLE` statement. Prevent a tour from requiring itself.
+    c) Why can relationship 2 not be mapped like relationship 1 as an additional column in `tour`?
+  solution: |-
+    **a)**
+    ```sql
+    ALTER TABLE tour ADD fuehrer_nr INTEGER;
+    ALTER TABLE tour ADD CONSTRAINT fk_tour_fuehrer
+      FOREIGN KEY (fuehrer_nr) REFERENCES fuehrer (fuehrer_nr);
+    ```
+    `NOT NULL` is not possible. In business terms, Tour has (0,1), so a tour may be without a leader. Technically, in addition, all existing rows are NULL after the column is added.
+
+    **b)** tour_voraussetzung(<u>tour_nr → tour, voraussetzung_nr → tour</u>)
+    ```sql
+    CREATE TABLE tour_voraussetzung (
+      tour_nr          INTEGER NOT NULL,
+      voraussetzung_nr INTEGER NOT NULL,
+      CONSTRAINT pk_tour_voraussetzung PRIMARY KEY (tour_nr, voraussetzung_nr),
+      CONSTRAINT fk_tv_tour FOREIGN KEY (tour_nr) REFERENCES tour (tour_nr),
+      CONSTRAINT fk_tv_voraussetzung FOREIGN KEY (voraussetzung_nr)
+        REFERENCES tour (tour_nr),
+      CONSTRAINT ck_tv_selbst CHECK (tour_nr <> voraussetzung_nr)
+    );
+    ```
+    Both FKs point to the same table, and the column names follow the roles.
+
+    **c)** A tour can have several prerequisites and be a prerequisite for several tours. A single column holds only **one** value per row. For m:n, a junction table is therefore needed in the recursive case as well.
+  rubric:
+    - criterion: "a) ADD column and ADD CONSTRAINT … FOREIGN KEY … REFERENCES correct"
+      points: 2
+    - criterion: "a) NOT NULL rejected, justified with (0,1) or with the existing rows"
+      points: 1
+    - criterion: "b) Junction table with two FKs to tour, role names, PK made of both columns"
+      points: 2.5
+    - criterion: "b) CHECK against self-reference, syntax correct"
+      points: 1
+    - criterion: "c) Multiple values per row explained as the reason for the junction table"
+      points: 1.5
+  space: lines:20

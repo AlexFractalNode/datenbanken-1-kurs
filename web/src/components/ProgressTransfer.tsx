@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { VERSION_KEY, progress } from '../lib/progress';
-import { STORAGE_UNAVAILABLE, isStorageAvailable, isStorageReadable, listProgressKeys } from '../lib/storage';
+import { ui, type Lang } from '../lib/i18n';
+import { importErrorText, isStorageAvailable, isStorageReadable, listProgressKeys } from '../lib/storage';
 
 /** Stored progress areas; the version marker is bookkeeping, not an area. */
 const countAreas = (keys: string[]) => keys.filter((key) => key !== VERSION_KEY).length;
@@ -24,7 +25,9 @@ function downloadJson(filename: string, content: string): boolean {
   }
 }
 
-export default function ProgressTransfer() {
+export default function ProgressTransfer({ lang = 'de' }: { lang?: Lang }) {
+  const t = ui(lang).transfer;
+  const unavailable = ui(lang).storage.unavailable;
   const [mounted, setMounted] = useState(false);
   /** Storage accepts writes (import needs that). */
   const [available, setAvailable] = useState(true);
@@ -67,10 +70,10 @@ export default function ProgressTransfer() {
     } catch {
       // progress.export always returns valid JSON; the count is only informative.
     }
-    if (downloadJson(`db1-fortschritt-${now.toISOString().slice(0, 10)}.json`, json)) {
-      setMessage(`${entries} Bereiche exportiert.`);
+    if (downloadJson(t.fileName(now.toISOString().slice(0, 10)), json)) {
+      setMessage(t.exported(entries));
     } else {
-      setError('Export fehlgeschlagen: Der Browser erlaubt keinen Download.');
+      setError(t.exportFailed);
     }
   };
 
@@ -84,15 +87,15 @@ export default function ProgressTransfer() {
     try {
       text = await file.text();
     } catch {
-      setError('Die Datei konnte nicht gelesen werden.');
+      setError(t.readFailed);
       return;
     }
     // progress.import validates the known areas before storage.ts replaces the stored state.
     const result = progress.import(text);
     if (result.ok) {
-      setMessage(`${result.count} Bereiche importiert.`);
+      setMessage(t.imported(result.count));
     } else {
-      setError(`Import fehlgeschlagen: ${result.error}`);
+      setError(t.importFailed(importErrorText(result.code, result.detail, lang)));
     }
     refresh();
     try {
@@ -107,7 +110,7 @@ export default function ProgressTransfer() {
     returnFocus.current = true;
     setConfirming(false);
     setError('');
-    setMessage(`Fortschritt zurückgesetzt (${removed} Bereiche gelöscht).`);
+    setMessage(t.resetDone(removed));
     refresh();
   };
 
@@ -128,44 +131,42 @@ export default function ProgressTransfer() {
       data-verify-unit="progress-transfer"
       data-verify-state={state}
       data-verify-count={count}
-      {...(state === 'error' ? { 'data-verify-error': STORAGE_UNAVAILABLE } : {})}
+      {...(state === 'error' ? { 'data-verify-error': unavailable } : {})}
     >
-      <h2 id="progress-transfer-title">Fortschritt</h2>
-      <p>
-        Dein Lernstand liegt nur in diesem Browser. Sichere ihn als Datei, um ihn auf ein anderes Gerät zu übertragen.
-      </p>
-      {mounted && !available && <p class="notice notice--warn">{STORAGE_UNAVAILABLE}</p>}
+      <h2 id="progress-transfer-title">{t.heading}</h2>
+      <p>{t.intro}</p>
+      {mounted && !available && <p class="notice notice--warn">{unavailable}</p>}
       {mounted && readable && (
         <p class="meta">
-          Gespeicherte Bereiche: <strong>{count}</strong>
+          {t.stored} <strong>{count}</strong>
         </p>
       )}
 
       <div class="button-row">
         <button type="button" class="button" onClick={onExport} disabled={exportDisabled}>
-          Fortschritt exportieren
+          {t.export}
         </button>
       </div>
 
       <div class="field">
-        <label for="progress-import">Fortschritt importieren (JSON-Datei)</label>
+        <label for="progress-import">{t.importLabel}</label>
         <input id="progress-import" type="file" accept="application/json,.json" onChange={onImport} disabled={disabled} />
-        <p class="hint">Der Import ersetzt den aktuellen Stand.</p>
+        <p class="hint">{t.importHint}</p>
       </div>
 
       <div class="button-row">
         {!confirming ? (
           <button ref={resetRef} type="button" class="button button--danger" onClick={() => setConfirming(true)} disabled={resetDisabled}>
-            Fortschritt zurücksetzen
+            {t.reset}
           </button>
         ) : (
           <div class="confirm" role="group" aria-labelledby="confirm-reset-text">
-            <p id="confirm-reset-text">Gesamten Fortschritt unwiderruflich löschen?</p>
+            <p id="confirm-reset-text">{t.resetQuestion}</p>
             <button ref={confirmRef} type="button" class="button button--danger" onClick={onConfirmReset}>
-              Ja, alles löschen
+              {t.resetConfirm}
             </button>
             <button type="button" class="button button--ghost" onClick={onCancelReset}>
-              Abbrechen
+              {t.cancel}
             </button>
           </div>
         )}

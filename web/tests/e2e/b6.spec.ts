@@ -234,7 +234,7 @@ test.describe('downloads', () => {
     await page.goto('downloads/');
     const unit = page.locator('[data-verify-unit="downloads"]');
     await expect(unit).toHaveAttribute('data-verify-state', 'ready');
-    await expect(unit).toHaveAttribute('data-verify-count', '3');
+    await expect(unit).toHaveAttribute('data-verify-count', '4');
 
     const exam = unit.locator('[data-file="exam-01.pdf"]');
     await expect(exam).toHaveAttribute('data-available', 'true');
@@ -244,6 +244,15 @@ test.describe('downloads', () => {
     const res = await request.get(href!);
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('application/pdf');
+
+    const pkg = unit.locator('[data-file="db1-uebungspaket.zip"]');
+    await expect(pkg).toHaveAttribute('data-available', 'true');
+    await expect(pkg.getByRole('heading', { name: 'Offline-Übungspaket' })).toBeVisible();
+    const pkgHref = await pkg.getByRole('link', { name: /db1-uebungspaket\.zip/ }).getAttribute('href');
+    expect(pkgHref).toBe('/datenbanken-1-kurs/downloads/db1-uebungspaket.zip');
+    const pkgRes = await request.get(pkgHref!);
+    expect(pkgRes.status()).toBe(200);
+    expect(pkgRes.headers()['content-type']).toContain('application/zip');
 
     const missing = unit.locator('[data-file="exam-01-loesung.pdf"]');
     await expect(missing).toHaveAttribute('data-available', 'false');

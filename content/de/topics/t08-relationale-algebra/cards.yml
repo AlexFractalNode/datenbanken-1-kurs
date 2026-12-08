@@ -296,3 +296,24 @@
   back: |-
     `σ_{a ∨ b}(R) = σ_{a}(R) ∪ σ_{b}(R)`.
     σ darf über ∪, ∩ und − verteilt werden und an ×, ⋈ vorbei zu der Relation geschoben werden, deren Attribute die Bedingung allein verwendet.
+- id: t08-c034
+  status: draft
+  reviews: []
+  tags: [join, natural-join, theta-join]
+  front: "Darf man bei mehreren Joins hintereinander die Klammerung beliebig ändern?"
+  back: |-
+    - **Natürlicher Join:** ja. Er ist kommutativ und assoziativ (bei benannten Attributen spielt die Spaltenreihenfolge keine Rolle), z. B. `(Mitglied ⋈ Sitzung) ⋈ Teleskop = Mitglied ⋈ (Sitzung ⋈ Teleskop)`.
+    - **Theta-Join:** `(R ⋈_{θ1} S) ⋈_{θ2} T = R ⋈_{θ1} (S ⋈_{θ2} T)` gilt nur, wenn jede Bedingung allein Attribute der Teilausdrücke verwendet, die sie an dieser Stelle verbindet (θ2 hier nur Attribute von S und T).
+
+    Vorsicht beim natürlichen Join über viele Relationen: Je mehr beteiligt sind, desto leichter teilen zwei unbemerkt einen Attributnamen.
+- id: t08-c035
+  status: draft
+  reviews: []
+  tags: [sql, mengenoperationen, firebird, "null"]
+  front: "Beide Vergleichsspalten enthalten NULL. Wie unterscheiden sich INTERSECT von EXISTS und EXCEPT von NOT EXISTS im Ergebnis?"
+  back: |-
+    `INTERSECT` und `EXCEPT` behandeln zwei NULL-Werte als gleich (wie `DISTINCT`), der Vergleich `a.x = k.x` in der Unterabfrage ist bei NULL dagegen nie wahr.
+    - `INTERSECT` liefert eine NULL-Zeile, die `EXISTS`-Form nicht.
+    - `EXCEPT` entfernt die NULL-Zeile, die `NOT EXISTS`-Form behält sie.
+
+    Beispiel Musikschule: `kurs.raum_id` und `termin.raum_id` dürfen beide NULL sein. Sind die Vergleichsspalten NOT NULL, liefern beide Formen dasselbe, sofern die `EXISTS`-Form mit `SELECT DISTINCT` Duplikate entfernt.

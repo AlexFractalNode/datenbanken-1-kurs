@@ -1,0 +1,274 @@
+- id: t05-q001
+  status: draft
+  reviews: []
+  tags: [grad, kardinalitaet]
+  type: single
+  question: |-
+    The table `raum` has the columns `raum_id`, `bezeichnung`, `etage`, `plaetze` and `hat_klavier` and currently contains 6 rows. Which statement is correct?
+  options:
+    - text: "Degree 5, cardinality 6"
+      correct: true
+      explain: "The degree counts the attributes (columns), the cardinality the tuples (rows)."
+    - text: "Degree 6, cardinality 5"
+      correct: false
+      explain: "Here the terms are swapped. Degree = columns, cardinality = rows."
+    - text: "Degree 5, cardinality 1:n"
+      correct: false
+      explain: "1:n is a cardinality of a relationship type in the ER model. The cardinality of a relation is a number of tuples."
+    - text: "Degree 30, cardinality 6"
+      correct: false
+      explain: "30 would be the number of cells (5 · 6). The degree counts only the attributes."
+- id: t05-q002
+  status: draft
+  reviews: []
+  tags: [eigenschaften, relation]
+  type: multi
+  question: |-
+    Which statements apply to a relation in the (pure) relational model?
+  options:
+    - text: "It contains no two identical tuples."
+      correct: true
+      explain: "A relation is a set of tuples. In a set, each element occurs at most once."
+    - text: "The order of the tuples carries no information."
+      correct: true
+      explain: "Sets are unordered. A tuple is found via its values (key), not via its position."
+    - text: "Every attribute value is atomic and comes from the domain of the attribute."
+      correct: true
+      explain: "A cell contains exactly one indivisible value, not a list. This corresponds to the first normal form."
+    - text: "The first tuple of a relation is its primary key."
+      correct: false
+      explain: "A primary key is a set of attributes, not a tuple. Without an ordering, there is no “first tuple” at all."
+    - text: "Two attributes of a relation may have the same name as long as they are in different positions."
+      correct: false
+      explain: "Attributes are addressed by their name. The names must therefore be unique within a relation."
+- id: t05-q003
+  status: draft
+  reviews: []
+  tags: [referenzielle-integritaet, operationen]
+  type: single
+  question: |-
+    The table `kurs` contains the foreign key `raum_id → raum`. Which operation can **not** violate referential integrity between these two tables?
+  options:
+    - text: "Deleting a course (`DELETE FROM kurs …`)."
+      correct: true
+      explain: "If a referencing row is deleted, only a reference disappears. No reference into nothing is created."
+    - text: "Inserting a course with a `raum_id` that does not exist in `raum`."
+      correct: false
+      explain: "This is the typical violation: a foreign key value without a matching tuple in the parent table."
+    - text: "Deleting a room that courses still refer to."
+      correct: false
+      explain: "Afterwards the courses would point to a room that no longer exists. The DBMS rejects the change or executes a referential action."
+    - text: "Changing the `raum_id` of a room that courses refer to."
+      correct: false
+      explain: "The old references would then point into nothing. If no ON UPDATE action is specified, NO ACTION applies and the change is rejected. CASCADE, SET NULL or SET DEFAULT would adjust the child rows instead."
+- id: t05-q004
+  status: draft
+  reviews: []
+  tags: [benutzerdefinierte-integritaet, einordnung]
+  type: single
+  question: |-
+    Rule: “A course must not end before its start date” (`enddatum >= startdatum` in the same row). Which kind of integrity does it belong to?
+  options:
+    - text: "user-defined integrity"
+      correct: true
+      explain: "The rule links two attributes according to business logic. It follows neither from a key nor from the domain of a single attribute. It can be solved declaratively as a CHECK."
+    - text: "domain integrity"
+      correct: false
+      explain: "The domain restricts the values of a single attribute. Each date is permitted on its own; only the comparison of two columns makes up the rule."
+    - text: "entity integrity"
+      correct: false
+      explain: "Entity integrity concerns only the primary key (unique, not NULL)."
+    - text: "referential integrity"
+      correct: false
+      explain: "Nothing here refers to another row or table."
+- id: t05-q005
+  status: draft
+  reviews: []
+  tags: [domaenenintegritaet, einordnung]
+  type: single
+  question: |-
+    The column `etage` has the data type `SMALLINT`. From a business point of view, only floors −1 (basement) to 3 exist. What does this restriction describe, and how is it implemented declaratively?
+  options:
+    - text: "Domain integrity, e.g. with `CHECK (etage BETWEEN -1 AND 3)`."
+      correct: true
+      explain: "Here the domain is narrower than the data type. A CHECK on one column or a DOMAIN with CHECK (VALUE …) enforces it."
+    - text: "Entity integrity, e.g. with `PRIMARY KEY (etage)`."
+      correct: false
+      explain: "A primary key would require each floor to occur only once. That has nothing to do with the permitted range of values."
+    - text: "Referential integrity, e.g. with `FOREIGN KEY (etage) REFERENCES raum (raum_id)`."
+      correct: false
+      explain: "A foreign key to room numbers makes no sense from a business point of view. A separate table of permitted floors would work, but is unnecessarily laborious here."
+    - text: "Not at all; you need a trigger for that."
+      correct: false
+      explain: "The rule concerns only one value of one row. A CHECK constraint can check that declaratively."
+- id: t05-q006
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, verweisziel]
+  type: truefalse
+  question: |-
+    “In Firebird 3, `FOREIGN KEY … REFERENCES` can only point to the primary key column(s) of the target table.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "Firebird 3 also allows a column or column combination with a UNIQUE constraint as the target. The primary key is only used if no column follows REFERENCES."
+    - text: "False"
+      correct: true
+      explain: "Correct. Firebird 3, PostgreSQL and SQLite allow the primary key or a UNIQUE column combination as the target. In the model, too, “a foreign key refers to the primary key” is only the normal case. In general, a foreign key may refer to any candidate key, in SQL to a column combination with PRIMARY KEY or UNIQUE."
+- id: t05-q007
+  status: draft
+  reviews: []
+  tags: [check, "null"]
+  type: single
+  question: |-
+    The column `instrument.leihgebuehr` has the domain `d_betrag` (`NUMERIC(8,2) CHECK (VALUE >= 0)`) and no `NOT NULL`. An instrument is inserted with `leihgebuehr = NULL`. What happens?
+  options:
+    - text: "The row is inserted."
+      correct: true
+      explain: "NULL >= 0 evaluates to UNKNOWN. A CHECK, including that of a domain, is considered satisfied if it is TRUE or UNKNOWN. Only FALSE is rejected."
+    - text: "The row is rejected because NULL is not greater than or equal to 0."
+      correct: false
+      explain: "NULL is neither greater nor less than 0; the comparison is UNKNOWN. That is enough for a CHECK."
+    - text: "The row is inserted, and `leihgebuehr` is automatically set to 0."
+      correct: false
+      explain: "A CHECK does not change values. It only checks. A substitute value could at most come from a DEFAULT, and even then only if the column is omitted."
+    - text: "The row is rejected because entity integrity is violated."
+      correct: false
+      explain: "leihgebuehr is not part of the primary key. Entity integrity concerns only PK attributes."
+- id: t05-q008
+  status: draft
+  reviews: []
+  tags: [deklarativ, prozedural, trigger]
+  type: multi
+  question: |-
+    Which of these rules can be enforced **declaratively** (with `NOT NULL`, `UNIQUE`, `CHECK` or `FOREIGN KEY`), without triggers?
+  options:
+    - text: "A teacher cannot substitute for themselves (`vertreter_id <> lehrkraft_id` in the same row)."
+      correct: true
+      explain: "Comparison of two columns of the same row: a CHECK constraint is sufficient."
+    - text: "Every course refers to an existing teacher."
+      correct: true
+      explain: "That is exactly referential integrity, enforced by a FOREIGN KEY (with NOT NULL if mandatory)."
+    - text: "A course has at most as many active enrollments as `max_teilnehmer` specifies."
+      correct: false
+      explain: "This requires counting rows and comparing with another table. PostgreSQL does not allow a subquery in a CHECK. Firebird 3 does allow one, but checks it only when its own row changes, for example not when max_teilnehmer is lowered. This can only be done reliably with a trigger (or a check in the application)."
+    - text: "A teacher's hourly rate must not decrease when it is changed."
+      correct: false
+      explain: "The rule compares the old value with the new one. A constraint only sees the new state. A BEFORE UPDATE trigger can compare OLD and NEW."
+    - text: "No two rooms have the same name."
+      correct: true
+      explain: "UNIQUE on bezeichnung. Here the DBMS itself checks uniqueness across all rows."
+- id: t05-q009
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, zusammengesetzter-schluessel]
+  type: single
+  question: |-
+    The table `belegung` has the primary key `(schueler_id, kurs_id)`. An attempt is made to insert an enrollment with `schueler_id = NULL` and `kurs_id = 8`. Which integrity constraint is violated?
+  options:
+    - text: "Entity integrity"
+      correct: true
+      explain: "No part of a primary key may be NULL, not even in a composite key."
+    - text: "Referential integrity"
+      correct: false
+      explain: "A NULL in the foreign key does not violate referential integrity, because NULL is not checked. What is violated is the rule for the primary key."
+    - text: "None, because `kurs_id` alone already has a value."
+      correct: false
+      explain: "The key consists of both columns. Each of them must have a value."
+    - text: "Domain integrity, because NULL is not a number."
+      correct: false
+      explain: "In a nullable non-key column, NULL would be permitted. The problem here is that the column belongs to the primary key."
+- id: t05-q010
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, "null"]
+  type: single
+  question: |-
+    `zahlung.ausleihe_id` is a foreign key to `ausleihe` and may be NULL (e.g. for a course fee). A payment is inserted with `ausleihe_id = NULL`. What applies to this column?
+  options:
+    - text: "The row is inserted; no matching loan is looked up."
+      correct: true
+      explain: "A NULL foreign key means “no reference”. Referential integrity requires a counterpart only for values other than NULL."
+    - text: "The row is rejected because there is no row with `ausleihe_id = NULL` in `ausleihe`."
+      correct: false
+      explain: "NULL means “no reference” and, by the definition of referential integrity, is not checked. A parent row with a NULL key does not exist anyway."
+    - text: "The DBMS sets `ausleihe_id` to the most recently created loan."
+      correct: false
+      explain: "A foreign key does not fill in values; it only checks."
+    - text: "The row is inserted but violates entity integrity."
+      correct: false
+      explain: "ausleihe_id is not part of the primary key in zahlung. Entity integrity is not affected."
+- id: t05-q011
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion, no-action]
+  type: single
+  question: |-
+    `kurs.lehrkraft_id` is a foreign key to `lehrkraft`, created without an `ON DELETE` clause (Firebird 3). A teacher who still teaches three courses is to be deleted. What happens?
+  options:
+    - text: "The `DELETE` is rejected."
+      correct: true
+      explain: "If nothing is specified, NO ACTION applies: as long as child rows refer to the teacher, the teacher may not be deleted."
+    - text: "The three courses are deleted as well."
+      correct: false
+      explain: "That would be ON DELETE CASCADE. It must be specified explicitly."
+    - text: "In the three courses, `lehrkraft_id` is set to NULL."
+      correct: false
+      explain: "That would be ON DELETE SET NULL, and it would additionally fail if lehrkraft_id is NOT NULL."
+    - text: "The teacher is deleted, and the courses keep their old `lehrkraft_id`."
+      correct: false
+      explain: "That would create references into nothing. This is exactly what the foreign key prevents."
+- id: t05-q012
+  status: draft
+  reviews: []
+  tags: [anwendung, deklarativ]
+  type: truefalse
+  question: |-
+    “If the application program checks before every save that `rabatt_prozent` is between 0 and 50, a `CHECK` constraint in the database is superfluous.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "The check in the program only protects changes made via this program. Imports, other applications or direct SQL statements bypass it."
+    - text: "False"
+      correct: true
+      explain: "Correct. A CHECK in the schema takes effect on every change, no matter where it comes from. An additional check in the application is useful for friendly error messages, but does not replace the constraint."
+- id: t05-q013
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, datentyp]
+  type: single
+  question: |-
+    In `lehrkraft`, `person_id INTEGER` is the primary key. A new table is to get `lehrkraft_id VARCHAR(10)` as a foreign key to `lehrkraft (person_id)`. How should this be assessed?
+  options:
+    - text: "Faulty: the foreign key and the referenced key must have the same domain or a compatible data type."
+      correct: true
+      explain: "The values of the foreign key must be able to come from the set of values of the referenced key. Text and integer do not match, and many DBMSs reject this."
+    - text: "Faulty, because the foreign key may not be called `lehrkraft_id` if the target column is called `person_id`."
+      correct: false
+      explain: "The name can be chosen freely. The FK is often named after the role, e.g. lehrkraft_id or vertreter_id."
+    - text: "Fine, because numbers can be stored as text."
+      correct: false
+      explain: "Then values such as 'abc' would also be permitted, which can never match an INTEGER key. In addition, '07' and 7 do not compare as intended."
+    - text: "Fine, as long as the column is `NOT NULL`."
+      correct: false
+      explain: "NOT NULL only governs whether a value is mandatory, not whether the types match."
+- id: t05-q014
+  status: draft
+  reviews: []
+  tags: [relation, formal]
+  type: single
+  question: |-
+    For a relation `r` over the attributes A₁, …, Aₙ with the domains D₁, …, Dₙ, the following holds formally …
+  options:
+    - text: "r ⊆ D₁ × D₂ × … × Dₙ"
+      correct: true
+      explain: "A relation is a subset of the Cartesian product of the domains. Only a selection of the conceivable combinations is stored."
+    - text: "r = D₁ × D₂ × … × Dₙ"
+      correct: false
+      explain: "Then the relation would contain every conceivable combination of values. A table with all possible rooms would be pointless."
+    - text: "r ⊆ D₁ ∪ D₂ ∪ … ∪ Dₙ"
+      correct: false
+      explain: "The union contains individual values, not tuples. A tuple needs one value per attribute."
+    - text: "r is an ordered list of tuples from D₁ × … × Dₙ."
+      correct: false
+      explain: "A relation is a set, i.e. without ordering and without duplicates."

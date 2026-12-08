@@ -1,0 +1,31 @@
+// Weak entity type (double frame) with identifying relationship
+// (double diamond, double line to the weak entity type).
+// The partial key "Date" is unique only together with the colony no.
+// Textbook variant: partial key underlined with a dashed line;
+// here underlined with the addition "(partial)", since Graphviz has no dashed underline.
+graph schwache_entitaet_durchsicht {
+  rankdir=LR;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  volk       [shape=box, label="Colony"];
+  hat        [shape=diamond, peripheries=2, label="is checked in"];
+  durchsicht [shape=box, peripheries=2, label="Inspection"];
+
+  v_nr    [shape=ellipse, label=<<u>Colony no.</u>>];
+  v_rasse [shape=ellipse, label="Bee breed"];
+
+  d_datum  [shape=ellipse, label=<<u>Date</u> (partial)>];
+  d_befund [shape=ellipse, label="Findings"];
+  d_waben  [shape=ellipse, label="Number of brood combs"];
+
+  volk -- hat       [label="1"];
+  hat -- durchsicht [label="n", color="black:invis:black"];
+
+  volk -- v_nr;
+  volk -- v_rasse;
+
+  durchsicht -- d_datum;
+  durchsicht -- d_befund;
+  durchsicht -- d_waben;
+}

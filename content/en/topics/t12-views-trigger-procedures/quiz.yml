@@ -1,0 +1,187 @@
+- id: t12-q001
+  status: draft
+  reviews: []
+  tags: [view, aenderbare-sicht]
+  type: single
+  question: "Given is the table `artikel (artikel_id, name, preis, kategorie)`; only `artikel_id` is mandatory. Which of the following views is automatically updatable in Firebird 3?"
+  options:
+    - text: "`CREATE VIEW v1 AS SELECT artikel_id, name, preis FROM artikel WHERE kategorie = 'Tee'`"
+      correct: true
+      explain: "One table, only columns without expressions, one WHERE condition: every view row corresponds to exactly one row of `artikel`. The omitted column `kategorie` may be NULL."
+    - text: "`CREATE VIEW v2 AS SELECT kategorie, AVG(preis) AS schnitt FROM artikel GROUP BY kategorie`"
+      correct: false
+      explain: "Grouping and aggregate: one view row combines many articles. A change of `schnitt` cannot be traced back unambiguously to individual prices."
+    - text: "`CREATE VIEW v3 AS SELECT DISTINCT kategorie FROM artikel`"
+      correct: false
+      explain: "DISTINCT combines identical rows. Which of the many articles of a category should an UPDATE hit? That is why the view is not updatable."
+    - text: "`CREATE VIEW v4 AS SELECT artikel_id, name, preis * 1.19 AS brutto FROM artikel`"
+      correct: false
+      explain: "Firebird 3 does not allow expressions as columns in an automatically updatable view. PostgreSQL would be more generous here: there the simple columns are updatable, only `brutto` is not."
+- id: t12-q002
+  status: draft
+  reviews: []
+  tags: [view, zweck]
+  type: multi
+  question: "Which statements about (non-materialized) views are true?"
+  options:
+    - text: "A view can hide columns that certain users are not supposed to see, e.g. salaries."
+      correct: true
+      explain: "Data protection is a main purpose: you grant read privileges only on the view, not on the base table."
+    - text: "A view can protect programs from changes to the table schema."
+      correct: true
+      explain: "That is logical data independence: if a table is restructured, you adapt the view definition, and the programs keep reading the same columns."
+    - text: "A view additionally stores its result and therefore always makes queries faster."
+      correct: false
+      explain: "That describes a materialized view. A normal view stores only the query and evaluates it anew at every access."
+    - text: "If a row in the base table is changed, the view immediately shows the new state."
+      correct: true
+      explain: "Because the view is recomputed at every access, it is always up to date."
+    - text: "A view replaces constraints: what the view does not show, nobody can write to the table."
+      correct: false
+      explain: "Anyone allowed to write directly to the table bypasses the view. Integrity is enforced by constraints and triggers on the table."
+- id: t12-q003
+  status: draft
+  reviews: []
+  tags: [view, with-check-option]
+  type: single
+  question: "Given is `CREATE VIEW v_aktiv AS SELECT kunde_id, name, aktiv FROM kunde WHERE aktiv = TRUE WITH CHECK OPTION`. Customer 99 does not exist yet. What happens with `INSERT INTO v_aktiv (kunde_id, name, aktiv) VALUES (99, 'Ida Roth', FALSE)`?"
+  options:
+    - text: "The statement is rejected with an error; no new row is created."
+      correct: true
+      explain: "The new row does not satisfy `aktiv = TRUE` and would be invisible in the view. The check option also checks on INSERT and rejects it."
+    - text: "The row is inserted into `kunde`, but cannot be seen in `v_aktiv`."
+      correct: false
+      explain: "That is how it would be **without** `WITH CHECK OPTION`: then you may create rows through a view that the view itself does not show."
+    - text: "The row is inserted, and the DBMS automatically sets `aktiv` to TRUE."
+      correct: false
+      explain: "A view does not correct values. It either lets the row through or rejects it."
+    - text: "An INSERT through a view is forbidden in principle."
+      correct: false
+      explain: "The view reads from one table without a join, aggregate or expression and is therefore updatable. INSERT is allowed as long as the row satisfies the condition."
+- id: t12-q004
+  status: draft
+  reviews: []
+  tags: [trigger, new, before]
+  type: single
+  question: "In which trigger may you set a value of the changed row in Firebird with `NEW.spalte = …`, so that it is written to the table that way?"
+  options:
+    - text: "BEFORE INSERT or BEFORE UPDATE"
+      correct: true
+      explain: "Before writing, the new row can still be changed. What the trigger enters in `NEW` is stored."
+    - text: "AFTER INSERT or AFTER UPDATE"
+      correct: false
+      explain: "After writing, the row is already stored, and `NEW` is then read-only. An AFTER trigger is suitable for logs or follow-up changes in other tables."
+    - text: "BEFORE DELETE"
+      correct: false
+      explain: "When deleting, there is no new row, only `OLD`, and `OLD` is always read-only."
+    - text: "In any trigger; the timing does not matter."
+      correct: false
+      explain: "Especially when changing `NEW`, the timing is decisive: only BEFORE."
+- id: t12-q005
+  status: draft
+  reviews: []
+  tags: [trigger, zeilentrigger, firebird]
+  type: truefalse
+  question: "In Firebird 3, an `AFTER UPDATE` trigger on a table runs exactly once when a single UPDATE changes 50 rows."
+  options:
+    - text: "True"
+      correct: false
+      explain: "Firebird triggers for INSERT, UPDATE and DELETE are row-level triggers. They run once per changed row, so 50 times here. Statement-level triggers (once per statement) exist, e.g., in PostgreSQL with `FOR EACH STATEMENT`; there this is even the default if you omit `FOR EACH ROW`."
+    - text: "False"
+      correct: true
+      explain: "Correct: the trigger runs 50 times, once per row, each time with that row's `OLD` and `NEW`."
+- id: t12-q006
+  status: draft
+  reviews: []
+  tags: [integritaet, trigger, check]
+  type: multi
+  question: "A tea shop has the tables `kunde`, `bestellung (…, kunde_id, status)` and `tee (…, preis_100g)`. For which rules is a declarative constraint not sufficient, so that you need a trigger for reliable enforcement?"
+  options:
+    - text: "A customer may have at most three open orders at the same time."
+      correct: true
+      explain: "The rule counts other rows. UNIQUE and FOREIGN KEY do not cover counting rules. Firebird 3 does allow a CHECK with a subquery, but checks it only when its own row is changed; PostgreSQL forbids subqueries in CHECK altogether. The rule only becomes reliable with a trigger."
+    - text: "Every price change is to be logged with the old and the new value."
+      correct: true
+      explain: "This is not a condition but an action on a change, so it is typical for an AFTER UPDATE trigger."
+    - text: "The discount is between 0 and 50 percent."
+      correct: false
+      explain: "A condition on a value of the row itself: `CHECK (rabatt BETWEEN 0 AND 50)` is sufficient."
+    - text: "Every order belongs to an existing customer."
+      correct: false
+      explain: "That is referential integrity and is enforced declaratively with FOREIGN KEY."
+    - text: "The status of an order must not change from `'versandt'` back to `'offen'`."
+      correct: true
+      explain: "A dynamic constraint: it compares the state before and after the change. A CHECK knows only the new state; a BEFORE UPDATE trigger sees `OLD.status` and `NEW.status`."
+- id: t12-q007
+  status: draft
+  reviews: []
+  tags: [stored-procedure, suspend, firebird]
+  type: single
+  question: "A Firebird procedure `offene_posten(p_kunde INTEGER)` returns several rows with `FOR SELECT … DO SUSPEND;`. How do you get all rows?"
+  options:
+    - text: "`SELECT * FROM offene_posten(42);`"
+      correct: true
+      explain: "A procedure with `SUSPEND` is selectable and appears in FROM like a table, with the parameters in parentheses."
+    - text: "`EXECUTE PROCEDURE offene_posten(42);`"
+      correct: false
+      explain: "`EXECUTE PROCEDURE` is intended for executable procedures and, for a selectable one, returns only the first row."
+    - text: "`CALL offene_posten(42);`"
+      correct: false
+      explain: "`CALL` is the call form in PostgreSQL. Firebird 3 does not know `CALL`."
+    - text: "`SELECT offene_posten(42) FROM RDB$DATABASE;`"
+      correct: false
+      explain: "This is how you call a function with **one** return value, not a procedure with several rows."
+- id: t12-q008
+  status: draft
+  reviews: []
+  tags: [index, kosten]
+  type: multi
+  question: "Which statements about indexes are true?"
+  options:
+    - text: "An index can speed up queries with a matching WHERE condition considerably."
+      correct: true
+      explain: "Instead of reading all rows, the DBMS searches the sorted index and jumps directly to the matching rows."
+    - text: "Every additional index makes INSERT and DELETE on the table somewhat slower."
+      correct: true
+      explain: "Every index has to be maintained along with every change. Many indexes therefore cost write performance and storage."
+    - text: "With an index, a query sometimes returns different rows than without it."
+      correct: false
+      explain: "An index only changes the access path, never the result. A sort order is not guaranteed without ORDER BY either, with or without an index."
+    - text: "An index on a yes/no column in which half of the rows have “yes” is almost always worthwhile."
+      correct: false
+      explain: "The condition hits half of the table. Then reading through the table is usually cheaper; the index would rarely be used and would still be maintained with every change."
+    - text: "The SQL standard prescribes the syntax of `CREATE INDEX`."
+      correct: false
+      explain: "Indexes are a physical matter and are not covered by the SQL standard. `CREATE INDEX` is nevertheless similar in almost all systems."
+- id: t12-q009
+  status: draft
+  reviews: []
+  tags: [index, zusammengesetzter-index]
+  type: single
+  question: "On `kunde`, there is only the index `ix_ort_name (ort, nachname)`. For which query can the DBMS use this index most effectively?"
+  options:
+    - text: "`SELECT * FROM kunde WHERE ort = 'Kiel' AND nachname = 'Roth'`"
+      correct: true
+      explain: "Both columns are restricted with `=` in index order. The DBMS jumps directly to the matching place."
+    - text: "`SELECT * FROM kunde WHERE nachname = 'Roth'`"
+      correct: false
+      explain: "The first index column `ort` is not restricted. The Roths are spread across all towns, so the index hardly helps."
+    - text: "`SELECT * FROM kunde WHERE nachname LIKE '%oth'`"
+      correct: false
+      explain: "A pattern with a leading `%` has no fixed prefix, and `nachname` is moreover only the second column."
+    - text: "`SELECT * FROM kunde WHERE UPPER(ort) = 'KIEL'`"
+      correct: false
+      explain: "The index contains `ort`, not `UPPER(ort)`. For such a condition you would need an expression index (Firebird: `COMPUTED BY`)."
+- id: t12-q010
+  status: draft
+  reviews: []
+  tags: [index, fremdschluessel, dialekt]
+  type: truefalse
+  question: "In Firebird 3, when a FOREIGN KEY constraint is created, the DBMS automatically creates an index on the foreign key columns."
+  options:
+    - text: "True"
+      correct: true
+      explain: "Correct. Firebird automatically creates an index for PRIMARY KEY, UNIQUE **and** FOREIGN KEY. PostgreSQL does this only for PRIMARY KEY and UNIQUE, not for foreign keys."
+    - text: "False"
+      correct: false
+      explain: "That applies to PostgreSQL, not to Firebird 3. There every foreign key automatically gets an index."

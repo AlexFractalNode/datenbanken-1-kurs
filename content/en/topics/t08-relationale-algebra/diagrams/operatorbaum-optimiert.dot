@@ -1,0 +1,20 @@
+// Operator tree (optimized): the same query as operatorbaum-naiv.dot
+// Selections pushed down, product + join condition combined into a natural join.
+// Intermediate results in parentheses (sample data of the club observatory).
+graph operatorbaum_optimiert {
+  rankdir=TB;
+  node [shape=plaintext, fontsize=12];
+
+  proj  [label=<π<sub>name</sub>   (2 tuples: Ada, Cem)>];
+  join  [label="⋈   (2 tuples)"];
+  selm  [label=<σ<sub>stufe='Profi'</sub>   (2 tuples)>];
+  sels  [label=<σ<sub>objekt='Saturn'</sub>   (2 tuples)>];
+  mitgl [shape=box, label="Mitglied (4 tuples)"];
+  sitz  [shape=box, label="Sitzung (4 tuples)"];
+
+  proj -- join;
+  join -- selm;
+  join -- sels;
+  selm -- mitgl;
+  sels -- sitz;
+}

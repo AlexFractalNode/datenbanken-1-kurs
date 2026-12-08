@@ -302,7 +302,7 @@
   front: "Wie unterscheiden sich die drei Generalisierungsvarianten bei Tabellenzugriffen, Verwaltung der Zusammengehörigkeit und Speicher?"
   back: |-
     - vertikal: Join aus 2 Tabellen je Entität; DBMS kennt Zusammenhang (PK = FK); keine Subtyp-NULLs
-    - horizontal: 1 Tabelle je Entität, aber Vereinigung über alle; nur die Anwendung kennt den Zusammenhang; kompakt
+    - horizontal: 1 Tabelle je Entität bei bekanntem Subtyp (sonst bis zu k), Vereinigung über alle; nur die Anwendung kennt den Zusammenhang; kompakt
     - Gesamttabelle: immer 1 Tabelle; DBMS über Typ-Attribut/CHECK; viele NULLs
 - id: t06-c038
   status: reviewed
@@ -338,14 +338,14 @@
     - bei optionaler Teilnahme mit sonst vielen NULLs
     - bei eigenen Beziehungsattributen
     - bei **Zeitbezug/Historie**: Dann gehört der Beginn in den PK, z. B. leitung(<u>kurs_nr → kurs, von</u>, bis, ausbilder_nr → ausbilder)
-    Ohne Historie: PK = FK der n-Seite.
+    Ohne Historie: bei 1:n PK = FK der n-Seite, bei 1:1 PK = FK einer Seite und der andere FK `UNIQUE`.
 - id: t06-c042
   status: reviewed
   reviews: [fach, aufgaben, leak]
   tags: [rekursiv, 1-1]
   front: "Wie bildet man eine rekursive 1:1-Beziehung ab, und was ist bei symmetrischen Beziehungen zu beachten?"
   back: |-
-    FK auf dieselbe Tabelle mit `UNIQUE` (NULL-fähig) oder eigene Relation vertretung(<u>ausbilder_nr → ausbilder</u>, vertreter_nr UNIQUE).
+    FK auf dieselbe Tabelle mit `UNIQUE` (NULL-fähig) oder eigene Relation vertretung(<u>ausbilder_nr → ausbilder</u>, vertreter_nr → ausbilder) mit `vertreter_nr NOT NULL UNIQUE`.
     Symmetrisch (Partner:innen): beide Richtungen speichern = Redundanz; eine Richtung = Abfragen müssen beide Spalten prüfen.
 - id: t06-c043
   status: reviewed
@@ -380,3 +380,36 @@
     Eltern- oder Mastertabelle (*parent*): die **referenzierte** Tabelle, z. B. `kurs`.
     Kind- oder Detailtabelle (*child*): die **verweisende** Tabelle mit dem Fremdschlüssel, z. B. `buchung`.
     Bei rekursiven Beziehungen sind beide dieselbe Tabelle.
+- id: t06-c047
+  status: draft
+  reviews: []
+  tags: [ternaer, fremdschluessel, reihenfolge]
+  front: "Ternäre Einteilung (Kurs, Teilnehmer:in, Boot): Wie lässt sich sichern, dass nur gebuchte Personen eingeteilt werden, und was folgt daraus für die Anlage-Reihenfolge?"
+  back: |-
+    Statt zweier einzelner FKs auf `kurs` und `teilnehmer` verweist `(kurs_nr, teilnehmer_nr)` als **zusammengesetzter Fremdschlüssel** auf `buchung`. Das ist strenger (nur existierende Buchungen) und spart einen FK.
+    Folge: `einteilung` muss nach `buchung` angelegt werden, rückt also eine Stufe nach hinten: … → `buchung`, `kurs_voraussetzung` → `einteilung`.
+- id: t06-c048
+  status: draft
+  reviews: []
+  tags: [rekursiv, 1-1, redundanz]
+  front: "Symmetrische rekursive 1:1-Beziehung (Tandempartner:in): Welche Schwächen haben die beiden Speicherarten?"
+  back: |-
+    - **Beide Richtungen** (A→B und B→A): redundant, und kein Constraint prüft, dass die beiden Einträge zusammenpassen.
+    - **Nur eine Richtung**: keine Redundanz, aber jede Abfrage muss beide Spalten prüfen (`WHERE ausbilder_nr = 7 OR partner_nr = 7`), und `UNIQUE` je Spalte verhindert nicht mehr, dass eine Person in zwei Paaren steckt.
+- id: t06-c049
+  status: draft
+  reviews: []
+  tags: [1-1, zeitbezug, grenzen]
+  front: "Wie bildet man eine 1:1-Beziehung mit Historie ab (z. B. welches Boot wann an welchem Liegeplatz lag), und was bleibt deklarativ ungeprüft?"
+  back: |-
+    Als eigene Relation mit dem Beginn im PK: belegung(<u>platz_nr → liegeplatz, von</u>, bis, boot_nr → boot). Zu jedem Zeitpunkt gibt es ein Boot je Platz, über die Jahre viele.
+    Dass sich die Zeiträume nicht überschneiden, lässt sich mit PK, FK, `UNIQUE` oder `NOT NULL` nicht prüfen. Dafür braucht es einen Trigger (t12) oder die Anwendung.
+- id: t06-c050
+  status: draft
+  reviews: []
+  tags: [generalisierung, begriffe]
+  front: "Welche weiteren Namen sind für die drei Abbildungsvarianten der Generalisierung verbreitet?"
+  back: |-
+    1. Super- + Subtyp-Tabellen (vertikal, Class Table Inheritance): *Table per Type* (TPT), *Joined*, „Tabelle pro Unterklasse“
+    2. nur Subtyp-Tabellen (horizontal, Concrete Table Inheritance): *Table per Concrete Class* (TPC), „Tabelle pro konkrete Klasse“
+    3. Gesamttabelle („virtuell“, Single Table Inheritance): *Table per Hierarchy* (TPH), „Tabelle pro Vererbungshierarchie“

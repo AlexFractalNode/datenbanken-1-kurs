@@ -1,0 +1,1121 @@
+title: "Probeklausur 4: Wochenmarkt „Am Brunnenplatz“"
+minutes: 90
+tasks:
+- id: e04-p001
+  topic: t02
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbankmodell
+      ref: "Abschnitt „Definition“ (generische Datenstrukturen, generische Operatoren, Integritätsbedingungen; konkrete Relationen bilden das Schema)"
+    - id: wp-relationale-datenbank
+      ref: "Abschnitt „Grundlegende Konzepte“"
+    - id: wpen-relational-model
+      ref: "Section „Relational operations“ (declarative querying)"
+    - id: wp-datenunabhaengigkeit
+      ref: "physische Datenunabhängigkeit; Netzwerk- und hierarchische Datenbanken an Zugriffspfade gebunden"
+  tags: [datenbankmodell, schema, codd, deklarativ, navigierender-zugriff]
+  type: explain
+  difficulty: 1
+  points: 4
+  minutes: 5
+  prompt: |-
+    Die Gemeinde verwaltet ihren Wochenmarkt „Am Brunnenplatz“ künftig mit einem relationalen DBMS. Gespeichert werden die Händler:innen, ihre Marktstände mit Warengruppe, die Standplätze auf dem Platz, die Markttage und die Belegungen der Standplätze samt Standgebühr.
+
+    a) Ein Datenbankmodell besteht nach Codd aus drei Bestandteilen: generischen Datenstrukturen, generischen Operatoren und Integritätsbedingungen. Ordne jede Aussage einem Bestandteil zu und gib an, ob sie das relationale **Datenbankmodell** allgemein beschreibt oder das **Schema** des Wochenmarkts. (3 P)
+
+    1. „Das Ergebnis einer Anfrage ist wieder eine Relation, auf die weitere Operatoren angewendet werden können.“
+    2. „Eine Standgebühr darf nicht negativ sein.“
+    3. „Die Relation `belegung` hat die Attribute `datum`, `platz_nr`, `stand_nr` und `gebuehr`.“
+    4. „Daten werden als Relationen dargestellt, also als Mengen von Tupeln über festen Attributen.“
+
+    b) Das bisherige Marktprogramm lief auf einem Netzwerk-DBMS. Um alle Stände einer Händler:in zu finden, folgte es Satz für Satz den gespeicherten Verweisen. Wie heißt diese Art des Zugriffs, und was ist bei einer SQL-Abfrage grundsätzlich anders? (1 P)
+  solution: |-
+    a)
+
+    | Nr. | Bestandteil | Modell oder Schema |
+    |---|---|---|
+    | 1 | generische **Operatoren** (die Operatoren sind abgeschlossen: Ein- und Ausgabe sind Relationen) | **Datenbankmodell** |
+    | 2 | **Integritätsbedingung**, ausdrücklich festgelegt, z. B. als `CHECK` | **Schema** |
+    | 3 | **Datenstruktur**, nämlich eine konkrete Relation des Markts | **Schema** |
+    | 4 | generische **Datenstruktur** | **Datenbankmodell** |
+
+    b) Das alte Programm arbeitet mit **navigierendem Zugriff**: Es kennt die Zugriffspfade und folgt ihnen Satz für Satz. SQL ist **deklarativ**: Die Abfrage beschreibt nur, *welche* Daten gesucht sind (z. B. `WHERE h_nr = 4`), und das DBMS entscheidet, *wie* es sie findet, etwa mit oder ohne Index. Ändern sich die Zugriffspfade, bleibt die Abfrage gültig.
+  rubric:
+    - criterion: "a) Bestandteile: 1 Operatoren, 2 Integritätsbedingung, 3 und 4 Datenstruktur (je 0,5)"
+      points: 2
+    - criterion: "a) 1 und 4 Datenbankmodell, 2 und 3 Schema (je 0,25)"
+      points: 1
+    - criterion: "b) navigierender Zugriff (0,5); SQL deklarativ, das DBMS wählt den Zugriffsweg (0,5)"
+      points: 1
+  space: lines:10
+- id: e04-p002
+  topic: t07
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-normalisierung-datenbank
+      ref: "Abschnitt „Bemerkungen“ (Verbundtreue, Abhängigkeitstreue)"
+    - id: wpen-functional-dependency
+      ref: "Section „Applications to normalization“ (Heath's theorem)"
+    - id: wp-funktionale-abhaengigkeit
+      ref: "Abschnitt „Formale Definition“"
+  tags: [verlustfreie-zerlegung, scheintupel, natuerlicher-verbund, funktionale-abhaengigkeit]
+  type: normalize
+  difficulty: 2
+  points: 5
+  minutes: 7
+  prompt: |-
+    Ein Praktikant hat die Belegungen zunächst in der Tabelle Einsatz(Datum, PlatzNr, StandNr, HaendlerNr) erfasst. Es gelten diese Regeln:
+
+    - Jeder Stand gehört genau einer Händler:in. Eine Händler:in kann mehrere Stände haben.
+    - An einem Markttag steht auf einem Platz höchstens ein Stand, und ein Stand steht an einem Markttag auf höchstens einem Platz.
+
+    Ausschnitt:
+
+    | Datum | PlatzNr | StandNr | HaendlerNr |
+    |---|---|---|---|
+    | 02.05. | A1 | 10 | H1 |
+    | 02.05. | B2 | 11 | H1 |
+    | 09.05. | A1 | 12 | H2 |
+
+    Um die Redundanz zu beseitigen, zerlegt er die Tabelle in R1(Datum, PlatzNr, HaendlerNr) und R2(HaendlerNr, StandNr).
+
+    a) Bilde R1 und R2 aus dem Ausschnitt und berechne den natürlichen Verbund R1 ⋈ R2. Kennzeichne die Tupel, die nicht in der Ausgangstabelle stehen. (2 P)
+
+    b) Begründe mit dem Kriterium für verlustfreie Zerlegungen, also über die funktionalen Abhängigkeiten und nicht über die Beispieldaten, warum die Zerlegung nicht verlustfrei ist. (1,5 P)
+
+    c) Gib eine verlustfreie Zerlegung in zwei Relationen an, die die Redundanz beseitigt, und begründe kurz, warum sie verlustfrei ist. (1,5 P)
+  solution: |-
+    a) R1 = {(02.05., A1, H1), (02.05., B2, H1), (09.05., A1, H2)}, R2 = {(H1, 10), (H1, 11), (H2, 12)}.
+
+    R1 ⋈ R2 verbindet über HaendlerNr:
+
+    | Datum | PlatzNr | HaendlerNr | StandNr | |
+    |---|---|---|---|---|
+    | 02.05. | A1 | H1 | 10 | |
+    | 02.05. | A1 | H1 | 11 | Scheintupel |
+    | 02.05. | B2 | H1 | 10 | Scheintupel |
+    | 02.05. | B2 | H1 | 11 | |
+    | 09.05. | A1 | H2 | 12 | |
+
+    Fünf statt drei Tupel. Aus dem Verbund lässt sich nicht mehr ablesen, welcher Stand von H1 am 02.05. auf A1 stand.
+
+    b) Die Zerlegung ist verlustfrei, wenn die gemeinsamen Attribute R1 ∩ R2 = {HaendlerNr} eine der beiden Teilrelationen funktional bestimmen. Das ist nicht der Fall:
+    - HaendlerNr → StandNr gilt nicht, weil eine Händler:in mehrere Stände haben kann.
+    - HaendlerNr → Datum, PlatzNr gilt nicht, weil eine Händler:in an vielen Tagen und auf verschiedenen Plätzen steht.
+
+    HaendlerNr ist also in keinem Teil Schlüssel. Sobald eine Händler:in mit zwei Ständen belegt ist, kombiniert der Verbund jede ihrer Belegungen mit jedem ihrer Stände.
+
+    c) R1'(<u>Datum, PlatzNr</u>, StandNr → R2') mit `UNIQUE (Datum, StandNr)` und R2'(<u>StandNr</u>, HaendlerNr).
+
+    Das gemeinsame Attribut StandNr ist Schlüssel von R2', denn StandNr → HaendlerNr. Also ist die Zerlegung verlustfrei. Die Zuordnung Stand → Händler:in steht jetzt nur noch einmal. (Die Ausgangstabelle verletzt die 2NF: HaendlerNr hängt von StandNr ab, einem echten Teil des Schlüsselkandidaten {Datum, StandNr}.)
+
+    Die Zerlegung in (Datum, PlatzNr, StandNr) und (Datum, PlatzNr, HaendlerNr) ist ebenfalls verlustfrei, weil {Datum, PlatzNr} Schlüssel beider Teile ist. Sie beseitigt die Redundanz aber nicht.
+  rubric:
+    - criterion: "a) R1 und R2 richtig gebildet"
+      points: 0.5
+    - criterion: "a) Verbund mit fünf Tupeln"
+      points: 1
+    - criterion: "a) die beiden Scheintupel gekennzeichnet"
+      points: 0.5
+    - criterion: "b) gemeinsames Attribut HaendlerNr genannt (0,5); es bestimmt weder StandNr noch (Datum, PlatzNr), ist also in keinem Teil Schlüssel (1)"
+      points: 1.5
+    - criterion: "c) Zerlegung in (Datum, PlatzNr, StandNr) und (StandNr, HaendlerNr) (1); Begründung: StandNr → HaendlerNr bzw. StandNr Schlüssel von R2' (0,5). Eine verlustfreie Zerlegung, die die Redundanz nicht beseitigt, erhält nur die 0,5 für die Begründung"
+      points: 1.5
+  space: lines:16
+- id: e04-p003
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Abschnitte „Operationen“ (Selektion, Projektion, Join, Mengenoperationen)"
+    - id: wpen-relational-algebra
+      ref: "Section „Use of algebraic properties for query optimization“ (projection and difference)"
+    - id: wikibooks-relationenalgebra-und-sql
+      ref: "Unterseiten „Join“, „Mengenoperationen“"
+  tags: [relationale-algebra, operatorbaum, auswerten, differenz, projektion, natuerlicher-verbund]
+  type: relalg
+  difficulty: 2
+  points: 9
+  minutes: 7
+  prompt: |-
+    Für die Aufgaben e04-p003 bis e04-p005 gilt dieser vereinfachte Ausschnitt der Marktdaten. Es gibt keine NULL-Werte. Ein ⋈ ohne Index ist der natürliche Verbund.
+
+    `Haendler(hnr, name, ort)`
+
+    | hnr | name | ort |
+    |---|---|---|
+    | 1 | Berger | Neudorf |
+    | 2 | Okafor | Kirchberg |
+    | 3 | Berger | Auweiler |
+    | 4 | Siebert | Neudorf |
+    | 5 | Lindqvist | Kirchberg |
+
+    `Stand(snr, hnr, wg)`, wg = Warengruppe
+
+    | snr | hnr | wg |
+    |---|---|---|
+    | 10 | 1 | Obst |
+    | 11 | 1 | Blumen |
+    | 12 | 2 | Käse |
+    | 13 | 3 | Brot |
+    | 14 | 4 | Obst |
+    | 15 | 4 | Fisch |
+
+    `Standplatz(platz, reihe, strom)`
+
+    | platz | reihe | strom |
+    |---|---|---|
+    | A1 | A | ja |
+    | A2 | A | nein |
+    | B1 | B | ja |
+    | B2 | B | nein |
+
+    `Belegung(datum, platz, snr)`
+
+    | datum | platz | snr |
+    |---|---|---|
+    | 2026-05-02 | A1 | 10 |
+    | 2026-05-02 | A2 | 12 |
+    | 2026-05-02 | B2 | 13 |
+    | 2026-05-09 | A1 | 12 |
+    | 2026-05-09 | A2 | 14 |
+    | 2026-05-09 | B2 | 11 |
+
+    Gegeben ist der folgende Operatorbaum. Die Ziffern benennen die Knoten.
+
+    ```
+                     ⑧ π_{name}
+                          │
+                         ⑦ −
+                ┌─────────┴──────────┐
+        ⑥ π_{hnr, name}       ⑤ π_{hnr, name}
+                │                    │
+            Haendler               ④ ⋈
+                              ┌──────┴──────┐
+                          Haendler        ③ ⋈
+                                      ┌─────┴─────┐
+                                    Stand       ② ⋈
+                                            ┌─────┴──────┐
+                                        Belegung   ① σ_{strom='ja'}
+                                                         │
+                                                     Standplatz
+    ```
+
+    Als geschachtelter Ausdruck:
+    `π_{name}(π_{hnr, name}(Haendler) − π_{hnr, name}(Haendler ⋈ (Stand ⋈ (Belegung ⋈ σ_{strom='ja'}(Standplatz)))))`
+
+    a) Gib die Ergebnisse der Knoten ⑤, ⑦ und ⑧ als Tabellen mit Attributnamen an. (4 P)
+
+    b) Beschreibe in einem Satz, was der gesamte Ausdruck liefert. (1,5 P)
+
+    c) Eine Kollegin schlägt vor, in beiden Zweigen gleich auf `name` zu projizieren: `π_{name}(Haendler) − π_{name}(T)`, wobei T der Teilbaum unter Knoten ⑤ ist. Werte ihren Ausdruck aus, vergleiche mit ⑧ und erkläre den Unterschied. (3,5 P)
+  solution: |-
+    a) ① enthält die Plätze A1 und B1. B1 wurde nie belegt, deshalb enthält ② nur die beiden Belegungen von A1: (2026-05-02, A1, 10) und (2026-05-09, A1, 12). Über ③ (Stände 10 und 12) und ④ kommen die Händler:innen 1 und 2 dazu.
+
+    ⑤
+
+    | hnr | name |
+    |---|---|
+    | 1 | Berger |
+    | 2 | Okafor |
+
+    ⑦ = ⑥ − ⑤, wobei ⑥ alle fünf Paare (hnr, name) enthält:
+
+    | hnr | name |
+    |---|---|
+    | 3 | Berger |
+    | 4 | Siebert |
+    | 5 | Lindqvist |
+
+    ⑧
+
+    | name |
+    |---|
+    | Berger |
+    | Siebert |
+    | Lindqvist |
+
+    Berger steht nur einmal im Ergebnis, weil π Duplikate entfernt.
+
+    b) Der Ausdruck liefert die Namen der Händler:innen, die **an keinem** Markttag mit einem ihrer Stände auf einem Standplatz mit Stromanschluss standen. Dazu gehören auch Händler:innen ohne Stand (Lindqvist) oder ohne passende Belegung (Siebert, Berger aus Auweiler).
+
+    c) `π_{name}(Haendler)` = {Berger, Okafor, Siebert, Lindqvist}, `π_{name}(T)` = {Berger, Okafor}. Ergebnis: **{Siebert, Lindqvist}**.
+
+    Gegenüber ⑧ fehlt Berger. Händler:in 3 (Berger, Auweiler) hatte nie einen Platz mit Strom. Nach der Projektion ist sie aber nicht mehr von Händler:in 1 zu unterscheiden, die denselben Namen trägt und im Subtrahenden steht. Die Projektion lässt sich nicht über die Differenz verteilen. Die Differenz muss über den Schlüssel hnr gebildet werden; erst danach darf auf name projiziert werden.
+  rubric:
+    - criterion: "a) ⑤ = {(1, Berger), (2, Okafor)} mit den Attributen hnr, name"
+      points: 1.5
+    - criterion: "a) ⑦ = {(3, Berger), (4, Siebert), (5, Lindqvist)}"
+      points: 1.5
+    - criterion: "a) ⑧ mit Berger nur einmal; Folgefehler aus ⑤ werden nicht erneut abgezogen"
+      points: 1
+    - criterion: "b) Verneinung erkannt: nie bzw. an keinem Markttag auf einem Platz mit Strom (1); Händler:innen ohne Stand oder ohne Belegung gehören dazu (0,5)"
+      points: 1.5
+    - criterion: "c) Ergebnis {Siebert, Lindqvist}"
+      points: 1.5
+    - criterion: "c) Unterschied erklärt: Berger aus Auweiler geht verloren, weil der gleiche Name von Händler:in 1 abgezogen wird"
+      points: 1.5
+    - criterion: "c) Folgerung: π nicht über − verteilbar bzw. Differenz über den Schlüssel bilden"
+      points: 0.5
+  space: lines:22
+- id: e04-p004
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Abschnitt „Operationen“: Join (Semi und Anti Join), Division"
+    - id: wpen-join-relational-algebra
+      ref: "Sections „Semijoin“, „Antijoin“, „Division“"
+  tags: [relationale-algebra, semi-join, anti-join, division, auswerten]
+  type: relalg
+  difficulty: 3
+  points: 7
+  minutes: 5
+  prompt: |-
+    Es gelten die Relationen aus Aufgabe e04-p003. ⋉ ist der linke Semi-Join, ▷ der Anti-Join mit R ▷ S = R − (R ⋉ S) und ÷ die Division.
+
+    Werte die Ausdrücke aus und gib die Ergebnisse als Tabellen mit Attributnamen an.
+
+    a) `π_{name}(Haendler ⋉ (Stand ▷ Belegung))`. Gib auch das Zwischenergebnis `Stand ▷ Belegung` an und beschreibe das Ergebnis in einem Satz. (3 P)
+
+    b) `π_{hnr, datum}(Stand ⋈ Belegung) ÷ π_{datum}(Belegung)`. Gib auch den Dividenden an und beschreibe das Ergebnis in einem Satz. (4 P)
+  solution: |-
+    a) `Stand ▷ Belegung` enthält die Stände ohne jede Belegung:
+
+    | snr | hnr | wg |
+    |---|---|---|
+    | 15 | 4 | Fisch |
+
+    `Haendler ⋉ (…)` = {(4, Siebert, Neudorf)}, nach der Projektion:
+
+    | name |
+    |---|
+    | Siebert |
+
+    Das sind die Namen der Händler:innen, die **mindestens einen Stand haben, der noch nie belegt war**. Lindqvist gehört nicht dazu, weil sie gar keinen Stand hat.
+
+    b) Dividend `π_{hnr, datum}(Stand ⋈ Belegung)`:
+
+    | hnr | datum |
+    |---|---|
+    | 1 | 2026-05-02 |
+    | 2 | 2026-05-02 |
+    | 3 | 2026-05-02 |
+    | 2 | 2026-05-09 |
+    | 4 | 2026-05-09 |
+    | 1 | 2026-05-09 |
+
+    Der Divisor ist {2026-05-02, 2026-05-09}. Ergebnis:
+
+    | hnr |
+    |---|
+    | 1 |
+    | 2 |
+
+    Das sind die Händler:innen, die **an jedem** Markttag (jedem Tag, der in Belegung vorkommt) mit mindestens einem Stand vertreten waren. Bei Händler:in 1 genügt das, obwohl sie an den beiden Tagen verschiedene Stände (10 und 11) hatte, weil snr vor der Division wegprojiziert ist.
+  rubric:
+    - criterion: "a) Zwischenergebnis {(15, 4, Fisch)} mit den Attributen snr, hnr, wg (1); Ergebnis {Siebert} (1)"
+      points: 2
+    - criterion: "a) Beschreibung: mindestens ein nie belegter Stand"
+      points: 1
+    - criterion: "b) Dividend mit den sechs Paaren"
+      points: 1.5
+    - criterion: "b) Ergebnis {1, 2} nur mit dem Attribut hnr"
+      points: 1.5
+    - criterion: "b) Beschreibung mit „an jedem Markttag“"
+      points: 1
+  space: lines:14
+- id: e04-p005
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Abschnitt „Operationen“: Join mit SQL-Entsprechung, Semi Join, Mengenoperationen"
+    - id: wikibooks-relationenalgebra-und-sql
+      ref: "Unterseiten „Selektion (Restriktion)“, „Join“, „Mengenoperationen“ (jeweils mit SQL)"
+    - id: postgresql-17-docs-sql
+      ref: "7.4 Combining Queries (INTERSECT); 9.24 Subquery Expressions (EXISTS)"
+    - id: firebird-30-language-reference
+      ref: "Kap. 6.1 SELECT (DISTINCT, Joins, UNION); Kap. 4 Prädikate EXISTS und IN"
+  tags: [relationale-algebra, uebersetzung-sql, semi-join, exists, durchschnitt, intersect, selektion-frueh]
+  type: relalg
+  difficulty: 2
+  points: 8
+  minutes: 6
+  prompt: |-
+    Die Relationen aus Aufgabe e04-p003 liegen als Tabellen `haendler`, `stand`, `standplatz` und `belegung` mit denselben Spalten vor. `datum` hat den Typ `DATE`, NULL-Werte kommen nicht vor.
+
+    a) Übersetze die folgende Abfrage in einen Ausdruck der relationalen Algebra. Du darfst den Semi-Join ⋉ verwenden oder ihn mit ⋈ und π nachbilden. Zeichne den Ausdruck als Operatorbaum, in dem alle Selektionen so weit unten wie möglich stehen. Gib außerdem das Ergebnis auf den Daten aus e04-p003 an. (4,5 P)
+
+    ```sql
+    SELECT DISTINCT h.name, s.wg
+    FROM haendler h
+    JOIN stand s ON s.hnr = h.hnr
+    WHERE h.ort = 'Neudorf'
+      AND EXISTS (SELECT 1
+                  FROM belegung b
+                  WHERE b.snr = s.snr
+                    AND b.datum = DATE '2026-05-09');
+    ```
+
+    b) Gegeben ist der Ausdruck
+
+    `π_{wg}(Stand ⋈ Belegung ⋈ σ_{strom='ja'}(Standplatz)) ∩ π_{wg}(Stand ⋈ Belegung ⋈ σ_{strom='nein'}(Standplatz))`
+
+    Beschreibe in einem Satz, was er liefert. Schreibe ihn in SQL so, dass die Abfrage in Firebird 3 und in PostgreSQL läuft. (3,5 P)
+  solution: |-
+    a) `π_{name, wg}(σ_{ort='Neudorf'}(Haendler) ⋈ (Stand ⋉ σ_{datum='2026-05-09'}(Belegung)))`
+
+    ```
+                  π_{name, wg}
+                       │
+                       ⋈                  (über hnr)
+            ┌──────────┴──────────┐
+     σ_{ort='Neudorf'}            ⋉       (über snr)
+            │              ┌──────┴───────┐
+        Haendler         Stand   σ_{datum='2026-05-09'}
+                                         │
+                                     Belegung
+    ```
+
+    Die korrelierte `EXISTS`-Unterabfrage entspricht dem Semi-Join. Gleichwertig und voll zu werten ist die Nachbildung mit Verbund, z. B. `Stand ⋈ π_{snr}(σ_{datum='2026-05-09'}(Belegung))`. Auch ein Verbund ohne das innere π ist richtig, weil die äußere Projektion Duplikate ohnehin entfernt.
+
+    Ergebnis: Aus Neudorf kommen Händler:in 1 und 4 mit den Ständen 10, 11, 14 und 15. Am 09.05. waren davon 11 und 14 belegt.
+
+    | name | wg |
+    |---|---|
+    | Berger | Blumen |
+    | Siebert | Obst |
+
+    b) Der Ausdruck liefert die Warengruppen, die **sowohl** auf einem Platz mit Strom **als auch** auf einem Platz ohne Strom angeboten wurden, nicht unbedingt vom selben Stand und an beliebigen Markttagen. (Auf den Beispieldaten: Obst und Käse. Obst stand mit Stand 10 auf A1 und mit Stand 14 auf A2.)
+
+    Firebird 3 kennt kein `INTERSECT`, deshalb mit `EXISTS`:
+    ```sql
+    SELECT DISTINCT s.wg
+    FROM stand s
+    JOIN belegung b ON b.snr = s.snr
+    JOIN standplatz p ON p.platz = b.platz
+    WHERE p.strom = 'ja'
+      AND EXISTS (SELECT 1
+                  FROM stand s2
+                  JOIN belegung b2 ON b2.snr = s2.snr
+                  JOIN standplatz p2 ON p2.platz = b2.platz
+                  WHERE p2.strom = 'nein'
+                    AND s2.wg = s.wg);
+    ```
+    Gleichwertig ist `AND s.wg IN (SELECT s2.wg FROM … WHERE p2.strom = 'nein')`. Die Abfrage läuft auch in PostgreSQL. `DISTINCT` ist nötig, weil die Algebra mit Mengen arbeitet und eine Warengruppe sonst einmal je passender Belegung erscheinen kann. Falsch ist `WHERE p.strom = 'ja' AND p.strom = 'nein'` in einer einzigen Abfrage: Die Bedingung wird je Zeile geprüft, ist nie erfüllt und liefert eine leere Tabelle.
+
+    Nur in PostgreSQL läuft die direkte Übersetzung mit Mengenoperator: zwei Teilabfragen wie oben, jeweils mit `WHERE p.strom = 'ja'` bzw. `'nein'`, verbunden mit `INTERSECT` (entfernt Duplikate selbst).
+  rubric:
+    - criterion: "a) σ_{ort='Neudorf'} direkt über Haendler und σ auf datum direkt über Belegung (je 0,5)"
+      points: 1
+    - criterion: "a) Semi-Join Stand ⋉ … oder gleichwertige Nachbildung mit ⋈ (und π_{snr}) sowie Verbund mit Haendler über hnr"
+      points: 1.5
+    - criterion: "a) Projektion auf name, wg als Wurzel"
+      points: 0.5
+    - criterion: "a) Ergebnis {(Berger, Blumen), (Siebert, Obst)}"
+      points: 1.5
+    - criterion: "b) Beschreibung mit „sowohl … als auch“ (mit und ohne Strom), nicht unbedingt derselbe Stand"
+      points: 1
+    - criterion: "b) Teilabfrage mit Joins stand–belegung–standplatz und Bedingung auf strom"
+      points: 0.5
+    - criterion: "b) EXISTS oder IN mit Vergleich über wg; nur INTERSECT (läuft nicht in Firebird 3) ergibt 0,5; strom = 'ja' AND strom = 'nein' in einer Zeilenbedingung ergibt 0"
+      points: 1.5
+    - criterion: "b) DISTINCT (bei INTERSECT nicht nötig)"
+      points: 0.5
+  space: lines:26
+- id: e04-p006
+  topic: t09
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Kap. 5 Data Definition (DDL) Statements: ALTER TABLE, Syntax (ADD <col_def> ohne COLUMN, DEFAULT vor den Spaltenbedingungen) und Abschnitt „Points to Be Aware of“ (neuer CHECK prüft vorhandene Daten nicht; NOT NULL-Spalte ohne DEFAULT scheitert bei vorhandenen Zeilen)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "ALTER TABLE (ADD [COLUMN] mit Default für vorhandene Zeilen, ADD CONSTRAINT, NOT VALID)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (CHECK: NULL-Werte erfüllen die Bedingung); 5.7 Modifying Tables"
+  tags: [ddl, alter-table, check, add-constraint, default, "null"]
+  type: sql-write
+  difficulty: 2
+  points: 7
+  minutes: 6
+  prompt: |-
+    Für die Aufgaben e04-p006 bis e04-p013 verwendet die Marktverwaltung dieses Schema (PK = Primärschlüssel, → = Fremdschlüssel):
+
+    ```
+    warengruppe (wg_nr INTEGER PK, bezeichnung VARCHAR(30) NOT NULL UNIQUE,
+                 satz_pro_m NUMERIC(5,2) NOT NULL)
+    haendler    (h_nr INTEGER PK, name VARCHAR(40) NOT NULL,
+                 ort VARCHAR(30), telefon VARCHAR(20))
+    stand       (stand_nr INTEGER PK, h_nr INTEGER NOT NULL → haendler,
+                 wg_nr INTEGER NOT NULL → warengruppe,
+                 laenge_m NUMERIC(4,1) NOT NULL)
+    standplatz  (platz_nr VARCHAR(3) PK, reihe CHAR(1) NOT NULL,
+                 strom CHAR(1) NOT NULL, max_laenge_m NUMERIC(4,1) NOT NULL,
+                 stamm_stand_nr INTEGER → stand)
+    markttag    (datum DATE PK, art VARCHAR(12) NOT NULL)
+    belegung    (datum DATE → markttag, platz_nr VARCHAR(3) → standplatz,
+                 stand_nr INTEGER NOT NULL → stand, gebuehr NUMERIC(6,2),
+                 PK (datum, platz_nr), UNIQUE (datum, stand_nr))
+    ```
+
+    - `satz_pro_m` ist die Gebühr je Meter Standlänge und Markttag. `art` ist 'Wochenmarkt' oder 'Sondermarkt'.
+    - `ort`, `telefon`, `stamm_stand_nr` (Stand mit festem Stammplatz) und `gebuehr` dürfen NULL sein. `gebuehr` ist NULL, solange die Gebühr noch nicht festgesetzt ist.
+
+    Schreibe die Anweisungen. Wo sich Firebird 3 und PostgreSQL unterscheiden, gib das an.
+
+    a) Die Marktordnung lässt nur noch Stände von 2 bis 12 Metern Länge zu. Ergänze in `stand` eine benannte Bedingung. Was geschieht in Firebird 3 und in PostgreSQL, wenn bereits ein Stand mit 14 m gespeichert ist? (2,5 P)
+
+    b) Ergänze in `belegung` die Pflichtspalte `bezahlt` mit den Werten 'J' oder 'N'. Alle vorhandenen Belegungen sollen dabei 'N' erhalten. (2 P)
+
+    c) Danach wird `ALTER TABLE belegung ADD CONSTRAINT ck_belegung_gebuehr CHECK (gebuehr >= 0);` ausgeführt. Am 02.05.2026 gibt es die Belegungen A1 (Stand 10, 12.00), A2 (Stand 12, NULL) und B2 (Stand 13, 15.00). Welche der folgenden Anweisungen werden abgewiesen? Begründe kurz. Markttag, Platz und Stand in Anweisung 1 existieren und sind an diesem Tag frei. (2,5 P)
+
+    1. `INSERT INTO belegung (datum, platz_nr, stand_nr) VALUES (DATE '2026-05-16', 'B2', 13);`
+    2. `UPDATE belegung SET gebuehr = gebuehr - 10 WHERE datum = DATE '2026-05-02';`
+    3. `UPDATE belegung SET gebuehr = gebuehr - 13 WHERE datum = DATE '2026-05-02';`
+  solution: |-
+    a)
+    ```sql
+    ALTER TABLE stand
+      ADD CONSTRAINT ck_stand_laenge CHECK (laenge_m BETWEEN 2 AND 12);
+    ```
+    - **Firebird 3:** Laut Language Reference (ALTER TABLE, „Points to Be Aware of“) werden vorhandene Daten beim Hinzufügen eines `CHECK` nicht auf die neue Bedingung geprüft. Die Bedingung wird angelegt, und der 14-m-Stand bleibt stehen. Die Referenz empfiehlt, die vorhandenen Daten vorher selbst zu prüfen.
+    - **PostgreSQL** prüft die vorhandenen Zeilen und bricht mit einem Fehler ab; die Bedingung wird nicht angelegt (außer mit `NOT VALID`).
+
+    In beiden Systemen also vorher mit `SELECT … WHERE laenge_m NOT BETWEEN 2 AND 12` nach Verstößen suchen und sie bereinigen.
+
+    b)
+    ```sql
+    ALTER TABLE belegung ADD bezahlt CHAR(1) DEFAULT 'N' NOT NULL;
+    ALTER TABLE belegung
+      ADD CONSTRAINT ck_belegung_bezahlt CHECK (bezahlt IN ('J', 'N'));
+    ```
+    Unterschiede: Die Syntax der Firebird-3-Referenz kennt nur `ADD <Spaltendefinition>` ohne das Wort `COLUMN`; PostgreSQL erlaubt `ADD` und `ADD COLUMN`. In Firebird steht `DEFAULT` vor `NOT NULL`, in PostgreSQL ist die Reihenfolge beliebig. Gleichwertig ist der `CHECK` direkt in der Spaltendefinition.
+
+    In PostgreSQL erhalten die vorhandenen Zeilen den Default 'N'. Ohne Default scheitert die Anweisung in beiden Systemen, sobald die Tabelle Zeilen enthält. Die Firebird-3-Referenz empfiehlt für eine nachträgliche Pflichtspalte deshalb einen Default oder drei Schritte: Spalte ohne `NOT NULL` anlegen, `UPDATE belegung SET bezahlt = 'N';`, dann `ALTER TABLE belegung ALTER bezahlt SET NOT NULL;` (in Firebird jeweils nach `COMMIT`, weil eine neue Spalte erst danach benutzt werden kann). Beide Wege sind richtig.
+
+    c)
+    1. **Angenommen.** `gebuehr` bleibt NULL, `NULL >= 0` ist UNKNOWN, und ein `CHECK` weist nur FALSE ab.
+    2. **Angenommen.** Aus 12.00 wird 2.00, aus 15.00 wird 5.00. In der Zeile A2 ergibt `NULL - 10` wieder NULL, der `CHECK` ist UNKNOWN und damit erfüllt.
+    3. **Abgewiesen.** In der Zeile A1 entsteht −1.00, der `CHECK` ist FALSE. Die ganze Anweisung wird zurückgenommen, auch B2 bleibt bei 15.00.
+  rubric:
+    - criterion: "a) ALTER TABLE stand ADD CONSTRAINT name CHECK mit Grenzen 2 und 12 (BETWEEN oder >= und <=)"
+      points: 1
+    - criterion: "a) Firebird: Bedingung wird angelegt, vorhandene Zeilen werden nicht geprüft, der 14-m-Stand bleibt"
+      points: 0.75
+    - criterion: "a) PostgreSQL: Fehler, Bedingung wird nicht angelegt"
+      points: 0.75
+    - criterion: "b) ADD bezahlt CHAR(1) DEFAULT 'N' NOT NULL (in Firebird ohne COLUMN, DEFAULT vor NOT NULL) oder die drei Schritte ADD ohne NOT NULL, UPDATE, SET NOT NULL"
+      points: 1
+    - criterion: "b) CHECK auf 'J' und 'N'"
+      points: 0.5
+    - criterion: "b) begründet, warum die vorhandenen Zeilen 'N' erhalten (Default bzw. UPDATE)"
+      points: 0.5
+    - criterion: "c) 1 angenommen wegen UNKNOWN (0,75); 2 angenommen, NULL-Zeile bleibt NULL (0,75); 3 abgewiesen, ganze Anweisung zurückgenommen (1)"
+      points: 2.5
+  space: lines:18
+- id: e04-p007
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: postgresql-17-docs-sql-commands
+      ref: "SELECT: Abschnitt Description (Verarbeitungsschritte FROM, WHERE, GROUP BY/HAVING, SELECT-Liste)"
+    - id: oer-informatik-datenbanken
+      ref: "Aggregatfunktionen (COUNT(*) vs. COUNT(spalte), NULL in AVG, HAVING vs. WHERE, LEFT JOIN und NULL)"
+    - id: firebird-30-language-reference
+      ref: "Kap. 6.1.6 GROUP BY und HAVING; Kap. 9 Aggregate Functions"
+    - id: wp-dreiwertige-logik
+      ref: "Abschnitt „Ł3 und K3“ (Konjunktion mit dem dritten Wert)"
+  tags: [sql-predict, group-by, having, count, sum, avg, "null", left-join]
+  type: sql-predict
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Die Tabellen enthalten (Ausschnitt, nur die benötigten Spalten):
+
+    `stand`
+
+    | stand_nr | h_nr | wg_nr | laenge_m |
+    |---|---|---|---|
+    | 10 | 1 | 1 | 4.0 |
+    | 11 | 1 | 3 | 3.0 |
+    | 12 | 2 | 2 | 6.0 |
+    | 13 | 3 | 4 | 5.0 |
+    | 14 | 4 | 1 | 8.0 |
+    | 15 | 4 | 5 | 3.0 |
+
+    `belegung`
+
+    | datum | platz_nr | stand_nr | gebuehr |
+    |---|---|---|---|
+    | 2026-05-02 | A1 | 10 | 12.00 |
+    | 2026-05-02 | A2 | 12 | NULL |
+    | 2026-05-02 | B2 | 13 | 15.00 |
+    | 2026-05-09 | A1 | 12 | 24.00 |
+    | 2026-05-09 | A2 | 14 | 24.00 |
+    | 2026-05-09 | B2 | 11 | 9.00 |
+    | 2026-05-16 | A1 | 10 | 12.00 |
+    | 2026-05-16 | B1 | 14 | NULL |
+
+    In `haendler` gibt es außerdem die Händler:innen 5 und 6, die keinen Stand haben.
+
+    Gib jeweils die Ergebnistabelle an. Zahlenwerte genügen ohne Formatierung.
+
+    a) (2,5 P)
+    ```sql
+    SELECT datum, COUNT(*) AS anzahl, COUNT(gebuehr) AS festgesetzt,
+           SUM(gebuehr) AS summe
+    FROM belegung
+    WHERE platz_nr <> 'A1'
+    GROUP BY datum
+    HAVING COUNT(*) > COUNT(gebuehr) AND SUM(gebuehr) > 10;
+    ```
+
+    b) (3 P)
+    ```sql
+    SELECT s.h_nr, COUNT(*) AS zeilen, COUNT(b.gebuehr) AS mit_gebuehr,
+           AVG(b.gebuehr) AS schnitt
+    FROM stand s
+    LEFT JOIN belegung b ON b.stand_nr = s.stand_nr
+    GROUP BY s.h_nr
+    ORDER BY s.h_nr;
+    ```
+
+    c) Die Händler:innen 5 und 6 fehlen im Ergebnis von b). Ändere die Abfrage so, dass sie erscheinen; es genügt, die geänderten Zeilen anzugeben. Welche Werte stehen dann bei Händler:in 5 in `zeilen`, `mit_gebuehr` und `schnitt`? (2,5 P)
+  solution: |-
+    a) `WHERE` entfernt vor dem Gruppieren die drei Zeilen auf A1. Die Gruppen:
+
+    | datum | anzahl | festgesetzt | summe | HAVING |
+    |---|---|---|---|---|
+    | 2026-05-02 | 2 | 1 | 15.00 | TRUE AND TRUE = TRUE |
+    | 2026-05-09 | 2 | 2 | 33.00 | FALSE AND TRUE = FALSE |
+    | 2026-05-16 | 1 | 0 | NULL | TRUE AND UNKNOWN = UNKNOWN |
+
+    Am 16.05. bleibt nur eine Zeile mit NULL. `SUM` über ausschließlich NULL ergibt NULL, `NULL > 10` ist UNKNOWN, und `HAVING` behält nur TRUE. Ergebnis:
+
+    | datum | anzahl | festgesetzt | summe |
+    |---|---|---|---|
+    | 2026-05-02 | 2 | 1 | 15.00 |
+
+    b)
+
+    | h_nr | zeilen | mit_gebuehr | schnitt |
+    |---|---|---|---|
+    | 1 | 3 | 3 | 11.00 |
+    | 2 | 2 | 1 | 24.00 |
+    | 3 | 1 | 1 | 15.00 |
+    | 4 | 3 | 1 | 24.00 |
+
+    - Händler:in 1: Stand 10 zweimal (12.00, 12.00), Stand 11 einmal (9.00), Schnitt 33 / 3 = 11.
+    - Händler:in 2: `AVG` übergeht NULL und teilt durch 1, nicht durch 2. Der Schnitt ist 24, nicht 12.
+    - Händler:in 4: Stand 14 hat zwei Belegungen (24.00 und NULL). Stand 15 hat keine und liefert durch den `LEFT JOIN` eine Zeile mit NULL. `COUNT(*)` zählt auch diese Zeile.
+
+    PostgreSQL zeigt die Durchschnitte mit mehr Nachkommastellen (z. B. 11.0000000000000000), Firebird mit zwei; der Wert ist gleich.
+
+    c)
+    ```sql
+    SELECT h.h_nr, COUNT(*) AS zeilen, COUNT(b.gebuehr) AS mit_gebuehr,
+           AVG(b.gebuehr) AS schnitt
+    FROM haendler h
+    LEFT JOIN stand s ON s.h_nr = h.h_nr
+    LEFT JOIN belegung b ON b.stand_nr = s.stand_nr
+    GROUP BY h.h_nr
+    ORDER BY h.h_nr;
+    ```
+    Neben `FROM` und `GROUP BY` muss auch in der SELECT-Liste und im `ORDER BY` `h.h_nr` stehen: `s.h_nr` wäre für die Händler:innen ohne Stand NULL und ist keine Gruppierungsspalte mehr, beide Systeme lehnen es ab. Händler:in 5 erhält `zeilen` = **1** (die mit NULL aufgefüllte Zeile wird von `COUNT(*)` mitgezählt), `mit_gebuehr` = **0** und `schnitt` = **NULL**.
+  rubric:
+    - criterion: "a) Gruppen nach dem WHERE ohne A1 richtig gebildet und gezählt"
+      points: 1
+    - criterion: "a) 09.05. fällt weg, weil COUNT(*) = COUNT(gebuehr)"
+      points: 0.5
+    - criterion: "a) 16.05. fällt weg, weil SUM über nur NULL NULL ergibt und die Bedingung UNKNOWN ist"
+      points: 0.5
+    - criterion: "a) Ergebnis: eine Zeile (2026-05-02, 2, 1, 15.00)"
+      points: 0.5
+    - criterion: "b) Spalte zeilen 3, 2, 1, 3"
+      points: 1
+    - criterion: "b) Spalte mit_gebuehr 3, 1, 1, 1"
+      points: 1
+    - criterion: "b) Spalte schnitt 11, 24, 15, 24 (NULL bei AVG übergangen)"
+      points: 1
+    - criterion: "c) FROM haendler mit zwei LEFT JOINs (der zweite ebenfalls LEFT)"
+      points: 1
+    - criterion: "c) GROUP BY, SELECT und ORDER BY auf h.h_nr umgestellt"
+      points: 0.5
+    - criterion: "c) Werte zeilen 1, mit_gebuehr 0, schnitt NULL"
+      points: 1
+  space: lines:20
+- id: e04-p008
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: postgresql-17-docs-sql
+      ref: "7.2.1.1 Joined Tables (LEFT OUTER JOIN; Bedingung im ON vs. im WHERE)"
+    - id: wp-join-sql
+      ref: "Abschnitt „Äußerer Verbund (OUTER JOIN)“"
+    - id: oer-informatik-datenbanken
+      ref: "Aggregatfunktionen: LEFT JOIN und NULL"
+  tags: [sql-predict, left-join, on-vs-where, anti-join, not-exists]
+  type: sql-predict
+  difficulty: 2
+  points: 6
+  minutes: 5
+  prompt: |-
+    Schema wie in Aufgabe e04-p006, `belegung` wie in Aufgabe e04-p007. In `standplatz` stehen (Ausschnitt):
+
+    | platz_nr | reihe | strom |
+    |---|---|---|
+    | A1 | A | J |
+    | A2 | A | N |
+    | B1 | B | J |
+    | B2 | B | N |
+    | C1 | C | J |
+
+    ```sql
+    -- Abfrage A
+    SELECT p.platz_nr, b.stand_nr
+    FROM standplatz p
+    LEFT JOIN belegung b
+           ON b.platz_nr = p.platz_nr
+          AND b.datum = DATE '2026-05-16'
+    ORDER BY p.platz_nr;
+
+    -- Abfrage B
+    SELECT p.platz_nr, b.stand_nr
+    FROM standplatz p
+    LEFT JOIN belegung b ON b.platz_nr = p.platz_nr
+    WHERE b.datum = DATE '2026-05-16'
+    ORDER BY p.platz_nr;
+
+    -- Abfrage C
+    SELECT p.platz_nr
+    FROM standplatz p
+    LEFT JOIN belegung b ON b.platz_nr = p.platz_nr
+    WHERE b.platz_nr IS NULL;
+    ```
+
+    a) Gib die Ergebnisse von A und B an. (3 P)
+
+    b) Erkläre in zwei Sätzen, warum sich A und B unterscheiden. (1,5 P)
+
+    c) Gib das Ergebnis von C an und formuliere C gleichwertig mit `NOT EXISTS`. (1,5 P)
+  solution: |-
+    a) Am 16.05. sind A1 (Stand 10) und B1 (Stand 14) belegt.
+
+    Abfrage A:
+
+    | platz_nr | stand_nr |
+    |---|---|
+    | A1 | 10 |
+    | A2 | NULL |
+    | B1 | 14 |
+    | B2 | NULL |
+    | C1 | NULL |
+
+    Abfrage B:
+
+    | platz_nr | stand_nr |
+    |---|---|
+    | A1 | 10 |
+    | B1 | 14 |
+
+    b) In A steht die Datumsbedingung im `ON`: Sie wählt nur aus, welche Belegungen als Partner gelten, und jeder Platz bleibt erhalten, notfalls mit NULL. In B wird zuerst über alle Tage verbunden und danach im `WHERE` gefiltert; Zeilen mit anderem Datum oder mit NULL (`NULL = DATE '…'` ist UNKNOWN) fallen heraus, der äußere Join wirkt wie ein innerer.
+
+    c) Ergebnis: C1, der einzige Platz, der nie belegt war. Der `LEFT JOIN` liefert für C1 eine mit NULL aufgefüllte Zeile, und nur solche Zeilen erfüllen `b.platz_nr IS NULL` (die Spalte ist in `belegung` nie NULL, weil sie zum Primärschlüssel gehört).
+    ```sql
+    SELECT p.platz_nr
+    FROM standplatz p
+    WHERE NOT EXISTS (SELECT 1
+                      FROM belegung b
+                      WHERE b.platz_nr = p.platz_nr);
+    ```
+  rubric:
+    - criterion: "a) A: fünf Zeilen, A1 mit 10 und B1 mit 14"
+      points: 1
+    - criterion: "a) A: A2, B2 und C1 mit NULL"
+      points: 1
+    - criterion: "a) B: nur A1 und B1"
+      points: 1
+    - criterion: "b) ON wählt nur Partner aus, Plätze bleiben erhalten (0,75); WHERE filtert nach dem Join, NULL-Zeilen fallen heraus (0,75)"
+      points: 1.5
+    - criterion: "c) Ergebnis C1 (0,5); korrelierte NOT-EXISTS-Abfrage (1)"
+      points: 1.5
+  space: lines:16
+- id: e04-p009
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-dreiwertige-logik
+      ref: "Abschnitt „Ł3 und K3“ (Kleene-Wahrheitstabellen für ∧, ∨, ¬)"
+    - id: postgresql-17-docs-sql
+      ref: "9.24 Subquery Expressions (NOT IN mit NULL, EXISTS)"
+    - id: oer-informatik-datenbanken
+      ref: "Unterabfragen: IN/NOT IN mit NULL-Falle"
+  tags: [dreiwertige-logik, "null", where-auswertung, not-in, not-exists]
+  type: 3vl
+  difficulty: 2
+  points: 5
+  minutes: 6
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Die Tabelle `haendler` enthält:
+
+    | h_nr | name | ort | telefon |
+    |---|---|---|---|
+    | 1 | Berger | Neudorf | 555-0101 |
+    | 2 | Okafor | Kirchberg | NULL |
+    | 3 | Berger | Auweiler | 555-0103 |
+    | 4 | Siebert | Neudorf | 555-0104 |
+    | 5 | Lindqvist | Kirchberg | NULL |
+    | 6 | Demir | NULL | 555-0106 |
+
+    a) Gib für jede Zeile den Wahrheitswert der `WHERE`-Bedingung an (TRUE, FALSE oder UNKNOWN) und welche Zeilen die Abfrage liefert. (2 P)
+    ```sql
+    SELECT h_nr FROM haendler
+    WHERE NOT (ort = 'Neudorf')
+      AND (telefon IS NULL OR ort <> 'Auweiler');
+    ```
+
+    b) Welche Werte liefert die Unterabfrage, und welche Zeilen liefert die Abfrage? Begründe. (1,5 P)
+    ```sql
+    SELECT h_nr FROM haendler
+    WHERE ort NOT IN (SELECT ort FROM haendler
+                      WHERE name = 'Demir' OR telefon IS NULL);
+    ```
+
+    c) Welche Zeilen liefert diese Abfrage, und warum unterscheidet sich das Ergebnis von b)? (1,5 P)
+    ```sql
+    SELECT h.h_nr FROM haendler h
+    WHERE NOT EXISTS (SELECT 1 FROM haendler x
+                      WHERE (x.name = 'Demir' OR x.telefon IS NULL)
+                        AND x.ort = h.ort);
+    ```
+  solution: |-
+    a)
+
+    | h_nr | NOT (ort = 'Neudorf') | telefon IS NULL OR ort <> 'Auweiler' | Bedingung |
+    |---|---|---|---|
+    | 1 | NOT TRUE = FALSE | FALSE OR TRUE = TRUE | **FALSE** |
+    | 2 | NOT FALSE = TRUE | TRUE OR TRUE = TRUE | **TRUE** |
+    | 3 | TRUE | FALSE OR FALSE = FALSE | **FALSE** |
+    | 4 | FALSE | FALSE OR TRUE = TRUE | **FALSE** |
+    | 5 | TRUE | TRUE OR TRUE = TRUE | **TRUE** |
+    | 6 | NOT UNKNOWN = UNKNOWN | FALSE OR UNKNOWN = UNKNOWN | **UNKNOWN** |
+
+    `WHERE` behält nur TRUE. Ergebnis: **2 und 5**.
+
+    b) Die Unterabfrage liefert die Orte der Zeilen 2, 5 und 6: **Kirchberg, Kirchberg, NULL**. `ort NOT IN (…)` bedeutet `ort <> 'Kirchberg' AND ort <> 'Kirchberg' AND ort <> NULL`. Der letzte Vergleich ist immer UNKNOWN. Die Bedingung ist deshalb für Kirchberg FALSE und für alle anderen Orte (auch NULL) UNKNOWN, nie TRUE. Ergebnis: **leer**.
+
+    c) Ergebnis: **1, 3, 4 und 6**. `EXISTS` prüft nur, ob die korrelierte Unterabfrage mindestens eine Zeile liefert, und ist nie UNKNOWN. Die NULL von Zeile 6 in der Unterabfrage stört nicht, weil jede Zeile einzeln mit `x.ort = h.ort` verglichen wird. Nur 2 und 5 (Kirchberg) finden einen Partner. Zeile 6 hat selbst `ort` NULL; `x.ort = NULL` ist nie TRUE, also gibt es keinen Partner, und `NOT EXISTS` ist TRUE.
+  rubric:
+    - criterion: "a) Wahrheitswerte FALSE, TRUE, FALSE, FALSE, TRUE, UNKNOWN (je 0,25)"
+      points: 1.5
+    - criterion: "a) Ergebnis 2 und 5"
+      points: 0.5
+    - criterion: "b) Werte der Unterabfrage mit NULL (0,5); Ergebnis leer, begründet mit dem Vergleich mit NULL (1)"
+      points: 1.5
+    - criterion: "c) Ergebnis 1, 3, 4, 6"
+      points: 1
+    - criterion: "c) Begründung: EXISTS nie UNKNOWN bzw. NULL in der Unterabfrage stört nicht, Zeile 6 ohne Partner"
+      points: 0.5
+  space: lines:14
+- id: e04-p010
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Kap. 6.1 SELECT: 6.1.8 UNION (ORDER BY mit Spaltennummer); Kap. 4 Prädikate EXISTS"
+    - id: postgresql-17-docs-sql
+      ref: "7.4 Combining Queries (UNION); 9.24 Subquery Expressions (EXISTS)"
+    - id: oer-informatik-datenbanken
+      ref: "Unterabfragen: korrelierte Unterabfragen, EXISTS/NOT EXISTS"
+  tags: [sql-write, not-exists, korreliert, union, division, fuer-alle]
+  type: sql-write
+  difficulty: 3
+  points: 10
+  minutes: 8
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Schreibe die Abfragen so, dass sie in Firebird 3 und PostgreSQL laufen.
+
+    a) Eine Platzliste für den 16.05.2026: für jeden Standplatz eine Zeile mit den Spalten `platz_nr` und `belegt_von`. In `belegt_von` steht der Name der Händler:in, deren Stand dort steht, bei freien Plätzen der Text 'frei'. Verwende `UNION` und sortiere nach `platz_nr`. (4,5 P)
+
+    b) `h_nr` und Name der Händler:innen, die an **jedem** Sondermarkt des Jahres 2026 mit mindestens einem Stand vertreten waren. Du darfst annehmen, dass es 2026 mindestens einen Sondermarkt gibt. (5,5 P)
+  solution: |-
+    a)
+    ```sql
+    SELECT b.platz_nr, h.name AS belegt_von
+    FROM belegung b
+    JOIN stand s ON s.stand_nr = b.stand_nr
+    JOIN haendler h ON h.h_nr = s.h_nr
+    WHERE b.datum = DATE '2026-05-16'
+    UNION
+    SELECT p.platz_nr, 'frei'
+    FROM standplatz p
+    WHERE NOT EXISTS (SELECT 1
+                      FROM belegung b
+                      WHERE b.platz_nr = p.platz_nr
+                        AND b.datum = DATE '2026-05-16')
+    ORDER BY 1;
+    ```
+    Beide Teile haben zwei Spalten mit verträglichen Typen; die Spaltennamen des Ergebnisses kommen aus dem ersten Teil, deshalb steht der Alias `belegt_von` dort. `ORDER BY` steht einmal am Ende; Firebird 3 akzeptiert nach `UNION` nur die Spaltennummer, PostgreSQL auch `platz_nr`. Die Datumsbedingung gehört in die Unterabfrage, sonst gälte ein Platz schon als belegt, wenn er an irgendeinem Tag belegt war. `UNION ALL` ist ebenfalls richtig, weil sich die Teile nicht überschneiden. (Ohne Vorgabe ginge es auch mit `LEFT JOIN` und `COALESCE`.)
+
+    b) „An jedem“ heißt: Es gibt keinen Sondermarkt 2026, an dem die Händler:in fehlte.
+    ```sql
+    SELECT h.h_nr, h.name
+    FROM haendler h
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM markttag m
+      WHERE m.art = 'Sondermarkt'
+        AND m.datum BETWEEN DATE '2026-01-01' AND DATE '2026-12-31'
+        AND NOT EXISTS (
+          SELECT 1
+          FROM belegung b
+          JOIN stand s ON s.stand_nr = b.stand_nr
+          WHERE b.datum = m.datum
+            AND s.h_nr = h.h_nr));
+    ```
+    Gleichwertig ist die Zählvariante:
+    ```sql
+    SELECT h.h_nr, h.name
+    FROM haendler h
+    JOIN stand s ON s.h_nr = h.h_nr
+    JOIN belegung b ON b.stand_nr = s.stand_nr
+    JOIN markttag m ON m.datum = b.datum
+    WHERE m.art = 'Sondermarkt'
+      AND m.datum BETWEEN DATE '2026-01-01' AND DATE '2026-12-31'
+    GROUP BY h.h_nr, h.name
+    HAVING COUNT(DISTINCT m.datum) =
+           (SELECT COUNT(*) FROM markttag
+            WHERE art = 'Sondermarkt'
+              AND datum BETWEEN DATE '2026-01-01' AND DATE '2026-12-31');
+    ```
+    `DISTINCT` ist nötig, weil eine Händler:in mit zwei Ständen am selben Tag sonst doppelt zählt. Wegen der Annahme in der Aufgabe sind beide Varianten gleichwertig. Gäbe es 2026 keinen Sondermarkt, lieferte die NOT-EXISTS-Variante alle Händler:innen (die Bedingung ist für die leere Menge erfüllt), die Zählvariante keine.
+  rubric:
+    - criterion: "a) erster Teil mit Joins belegung–stand–haendler und Datum, Alias belegt_von"
+      points: 1.5
+    - criterion: "a) zweiter Teil: freie Plätze per korreliertem NOT EXISTS bzw. NOT IN (1), Datumsbedingung in der Unterabfrage (0,5), Konstante 'frei' (0,5)"
+      points: 2
+    - criterion: "a) UNION mit gleicher Spaltenzahl (0,5); ORDER BY einmal am Ende mit Spaltennummer (0,5; platz_nr nur mit Hinweis, dass Firebird 3 das nach UNION ablehnt)"
+      points: 1
+    - criterion: "b) äußeres NOT EXISTS über markttag (1) mit art = 'Sondermarkt' (0,5) und Jahr 2026 (0,5)"
+      points: 2
+    - criterion: "b) inneres NOT EXISTS mit Join belegung–stand (1), korreliert über m.datum (0,75) und h.h_nr (0,75)"
+      points: 2.5
+    - criterion: "b) Ausgabe h_nr und name, jede Händler:in einmal. Die Zählvariante ist gleichwertig: Joins mit art und Jahr statt des äußeren NOT EXISTS, HAVING COUNT(DISTINCT m.datum) = Anzahl der Sondermärkte statt des inneren (ohne DISTINCT 0,5 Abzug)"
+      points: 1
+  space: lines:26
+- id: e04-p011
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Kap. 6.1.5 WHERE; 6.1.6 GROUP BY und HAVING (nicht aggregierte Spalten); Kap. 2 Bezeichner in doppelten Anführungszeichen"
+    - id: postgresql-17-docs-sql
+      ref: "4.1.1 Identifiers and Key Words (doppelte Anführungszeichen für Bezeichner); 4.1.6 Operator Precedence; 7.2.3 GROUP BY and HAVING"
+    - id: wp-join-sql
+      ref: "Abschnitt „Kartesisches Produkt (CROSS JOIN)“ inkl. Kommaschreibweise"
+  tags: [fehlersuche, join-bedingung, operatorrangfolge, having, group-by, anfuehrungszeichen]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 7
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Gesucht sind alle Händler:innen aus Neudorf oder Kirchberg, die **mindestens zwei** Stände haben, mit Namen und der Gesamtlänge ihrer Stände, nach Gesamtlänge absteigend sortiert. Die Abfrage soll in Firebird 3 und in PostgreSQL laufen. Ein Kollege hat geschrieben:
+
+    ```sql
+    SELECT h.name, SUM(s.laenge_m) AS gesamt
+    FROM haendler h, stand s
+    WHERE h.ort = 'Neudorf' OR h.ort = "Kirchberg"
+      AND COUNT(s.stand_nr) >= 2
+    GROUP BY h.h_nr
+    ORDER BY gesamt DESC;
+    ```
+
+    a) Die Abfrage enthält **fünf** Fehler (Syntaxfehler, Fehler in einem der beiden Systeme oder inhaltliche Fehler). Nenne jeden Fehler und erkläre kurz, was er bewirkt bzw. warum er nicht erlaubt ist. (5 P)
+
+    b) Gib die korrigierte Abfrage an. (1 P)
+  solution: |-
+    a)
+    1. **Fehlende Verbundbedingung:** `FROM haendler h, stand s` ohne `s.h_nr = h.h_nr` bildet das kartesische Produkt. Jede Händler:in wird mit allen Ständen kombiniert, Summen und Anzahlen sind falsch.
+    2. **`"Kirchberg"` in doppelten Anführungszeichen:** Doppelte Anführungszeichen kennzeichnen Bezeichner. Beide Systeme suchen eine Spalte namens Kirchberg und melden einen Fehler. Zeichenketten stehen in einfachen Anführungszeichen.
+    3. **AND bindet stärker als OR:** Die Bedingung wird als `ort = 'Neudorf' OR (ort = 'Kirchberg' AND …)` gelesen. Die Einschränkung auf zwei Stände gälte nur für Kirchberg. Klammern setzen oder `ort IN ('Neudorf', 'Kirchberg')` schreiben.
+    4. **Aggregat im WHERE:** `WHERE` filtert einzelne Zeilen vor der Gruppierung, `COUNT` ist dort nicht erlaubt. Die Bedingung gehört ins `HAVING`.
+    5. **`h.name` fehlt im GROUP BY:** Firebird verlangt, dass jede nicht aggregierte Spalte der SELECT-Liste im `GROUP BY` steht. PostgreSQL akzeptiert die Abfrage, weil `h_nr` Primärschlüssel ist und `name` davon abhängt; portabel ist `GROUP BY h.h_nr, h.name`.
+
+    `ORDER BY gesamt DESC` ist kein Fehler: Ein Alias der SELECT-Liste darf im `ORDER BY` stehen.
+
+    b)
+    ```sql
+    SELECT h.name, SUM(s.laenge_m) AS gesamt
+    FROM haendler h
+    JOIN stand s ON s.h_nr = h.h_nr
+    WHERE h.ort IN ('Neudorf', 'Kirchberg')
+    GROUP BY h.h_nr, h.name
+    HAVING COUNT(*) >= 2
+    ORDER BY gesamt DESC;
+    ```
+    Gleichwertig: `FROM haendler h, stand s WHERE s.h_nr = h.h_nr AND (…)`, `COUNT(s.stand_nr)` statt `COUNT(*)`. Nur nach `h.name` zu gruppieren wäre falsch, weil zwei Händler:innen gleich heißen können.
+  rubric:
+    - criterion: "a) fehlende Verbundbedingung mit Folge kartesisches Produkt (Nennung 0,5, Erklärung 0,5)"
+      points: 1
+    - criterion: "a) doppelte Anführungszeichen = Bezeichner statt Zeichenkette (0,5 + 0,5)"
+      points: 1
+    - criterion: "a) Vorrang AND vor OR mit Folge (0,5 + 0,5)"
+      points: 1
+    - criterion: "a) Aggregat im WHERE statt HAVING (0,5 + 0,5)"
+      points: 1
+    - criterion: "a) h.name fehlt im GROUP BY, Firebird lehnt ab (0,5 + 0,5); wer ORDER BY gesamt als Fehler nennt, verliert 0,5 (nicht unter 0)"
+      points: 1
+    - criterion: "b) korrigierte Abfrage mit allen fünf Korrekturen (Folgefehler aus a) werden nicht doppelt abgezogen)"
+      points: 1
+  space: lines:18
+- id: e04-p012
+  topic: t11
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Kap. 6.2 INSERT (INSERT … SELECT); 6.3 UPDATE (Syntax ohne FROM-Klausel)"
+    - id: postgresql-17-docs-sql
+      ref: "Kap. 6 Data Manipulation: 6.1 Inserting Data, 6.2 Updating Data"
+    - id: oer-informatik-datenbanken
+      ref: "SQL UPDATE (Unterabfragen als neuer Wert, auch korreliert)"
+  tags: [dml, update, korrelierte-unterabfrage, insert-select]
+  type: sql-write
+  difficulty: 2
+  points: 6
+  minutes: 5
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Schreibe die Anweisungen so, dass sie in Firebird 3 und PostgreSQL laufen.
+
+    a) Für alle Belegungen vom 16.05.2026, deren Gebühr noch nicht festgesetzt ist, wird die Gebühr festgesetzt: Standlänge des belegenden Stands mal Satz pro Meter seiner Warengruppe. (3,5 P)
+
+    b) Lege den Markttag 23.05.2026 (Wochenmarkt) an und übernimm für ihn alle Belegungen vom 16.05.2026 mit demselben Platz und Stand. Die Gebühr bleibt offen. (2,5 P)
+  solution: |-
+    a)
+    ```sql
+    UPDATE belegung
+    SET gebuehr = (SELECT s.laenge_m * w.satz_pro_m
+                   FROM stand s
+                   JOIN warengruppe w ON w.wg_nr = s.wg_nr
+                   WHERE s.stand_nr = belegung.stand_nr)
+    WHERE datum = DATE '2026-05-16'
+      AND gebuehr IS NULL;
+    ```
+    Die Unterabfrage ist korreliert und liefert genau einen Wert, weil `stand_nr` Primärschlüssel ist. `gebuehr = NULL` statt `IS NULL` würde keine Zeile treffen. `UPDATE … FROM` gibt es nur in PostgreSQL, nicht in Firebird 3.
+
+    b)
+    ```sql
+    INSERT INTO markttag (datum, art)
+    VALUES (DATE '2026-05-23', 'Wochenmarkt');
+
+    INSERT INTO belegung (datum, platz_nr, stand_nr)
+    SELECT DATE '2026-05-23', platz_nr, stand_nr
+    FROM belegung
+    WHERE datum = DATE '2026-05-16';
+    ```
+    Der Markttag muss zuerst angelegt werden, sonst verletzt das zweite `INSERT` den Fremdschlüssel auf `markttag`. `gebuehr` erhält NULL, weil die Spalte nicht genannt ist.
+  rubric:
+    - criterion: "a) UPDATE belegung SET gebuehr = korrelierte skalare Unterabfrage"
+      points: 1.5
+    - criterion: "a) Join stand–warengruppe und Produkt laenge_m * satz_pro_m"
+      points: 1
+    - criterion: "a) WHERE mit Datum und gebuehr IS NULL"
+      points: 1
+    - criterion: "b) Markttag zuerst eingefügt"
+      points: 0.5
+    - criterion: "b) INSERT … SELECT mit Spaltenliste, neuem Datum als Konstante, platz_nr und stand_nr"
+      points: 1.5
+    - criterion: "b) Auswahl der Belegungen vom 16.05.2026"
+      points: 0.5
+  space: lines:14
+- id: e04-p013
+  topic: t11
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-referentielle-integritaet
+      ref: "Löschweitergabe, Änderungsweitergabe, Abweisung, mehrstufige Weitergabe, Zurücksetzen bei Verletzung"
+    - id: postgresql-17-docs-sql
+      ref: "5.5.5 Foreign Keys (NO ACTION, CASCADE, SET NULL)"
+    - id: firebird-30-language-reference
+      ref: "Kap. 5 DDL: CREATE TABLE (FOREIGN KEY mit ON DELETE/ON UPDATE)"
+    - id: sqlite-documentation
+      ref: "Foreign Key Support (Wirkung von CASCADE, SET NULL und NO ACTION beim Löschen und Ändern der Elternzeile)"
+  tags: [dml, referenzielle-aktionen, cascade, set-null, no-action, on-update, kaskade]
+  type: explain
+  difficulty: 2
+  points: 9
+  minutes: 7
+  prompt: |-
+    Schema wie in Aufgabe e04-p006. Die Fremdschlüssel sind so definiert („keine Aktion“ heißt NO ACTION):
+
+    | Fremdschlüssel | ON DELETE | ON UPDATE |
+    |---|---|---|
+    | `stand.h_nr → haendler` | CASCADE | CASCADE |
+    | `stand.wg_nr → warengruppe` | keine Aktion | keine Aktion |
+    | `standplatz.stamm_stand_nr → stand` | SET NULL | keine Aktion |
+    | `belegung.datum → markttag` | CASCADE | keine Aktion |
+    | `belegung.platz_nr → standplatz` | keine Aktion | CASCADE |
+    | `belegung.stand_nr → stand` | keine Aktion | keine Aktion |
+
+    Ausgangszustand (nur die benötigten Spalten):
+
+    - `haendler (h_nr)`: 1, 2, 4
+    - `warengruppe (wg_nr)`: 1, 2, 3, 5
+    - `stand (stand_nr, h_nr, wg_nr)`: (10, 1, 1), (11, 1, 3), (12, 2, 2), (14, 4, 1), (15, 4, 5)
+    - `standplatz (platz_nr, stamm_stand_nr)`: (A1, 10), (A2, NULL), (B1, 15), (B2, NULL)
+    - `markttag (datum)`: 2026-05-09, 2026-05-16
+    - `belegung (datum, platz_nr, stand_nr)`: (2026-05-09, A1, 12), (2026-05-09, A2, 14), (2026-05-09, B2, 11), (2026-05-16, A1, 10), (2026-05-16, B1, 14)
+
+    a) Jede Anweisung wird für sich auf den Ausgangszustand angewendet. Gib an, ob sie gelingt, und nenne alle Zeilen in allen Tabellen, die danach fehlen oder sich geändert haben. (7,5 P)
+
+    1. `DELETE FROM haendler WHERE h_nr = 1;`
+    2. `DELETE FROM stand WHERE stand_nr = 15;`
+    3. `DELETE FROM markttag WHERE datum = DATE '2026-05-16';`
+    4. `UPDATE standplatz SET platz_nr = 'A9' WHERE platz_nr = 'A2';`
+    5. `DELETE FROM warengruppe WHERE wg_nr = 5;`
+
+    b) Händler:in 1 soll samt ihren Ständen und deren Belegungen gelöscht werden. Gib Anweisungen in einer Reihenfolge an, die gelingt, und nenne, was dabei zusätzlich in `standplatz` passiert. (1,5 P)
+  solution: |-
+    a)
+    1. **Wird abgewiesen.** Die Löschung würde per CASCADE die Stände 10 und 11 mitlöschen. Auf beide verweisen Belegungen (2026-05-16/A1 auf 10, 2026-05-09/B2 auf 11), und für `belegung.stand_nr` gilt NO ACTION. Ein Schritt der Kette scheitert, also wird die ganze Anweisung zurückgenommen. Es ändert sich nichts, auch `stamm_stand_nr` von A1 bleibt 10.
+    2. **Gelingt.** Stand 15 wird gelöscht; keine Belegung verweist auf ihn. Bei B1 wird `stamm_stand_nr` per SET NULL zu NULL.
+    3. **Gelingt.** Der Markttag 2026-05-16 und per CASCADE die Belegungen (2026-05-16, A1, 10) und (2026-05-16, B1, 14) werden gelöscht. Die Stände 10 und 14 bleiben.
+    4. **Gelingt.** A2 heißt jetzt A9. Per ON UPDATE CASCADE wird die Belegung (2026-05-09, A2, 14) zu (2026-05-09, A9, 14).
+    5. **Wird abgewiesen.** Stand 15 verweist auf Warengruppe 5 (NO ACTION). Es ändert sich nichts.
+
+    b)
+    ```sql
+    DELETE FROM belegung
+    WHERE stand_nr IN (SELECT stand_nr FROM stand WHERE h_nr = 1);
+
+    DELETE FROM haendler WHERE h_nr = 1;
+    ```
+    Das zweite `DELETE` löscht die Stände 10 und 11 per CASCADE. Dabei wird `stamm_stand_nr` von A1 per SET NULL zu NULL. Die Belegungen müssen zuerst weg, weil sonst NO ACTION greift wie in a) 1.
+  rubric:
+    - criterion: "a1) abgewiesen (0,5); Begründung über die Kette CASCADE auf stand und NO ACTION bei belegung (1); nichts geändert, auch kein SET NULL bei A1 (0,5)"
+      points: 2
+    - criterion: "a2) gelingt (0,5); B1.stamm_stand_nr wird NULL (1)"
+      points: 1.5
+    - criterion: "a3) gelingt (0,5); genau die beiden Belegungen vom 16.05. gelöscht, Stände bleiben (1)"
+      points: 1.5
+    - criterion: "a4) gelingt (0,5); A9 in standplatz und in der Belegung vom 09.05. (1)"
+      points: 1.5
+    - criterion: "a5) abgewiesen wegen Stand 15"
+      points: 1
+    - criterion: "b) erst Belegungen, dann Händler:in löschen (0,75); stamm_stand_nr von A1 wird NULL (0,75)"
+      points: 1.5
+  space: lines:18

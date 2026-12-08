@@ -1,0 +1,130 @@
+// Integrated conceptual overall schema of the rowing club app after view integration
+// (Chen notation). Edge labels: Chen cardinality on top, (min,max) below. Both are placed
+// on the edge of the entity type they refer to. Chen is read across,
+// (min,max) at the own type. "*" stands for any number.
+// Resolved conflicts:
+//   Synonym Rower / Member                    -> one entity type Member
+//   Homonym Trip                              -> Outing (logbook) and Club trip (treasurer)
+//   Type conflict member no. text vs. number  -> number; prefix "RC-" only for display
+//   Domain conflict boat class                -> union: racing and gig classes permitted
+//   Constraint conflict key name              -> key member no. (names not unique)
+//   Structural conflict boat class            -> entity type (own attributes and relationships)
+//   Broader/narrower term Athlete             -> broader term Member; not every member
+//                                                trains, hence Member (0,1) in "is in"
+//                                                (alternative: specialization, see t04)
+graph ruderclub_gesamtschema {
+  layout=neato;
+  overlap=false;
+  splines=true;
+  sep="+12";
+  node [fontsize=11];
+  edge [fontsize=10];
+
+  // Entity types
+  mitglied     [shape=box, label="Member"];
+  ausfahrt     [shape=box, label="Outing"];
+  boot         [shape=box, label="Boat"];
+  bootsklasse  [shape=box, label="Boat class"];
+  schaden      [shape=box, label="Damage"];
+  reise        [shape=box, label="Club trip"];
+  gruppe       [shape=box, label="Training group"];
+
+  // Relationship types
+  rudert       [shape=diamond, label="rows in"];
+  mit          [shape=diamond, label="with"];
+  ist_klasse   [shape=diamond, label="belongs to"];
+  hat          [shape=diamond, label="has"];
+  bucht        [shape=diamond, label="books"];
+  ist_in       [shape=diamond, label="is in"];
+  trainiert    [shape=diamond, label="trains in"];
+
+  // Attributes of Member
+  m_nr     [shape=ellipse, label=<<u>Member no.</u>>];
+  m_name   [shape=ellipse, label="Name"];
+  m_iban   [shape=ellipse, label="IBAN"];
+  m_beitr  [shape=ellipse, label="Fee category"];
+  m_gj     [shape=ellipse, label="Year of birth"];
+  m_steuer [shape=ellipse, label="Coxing license"];
+
+  // Attributes of Outing
+  f_nr     [shape=ellipse, label=<<u>Trip no.</u>>];
+  f_datum  [shape=ellipse, label="Date"];
+  f_km     [shape=ellipse, label="km"];
+
+  // Attributes of Boat
+  b_name   [shape=ellipse, label=<<u>Boat name</u>>];
+  b_bj     [shape=ellipse, label="Year built"];
+
+  // Attributes of Boat class
+  k_kurz   [shape=ellipse, label=<<u>Code</u>>];
+  k_plaetze[shape=ellipse, label="Seats"];
+
+  // Attributes of Damage
+  s_nr     [shape=ellipse, label=<<u>Damage no.</u>>];
+  s_text   [shape=ellipse, label="Description"];
+
+  // Attributes of Club trip
+  r_nr     [shape=ellipse, label=<<u>Trip no.</u>>];
+  r_ziel   [shape=ellipse, label="Destination"];
+  r_kosten [shape=ellipse, label="Cost"];
+
+  // Attributes of Training group
+  g_name   [shape=ellipse, label=<<u>Group name</u>>];
+  g_zeit   [shape=ellipse, label="Training time"];
+
+  // rows in: m:n
+  mitglied -- rudert [label="m\n(0,*)"];
+  rudert -- ausfahrt [label="n\n(1,*)"];
+
+  // with: every outing with exactly one boat
+  ausfahrt -- mit [label="n\n(1,1)"];
+  mit -- boot     [label="1\n(0,*)"];
+
+  // belongs to: every boat belongs to exactly one boat class
+  boot -- ist_klasse        [label="n\n(1,1)"];
+  ist_klasse -- bootsklasse [label="1\n(0,*)"];
+
+  // has: damage reports per boat
+  boot -- hat    [label="1\n(0,*)"];
+  hat -- schaden [label="n\n(1,1)"];
+
+  // books: m:n
+  mitglied -- bucht [label="m\n(0,*)"];
+  bucht -- reise    [label="n\n(1,*)"];
+
+  // is in: member in at most one training group (supporting members in none)
+  mitglied -- ist_in [label="n\n(0,1)"];
+  ist_in -- gruppe   [label="1\n(1,*)"];
+
+  // trains in: m:n
+  gruppe -- trainiert      [label="m\n(1,*)"];
+  trainiert -- bootsklasse [label="n\n(0,*)"];
+
+  // Attribute edges
+  mitglied -- m_nr;
+  mitglied -- m_name;
+  mitglied -- m_iban;
+  mitglied -- m_beitr;
+  mitglied -- m_gj;
+  mitglied -- m_steuer;
+
+  ausfahrt -- f_nr;
+  ausfahrt -- f_datum;
+  ausfahrt -- f_km;
+
+  boot -- b_name;
+  boot -- b_bj;
+
+  bootsklasse -- k_kurz;
+  bootsklasse -- k_plaetze;
+
+  schaden -- s_nr;
+  schaden -- s_text;
+
+  reise -- r_nr;
+  reise -- r_ziel;
+  reise -- r_kosten;
+
+  gruppe -- g_name;
+  gruppe -- g_zeit;
+}

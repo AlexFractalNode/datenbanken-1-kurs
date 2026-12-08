@@ -1,0 +1,480 @@
+- id: t04-c001
+  status: draft
+  reviews: []
+  tags: [grundbegriffe]
+  front: "What is the difference between an entity and an entity type?"
+  back: |-
+    - **Entity**: a single, uniquely distinguishable object of the mini-world, e.g. bee colony no. 17.
+    - **Entity type**: the grouping of all entities of the same kind with the same attributes, e.g. `Colony`. In the Chen diagram a rectangle, name in the singular.
+- id: t04-c002
+  status: draft
+  reviews: []
+  tags: [notation, chen]
+  front: "Which basic symbols does Chen notation use?"
+  back: |-
+    - Rectangle: entity type
+    - Diamond: relationship type
+    - Ellipse: attribute, key attribute underlined
+    - Lines connect the elements. The cardinality is placed on the line between diamond and rectangle, a double line shows total participation.
+- id: t04-c003
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "What is a composite attribute, and how is it represented?"
+  back: |-
+    An attribute whose value consists of several component attributes, e.g. name = first name + last name. Counterpart: simple (atomic) attribute. Representation: an ellipse with further ellipses for the parts attached to it.
+    Caution: Some sources count such attributes as multivalued. This course keeps the two terms apart.
+- id: t04-c004
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "What is a multivalued attribute? Give an example of your own."
+  back: |-
+    An attribute that can have **several values of the same kind** for one entity. Counterpart: single-valued attribute. Representation: double ellipse.
+    Example: A climbing center stores several hold colors for each climbing route.
+- id: t04-c005
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "What is a derived attribute, and why is it drawn with a dashed line?"
+  back: |-
+    An attribute whose value can be **computed** from other data, e.g. age from date of birth or number of colonies from the relationship “tends”. Counterpart: stored attribute. The dashed ellipse shows that the value is not stored but computed. This way no redundancy arises.
+- id: t04-c006
+  status: draft
+  reviews: []
+  tags: [modellierung]
+  front: "When do you model a piece of information as an entity type of its own instead of as an attribute?"
+  back: |-
+    If it
+    - has further properties itself,
+    - participates in relationships of its own, or
+    - is to be maintained as a uniform selection list for many entities (prevents spelling variants and update anomalies).
+    Otherwise it remains an attribute.
+- id: t04-c007
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "What is a superkey?"
+  back: |-
+    A set of attributes whose values identify every entity (every tuple) **uniquely**. It may contain superfluous attributes.
+    Example: If the animal no. is unique, then {animal no., name} is also a superkey.
+- id: t04-c008
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "What distinguishes a candidate key from a superkey?"
+  back: |-
+    A candidate key is a **minimal** superkey: if you remove any attribute, it is no longer unique. Every candidate is a superkey, but not vice versa. An entity type can have several candidates.
+- id: t04-c009
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "How does a primary key arise from the candidate keys, and what are the others called?"
+  back: |-
+    One of the candidates is chosen as the **primary key**, preferably short, always present and unchanging. The candidates not chosen are called **alternate keys** and remain unique. Some sources also call them secondary keys; others use that term for non-unique search attributes in general.
+- id: t04-c010
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "What is an artificial key (surrogate key), and when is it used?"
+  back: |-
+    An additionally introduced attribute **without business meaning**, e.g. a sequential number. It is used when no natural candidate is short, stable and always present. Example: Not every animal in the animal shelter has a microchip. The natural key is then kept as a unique attribute.
+- id: t04-c011
+  status: draft
+  reviews: []
+  tags: [schluessel, ausblick]
+  front: "Do foreign keys belong in an ER diagram?"
+  back: |-
+    According to common convention, **as a rule not**, unless the task explicitly requires it. In the ER model, the **relationship type** expresses the connection. Foreign keys only arise during mapping, e.g. on the n side for 1:n. If marking them is required, they are labeled (e.g. “FK”). Without such a request, the relationship would be modeled twice.
+- id: t04-c012
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "How do you mark a composite key in a Chen diagram?"
+  back: |-
+    All attributes that together form the key are **underlined**. So several individually underlined attributes do not automatically mean that each one alone is unique. Only the combination is unique.
+- id: t04-c013
+  status: draft
+  reviews: []
+  tags: [beziehungen]
+  front: "What is the difference between a relationship and a relationship type?"
+  back: |-
+    - **Relationship**: a concrete connection between entities, e.g. “coach Mia leads the course Bouldern Einsteiger”.
+    - **Relationship type** (in German also *Relationstyp*): the grouping of all relationships of the same kind, e.g. `leads` between `Coach` and `Course`. In the diagram a diamond.
+- id: t04-c014
+  status: draft
+  reviews: []
+  tags: [beziehungen, attribute]
+  front: "When does an attribute belong to the relationship type instead of to an entity type?"
+  back: |-
+    When its value describes a **pair (or tuple) of partners** and is not determined for either partner alone. Example: Beekeepers attend courses and take an exam there. The exam result depends on the combination beekeeper + course. On the course alone (many participants) or on the beekeeper alone (many courses) it would be wrong.
+- id: t04-c015
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, chen]
+  front: "How do you read a Chen cardinality correctly (“look-across”)?"
+  back: |-
+    You fix **one** entity on one side. The value at the **other** end states how many partners from there it has at most.
+    Beekeeper —1— tends —n— Colony: A fixed colony has at most 1 beekeeper (the 1 is at Beekeeper). A fixed beekeeper has up to n colonies (the n is at Colony).
+- id: t04-c016
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, chen]
+  front: "What information is missing in plain Chen notation, and how can it be added?"
+  back: |-
+    Plain Chen notation shows only **upper bounds**; whether participation is mandatory cannot be seen. Additions:
+    - **double line** for total participation (min ≥ 1), single line for partial (min = 0),
+    - **MC notation** (modified or extended Chen notation) with 1, c, m/n, mc/nc,
+    - or (min,max) directly.
+- id: t04-c017
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, minmax]
+  front: "What does (min,max) at an entity type state, and where is it placed?"
+  back: |-
+    In **at least and at most how many relationships** of this type an entity participates. The value is placed at its **own** entity type (*same-side*). min = 0 means optional, min ≥ 1 mandatory. For “any number”, n, m or * is written, e.g. (0,*).
+- id: t04-c018
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  diagram: kardinalitaet-chen-vs-minmax
+  front: "How do you convert a binary Chen cardinality into (min,max)?"
+  back: |-
+    The Chen value at **B** becomes the **max** at **A**, and vice versa. The **min** comes from the text (must/exactly → 1, can → 0). Without any information, the course standard applies: detail side of a 1:n relationship (1,1), all other sides min = 0.
+    Example: Beekeeper 1 : n Colony without any addition → Beekeeper (0,*), Colony (1,1). With “a colony can be without a beekeeper” → Colony (0,1).
+- id: t04-c019
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  front: "How do you convert (min,max) of a binary relationship into Chen, and what is lost in the process?"
+  back: |-
+    The **max** at A becomes the Chen value at **B**. A max > 1 becomes n/m or stays as a fixed number. The **lower bounds** are lost in plain Chen notation. They are only preserved with a double line or in MC notation (c, mc).
+- id: t04-c020
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung, mc-notation]
+  front: "Which (min,max) value at A corresponds in MC notation to the values 1, c, m, mc at B?"
+  back: |-
+    Only for **MC notation** (modified/extended Chen notation):
+    - 1 → (1,1)
+    - c → (0,1)
+    - m (or n) → (1,n)
+    - mc (or nc) → (0,n)
+    This table does not apply to plain Chen values without additions. There the course standard applies: 1:1 → (0,1)/(0,1), m:n → (0,*)/(0,*), 1:n → master (0,*), detail (1,1).
+- id: t04-c021
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, n-aer]
+  front: "Why is the conversion Chen ↔ (min,max) not a simple swap of sides for n-ary relationships?"
+  back: |-
+    For n-ary relationships, Chen asks: “How many X belong to a fixed **combination** of the other partners?” (min,max) still asks: “In how many relationships does **one** X participate?” These are different quantities. The values can coincide by chance, but one cannot be obtained from the other by swapping.
+- id: t04-c022
+  status: draft
+  reviews: []
+  tags: [notation, alternativen]
+  front: "How do crow's foot notation and UML represent cardinalities?"
+  back: |-
+    - **Crow's foot** (Martin): bar = 1, fork = many, circle/0 = optional. No diamond, relationships without attributes of their own.
+    - **UML**: multiplicities such as 0..1, 1, 1..*, *. As in Chen, they are placed **opposite**, with lower and upper bound.
+- id: t04-c023
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  diagram: schwache-entitaet-durchsicht
+  front: "What is a weak entity type, and how is it represented in Chen?"
+  back: |-
+    An entity type that
+    1. is **existence-dependent** on an identifying (strong) entity type,
+    2. can only be identified **together with that type's key**, and
+    3. itself has only a **partial key**.
+    Representation: double frame, identifying relationship as a double diamond, partial key underlined with a dashed line.
+- id: t04-c024
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  front: "What is a partial key? Give an example of your own."
+  back: |-
+    An attribute of the weak entity type that is unique **only within one owner** (also weak key or partial key). The complete key is owner key + partial key.
+    Example: Route no. 3 exists at every climbing wall; only (wall no., route no.) is unique.
+- id: t04-c025
+  status: draft
+  reviews: []
+  tags: [rollen, rekursion]
+  front: "What is a role in a relationship type, and when is it mandatory to state it?"
+  back: |-
+    A role describes **in which function** an entity type participates in the relationship. The name is placed on the edge. It is mandatory if the same entity type is involved **more than once**, above all in recursive relationships. Example: Beekeeper is mentor of Beekeeper, with the roles Mentor and New beekeeper.
+- id: t04-c026
+  status: draft
+  reviews: []
+  tags: [rekursion]
+  diagram: generalisierung-tierheim
+  front: "What is a recursive relationship? Give Chen and (min,max) for “Animal is mother of Animal”."
+  back: |-
+    A relationship type in which **the same entity type participates twice** (in two roles).
+    - Chen: role Mother 1, role Offspring n
+    - (min,max): Mother (0,n), Offspring (0,1), since the mother is often unknown
+- id: t04-c027
+  status: draft
+  reviews: []
+  tags: [n-aer]
+  front: "When do you need a ternary relationship instead of three binary ones?"
+  back: |-
+    When a fact only arises from the **combination of all three** partners, e.g. “translator Ana translates novel R into Polish, fee €3,000”. Three binary relationships store only pairs. From them it cannot be recovered which three-way combinations actually occurred (not lossless).
+- id: t04-c028
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "What is the difference between generalization and specialization?"
+  back: |-
+    - **Generalization** (bottom-up): what several entity types have in common is moved into a supertype.
+    - **Specialization** (top-down): subtypes with additional properties are derived from a supertype.
+    The result is the same is-a hierarchy. Subtypes inherit key, attributes and relationships.
+- id: t04-c029
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "What do total/partial and disjoint/overlapping mean for a specialization?"
+  back: |-
+    - **total** (also complete): every entity of the supertype belongs to at least one subtype.
+    - **partial** (also incomplete): entities without a subtype are allowed.
+    - **disjoint**: at most one subtype per entity.
+    - **overlapping**: several subtypes possible at the same time.
+    The two pairs can be combined independently. Do not confuse with total/partial **participation** in a relationship.
+- id: t04-c030
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "How are subtype and supertype related with respect to set, key and existence?"
+  back: |-
+    - **Set:** The entities of the subtype are a **subset** of the entities of the supertype.
+    - **Key:** The subtype **inherits** the key; a key of its own would be redundant.
+    - **Existence:** The subtype is **one-sidedly existence-dependent** on the supertype. Without the Animal entity there is no Dog entity, but the reverse is possible.
+- id: t04-c031
+  status: draft
+  reviews: []
+  tags: [aggregation]
+  diagram: aggregation-imkerei
+  front: "What does aggregation mean in the ER model, and which two kinds are distinguished?"
+  back: |-
+    A **part-whole relationship** (*is-part-of*): components together form an aggregate, e.g. a hive made of a bottom board, a cover and boxes.
+    - **Role aggregation:** different kinds of parts, each at most once (bottom board, cover; 1:c).
+    - **Set aggregation:** many parts of the same kind (boxes; 1:nc).
+    Distinction: is-a means “is a”, is-part-of means “is part of”.
+- id: t04-c032
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  front: "Why is a simple 1:n relationship not enough to store a history?"
+  back: |-
+    It stores only the **current** state. If, for example, a colony is moved to a new site, the assignment is overwritten and the old one is lost. For a history, you model the assignment as an entity type of its own with `from` and `to`, or include an entity type `Period` in a ternary relationship.
+- id: t04-c033
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  front: "How do you recognize the current assignment in a historized model?"
+  back: |-
+    By the empty (or open) `to` value of the validity period. An additional direct relationship “current” would be **redundant** and could contradict the history.
+- id: t04-c034
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  front: "What is the difference between valid time and transaction time?"
+  back: |-
+    - **Valid time**: when a fact held in the **real world**, e.g. the colony stood at the rapeseed field from April 20 to May 25.
+    - **Transaction time**: when the entry was stored or changed in the **database**.
+    Both together: bitemporal.
+- id: t04-c035
+  status: draft
+  reviews: []
+  tags: [vorgehen]
+  front: "How do you derive entity types and relationship types from a requirements text?"
+  back: |-
+    - nouns → candidates for entity types/attributes (noun extraction)
+    - verbs between nouns → relationship types
+    - quantity words (exactly, at least, can, at most) → cardinalities, check in **both** directions
+    - signal words for special cases: “kinds of”, “consists of”, “per”, “from … to”
+- id: t04-c036
+  status: draft
+  reviews: []
+  tags: [modellebene]
+  front: "At which level of data modeling is the ER model located, and what does it deliberately not contain?"
+  back: |-
+    At the **conceptual** level. It describes objects, properties and relationships of the mini-world independently of the DBMS. It contains no tables, data types or indexes, and by convention no foreign keys either. They are only added later: tables and foreign keys in logical design, data types in data definition, indexes in physical design (phase model: t03).
+- id: t04-c037
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  front: "Which (min,max) values result from plain Chen cardinalities according to the course's standard convention if nothing else is known?"
+  back: |-
+    Upper bounds swapped, lower bounds according to the course standard (A : B):
+    - 1 : 1 → A (0,1), B (0,1)
+    - 1 : n (A master, B detail) → A (0,*), B **(1,1)**
+    - n : 1 (A detail, B master) → A **(1,1)**, B (0,*)
+    - m : n → A (0,*), B (0,*)
+    Reason: By default, a detail belongs to exactly one master. Optionality is stated explicitly (text, c, double line). Variant of other sources: min = 0 everywhere.
+- id: t04-c038
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, mc-notation]
+  front: "Why does the same symbol “n” yield a different lower bound depending on the notation?"
+  back: |-
+    In **plain Chen notation**, “n” is only an upper bound. Without further information, the master side gets (0,*) according to the course standard; only the detail side opposite gets (1,1). In **MC notation**, by contrast, an unmarked “n” or “m” means “at least one”, i.e. (1,n); for “also none” you write nc/mc. So always state which notation you are reading.
+- id: t04-c039
+  status: draft
+  reviews: []
+  tags: [teilnahme, notation]
+  diagram: teilnahme-imkerei
+  front: "What is the participation constraint, and how is it represented in Chen?"
+  back: |-
+    It specifies whether every entity must participate in a relationship:
+    - **total** (mandatory): double line between rectangle and diamond, corresponds to min ≥ 1.
+    - **partial** (optional): single line, corresponds to min = 0.
+    Example: Every colony must be tended, so a double line at Colony.
+- id: t04-c040
+  status: draft
+  reviews: []
+  tags: [teilnahme, generalisierung]
+  front: "What risk of confusion exists with the words “total” and “partial”?"
+  back: |-
+    They denote two different things:
+    - **participation** in a relationship: Must every entity take part? (double line, min ≥ 1)
+    - **specialization**: Must every entity of the supertype belong to a subtype?
+    Always say whether you mean a relationship or an is-a hierarchy.
+- id: t04-c041
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "What is an optional attribute, and what does it later become?"
+  back: |-
+    An attribute that **may be missing** for individual entities, e.g. a second email address. Whether an attribute is mandatory or optional is determined by requirements analysis. In the table, a missing value is stored as **NULL**; mandatory attributes become NOT NULL. There is no uniform Chen symbol; an addition such as (0,1) or “opt.” is common.
+- id: t04-c042
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "What is a non-key attribute? Give an example of your own."
+  back: |-
+    An attribute that occurs in **no** candidate key. Counterpart: key attribute (contained in at least one candidate).
+    Example: A concert hall with the candidates {hall no.} and {name}: seats and year built are non-key attributes.
+- id: t04-c043
+  status: draft
+  reviews: []
+  tags: [beziehungen, schluessel]
+  front: "What identifies a single relationship of a relationship type?"
+  back: |-
+    The **keys of the entities involved**:
+    - m:n: combination of all partner keys, e.g. (beekeeper no., course no.)
+    - 1:n: the key of the n side is enough (colony no. for “tends”)
+    - 1:1: either of the two partner keys
+    During mapping, this becomes the primary key of the relationship table.
+- id: t04-c044
+  status: draft
+  reviews: []
+  tags: [beziehungen, formal]
+  front: "What does the formal (set-theoretic) definition of a relationship type look like?"
+  back: |-
+    The relationship set R is a **subset of the Cartesian product** of the entity sets involved: R ⊆ E1 × E2 (× … × En). Every relationship is a tuple (e1, e2, …).
+    Consequence: The same tuple occurs only once; an attribute on the diamond cannot distinguish two identical tuples. Repetitions (e.g. returning to the same place) need an entity type of their own for the assignment or for the time.
+- id: t04-c045
+  status: draft
+  reviews: []
+  tags: [existenzabhaengigkeit]
+  front: "What is existence dependency, and what distinguishes one-sided from mutual dependency?"
+  back: |-
+    An A entity can only exist if it is connected to at least one B entity, i.e. **min ≥ 1** at A.
+    - **one-sided:** only A has min ≥ 1, e.g. Colony (1,1), Beekeeper (0,n).
+    - **mutual:** both sides min ≥ 1, e.g. Beekeeper (1,n), Colony (1,1). Then both must be created together.
+- id: t04-c046
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet, existenzabhaengigkeit]
+  front: "Is every existence-dependent entity type weak?"
+  back: |-
+    **No.** A weak entity type is always existence-dependent, but additionally needs the owner key for identification. A colony must have a beekeeper (existence-dependent) but has a key of its own, the colony no., so it is strong.
+- id: t04-c047
+  status: draft
+  reviews: []
+  tags: [rekursion, minmax]
+  front: "Which lower bounds do the roles of a hierarchical recursive relationship need, and why?"
+  back: |-
+    **Both** roles min = 0. Even one role with min ≥ 1 forces every entity to have a partner of the same type. Then there is no root or no last member, only endless chains or a cycle, which makes no sense in a hierarchy. Example: If every animal had to have a recorded mother, there would be no first animal.
+    Exception: In symmetric recursions without a hierarchy (e.g. doubles partner), cycles make sense; there min ≥ 1 can be permissible.
+- id: t04-c048
+  status: draft
+  reviews: []
+  tags: [n-aer, grad]
+  front: "What is the degree of a relationship type, and what terminology trap is there?"
+  back: |-
+    The **degree** (in German also *Stelligkeit*) is the number of entity types involved: binary = 2, ternary = 3. By this count, a recursive relationship has degree 1 (unary); those who count the roles arrive at 2.
+    Trap: Some sources call the degree “complexity”, others mean the cardinality (1:n …) by degree/complexity.
+- id: t04-c049
+  status: draft
+  reviews: []
+  tags: [pruefen, notation]
+  front: "Which structural rules must a Chen diagram satisfy?"
+  back: |-
+    - entity types with unique names; a relationship type is unique via name + connected entity types (the same name between different partners is allowed)
+    - no two attributes with the same name on the same element
+    - never connect rectangle–rectangle or diamond–diamond directly
+    - every diamond with at least two edges (with recursion, with roles)
+    - every attribute with exactly one connection
+    - no isolated entity types, no unnamed relationships
+- id: t04-c050
+  status: draft
+  reviews: []
+  tags: [pruefen, redundanz]
+  front: "When is a relationship in a cycle redundant?"
+  back: |-
+    When it can be **derived completely from the other relationships of the cycle** and means nothing else. Example: “Beekeeper works at Site” if that only means that one of their colonies stands there. It is not redundant if it has a meaning of its own or covers cases that the detour does not capture.
+- id: t04-c051
+  status: draft
+  reviews: []
+  tags: [aggregation, generalisierung]
+  front: "How do you distinguish is-a from is-part-of, and can the two be combined?"
+  back: |-
+    - **is-a:** subtype ⊆ supertype, every subtype entity *is* a supertype entity (a honey super is a box).
+    - **is-part-of:** a component is a *part* of the aggregate, not a subset (a box is part of a hive).
+    Combinable: components may themselves be specialized, and subtypes may have parts of their own.
+- id: t04-c052
+  status: draft
+  reviews: []
+  tags: [notation, minmax]
+  front: "Where does the (min,max) notation come from, and which spelling variants are common?"
+  back: |-
+    It goes back to J.-R. Abrial (1974). For “any number”, n, m and * are equivalent; many write (0,*). Comma, colon or semicolon occur as separators: (1,*), (1:*), [1;*].
+- id: t04-c053
+  status: draft
+  reviews: []
+  tags: [modellierung, attribute]
+  front: "The bee breed of a colony is at first just a name. When does `Bee breed` become an entity type of its own?"
+  back: |-
+    As long as only the name of the breed is stored, it remains an **attribute** of `Colony`.
+    If properties of the breed itself are to be recorded, such as origin and a rating of gentleness, it becomes an **entity type of its own** with a relationship to `Colony`. The same applies if the breeds are to be maintained as a uniform selection list.
+- id: t04-c054
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  front: "Convert: “A beekeeper attends any number of beekeeping courses, including none. A course only takes place with 4 to 12 participants.”"
+  back: |-
+    - **(min,max)**, each at its own type: Beekeeper (0,n), Course (4,12).
+    - **Chen**, opposite: at Beekeeper goes the max of Course, i.e. 12 (or generally m); at Course goes the max of Beekeeper, i.e. n. Result: m:n.
+    The lower bounds 0 and 4 are lost in plain Chen notation.
+- id: t04-c055
+  status: draft
+  reviews: []
+  tags: [vorgehen, generalisierung]
+  front: "What can be read from sample tables for an ER model, and what cannot?"
+  back: |-
+    - Groups of columns that are **always empty together** for some of the rows point to a **subtype**.
+    - If several such groups are filled in one row, the specialization is **overlapping**; if all of them are empty in one row, it is **partial**.
+    - If values repeat together with additional columns of their own, there is usually an **entity type of its own** behind them.
+    - **Lower bounds** cannot be read reliably: a sample shows only what occurs, not what is allowed. They belong in the requirements text or are noted as an assumption.
+- id: t04-c056
+  status: draft
+  reviews: []
+  tags: [attribute, begriffe]
+  front: "What are the four contrasting pairs of attribute kinds called in English?"
+  back: |-
+    - *simple* vs. *composite* (German: einfach/atomar vs. zusammengesetzt)
+    - *single-valued* vs. *multivalued* (German: einwertig vs. mehrwertig)
+    - *stored* vs. *derived* (German: gespeichert vs. abgeleitet)
+    - *mandatory* vs. *optional* (German: Pflicht vs. optional)
