@@ -1,0 +1,60 @@
+# Offline-Übungspaket: Firebird 3 mit den Beispieldatenbanken musikschule und firma,
+# auf Wunsch zusätzlich PostgreSQL 17. Schritte und Verbindungsdaten: README.md.
+#
+#   docker compose up -d                       # Firebird; legt beim ersten Start beide Datenbanken an
+#   docker compose --profile postgres up -d    # zusätzlich PostgreSQL
+#   docker compose down -v                     # alles stoppen und die Daten löschen
+#
+# Diese Datei gehört ins ZIP, das tools/build_package.py baut. Die Skripte unter init/<datenbank>/
+# kopiert das Werkzeug beim Bauen aus db/ im Repository; hier im Repository fehlen sie deshalb.
+# Das Firebird-Image ist dasselbe (samt Versions-Tag) wie in docker-compose.test.yml.
+# Die Passwörter sind Übungs-Voreinstellungen (FB_PASSWORD, PG_PASSWORD); die Ports hören nur auf localhost.
+name: db1-uebung
+
+services:
+  firebird:
+    image: docker.io/firebirdsql/firebird:3.0.14
+    environment:
+      FIREBIRD_ROOT_PASSWORD: ${FB_PASSWORD:-masterkey}
+    ports:
+      - "127.0.0.1:${FB_PORT:-3050}:3050"
+    volumes:
+      - fbdata:/var/lib/firebird/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/3050'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  # Einmaliger Lauf: legt jede noch fehlende Datenbank per isql über das Netzwerk an und lädt
+  # schema.sql und seed.sql. Vorhandene Datenbanken bleiben unverändert.
+  firebird-init:
+    image: docker.io/firebirdsql/firebird:3.0.14
+    entrypoint: ["bash", "/db1-init/firebird/laden.sh"]
+    environment:
+      FB_HOST: firebird
+      ISC_USER: SYSDBA
+      ISC_PASSWORD: ${FB_PASSWORD:-masterkey}
+    volumes:
+      - ./init:/db1-init:ro
+      - fbdata:/var/lib/firebird/data:ro
+    depends_on:
+      firebird:
+        condition: service_healthy
+    restart: "no"
+
+  postgres:
+    image: docker.io/library/postgres:17
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
+    ports:
+      - "127.0.0.1:${PG_PORT:-5432}:5432"
+    volumes:
+      # Beim ersten Start führt das Image init/postgres.sql aus; die Unterordner liest es nur über \ir.
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  fbdata:
+  pgdata:

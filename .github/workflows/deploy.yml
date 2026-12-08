@@ -80,6 +80,11 @@ jobs:
             echo "::warning::Missing, the downloads page shows notes instead: $missing"
           fi
 
+      # Offline practice package (#7): pure Python from the repository content, so it is built right here.
+      # build_package.py applies the leakguard rules to every entry and fails on a finding.
+      - name: Build the offline practice package for the downloads page
+        run: uv run tools/build_package.py --out dist/db1-uebungspaket.zip
+
       - name: Build site
         working-directory: web
         run: |
@@ -154,6 +159,9 @@ jobs:
           git archive --format=zip --prefix="datenbanken-1-kurs-${GITHUB_REF_NAME}/" \
             -o "dist/package/datenbanken-1-kurs-${GITHUB_REF_NAME}.zip" HEAD
 
+      - name: Build the offline practice package
+        run: uv run tools/build_package.py --out dist/db1-uebungspaket.zip
+
       - name: Extract changelog section
         run: uv run tools/changelog_extract.py "$GITHUB_REF_NAME" --out dist/release-notes.md
 
@@ -164,3 +172,4 @@ jobs:
             dist/anki/*.apkg
             dist/pdf/*.pdf
             dist/package/*.zip
+            dist/db1-uebungspaket.zip

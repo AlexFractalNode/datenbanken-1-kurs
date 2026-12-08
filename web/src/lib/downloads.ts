@@ -1,8 +1,9 @@
 /**
- * Downloads: the PDFs of `tools/pdf.py` (`dist/pdf`) and the Anki decks of `tools/anki_export.py`
- * (`dist/anki`), as the CI builds them. The expected file names follow from the content; whether a
- * file is really there is checked at build time against the downloads directory (env `DOWNLOADS_DIR`,
- * default `../dist` relative to `web/`). Files that exist are published under `downloads/<file>`,
+ * Downloads: the PDFs of `tools/pdf.py` (`dist/pdf`), the Anki decks of `tools/anki_export.py`
+ * (`dist/anki`) and the offline practice package of `tools/build_package.py` (`dist/db1-uebungspaket.zip`),
+ * as the CI builds them. The expected file names follow from the content; whether a file is really there
+ * is checked at build time against the downloads directory (env `DOWNLOADS_DIR`, default `../dist`
+ * relative to `web/`). Files that exist are published under `downloads/<file>`,
  * missing ones are shown with a note instead of a broken link.
  */
 import { existsSync, statSync } from 'node:fs';
@@ -22,8 +23,11 @@ export interface DownloadItem {
   available: boolean;
 }
 
+/** The offline practice package (tools/build_package.py), directly in the downloads directory. */
+export const PACKAGE_FILE = 'db1-uebungspaket.zip';
+
 const FILE_PATTERN = new RegExp(
-  `^(?:db1-${LANG}(?:-t\\d{2})?\\.apkg|exam-\\d{2}(?:-loesung)?\\.pdf|cheatsheet\\.pdf|spickzettel-vorlage\\.pdf|(?:aufgaben|loesung)-t\\d{2}\\.pdf)$`,
+  `^(?:db1-${LANG}(?:-t\\d{2})?\\.apkg|exam-\\d{2}(?:-loesung)?\\.pdf|cheatsheet\\.pdf|spickzettel-vorlage\\.pdf|(?:aufgaben|loesung)-t\\d{2}\\.pdf|db1-uebungspaket\\.zip)$`,
 );
 
 /** True for the file names the build tools generate (no path separators, no traversal). */
@@ -39,8 +43,15 @@ export function downloadsDir(): string {
 /** Absolute path of a generated file below the downloads directory, or null if it is not there. */
 export function resolveDownloadFile(name: string, dir: string = downloadsDir()): string | null {
   if (!isDownloadFile(name)) return null;
-  const path = join(dir, name.endsWith('.apkg') ? 'anki' : 'pdf', name);
+  const path = name === PACKAGE_FILE ? join(dir, name) : join(dir, name.endsWith('.apkg') ? 'anki' : 'pdf', name);
   return isNonEmptyFile(path) ? path : null;
+}
+
+/** Media type for the download route. */
+export function downloadContentType(name: string): string {
+  if (name.endsWith('.pdf')) return 'application/pdf';
+  if (name.endsWith('.zip')) return 'application/zip';
+  return 'application/octet-stream';
 }
 
 function isNonEmptyFile(path: string): boolean {
@@ -90,6 +101,12 @@ export function listDownloads(root: string = contentRoot(), dir: string = downlo
       group: 'material',
       title: 'Spickzettel-Vorlage',
       text: 'Raster für den handschriftlichen Zettel; die Inhaltsliste steht auf der Seite Spickzettel.',
+    },
+    {
+      file: PACKAGE_FILE,
+      group: 'material',
+      title: 'Offline-Übungspaket',
+      text: 'ZIP zum Üben ohne Browser: beide Beispieldatenbanken für Firebird 3 und PostgreSQL, eine Docker-Compose-Datei, alle Aufgaben und Probeklausuren mit Lösungen als Markdown und eine Anleitung mit und ohne Docker.',
     },
   );
   for (const { topic, bundle } of topics) {

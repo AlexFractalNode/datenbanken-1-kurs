@@ -25,10 +25,13 @@ const usedSources = Object.values(getSources())
 const href = (d: DownloadItem) => withBase(`downloads/${d.file}`);
 ---
 
-<Base title="Downloads" description="Anki-Deck, Probeklausuren und Cheatsheet zum Herunterladen.">
+<Base title="Downloads" description="Anki-Deck, Probeklausuren, Cheatsheet und Offline-Übungspaket zum Herunterladen.">
   <header class="page-head">
     <h1>Downloads</h1>
-    <p class="lead">Material zum Offline-Lernen: Anki-Decks, Probeklausuren mit Lösung, Cheatsheet und Aufgabenblätter.</p>
+    <p class="lead">
+      Material zum Offline-Lernen: Anki-Decks, Probeklausuren mit Lösung, Cheatsheet, Aufgabenblätter und ein Übungspaket mit den
+      Beispieldatenbanken.
+    </p>
   </header>
 
   <div data-verify-unit="downloads" data-verify-state={state} data-verify-count={available.length}>

@@ -189,3 +189,18 @@ def test_smoke_uploads_playwright_report_on_failure():
     # the upload comes after both Playwright runs
     names = [s.get("name", "") for s in steps]
     assert steps.index(step) > max(i for i, n in enumerate(names) if n.startswith("Playwright smoke tests"))
+
+
+def test_deploy_ships_the_practice_package():
+    """#7: the offline practice package is built for the downloads page (Pages) and attached to releases."""
+    d = load("deploy.yml")
+    build = _steps(d, "build")
+    runs = [s.get("run", "") for s in build]
+    i_pkg = next(i for i, r in enumerate(runs) if "tools/build_package.py" in r)
+    assert "dist/db1-uebungspaket.zip" in runs[i_pkg]
+    names = [s.get("name", "") for s in build]
+    assert i_pkg < names.index("Build site"), "the web build publishes what it finds in dist/"
+    release = _steps(d, "release")
+    assert any("tools/build_package.py" in s.get("run", "") for s in release)
+    gh = next(s for s in release if s.get("uses", "").startswith("softprops/action-gh-release"))
+    assert "dist/db1-uebungspaket.zip" in gh["with"]["files"].split()

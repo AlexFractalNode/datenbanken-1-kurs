@@ -29,7 +29,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | erledigt: exam-03, exam-04, exam-05 als Entwurf, blind gelöst und korrigiert |
-| D Version 1.1 | läuft (#16, #17, #19, #18, #9, #10, #15 erledigt; #13, #12, #20 teilweise) |
+| D Version 1.1 | läuft (#16, #17, #19, #18, #9, #10, #15 erledigt; #13, #12, #20, #11, #7 teilweise; #14 offen) |
 | C Karteikarten | erledigt: 540 Karten geprüft, 20 korrigiert (19 ungenau, 1 Widerspruch, 0 falsch); Bericht `reviews/2026-12-07-gegenpruefung.md`, Abschnitt „Teil C“ |
 
 ## Geändert, erneut prüfen
@@ -138,6 +138,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #15 Zusammenfassungen | erledigt | 13 × `content(tNN): tighten the summary …` | – (Richtwert 2500 nicht ganz erreicht: alle Themen 2565–2695 Wörter; weiter nur auf Kosten von Varianten-Passagen, Lernzielen oder Kernbeispielen. Wortzahlen und Verschiebungen siehe Abschnitt „#15: Wortzahlen“) |
 | #14 Firebird-Verhaltensfragen | offen | – | Kein Docker/Firebird in der Umgebung: die vier Fragen (Sicht mit `EXISTS` + `WITH CHECK OPTION`, eindeutiger `COMPUTED BY`-Index, änderbare Sicht mit nur AFTER-Trigger, kaskadierendes `REVOKE`) sind nicht am System geprüft; `db/DIALECT-NOTES.md`, t12 und t13 unverändert |
 | #11 Stichproben | teilweise | `content: add the spot-check list for version 1.1` | Checkliste `reviews/stichproben-v1.1.md` (39 Elemente, Seed 20261207); das Gegenlesen und Setzen von `verified` bleibt dem Maintainer |
+| #7 Offline-Paket | teilweise | `feat: offline practice package with Docker Compose (Firebird 3, optional PostgreSQL)` | Paket, Bauwerkzeug, 20 Tests, Downloads-Seite und Release-Asset fertig; `docker compose config` gültig, PostgreSQL-Ladeskript lokal mit PostgreSQL 16 geprüft. **Nicht geprüft:** ein echter Docker-Lauf (kein Docker-Daemon) – ob `firebird-init` die Datenbanken im 3.0.14-Image wirklich anlegt, und die Firebird-Befehle im Paket-README (`isql`, `CREATE DATABASE`, `INPUT`) |
 
 ### #15: Wortzahlen
 

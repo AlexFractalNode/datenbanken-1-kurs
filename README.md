@@ -20,6 +20,8 @@ Dazu kommen zwei Probeklausuren (90 Minuten), ein Glossar, ein Cheatsheet, eine 
 
 PDFs (Aufgaben, Lösungen, Probeklausuren, Cheatsheet) und Anki-Pakete gibt es auf der Downloads-Seite der Web-App und als Assets der jeweiligen Release.
 
+Zum Üben ohne Browser gibt es dort außerdem das Offline-Übungspaket `db1-uebungspaket.zip`: beide Beispieldatenbanken, eine Docker-Compose-Datei für Firebird 3 (optional PostgreSQL) und alle Aufgaben, Lösungen und Probeklausuren als Markdown. Lokal baut es `uv run tools/build_package.py` nach `dist/`; die Vorlage liegt unter `package/`.
+
 ## Lokal arbeiten
 
 Voraussetzungen: Python mit [uv](https://docs.astral.sh/uv/), Node.js, für Firebird-Tests Docker oder Podman.

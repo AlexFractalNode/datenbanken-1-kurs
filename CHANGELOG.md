@@ -18,6 +18,7 @@
 - CI lädt bei fehlgeschlagenen Playwright-Tests Traces, Screenshots und den HTML-Report als Artefakt hoch (7 Tage) (#17).
 - Web-Test-Fixtures angeglichen: `content_empty` übernimmt die schemakonforme Themenliste von `content_ok` (bisher leere `subtopics`), und ein Test prüft beide Fixtures mit `tools/validate.py` gegen `schema/`, damit Schemaänderungen nicht unbemerkt an ihnen vorbeigehen (#20).
 - Das Cheatsheet-PDF zeigt jetzt den Inhalt von `content/de/cheatsheet.md` wie die Seite /cheatsheet/ (Tabellen, SQL-Blöcke, Hervorhebungen) statt Themenliste und Glossar (#9).
+- Offline-Übungspaket `db1-uebungspaket.zip` (`tools/build_package.py`, Vorlage `package/`): Docker-Compose-Datei mit Firebird 3 (dasselbe Image wie die SQL-Tests) und optional PostgreSQL 17, beide Beispieldatenbanken samt Ladeskripten, Aufgaben, Lösungen und Probeklausuren als Markdown und eine Anleitung mit und ohne Docker. Das Paket ist deterministisch, jede Datei wird mit den Leakguard-Regeln geprüft; es liegt auf der Downloads-Seite und an jedem Release, `tools/check.py` baut es im Schritt `package` (#7).
 
 ## [1.0.0] – 2026-11-08
 

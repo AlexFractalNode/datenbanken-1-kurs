@@ -12,7 +12,7 @@ def test_step_order():
     steps = check.build_steps(check.parse_args([]))
     assert names(steps) == [
         "leakguard", "validate", "pytest", "sqltest", "web-build", "linkcheck",
-        "web-test", "diagrams", "pdf", "anki-import", "anki",
+        "web-test", "diagrams", "pdf", "anki-import", "anki", "package",
     ]
 
 
@@ -85,3 +85,9 @@ def test_keyboard_interrupt_is_reported(monkeypatch, capsys):
     rc = check.run_steps([check.Step("a", [sys.executable, "-c", "pass"]), check.Step("b", [sys.executable, "-c", "pass"])])
     out = capsys.readouterr().out
     assert rc == 1 and "interrupted" in out and "summary" in out
+
+
+def test_package_step_builds_the_practice_zip():
+    steps = {s.name: s for s in check.build_steps(check.parse_args([]))}
+    assert steps["package"].cmd == ["uv", "run", "tools/build_package.py", "--out", "dist/db1-uebungspaket.zip"]
+    assert "package" not in [s.name for s in check.build_steps(check.parse_args(["--skip", "package"]))]
