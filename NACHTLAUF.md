@@ -26,7 +26,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | exam-03, exam-04, exam-05 als Entwurf committet; Blindlösung und Korrektur laufen |
-| D Version 1.1 | läuft (#16, #17, #19, #9 erledigt) |
+| D Version 1.1 | läuft (#16, #17, #19, #18, #9 erledigt; #13, #12 teilweise; #15, #20 in Arbeit) |
 | C Karteikarten | offen |
 
 ## Geändert, erneut prüfen
@@ -49,6 +49,10 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t06 (summary) | A | Satz zur Gesamttabelle: welche Zeilen der CHECK bei `bootsart = NULL` durchlässt |
 | t10-s013 | A | Aufgabe verlangt einen auch in Firebird 3 richtig gerundeten Durchschnitt |
 | t10-s030 | A | Aufgabe verlangt einen auch in Firebird 3 genauen Durchschnitt (analog zu s013, Nachtrag aus der Gegenprüfung) |
+| t01 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t01-c032/c033 verschoben |
+| t11 (summary) | D #15 | auf ca. 2640 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t11-c031 bis c034 verschoben |
+| t03, t05, t12, t13 (summary) | D #13 | nur Frontmatter `sources`: Zweitquellen ergänzt, Text unverändert |
+| g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
 
@@ -61,6 +65,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 ## Offene Punkte für Alexander
 
 - t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
+- Fünf-Schichten-Modell (t02): keine zweite offene Quelle gefunden, die Zusammenfassung hat dafür gar keine Quelle. Entscheiden, ob der Absatz bleibt (#13).
+- Glossar: offene Fälle im Anhang „Glossar-Vorschläge“ (#12).
 - Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
 
 ## Teil D: Version 1.1
@@ -71,3 +77,67 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #17 Playwright-Report | erledigt | `ci: upload Playwright traces, screenshots and report when E2E fails`, `test(web): type the reporter tuples as readonly in the config test` | – |
 | #19 Export Tageszähler | erledigt | `feat(web): carry the daily count of new cards in the progress export` | – (neues optionales Feld `newToday` auf oberster Ebene der Exportdatei, Import nur vom selben lokalen Tag; kein Formatwechsel, `db1:progress:version` bleibt 1, daher keine Migration. Kein eigener UI-Hinweis, ob der Zähler übernommen wurde.) |
 | #9 Cheatsheet-PDF | erledigt | `feat(pdf): render the cheatsheet PDF from content/de/cheatsheet.md` | – (Hinweis: `tools/render_diagrams.mjs` verarbeitet nur `tNN`-Ordner; Diagramme im Cheatsheet würden noch nicht gerendert, derzeit keine vorhanden) |
+| #18 Playground-Schutz | erledigt | `feat(web): harden the playground check transaction guard, explain missing module workers` | – (erkennt beendete Prüf-Transaktion an der Transaktions-ID plus Savepoint; Hinweis für Browser ohne Modul-Worker; E2E mit gestubbtem Worker. Nicht abgedeckt: `PREPARE`-Statements überleben ein Rollback, außerhalb des Issues) |
+| #13 Zweitquellen | teilweise | `content: add second open sources for view integration, RE terms, constraints and JDBC auto-commit` | Fünf-Schichten-Modell (t02): keine offene Quelle gefunden (gesucht: de/en-Wikipedia „Datenbank“, „Schichtenarchitektur“, „Theo Härder“, „Database engine“; oer-informatik.de; Wikibooks/Wikiversity; Websuche fand nur geschützte Folien/Bücher). Schwach belegt: Wertebereichskonflikt (nur Näherung über „Content Discrepancy“), statisch/dynamisch (Artikel „Transition constraint“ ohne diese Wörter) |
+| #12 Glossar | teilweise | `content: add the English term for naming conflict, unmark crow's foot as English` | Vorschlagsliste im Anhang unten; 9 × `en: "–"` und 11 strittige `keep_english`-Fälle zur Entscheidung |
+
+## Anhang: Glossar-Vorschläge zu `en: "–"` und strittigen `keep_english`-Fällen (#12)
+
+Datei: `content/glossary.yml` (218 Einträge). Glossar-Einträge haben laut `schema/glossary.schema.json` **kein Statusfeld**; es wurde also kein Status geändert, und es gibt keine Einträge mit vorherigem Status `reviewed`. Abschnitt „geändert, erneut prüfen“ siehe unten (der Vollständigkeit halber mit den beiden geänderten Einträgen).
+
+Prüfkriterium für eine Änderung: eine offene Quelle, die genau diesen Begriff im gleichen Sinn führt, ohne konkurrierende Benennung in einer anderen offenen Kursquelle. Wikipedia-Texte: CC BY-SA 4.0 (Fußzeile geprüft). Wikipedia-Abrufe am 2026-12-08.
+
+Zählungen „im Kurs“ = Treffer in `content/de/` (grep, ohne Glossar).
+
+### 1. Geändert in `content/glossary.yml`
+
+| ID | Feld | vorher | nachher | Quelle | eindeutig? |
+|---|---|---|---|---|---|
+| g-namenskonflikt | `en` | `–` | `naming conflict` | en.wikipedia „Semantic heterogeneity“ (https://en.wikipedia.org/wiki/Semantic_heterogeneity), Abschnitt History: Batini/Lenzerini/Navathe (1986) verglichen Methoden der Schema-Integration und „the naming and structural conflicts each had to resolve“; Abschnitt Classification: Kategorie „Naming“ mit Unterkategorien Synonyms und Homonyms | ja: gleicher Kontext (Schema-/Sichtenintegration), gleiche Unterarten Synonym/Homonym wie `def_de` |
+| g-kraehenfuss-notation | `keep_english` | `true` | `false` | de.wikipedia „Entity-Relationship-Modell“ (bereits als `wp-entity-relationship-modell` in `sources.yml`): „[[Martin-Notation]] (Krähenfuß-Notation)“; de.wikipedia „Martin-Notation“: „auch *Krähenfußnotation*; englisch *crow’s foot notation*“. Im Kurs: „Krähenfuß“ 7×, „crow's foot“ 2× (einmal in einer Quellen-ref, einmal als kursiver Klammerzusatz in t04) | ja: deutscher Fachtext verwendet den deutschen Ausdruck, der englische ist ausdrücklich als englisch markiert |
+
+Die Quelle „Semantic heterogeneity“ ist mit #13 als `wpen-semantic-heterogeneity` in `sources.yml` und in der t03-Zusammenfassung eingetragen.
+
+#### geändert, erneut prüfen
+
+Kein geänderter Eintrag hatte vorher den Status `reviewed`, weil Glossar-Einträge kein Statusfeld haben. Der Maintainer sollte beide Änderungen trotzdem kurz gegenlesen:
+
+- g-namenskonflikt (`en`): Die Wikipedia-Klassifikation ordnet „naming conflicts“ als Unterart der „structural conflicts“ ein, der Kurs führt Namens- und Strukturkonflikt nebeneinander. Am englischen Begriff ändert das nichts.
+- g-kraehenfuss-notation (`keep_english`): Das Badge „Fachbegriff bleibt englisch“ entfällt auf der Glossarseite. Die englische Bezeichnung wird weiter angezeigt.
+
+### 2. Weiterhin `en: "–"`: Vorschläge (nicht geändert)
+
+| ID / Begriff | Vorschlag | Begründung | offene Quelle | eindeutig? |
+|---|---|---|---|---|
+| g-informationsanforderung / Informationsanforderung | `information requirements` (alternativ `data requirements`) | en.wikipedia „Database design“ (in `sources.yml` als `wpen-database-design`, die t03-Zusammenfassung verweist schon darauf): ER-Modelle beschreiben „information requirements and / or the types of information to be stored … during the conceptual structure design phase“, also genau der Kursbegriff. Watt/Eng „Database Design 2e“ (`watt-database-design-2e`, CC BY 4.0), Kap. 13 „Requirements Gathering“: „data and functional requirements“, „data requirements document“ | nein: zwei offene Kursquellen benennen es verschieden (information vs. data requirements); in Wikipedia steht es nur im Fließtext, nicht als definierter Begriff |
+| g-verarbeitungsanforderung / Verarbeitungsanforderung | `processing requirements` (alternativ `functional requirements`) | Watt/Eng Kap. 13 stellt „functional requirements“ den „data requirements“ gegenüber. „Functional requirement“ ist in der Softwaretechnik aber weiter gefasst (gesamtes Systemverhalten, en.wikipedia „Functional requirement“). „Processing requirements“ ist eine wörtliche Übersetzung ohne gefundenen offenen Beleg | nein |
+| g-funktionsanalyse / Funktionsanalyse | `functional analysis` (im DB-Entwurf), alternativ `function analysis` | Wörtliche Entsprechung. Der englische Wikipedia-Artikel „Functional analysis“ behandelt aber die mathematische Disziplin, „Database design“ und „Requirements analysis“ nennen den Begriff nicht | nein: kein offener Beleg im DB-Sinn, Homonym zur Mathematik |
+| g-mengengeruest / Mengengerüst | `volume estimates` bzw. `data volumes and frequencies` (beschreibend) | Typisch deutscher Begriff aus der Anforderungsanalyse. Es gibt weder einen de.wikipedia-Artikel „Mengengerüst“ noch eine Erwähnung in Watt Kap. 13 („Requirements Gathering“: keine Mengen/Häufigkeiten) oder in en.wikipedia „Database design“ | nein: kein offener Beleg, `–` beibehalten oder beschreibend ohne Anspruch auf Fachbegriff |
+| g-belegungsgrad / Belegungsgrad (Füllgrad) | `fill rate` / `attribute fill rate`, alternativ beschreibend „share of non-null values“ | en.wikipedia „Data profiling“ nennt nur „occurrence of null values“ als Profiling-Kennzahl, keinen Namen für den Anteil gefüllter Werte | nein: kein offener Beleg, `–` beibehalten |
+| g-typkonflikt / Typkonflikt | `type conflict` (wörtlich); **nicht** `type mismatch` | In „Semantic heterogeneity“ heißt „Type Mismatch“ (Kategorie unter Conceptual): dasselbe Element wird unterschiedlich *klassifiziert* (z. B. als animal/human being/person). Das passt nicht zur Kursdefinition (Darstellung/Codierung, Einheiten). Die Kursbedeutung entspricht dort eher der Klasse „Domain“ (Kategorien „Scale or Units“, „Data representation“) | nein: falscher Freund, Begriffe der Quelle decken sich nicht mit der Kursabgrenzung |
+| g-wertebereichskonflikt / Wertebereichskonflikt | `value domain conflict` (beschreibend); **nicht** `domain conflict` | In „Semantic heterogeneity“ meint „Domain conflicts“ abweichende Semantik/Einheiten/Genauigkeit, nach Kursfaustregel also eher Typkonflikt. „Schema matching“ (`wpen-schema-matching`) nennt Wertebereichskonflikte laut `sources.yml` gar nicht | nein: falscher Freund |
+| g-bedingungskonflikt / Bedingungskonflikt | `constraint conflict`, alternativ `constraint mismatch` | „Semantic heterogeneity“, Tabelle in Classification: „Constraint Mismatch“, wenn Attribute für dieselbe Sache „different cardinalities or disjointedness assertions“ haben. Inhaltlich passt das gut zu `def_de` (Schlüssel, Kardinalitäten), die Quelle sagt aber „mismatch“ und stammt aus einer Klassifikation für Datenintegration, nicht aus der Sichtenintegration | nein: Inhalt belegt, Benennung (conflict vs. mismatch) offen; Maintainer-Entscheidung |
+| g-strukturkonflikt / Strukturkonflikt | `structural conflict` | „Semantic heterogeneity“ nennt Batini et al. (1986) mit „naming and structural conflicts“ der Schema-Integration. Die Klassifikation im selben Artikel fasst „structural conflicts“ aber weiter (inkl. naming, type, constraint mismatch), der Kurs eng (dasselbe als Attribut vs. Entitätstyp). „Schema matching“: „Structural heterogeneity – differences in the types, structures of the elements“ | eher ja für den Begriff, nein für die Abgrenzung; empfohlen: `structural conflict` übernehmen, sobald der Maintainer die weitere Fassung in der Quelle für unschädlich hält |
+
+### 3. Strittige `keep_english`-Fälle: Vorschläge (nicht geändert)
+
+Bedeutung laut Kopfkommentar: `true`, wenn im deutschen Fachtext der englische Ausdruck selbst verwendet wird. Die Glossarseite zeigt dann das Badge „Fachbegriff bleibt englisch“.
+
+| ID / Begriff | aktuell | Vorschlag | Begründung | offene Quelle | eindeutig? |
+|---|---|---|---|---|---|
+| g-index / Index | false | false lassen | „Index“ ist ein deutsches Wort und deutscher Fachbegriff. Die Wortgleichheit mit dem Englischen macht ihn nicht zu einem englischen Begriff | de.wikipedia „Datenbankindex“ (`sources.yml`): „Ein Datenbankindex, oder kurz Index (im Plural „Indexe“ oder „Indizes“)“ | ja (Bestätigung des Ist-Zustands) |
+| g-alias / Alias | false | false lassen | Deutsches Lehnwort. In der deutschen SQL-Literatur stehen Komposita wie „Spaltenalias“ und „Tabellenalias“ | de.wikipedia „SQL“ (`sources.yml`), Syntaxübersicht: „[AS Spaltenalias]“, „[[AS] Tabellenalias]“ | ja (Bestätigung) |
+| g-lost-update / verlorene Änderung (Lost Update) | true | eher **false** | Im Kurs steht immer „verlorene Änderung“ (6×) mit *lost update* nur kursiv als englischer Zusatz, das Badge widerspricht also dem Kursgebrauch. de.wikipedia führt das Lemma „Verlorenes Update (auch englisch *lost update*)“; „Lost Update“ ist dort nur Weiterleitung | de.wikipedia „Verlorenes Update“ (nicht in `sources.yml`) | nein: Die deutsche Quelle nutzt selbst den Mischbegriff „Verlorenes Update“, das deutsche Kurswort „verlorene Änderung“ ist dort nicht belegt. Vorschlag: false, ggf. `de` um „verlorenes Update“ ergänzen |
+| g-group-by / Gruppierung (GROUP BY) | true | true lassen (Konsistenz mit HAVING, DISTINCT, UNION ALL …) | Das SQL-Schlüsselwort bleibt im deutschen Text englisch („GROUP BY“ 142× im Kurs, „Gruppierung“ 17×) | de.wikipedia „SQL“: Abschnitt „Gruppierung mit Aggregat-Funktionen (GROUP BY)“, nennt beides | ja für den Gebrauch beider Formen. Eine Grundsatzfrage bleibt: Sollen SQL-Schlüsselwörter überhaupt das Badge bekommen? Siehe Punkt „Konsistenz“ |
+| g-use-case / Anwendungsfall (Use Case) | true | offen | Im Kurs nur „Use Case“ (5×, „Anwendungsfall“ 0×) → spricht für true. de.wikipedia führt das Lemma „Anwendungsfall“, „Use Case“ ist nur Weiterleitung → spricht für false | de.wikipedia „Anwendungsfall“ (nicht in `sources.yml`) | nein: Quelle und Kursgebrauch widersprechen sich; Maintainer entscheidet, ob Kursgebrauch oder Quellenlemma zählt |
+| g-vertikale-abbildung / … (Class Table Inheritance) | false | offen, eher true | Der Kurs verwendet die englischen Namen häufig (18×) und in derselben Form „deutsch (englisch)“, die bei „Verbund (Join)“, „Sicht (View)“, „Lost Update“ zu true führt, also inkonsistent | de.wikipedia „Objektrelationale Abbildung“ (`sources.yml`): im Text deutsch „Tabelle pro Unterklasse“, die englischen Namen nur als Dateinamen der Abbildungen | nein: Quelle spricht gegen true, Kursgebrauch dafür |
+| g-horizontale-abbildung / … (Concrete Table Inheritance) | false | wie oben | Kurs 14×; Quelle: „Tabelle pro konkrete Klasse“ | wie oben | nein |
+| g-single-table / … (Single Table Inheritance) | false | wie oben | Kurs 16×; Quelle: „Tabelle pro Vererbungshierarchie“ | wie oben | nein |
+| g-constraint / Constraint | true | true lassen | Im Kurs 261× „Constraint“. Für die deutsche Entsprechung gibt es einen eigenen Eintrag g-integritaetsbedingung (false) | de.wikipedia „Integritätsbedingung“ (`sources.yml`) | ja (Bestätigung) |
+| g-savepoint / Savepoint | true | true lassen | Kein deutscher Fachbegriff belegt (de.wikipedia „Sicherungspunkt“ leitet auf Alpinismus um), Kurs 1× „Savepoint“ | PostgreSQL-17-Doku SAVEPOINT (`postgresql-17-docs-sql-commands`), Firebird 3.0 Language Reference (`firebird-30-language-reference`) | ja (Bestätigung) |
+| g-prototyping, g-stakeholder, g-user-story | true | true lassen | Englischer Ausdruck ist deutsches Lemma | de.wikipedia „Prototyping (Softwareentwicklung)“, „Stakeholder“, „User Story“ | ja (Bestätigung) |
+
+#### Konsistenz (für den Maintainer)
+
+- Muster „deutsch (Englisch)“ im Feld `de`: true bei g-lost-update, g-use-case, g-join, g-natuerlicher-join, g-aeusserer-join, g-view, g-cursor, g-data-dictionary; false bei den drei Vererbungs-Abbildungen. Hier fehlt eine einheitliche Regel. Vorschlag: `keep_english: true` nur, wenn der Kurstext den englischen Ausdruck als Hauptwort verwendet und nicht nur als kursiven Zusatz.
+- SQL-Schlüsselwörter (g-having, g-distinct, g-union-all, g-public, g-with-grant-option, g-with-check-option, g-returning, g-commit-rollback, g-insert-select, g-default, g-group-by) sind true. Verbindungen mit Schlüsselwort (g-check-constraint „CHECK-Bedingung“, g-eindeutigkeitsbedingung „UNIQUE-Bedingung“) sind false. Das ist vertretbar, weil das Hauptwort deutsch ist, sollte aber als Regel im Kopfkommentar von `glossary.yml` stehen.
