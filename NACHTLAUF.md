@@ -54,13 +54,17 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t10-s030 | A | Aufgabe verlangt einen auch in Firebird 3 genauen Durchschnitt (analog zu s013, Nachtrag aus der Gegenprüfung) |
 | t01 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t01-c032/c033 verschoben |
 | t02 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t02-c031/c032 verschoben; Listen zu Fließtext; Fünf-Schichten-Absatz und Netzwerkmodell-Satz inhaltlich unverändert |
+| t03 (summary) | D #15 | auf ca. 2620 Wörter gestrafft, drei Aussagen in neue Entwurfskarten t03-c037 bis c039 verschoben; Beispiel 1 der Anforderungstabelle entfallen (steht wörtlich in Objekt- und Vorgangsbeschreibung), Beispiele umnummeriert |
 | t04 (summary) | D #15 | auf ca. 2570 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t04-c053 bis c056 verschoben; Abschnitt „Weitere Synonyme“ entfallen (alle Synonyme stehen in den Fachabschnitten), englische Klammerbegriffe weitgehend ins Glossar verwiesen |
+| t05 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, acht Aussagen in neue Entwurfskarten t05-c028 bis c035 verschoben |
 | t06 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t06-c047 bis c050 verschoben; doppelte DDL-Muster der Segelschule durch die Kernklauseln ersetzt; korrigierter CHECK-Satz aus Teil A wörtlich erhalten |
 | t07 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t07-c037/c038 verschoben; Abschnitt „Weitere Normalformen“ auf einen Satz mit Verweis auf t07-c036 gekürzt |
+| t08 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t08-c034/c035 verschoben; kleine Ergebnistabellen in den Text, Divisions-Rechnung und SQL-Blöcke zu ∩/− durch Verweise auf vorhandene Karten/Aufgaben ersetzt |
 | t09 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwölf Detailaussagen in neue Entwurfskarten t09-c051 bis c062 verschoben; Label „prüfungsrelevant“ entfernt |
 | t10 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, 14 Detailaussagen in neue Entwurfskarten t10-c049 bis c062 verschoben; Tabellen zu NULL-Sortierung und Zeilenbegrenzung als Text, Beispiel „Provision“ entfallen (Aussage bleibt) |
 | t11 (summary) | D #15 | auf ca. 2640 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t11-c031 bis c034 verschoben |
 | t03, t05, t12, t13 (summary) | D #13 | nur Frontmatter `sources`: Zweitquellen ergänzt, Text unverändert |
+| t13 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, acht Aussagen in neue Entwurfskarten t13-c028 bis c035 verschoben; Rechtegraph-, Python-Ablauf- und Whitelisting-Beispiel entfallen (stehen in t13-c024/q011, c008, pitfalls Nr. 4/c014) |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
@@ -90,6 +94,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 - t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
 - Fünf-Schichten-Modell (t02): keine zweite offene Quelle gefunden, die Zusammenfassung hat dafür gar keine Quelle. Entscheiden, ob der Absatz bleibt (#13).
 - Glossar: offene Fälle im Anhang „Glossar-Vorschläge“ (#12).
+- E2E `learn.spec.ts` „quiz › keyboard …“ ist schon vor diesem Lauf instabil: `.quiz-feedback` bekommt gelegentlich keinen Fokus (lokal 2 von 10 Wiederholungen auf dem Stand vor #10, 1 von 6 danach; CI fängt das mit 2 Wiederholungen ab). Nicht behoben, weil außerhalb der Issues.
 - Probeklausuren 4 und 5: nach Kürzung hochgerechnet noch 90–92 Minuten Löserzeit; ggf. je eine Teilaufgabe streichen (Teil B).
 - Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
 
