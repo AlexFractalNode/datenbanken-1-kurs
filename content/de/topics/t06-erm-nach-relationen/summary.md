@@ -350,7 +350,7 @@ CREATE TABLE jolle (
 );
 ```
 
-Bei der Gesamttabelle (Single Table) sichert ein `CHECK` die Disjunktheit und die Pflichtfelder je Subtyp. `bootsart` muss dabei `NOT NULL` sein. Ein `CHECK` gilt schon als erfüllt, wenn seine Bedingung UNKNOWN ergibt. Mit `bootsart = NULL` würde jede Zeile durchgelassen (dreiwertige Logik, t10).
+Bei der Gesamttabelle (Single Table) sichert ein `CHECK` die Disjunktheit und die Pflichtfelder je Subtyp. `bootsart` muss dabei `NOT NULL` sein. Ein `CHECK` gilt schon als erfüllt, wenn seine Bedingung UNKNOWN ergibt. Mit `bootsart = NULL` ergäbe jedes OR-Glied UNKNOWN oder FALSE: Zeilen ohne Art, die nur Jollen- oder nur Kielbootwerte (oder gar keine Subtyp-Werte) haben, kämen durch, Zeilen mit Werten beider Subtypen dagegen nicht (dreiwertige Logik, t10).
 
 ```sql
   bootsart CHAR(1) NOT NULL,
