@@ -366,7 +366,7 @@
   tags: [kardinalitaet, umrechnung, konvention]
   type: single
   question: |-
-    Gegeben ist nur die reine Chen-Kardinalität `Verein —1— meldet —n— Mannschaft`, ohne Text, ohne Doppellinie, ohne MC-Symbole. Welche (min,max)-Angaben ergeben sich nach der Standardkonvention des Kurses?
+    Gegeben ist nur die reine Chen-Kardinalität `Verein —1— meldet —n— Mannschaft`, ohne Text, ohne Doppellinie, ohne MC-Symbole. Welche (min,max)-Angaben ergeben sich nach der Standardkonvention des Kurses (fehlen Untergrenzen, bekommt die Detail-Seite einer 1:n-Beziehung (1,1), sonst gilt min = 0)?
   options:
     - text: "Verein (0,*), Mannschaft (1,1)"
       correct: true
