@@ -50,6 +50,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t10-s013 | A | Aufgabe verlangt einen auch in Firebird 3 richtig gerundeten Durchschnitt |
 | t10-s030 | A | Aufgabe verlangt einen auch in Firebird 3 genauen Durchschnitt (analog zu s013, Nachtrag aus der Gegenprüfung) |
 | t01 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t01-c032/c033 verschoben |
+| t04 (summary) | D #15 | auf ca. 2570 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t04-c053 bis c056 verschoben; Abschnitt „Weitere Synonyme“ entfallen (alle Synonyme stehen in den Fachabschnitten), englische Klammerbegriffe weitgehend ins Glossar verwiesen |
 | t09 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwölf Detailaussagen in neue Entwurfskarten t09-c051 bis c062 verschoben; Label „prüfungsrelevant“ entfernt |
 | t10 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, 14 Detailaussagen in neue Entwurfskarten t10-c049 bis c062 verschoben; Tabellen zu NULL-Sortierung und Zeilenbegrenzung als Text, Beispiel „Provision“ entfallen (Aussage bleibt) |
 | t11 (summary) | D #15 | auf ca. 2640 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t11-c031 bis c034 verschoben |

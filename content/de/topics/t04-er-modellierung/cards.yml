@@ -441,3 +441,40 @@
   front: Woher stammt die (min,max)-Notation, und welche Schreibvarianten sind üblich?
   back: |-
     Sie geht auf J.-R. Abrial (1974) zurück. Für „beliebig viele“ sind n, m und * gleichwertig; viele schreiben (0,*). Als Trennzeichen kommen Komma, Doppelpunkt oder Semikolon vor: (1,*), (1:*), [1;*].
+- id: t04-c053
+  status: draft
+  reviews: []
+  tags: [modellierung, attribute]
+  front: Die Bienenrasse eines Volks ist zunächst nur ein Name. Wann wird `Bienenrasse` ein eigener Entitätstyp?
+  back: |-
+    Solange nur der Name der Rasse gespeichert wird, bleibt sie ein **Attribut** von `Bienenvolk`.
+    Sollen zur Rasse selbst Eigenschaften festgehalten werden, etwa Herkunft und eine Bewertung der Sanftmut, wird sie ein **eigener Entitätstyp** mit einer Beziehung zu `Bienenvolk`. Dasselbe gilt, wenn die Rassen als einheitliche Auswahlliste gepflegt werden sollen.
+- id: t04-c054
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  front: "Rechne um: „Eine Imker:in besucht beliebig viele Imkerkurse, auch keinen. Ein Kurs findet nur mit 4 bis 12 Teilnehmenden statt.“"
+  back: |-
+    - **(min,max)**, je am eigenen Typ: Imker:in (0,n), Kurs (4,12).
+    - **Chen**, gegenüber: Bei Imker:in steht das max von Kurs, also 12 (oder allgemein m); bei Kurs steht das max von Imker:in, also n. Ergebnis: m:n.
+    Die Untergrenzen 0 und 4 gehen in der reinen Chen-Notation verloren.
+- id: t04-c055
+  status: draft
+  reviews: []
+  tags: [vorgehen, generalisierung]
+  front: Was lässt sich aus Beispieltabellen für ein ER-Modell ablesen, und was nicht?
+  back: |-
+    - Spaltengruppen, die bei einem Teil der Zeilen **stets gemeinsam leer** sind, deuten auf einen **Subtyp**.
+    - Sind bei einer Zeile mehrere solcher Gruppen gefüllt, ist die Spezialisierung **überlappend**; sind bei einer Zeile alle leer, ist sie **partiell**.
+    - Wiederholen sich Werte samt eigenen Zusatzspalten, steckt meist ein **eigener Entitätstyp** dahinter.
+    - **Untergrenzen** lassen sich nicht sicher ablesen: Eine Stichprobe zeigt nur, was vorkommt, nicht was erlaubt ist. Sie gehören in den Anforderungstext oder werden als Annahme notiert.
+- id: t04-c056
+  status: draft
+  reviews: []
+  tags: [attribute, begriffe]
+  front: Wie heißen die vier Gegensatzpaare der Attributarten auf Englisch?
+  back: |-
+    - einfach/atomar vs. zusammengesetzt: *simple* vs. *composite*
+    - einwertig vs. mehrwertig: *single-valued* vs. *multivalued*
+    - gespeichert vs. abgeleitet: *stored* vs. *derived*
+    - Pflicht vs. optional: *mandatory* vs. *optional*
