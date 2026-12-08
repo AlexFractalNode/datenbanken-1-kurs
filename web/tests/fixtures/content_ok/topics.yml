@@ -1,4 +1,4 @@
-# Minimal fixture for web tests (two topics, only t04 has content).
+# Minimal fixture for web tests (two topics, only t04 has content). Schema-checked by tests/test_web_fixtures.py.
 - id: t01
   slug: grundlagen
   order: 1
