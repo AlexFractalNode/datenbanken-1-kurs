@@ -28,11 +28,11 @@ tasks:
     1. Stellplatz 31 kostet 18,00 € pro Nacht.
     2. Die Spalte `preis_nacht` hat den Datentyp `NUMERIC(6,2)`.
     3. In der Tabelle `buchung` muss `abreise` nach `anreise` liegen.
-    4. Für Juli 2026 sind 214 Buchungen gespeichert.
+    4. In `buchung` stehen zurzeit 214 Zeilen mit Anreise im Juli 2026. (Diese Zahl ist nirgends als eigener Wert abgelegt.)
     5. Die Rolle `r_rezeption` darf Zeilen in `buchung` ändern.
     6. Gast 4711 hat Stellplatz 12 vom 3. bis 10. Juli gebucht.
 
-    c) Welche Benutzerrolle nimmt jede Person ein? Begründe kurz. (1,5 P)
+    c) Welche Benutzerrolle (Endnutzer, Anwendungsentwickler, Datenbankadministrator, …) nimmt jede Person ein? Begründe kurz. (1,5 P)
     - Die Inhaberin lässt sich im Rezeptionsprogramm über einen Menüpunkt die Auslastung je Zone anzeigen.
     - Ein Student programmiert in den Semesterferien das Buchungsportal und schreibt dafür die SQL-Anweisungen.
     - Ein IT-Dienstleister spielt Firebird-Updates ein, legt Benutzerkonten an und richtet die nächtliche Datensicherung ein.
@@ -46,12 +46,12 @@ tasks:
     1. Ausprägung
     2. Metadaten (Datentyp einer Spalte)
     3. Metadaten (Integritätsbedingung, ein `CHECK`)
-    4. Ausprägung (eine Eigenschaft des aktuellen Bestands: Die Zahl ändert sich mit jeder Buchung, ohne dass sich am Schema etwas ändert)
+    4. Ausprägung (eine Eigenschaft des aktuellen Bestands: Die Zahl ergibt sich aus den gespeicherten Zeilen und ändert sich mit jeder Buchung, ohne dass sich am Schema etwas ändert; im Katalog steht sie nicht)
     5. Metadaten (Zugriffsrecht; auch Rechte führt das DBMS im Katalog)
     6. Ausprägung
 
     c)
-    - Inhaberin: **Endnutzerin** (Anwendungsnutzerin). Sie arbeitet über eine fertige Maske und schreibt selbst kein SQL.
+    - Inhaberin: **Endnutzerin** (Anwendungsnutzerin; in feineren Einteilungen auch „naive“ bzw. parametrische Nutzerin). Sie arbeitet über eine fertige Maske und schreibt selbst kein SQL.
     - Student: **Anwendungsentwickler** (Anwendungsprogrammierer). Er schreibt das Programm, das auf die Datenbank zugreift, samt den SQL-Anweisungen.
     - IT-Dienstleister: **Datenbankadministrator** (DBA). Updates einspielen (Aufbau), Konten anlegen (Sicherheit) und Datensicherung einrichten (Notfall) sind typische DBA-Aufgaben.
   rubric:
@@ -85,42 +85,39 @@ tasks:
 
     1. Jeder Stellplatz hat eine Nummer, eine Zone (A bis D) und eine Fläche in m².
     2. In der Hauptsaison gehen über das Portal bis zu 300 Verfügbarkeitsanfragen pro Stunde ein; jede soll in unter einer Sekunde beantwortet sein.
-    3. Jede Buchung gilt für genau einen Stellplatz und genau einen Gast.
-    4. Zwei nicht stornierte Buchungen desselben Stellplatzes dürfen sich zeitlich nicht überschneiden.
-    5. Jeden Morgen um 7 Uhr druckt die Rezeption die Liste der Anreisen des Tages.
-    6. Zahlungen erfassen und ändern darf nur die Buchhaltung.
-    7. Zu jeder Person des Personals wird gespeichert, welche Aufgaben (Rezeption, Platzwart, Buchhaltung) sie übernimmt; eine Person kann mehrere haben.
-    8. Am Saisonende wird je Zone die Auslastung in Prozent ermittelt.
+    3. Zwei nicht stornierte Buchungen desselben Stellplatzes dürfen sich zeitlich nicht überschneiden.
+    4. Zahlungen erfassen und ändern darf nur die Buchhaltung.
+    5. Zu jeder Person des Personals wird gespeichert, welche Aufgaben (Rezeption, Platzwart, Buchhaltung) sie übernimmt; eine Person kann mehrere haben.
+    6. Am Saisonende wird je Zone die Auslastung in Prozent ermittelt.
 
-    a) Ordne jeden Satz als **Informationsanforderung** oder **Verarbeitungsanforderung** ein. (2 P)
+    a) Ordne jeden Satz als **Informationsanforderung** oder **Verarbeitungsanforderung** ein. (1,5 P)
 
-    b) Nenne zu den Sätzen 2, 4 und 6 je ein Datenbankmittel, mit dem die Anforderung umgesetzt wird, und die Phase des Datenbankentwurfs, in der es festgelegt wird. (1,5 P)
+    b) Nenne zu den Sätzen 2 und 4 je ein Datenbankmittel, mit dem die Anforderung umgesetzt wird, und die Phase, in der es festgelegt wird. Verwende das Phasenmodell des Kurses: Anforderungsanalyse, konzeptioneller Entwurf, logischer Entwurf, Datendefinition, physischer Entwurf, Implementierung und Wartung. (1,5 P)
 
-    c) Satz 4 klingt wie eine Regel für den Buchungsvorgang. Begründe, warum er trotzdem zu den Informationsanforderungen gehört. (0,5 P)
+    c) Satz 3 klingt wie eine Regel für den Buchungsvorgang. Begründe, warum er trotzdem zu den Informationsanforderungen gehört. (1 P)
 
-    d) In der Objektbeschreibung der Zone soll die Auslastung aus Satz 8 **nicht** als Attribut erscheinen. Begründe. (1 P)
+    d) In der Objektbeschreibung der Zone soll die Auslastung aus Satz 6 **nicht** als Attribut erscheinen. Begründe. (1 P)
   solution: |-
     a)
-    - **Informationsanforderungen:** 1, 3, 4, 7. Sie beschreiben den Bestand: Eigenschaften, Kardinalitäten und Integritätsbedingungen.
-    - **Verarbeitungsanforderungen:** 2, 5, 6, 8. Sie beschreiben Vorgänge mit Häufigkeit, Zeitvorgabe oder Berechtigung.
+    - **Informationsanforderungen:** 1, 3, 5. Sie beschreiben den Bestand: Eigenschaften, Beziehungen mit Kardinalität und Integritätsbedingungen.
+    - **Verarbeitungsanforderungen:** 2, 4, 6. Sie beschreiben Vorgänge mit Häufigkeit, Zeitvorgabe oder Berechtigung („nur … darf“).
 
     b)
-    - **2:** ein **Index**, z. B. auf `buchung (platz_nr, anreise)`, damit die Verfügbarkeitsabfrage nicht die ganze Tabelle liest. Phase: **physischer Entwurf**.
-    - **4:** ein **Trigger** auf `buchung`, der überschneidende Buchungen abweist (ein `CHECK` reicht nicht, siehe Aufgabe e05-p003). Phase: **Datendefinition**.
-    - **6:** **Rechte** mit `GRANT`: Nur die Rolle `r_buchhaltung` erhält `INSERT` und `UPDATE` auf `zahlung`. Phase: **Datendefinition**.
+    - **2:** ein **Index**, z. B. auf `buchung (platz_nr, anreise)`, damit die Verfügbarkeitsabfrage nicht die ganze Tabelle liest. Phase: **physischer Entwurf** (Zugriffspfade der internen Ebene).
+    - **4:** **Rechte** mit `GRANT`: Nur die Rolle `r_buchhaltung` erhält `INSERT` und `UPDATE` auf `zahlung`. Phase: **Datendefinition** (Rechte und Sichten gehören zum DDL-Skript); eingerichtet werden Benutzer und Rollenzuweisungen bei der Implementierung.
 
-    Gleichwertig sind andere passende Mittel, z. B. für 4 eine Stored Procedure, über die allein gebucht werden darf, oder für 6 eine Sicht zusammen mit Rechten.
+    Gleichwertig sind andere passende Mittel, z. B. für 4 eine Sicht zusammen mit Rechten. Wer ein anderes, benanntes Phasenmodell verwendet, liegt richtig, wenn die Zuordnung dort stimmt (z. B. im Modell ohne eigene Datendefinition: Rechte bei der Implementierung, Index im physischen Entwurf).
 
-    c) Der Satz legt fest, welche Zustände des Bestands zulässig sind. Er gilt für jeden gespeicherten Zustand, gleich durch welchen Vorgang die Daten entstanden sind. Damit ist er eine Integritätsbedingung, und die gehört zu den Informationsanforderungen. Häufigkeit, Zeitvorgabe oder Berechtigung, die eine Verarbeitungsanforderung ausmachen, fehlen.
+    c) Der Satz legt fest, welche Zustände des Bestands zulässig sind. Er gilt für jeden gespeicherten Zustand, gleich durch welchen Vorgang (Portal oder Rezeption) die Daten entstanden sind. Damit ist er eine Integritätsbedingung, und die gehört zu den Informationsanforderungen. Häufigkeit, Zeitvorgabe oder Berechtigung, die eine Verarbeitungsanforderung ausmachen, fehlen.
 
     d) Die Auslastung ist ein **abgeleiteter Wert**: Sie lässt sich jederzeit aus den Buchungen (Nächte je Stellplatz) und der Zahl der Stellplätze je Zone berechnen. Gespeichert wäre sie redundant und nach jeder neuen oder stornierten Buchung falsch, solange niemand sie nachführt. Sie gehört zur Verarbeitung, also in eine Abfrage oder Sicht.
   rubric:
     - criterion: "a) je richtiger Zuordnung 0,25"
-      points: 2
-    - criterion: "b) je Satz passendes Mittel mit richtiger Phase 0,5 (Mittel ohne oder mit falscher Phase 0,25)"
       points: 1.5
-    - criterion: "c) Bedingung an jeden zulässigen Zustand bzw. Integritätsbedingung des Bestands; keine Häufigkeit, Zeit oder Berechtigung"
-      points: 0.5
+    - criterion: "b) je Satz passendes Mittel (0,5) mit passender Phase (0,25); bei einem anderen, benannten Phasenmodell zählt die dort richtige Phase"
+      points: 1.5
+    - criterion: "c) Bedingung an jeden zulässigen Zustand bzw. Integritätsbedingung des Bestands (0,5); keine Häufigkeit, Zeit oder Berechtigung (0,5)"
+      points: 1
     - criterion: "d) abgeleiteter, aus den Buchungen berechenbarer Wert (0,5); Redundanz bzw. Gefahr der Inkonsistenz (0,5)"
       points: 1
   space: lines:14
@@ -133,8 +130,8 @@ tasks:
       ref: "Abschnitt „Definition“ (Prüfung durch das System, Reaktion durch Unterbinden, Verweis auf Trigger)"
     - id: watt-database-design-2e
       ref: "Kap. 9 Integrity Rules and Constraints (Domain, Entity, Referential Integrity, Business Rules)"
-    - id: wp-referentielle-integritaet
-      ref: "Definitionen"
+    - id: firebird-30-language-reference
+      ref: "Kap. 5 DDL: CREATE TABLE (CHECK-Constraints); Kap. 7.6 Trigger (OLD und NEW)"
     - id: wp-datenbanktrigger
       ref: "Abschnitt „Eigenschaften“ (Einsatz für Integritätsprüfungen)"
     - id: postgresql-17-docs-sql
@@ -143,7 +140,7 @@ tasks:
   type: explain
   difficulty: 2
   points: 8
-  minutes: 7
+  minutes: 6
   prompt: |-
     Ausschnitt aus dem Schema des Campingplatzes (Kurzschreibweise, Primärschlüssel unterstrichen):
 
@@ -153,41 +150,36 @@ tasks:
 
     `anreise` ist der Tag der Ankunft, `abreise` der Tag der Abfahrt; eine Buchung vom 3. bis 10. Juli umfasst also sieben Nächte. Am Abreisetag eines Gastes darf auf demselben Platz der nächste Gast anreisen.
 
-    a) Gib für jede Regel an, welche Integritätsart vorliegt (Entitäts-, referenzielle, Domänen- oder benutzerdefinierte Integrität), ob sie sich in Firebird 3 **deklarativ** sichern lässt oder nur **prozedural**, und mit welchem konkreten Mittel. (7 P)
+    a) Gib für jede Regel an, welche Integritätsart nach der Einteilung des Kurses vorliegt (Entitäts-, referenzielle, Domänen- oder benutzerdefinierte Integrität), ob sie sich in Firebird 3 **deklarativ** sichern lässt oder nur **prozedural**, und mit welchem konkreten Mittel. Deklarativ heißt hier: eine Bedingung im Schema, die das DBMS bei **jeder** Änderung, die sie verletzen könnte, selbst prüft. (7 P)
 
-    - R1: Jede Buchung hat eine Buchungsnummer, und keine Nummer kommt zweimal vor.
-    - R2: `status` hat immer einen der Werte 'angefragt', 'bestaetigt' oder 'storniert'.
-    - R3: Jede Buchung nennt einen Gast, und diesen Gast gibt es in `gast`.
-    - R4: Die Abreise liegt nach der Anreise.
-    - R5: Die Personenzahl einer Buchung ist höchstens so groß wie `max_personen` des gebuchten Stellplatzes.
-    - R6: Zwei nicht stornierte Buchungen desselben Stellplatzes überschneiden sich zeitlich nicht.
-    - R7: Eine stornierte Buchung darf später keinen anderen Status mehr bekommen.
+    - R1: `status` hat immer einen der Werte 'angefragt', 'bestaetigt' oder 'storniert'.
+    - R2: Die Abreise liegt nach der Anreise.
+    - R3: Die Personenzahl einer Buchung ist höchstens so groß wie `max_personen` des gebuchten Stellplatzes.
+    - R4: Eine stornierte Buchung darf später keinen anderen Status mehr bekommen.
 
-    b) Ein Kollege schlägt für R6 den Constraint `UNIQUE (platz_nr, anreise)` vor. Zeige an je einem Beispiel, dass dieser Constraint eine Überschneidung zulässt und dass er eine zulässige Buchung abweist. (1 P)
+    b) Für die Regel „Zwei nicht stornierte Buchungen desselben Stellplatzes überschneiden sich zeitlich nicht“ schlägt ein Kollege den Constraint `UNIQUE (platz_nr, anreise)` vor. Zeige an je einem Beispiel, dass dieser Constraint eine Überschneidung zulässt und dass er eine zulässige Buchung abweist. (1 P)
   solution: |-
     a)
 
     | Regel | Integritätsart | Sicherung | Mittel |
     |---|---|---|---|
-    | R1 | Entitätsintegrität | deklarativ | `PRIMARY KEY (buchung_nr)` (eindeutig und nie NULL) |
-    | R2 | Domänenintegrität | deklarativ | `CHECK (status IN (…))` oder eine Domäne mit diesem CHECK, dazu `NOT NULL` |
-    | R3 | referenzielle Integrität | deklarativ | `FOREIGN KEY (gast_nr) REFERENCES gast`, dazu `NOT NULL` auf `gast_nr` |
-    | R4 | benutzerdefiniert (mehrere Spalten einer Zeile) | deklarativ | Tabellen-CHECK `CHECK (abreise > anreise)` |
-    | R5 | benutzerdefiniert (tabellenübergreifend) | prozedural | Trigger auf `buchung` (INSERT, UPDATE von `personen` oder `platz_nr`) **und** auf `stellplatz` (UPDATE von `max_personen`) |
-    | R6 | benutzerdefiniert (mehrere Zeilen einer Tabelle) | prozedural | Trigger auf `buchung` bei INSERT und UPDATE |
-    | R7 | benutzerdefiniert, dynamisch (Übergangsbedingung) | prozedural | BEFORE-UPDATE-Trigger auf `buchung`, der `OLD.status` mit `NEW.status` vergleicht |
+    | R1 | Domänenintegrität | deklarativ | `CHECK (status IN (…))` oder eine Domäne mit diesem CHECK, dazu `NOT NULL` |
+    | R2 | benutzerdefiniert (mehrere Spalten einer Zeile) | deklarativ | Tabellen-CHECK `CHECK (abreise > anreise)` |
+    | R3 | benutzerdefiniert (tabellenübergreifend) | prozedural | Trigger auf `buchung` (INSERT, UPDATE von `personen` oder `platz_nr`) **und** auf `stellplatz` (UPDATE von `max_personen`) |
+    | R4 | benutzerdefiniert, dynamisch (Übergangsbedingung) | prozedural | BEFORE-UPDATE-Trigger auf `buchung`, der `OLD.status` mit `NEW.status` vergleicht |
 
     Hinweise:
-    - **R3:** Das `NOT NULL` zählt im Kurs zur Domänenintegrität. Wer es dort zusätzlich einordnet, liegt richtig.
-    - **R5:** Ein CHECK bezieht sich auf die eigene Zeile. Firebird 3 erlaubt zwar `CHECK (personen <= (SELECT max_personen FROM stellplatz WHERE …))`, prüft ihn aber nur, wenn sich die Buchungszeile ändert. Senkt jemand später `max_personen`, bleibt die Verletzung unbemerkt. PostgreSQL verbietet Unterabfragen im CHECK ganz. `CREATE ASSERTION` aus der SQL-Norm setzen beide Systeme nicht um.
-    - **R6:** `UNIQUE` und `FOREIGN KEY` können keine Zeiträume vergleichen (siehe b). PostgreSQL bietet zusätzlich *Exclusion Constraints* (`EXCLUDE`), mit denen sich R6 dort deklarativ formulieren lässt. Firebird 3 kennt nichts Vergleichbares.
-    - **R7:** Ein Constraint sieht nur den neuen Zustand. Ob der Status vorher 'storniert' war, weiß nur ein Trigger über `OLD`.
+    - **R2:** Im Kurs zählt eine Bedingung über mehrere Spalten einer Zeile zur benutzerdefinierten Integrität (Tabellen-CHECK). Wer sie mit der Begründung „Wertebeschränkung“ der Domänenintegrität zuordnet, folgt einer anderen Einteilung (siehe Raster).
+    - **R3:** Ein CHECK bezieht sich auf die eigene Zeile. Firebird 3 erlaubt zwar `CHECK (personen <= (SELECT max_personen FROM stellplatz WHERE …))`, prüft ihn aber nur, wenn sich die Buchungszeile ändert. Senkt jemand später `max_personen`, bleibt die Verletzung unbemerkt; nach der Festlegung in a) ist das also keine deklarative Sicherung. PostgreSQL verbietet Unterabfragen im CHECK ganz. `CREATE ASSERTION` aus der SQL-Norm setzen beide Systeme nicht um.
+    - **R4:** Ein Constraint sieht nur den neuen Zustand. Ob der Status vorher 'storniert' war, weiß nur ein Trigger über `OLD`.
 
     b)
     - **Überschneidung zugelassen:** Buchung A für Platz 12 vom 3. bis 10.7., Buchung B für Platz 12 vom 5. bis 8.7. Die Anreisetage sind verschieden, der Constraint ist erfüllt, obwohl sich die Zeiträume überschneiden.
     - **Zulässige Buchung abgewiesen:** Buchung A (Platz 12, Anreise 3.7.) wird storniert. Ein anderer Gast bucht Platz 12 ab dem 3.7. Die stornierte Zeile bleibt gespeichert und blockiert über `UNIQUE` die neue Buchung.
+
+    `UNIQUE` und `FOREIGN KEY` können keine Zeiträume vergleichen; in Firebird 3 sichert man die Regel deshalb mit einem Trigger (Aufgabe e05-p009). PostgreSQL bietet zusätzlich *Exclusion Constraints* (`EXCLUDE`), mit denen sie sich dort deklarativ formulieren lässt.
   rubric:
-    - criterion: "a) je Regel: Integritätsart (0,5); deklarativ bzw. prozedural mit passendem Mittel (0,5). Bei R5 zählt ein CHECK mit Unterabfrage nur mit Hinweis auf die Lücke; bei R6 zählt ein Exclusion Constraint mit dem Hinweis, dass es ihn nur in PostgreSQL gibt"
+    - criterion: "a) je Regel: Integritätsart (0,75); deklarativ bzw. prozedural mit passendem Mittel (1). R2 als Domänenintegrität mit Hinweis auf eine Einteilung, die alle Wertebeschränkungen dort zusammenfasst, 0,5 statt 0,75. Bei R3 zählt ein CHECK mit Unterabfrage nur mit Hinweis auf die Lücke (dann 0,5)"
       points: 7
     - criterion: "b) Beispiel für eine zugelassene Überschneidung (0,5); Beispiel für eine abgewiesene zulässige Buchung, z. B. nach einem Storno (0,5)"
       points: 1
@@ -208,8 +200,8 @@ tasks:
   tags: [fehler-finden, entitaetsintegritaet, fremdschluessel, set-null, schluesselkandidat, domaene]
   type: explain
   difficulty: 2
-  points: 6
-  minutes: 6
+  points: 7
+  minutes: 7
   prompt: |-
     Für die Buchhaltung und die Aufgaben des Personals liegt dieser Entwurf vor. Die Tabelle `buchung` mit dem Primärschlüssel `buchung_nr INTEGER` existiert bereits.
 
@@ -260,8 +252,8 @@ tasks:
 
     **Keine Fehler sind:** `REFERENCES buchung` ohne Spaltenliste (dann gilt der Primärschlüssel), die NULL-fähige Spalte `bezahlt_am`, die beiden CHECKs und `NUMERIC(8,2)` für Beträge.
   rubric:
-    - criterion: "je Fehler: Fehler mit verletzter Regel erkannt (0,75) und Korrektur angegeben (0,75); bei Fehler 4 zählt jede der beiden Korrekturen mit Begründung. Für jede korrekte Stelle, die als Fehler angegeben wird, −0,5, die Aufgabe nicht unter 0"
-      points: 6
+    - criterion: "je Fehler: Fehler mit verletzter Regel erkannt (1) und Korrektur angegeben (0,75); bei Fehler 4 zählt jede der beiden Korrekturen mit Begründung. Für jede korrekte Stelle, die als Fehler angegeben wird, −0,5, die Aufgabe nicht unter 0"
+      points: 7
   space: lines:16
 - id: e05-p005
   topic: t05
@@ -278,7 +270,7 @@ tasks:
   type: 3vl
   difficulty: 2
   points: 4
-  minutes: 4
+  minutes: 5
   prompt: |-
     Dauercamper schließen einen Saisonvertrag. Ein Vertrag kann befristet sein (`ende` gesetzt) oder unbefristet (`ende` ist NULL). Die Planer wollten, dass unbefristete Verträge keinen Rabatt erhalten.
 
@@ -348,8 +340,8 @@ tasks:
   tags: [ddl, create-domain, create-table, identity, check, default, fremdschluessel, referenzielle-aktionen, set-null]
   type: sql-write
   difficulty: 2
-  points: 12
-  minutes: 10
+  points: 10
+  minutes: 8
   prompt: |-
     Diese Tabellen existieren bereits (Auszug):
 
@@ -361,31 +353,24 @@ tasks:
 
     Schreibe die Anweisungen für **Firebird 3**.
 
-    a) Lege zwei Domänen an. Entscheide, ob `NOT NULL` in die Domänen gehört oder an die Spalten, die sie verwenden, und begründe in einem Satz. (2 P)
-    - `d_personen`: ganze Zahl von 1 bis 8
-    - `d_buchungsstatus`: Text mit einem der Werte 'angefragt', 'bestaetigt', 'storniert'; Standardwert 'angefragt'
+    a) Lege die Domäne `d_buchungsstatus` an: Text mit einem der Werte 'angefragt', 'bestaetigt', 'storniert'; Standardwert 'angefragt'. Entscheide, ob `NOT NULL` in die Domäne gehört oder an die Spalten, die sie verwenden, und begründe in einem Satz. (2 P)
 
-    b) Lege die Tabelle `buchung` an. (7 P)
+    b) Lege die Tabelle `buchung` mit genau diesen Spalten an (weitere Spalten wie `personen` kommen später hinzu und gehören nicht zur Aufgabe). (5 P)
     - `buchung_nr`: ganze Zahl, Primärschlüssel, wird vom DBMS fortlaufend vergeben
     - `platz_nr`, `gast_nr`: Pflicht, verweisen auf den Stellplatz bzw. den Gast
     - `anreise`, `abreise`: Datum, Pflicht; die Abreise liegt nach der Anreise
-    - `personen`: Pflicht, Domäne `d_personen`
     - `status`: Pflicht, Domäne `d_buchungsstatus`; ohne Angabe gilt der Standardwert der Domäne
-    - `gebucht_am`: Datum mit Uhrzeit, Pflicht, Standardwert ist der aktuelle Zeitpunkt
-    - `erfasst_von`: optional, verweist auf die Person aus `mitarbeiter`, die die Buchung an der Rezeption erfasst hat (NULL = über das Portal gebucht)
+    - `erfasst_von`: optional, verweist auf die Person aus `mitarbeiter`, die die Buchung an der Rezeption erfasst hat. NULL bedeutet: über das Portal gebucht oder die erfassende Person gehört nicht mehr zum Personal.
 
     c) Wähle für die drei Fremdschlüssel aus b) je eine Aktion beim Löschen der referenzierten Zeile und begründe sie in einem Satz. Es gilt: Buchungen sind Geschäftsunterlagen und dürfen nicht unbemerkt verschwinden. Stellplätze werden nur selten aufgegeben. Wer aus dem Personal ausscheidet, wird aus `mitarbeiter` gelöscht. (3 P)
   solution: |-
     a)
     ```sql
-    CREATE DOMAIN d_personen AS SMALLINT
-      CHECK (VALUE BETWEEN 1 AND 8);
-
     CREATE DOMAIN d_buchungsstatus AS VARCHAR(10)
       DEFAULT 'angefragt'
       CHECK (VALUE IN ('angefragt', 'bestaetigt', 'storniert'));
     ```
-    `NOT NULL` gehört **an die Spalte**: Eine Domäne mit `NOT NULL` macht jede Spalte dieses Typs zur Pflichtspalte, und in Firebird 3 lässt sich das für eine einzelne Spalte nicht mehr lockern. Beide Dokumentationen empfehlen deshalb NULL-fähige Domänen. Firebird erlaubt je Domäne nur einen CHECK; PostgreSQL versteht dieselben Anweisungen.
+    `NOT NULL` gehört **an die Spalte**: Eine Domäne mit `NOT NULL` macht jede Spalte dieses Typs zur Pflichtspalte, und in Firebird 3 lässt sich das für eine einzelne Spalte nicht mehr lockern. Die Firebird-Referenz und die PostgreSQL-Dokumentation empfehlen deshalb NULL-fähige Domänen mit `NOT NULL` an der Spalte. Jede Textlänge ab 10 Zeichen ist richtig; PostgreSQL versteht dieselbe Anweisung.
 
     b)
     ```sql
@@ -395,9 +380,7 @@ tasks:
       gast_nr     INTEGER          NOT NULL,
       anreise     DATE             NOT NULL,
       abreise     DATE             NOT NULL,
-      personen    d_personen       NOT NULL,
       status      d_buchungsstatus NOT NULL,
-      gebucht_am  TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       erfasst_von INTEGER,
       CONSTRAINT pk_buchung PRIMARY KEY (buchung_nr),
       CONSTRAINT fk_buchung_platz FOREIGN KEY (platz_nr)
@@ -410,51 +393,47 @@ tasks:
     );
     ```
     - `status` bekommt keinen eigenen `DEFAULT`; lässt ein INSERT die Spalte weg, gilt 'angefragt' aus der Domäne.
-    - In Firebird steht `DEFAULT` vor `NOT NULL`. `GENERATED ALWAYS AS IDENTITY` gibt es in Firebird 3 nicht. Die Anweisung läuft unverändert auch in PostgreSQL.
+    - Eine Identity-Spalte ist in Firebird 3 implizit `NOT NULL`; ein zusätzliches `NOT NULL` schadet nicht. `GENERATED ALWAYS AS IDENTITY` gibt es in Firebird 3 nicht. Die Anweisung läuft unverändert auch in PostgreSQL.
     - `platz_nr` hat denselben Typ wie `stellplatz.platz_nr` (`SMALLINT`); `INTEGER` ist in PostgreSQL ebenfalls zulässig. Constraints ohne Namen sind gleichwertig.
 
     c)
-    - **`fk_buchung_platz`: `NO ACTION`** (Voreinstellung, nichts schreiben). Ein Stellplatz mit Buchungen soll nicht gelöscht werden können, sonst gingen Buchungen verloren; einen aufgegebenen Platz setzt man auf `buchbar = FALSE`. `ON UPDATE CASCADE` ist zusätzlich sinnvoll, falls Plätze umnummeriert werden.
+    - **`fk_buchung_platz`: `NO ACTION`** (Voreinstellung, nichts schreiben). Ein Stellplatz mit Buchungen soll nicht gelöscht werden können, sonst gingen Buchungen verloren; einen aufgegebenen Platz setzt man auf `buchbar = FALSE`.
     - **`fk_buchung_gast`: `NO ACTION`.** `CASCADE` würde mit dem Gast seine Buchungen löschen, `SET NULL` scheitert an `NOT NULL`. Soll ein Gast „vergessen“ werden, überschreibt man seine persönlichen Daten, statt die Zeile zu löschen.
-    - **`fk_buchung_ma`: `ON DELETE SET NULL`.** Die Spalte ist optional; scheidet jemand aus, bleibt die Buchung erhalten und nur die Angabe, wer sie erfasst hat, entfällt. `NO ACTION` würde das vorgegebene Löschen des Personals verhindern, `CASCADE` Buchungen löschen.
+    - **`fk_buchung_ma`: `ON DELETE SET NULL`.** Die Spalte ist optional; scheidet jemand aus, bleibt die Buchung erhalten und `erfasst_von` wird NULL, wie in b) vorgesehen. `NO ACTION` würde das vorgegebene Löschen des Personals verhindern, `CASCADE` Buchungen löschen.
+
+    `RESTRICT` kennt Firebird 3 in der Fremdschlüsseldefinition nicht (nur `NO ACTION`, `CASCADE`, `SET DEFAULT`, `SET NULL`); in PostgreSQL ist es eine gleichwertige Antwort.
   rubric:
-    - criterion: "a) d_personen mit ganzzahligem Basistyp und CHECK (VALUE BETWEEN 1 AND 8)"
-      points: 0.75
-    - criterion: "a) d_buchungsstatus mit Texttyp, DEFAULT 'angefragt' und CHECK (VALUE IN (…)) mit den drei Werten"
-      points: 0.75
+    - criterion: "a) d_buchungsstatus mit Texttyp, DEFAULT 'angefragt' und CHECK (VALUE IN (…)) mit den drei Werten (je 0,5)"
+      points: 1.5
     - criterion: "a) NOT NULL an der Spalte mit Begründung (Domäne lässt sich je Spalte nicht lockern bzw. Empfehlung der Dokus); NOT NULL in der Domäne mit der Begründung, dass jede Spalte dieses Typs Pflicht ist, 0,25"
       points: 0.5
-    - criterion: "b) buchung_nr als Identity-Spalte und PRIMARY KEY (Sequenz mit Trigger gleichwertig; GENERATED ALWAYS 0,5)"
+    - criterion: "b) buchung_nr als Identity-Spalte und PRIMARY KEY (Generator mit BEFORE-INSERT-Trigger gleichwertig; GENERATED ALWAYS 0,5)"
       points: 1
-    - criterion: "b) passende Typen (ganze Zahlen passend zu den Zielspalten, DATE, TIMESTAMP), NOT NULL auf allen Pflichtspalten, erfasst_von NULL-fähig"
+    - criterion: "b) passende Typen (ganze Zahlen passend zu den Zielspalten, DATE), NOT NULL auf allen Pflichtspalten, erfasst_von NULL-fähig; status mit der Domäne ohne eigenen abweichenden DEFAULT"
       points: 1.5
-    - criterion: "b) personen und status mit den Domänen, status ohne eigenen abweichenden DEFAULT"
-      points: 1
     - criterion: "b) CHECK (abreise > anreise); >= zählt nur 0,5"
-      points: 1
-    - criterion: "b) gebucht_am mit DEFAULT CURRENT_TIMESTAMP; falsche Reihenfolge DEFAULT/NOT NULL −0,5"
       points: 1
     - criterion: "b) drei FOREIGN KEY … REFERENCES korrekt (je 0,5)"
       points: 1.5
     - criterion: "c) je Fremdschlüssel passende Aktion mit Begründung (je 1); für platz_nr und gast_nr zählt CASCADE nicht, für erfasst_von zählt NO ACTION nur mit dem Hinweis, dass Personal dann nicht gelöscht werden kann (0,5)"
       points: 3
-  space: lines:32
+  space: lines:26
 - id: e05-p007
   topic: t12
   status: draft
   reviews: []
   sources:
     - id: wp-sicht-datenbank
-      ref: "Abschnitte Funktion, Arten (Verbundsicht), Updates (Updates per Trigger)"
+      ref: "Abschnitte Funktion, Arten (Verbundsicht)"
     - id: firebird-30-language-reference
-      ref: "Kap. 5.6 VIEW (Bedingungen für automatisch änderbare Sichten, Änderbarkeit per Trigger)"
+      ref: "Kap. 5.6 VIEW (CREATE VIEW)"
     - id: postgresql-17-docs-sql-commands
-      ref: "CREATE VIEW (nicht materialisiert, Updatable Views, INSTEAD-OF-Trigger)"
-  tags: [view, join, aenderbarkeit, instead-of, current-date]
+      ref: "CREATE VIEW (nicht materialisiert: Abfrage wird bei jedem Zugriff ausgeführt)"
+  tags: [view, join, virtuelle-sicht, current-date]
   type: sql-write
   difficulty: 1
   points: 4
-  minutes: 4
+  minutes: 3
   prompt: |-
     Schema (Auszug):
 
@@ -465,11 +444,9 @@ tasks:
                 anreise DATE, abreise DATE, personen, status, gebucht_am, erfasst_von)
     ```
 
-    a) Die Rezeption braucht morgens eine Liste der Anreisen des Tages. Schreibe die Sicht `v_anreise_heute` mit Buchungsnummer, Stellplatznummer, Zone, Nachname des Gastes und Personenzahl für alle **bestätigten** Buchungen, deren Anreise auf den laufenden Tag fällt. (2 P)
+    a) Die Rezeption braucht morgens eine Liste der Anreisen des Tages. Schreibe die Sicht `v_anreise_heute` mit Buchungsnummer, Stellplatznummer, Zone, Nachname des Gastes und Personenzahl für alle **bestätigten** Buchungen, deren Anreise auf den laufenden Tag fällt. (2,5 P)
 
-    b) Ist `v_anreise_heute` in Firebird 3 automatisch änderbar? Begründe und nenne einen Weg, wie man Änderungen über diese Sicht trotzdem ermöglichen könnte. (1 P)
-
-    c) Die Sicht liefert morgen andere Zeilen als heute, obwohl niemand sie geändert hat. Erkläre, was das DBMS zu einer Sicht speichert und wann es ihre Zeilen ermittelt. (1 P)
+    b) Die Sicht liefert morgen andere Zeilen als heute, obwohl niemand sie geändert hat. Erkläre, was das DBMS zu einer Sicht speichert und wann es ihre Zeilen ermittelt. (1,5 P)
   solution: |-
     a)
     ```sql
@@ -483,21 +460,17 @@ tasks:
     ```
     Gleichwertig mit Spaltenliste hinter dem Sichtnamen oder mit `WHERE`-Join. Läuft so in Firebird 3 und PostgreSQL.
 
-    b) **Nein.** Die Sicht verbindet drei Tabellen. Automatisch änderbar ist in Firebird 3 (und PostgreSQL) nur eine Sicht über genau eine Tabelle, weil das DBMS jede Sichtzeile genau einer Tabellenzeile zuordnen muss. Ausweg: In Firebird legt man Trigger auf der Sicht an, die die Änderung selbst an die Basistabellen weitergeben; in PostgreSQL dienen dazu `INSTEAD OF`-Trigger.
-
-    c) Gespeichert wird nur die **Definition**, also die Abfrage, keine Zeilen. Bei jedem Zugriff wertet das DBMS die Abfrage auf den aktuellen Daten der Basistabellen aus. `CURRENT_DATE` steht dann für das Datum des Abfragezeitpunkts, deshalb liefert dieselbe Sicht jeden Tag die Anreisen dieses Tages.
+    b) Gespeichert wird nur die **Definition**, also die Abfrage, keine Zeilen. Bei jedem Zugriff wertet das DBMS die Abfrage auf den aktuellen Daten der Basistabellen aus. `CURRENT_DATE` steht dann für das Datum des Abfragezeitpunkts, deshalb liefert dieselbe Sicht jeden Tag die Anreisen dieses Tages.
   rubric:
-    - criterion: "a) Join buchung–stellplatz–gast über die Fremdschlüssel"
-      points: 0.75
+    - criterion: "a) CREATE VIEW v_anreise_heute AS SELECT … mit Join buchung–stellplatz–gast über die Fremdschlüssel"
+      points: 1
     - criterion: "a) geforderte Spalten, keine weiteren"
       points: 0.5
     - criterion: "a) anreise = CURRENT_DATE und status = 'bestaetigt'"
-      points: 0.75
-    - criterion: "b) nicht änderbar wegen des Joins (0,5); Trigger auf der Sicht bzw. INSTEAD OF in PostgreSQL (0,5)"
       points: 1
-    - criterion: "c) nur die Abfrage gespeichert, Auswertung bei jedem Zugriff auf aktuellen Daten (0,5); CURRENT_DATE zum Abfragezeitpunkt (0,5)"
-      points: 1
-  space: lines:14
+    - criterion: "b) nur die Definition bzw. Abfrage im Data Dictionary gespeichert, keine Zeilen (0,5); Auswertung bei jedem Zugriff auf den aktuellen Daten (0,5); CURRENT_DATE steht für das Datum des Abfragezeitpunkts (0,5)"
+      points: 1.5
+  space: lines:12
 - id: e05-p008
   topic: t12
   status: draft
@@ -512,8 +485,8 @@ tasks:
   tags: [view, with-check-option, aenderbare-sicht, update, delete, vorhersage]
   type: sql-predict
   difficulty: 2
-  points: 4
-  minutes: 4
+  points: 5
+  minutes: 5
   prompt: |-
     Die Tabelle `stellplatz` enthält genau diese Zeilen (Auszug der Spalten; alle übrigen Spalten erlauben NULL):
 
@@ -522,7 +495,7 @@ tasks:
     | 12 | A | Wohnmobil | 32.00 | TRUE |
     | 31 | C | Zelt | 18.00 | TRUE |
     | 33 | C | Zelt | 18.00 | FALSE |
-    | 40 | D | Wohnwagen | 27.50 | TRUE |
+    | 40 | D | Wohnwagen | 27.50 | FALSE |
 
     Der Platzwart für Zone C arbeitet über diese Sicht:
 
@@ -550,14 +523,14 @@ tasks:
     DELETE FROM v_zone_c WHERE preis_nacht > 25;
     ```
 
-    a) Wird die Anweisung ausgeführt oder abgewiesen? Welche Zeilen von `stellplatz` ändern sich wie? (3 P)
+    a) Wird die Anweisung ausgeführt oder abgewiesen? Welche Zeilen von `stellplatz` ändern sich wie? (4 P)
 
     b) Welche der Anweisungen verhielten sich ohne `WITH CHECK OPTION` anders, und wie? (1 P)
   solution: |-
     a)
     - **A1:** ausgeführt. Platz 31 kostet danach 19,50.
     - **A2:** abgewiesen. Platz 33 bekäme Zone D und fiele damit aus der Sicht. Nichts ändert sich.
-    - **A3:** ausgeführt. Ein UPDATE über die Sicht trifft nur Zeilen, die die Sicht zeigt, also 31 und 33. Beide haben danach `buchbar = TRUE` (bei 31 war der Wert schon TRUE, 33 wechselt). Platz 40 liegt nicht in der Sicht und bleibt unverändert, obwohl die Bedingung ihn nennt. Gemeldet werden 2 geänderte Zeilen.
+    - **A3:** ausgeführt. Ein UPDATE über die Sicht trifft nur Zeilen, die die Sicht zeigt, also 31 und 33. Beide haben danach `buchbar = TRUE` (bei 31 war der Wert schon TRUE, 33 wechselt). Platz 40 liegt nicht in der Sicht und bleibt `FALSE`, obwohl die Bedingung ihn nennt. Gemeldet werden 2 geänderte Zeilen.
     - **A4:** abgewiesen. Eine Zeile mit Zone B wäre in der Sicht nicht sichtbar.
     - **A5:** ausgeführt, aber **0 Zeilen** gelöscht. In der Sicht kosten 31 und 33 je 18,00. Die teureren Plätze 12 und 40 liegen außerhalb der Sicht und werden nicht gelöscht.
 
@@ -569,14 +542,14 @@ tasks:
   rubric:
     - criterion: "A1 ausgeführt, Preis von 31 geändert"
       points: 0.5
-    - criterion: "A2 abgewiesen, nichts geändert"
-      points: 0.5
-    - criterion: "A3 ausgeführt, nur 31 und 33 betroffen (0,5); Platz 40 unverändert (0,25)"
+    - criterion: "A2 abgewiesen (0,5), weil die Zeile aus der Sicht fiele (Check Option) (0,25)"
       points: 0.75
-    - criterion: "A4 abgewiesen"
-      points: 0.5
-    - criterion: "A5 ausgeführt mit 0 Zeilen (0,5); 12 und 40 nicht gelöscht, weil außerhalb der Sicht (0,25)"
+    - criterion: "A3 ausgeführt, nur 31 und 33 betroffen, 33 wird TRUE (0,5); Platz 40 bleibt FALSE (0,5)"
+      points: 1
+    - criterion: "A4 abgewiesen (0,5), weil Zone B nicht zur Sicht passt (0,25)"
       points: 0.75
+    - criterion: "A5 ausgeführt mit 0 Zeilen (0,5); 12 und 40 nicht gelöscht, weil außerhalb der Sicht (0,5)"
+      points: 1
     - criterion: "b) A2 und A4 mit ihrer Wirkung ohne Check Option (je 0,5); jede zusätzlich genannte Anweisung −0,25, nicht unter 0"
       points: 1
   space: lines:12
@@ -588,25 +561,23 @@ tasks:
     - id: wp-datenbanktrigger
       ref: "Abschnitt Eigenschaften (Auslösung bei INSERT/UPDATE/DELETE, vor oder nach der Änderung, Integritätsprüfung)"
     - id: firebird-30-language-reference
-      ref: "Kap. 5.7 TRIGGER (BEFORE/AFTER, Ereignisse mit OR); Kap. 7.6 Trigger (OLD und NEW); Kap. 7 PSQL (EXCEPTION, SET TERM)"
+      ref: "Kap. 5.7 TRIGGER (BEFORE/AFTER, Ereignisse mit OR); Kap. 7.6 Trigger (OLD und NEW: OLD in INSERT-Triggern ungültig); Kap. 7.8.3 EXCEPTION; Kap. 11 INSERTING/UPDATING"
     - id: postgresql-17-docs-sql
       ref: "Kap. 37.1 Overview of Trigger Behavior (Zeilentrigger, NEW/OLD, Rückgabewert von BEFORE-Triggern)"
     - id: postgresql-17-docs-sql-commands
       ref: "CREATE TRIGGER (FOR EACH ROW, EXECUTE FUNCTION)"
-    - id: wp-transaktion-informatik
-      ref: "Konflikte bei gleichzeitigem Zugriff, Isolation"
-  tags: [trigger, psql, plpgsql, prozedurale-integritaet, ueberschneidung, zeitraum, nebenlaeufigkeit]
+  tags: [trigger, psql, plpgsql, prozedurale-integritaet, ueberschneidung, zeitraum]
   type: sql-write
   difficulty: 3
   points: 10
   minutes: 9
   prompt: |-
-    Tabelle `buchung` (wie in Aufgabe e05-p006):
+    Tabelle `buchung` (Auszug):
 
     ```
     buchung (buchung_nr INTEGER PK (Identity), platz_nr SMALLINT NOT NULL,
              gast_nr INTEGER NOT NULL, anreise DATE NOT NULL, abreise DATE NOT NULL,
-             personen SMALLINT NOT NULL, status VARCHAR(10) NOT NULL, …)
+             status VARCHAR(10) NOT NULL, …)
     -- status: 'angefragt', 'bestaetigt' oder 'storniert'
     ```
 
@@ -614,11 +585,9 @@ tasks:
 
     a) Zwei Buchungen haben die Anreisetage a₁, a₂ und die Abreisetage b₁, b₂. Gib die Bedingung an, unter der sich die beiden Buchungen überschneiden. (1 P)
 
-    b) Schreibe einen Trigger, der die Regel bei allen Änderungen an `buchung` sichert, die sie verletzen können. Eine verletzende Änderung wird mit einer Fehlermeldung abgewiesen. Wähle **Firebird 3 (PSQL)** oder **PostgreSQL (PL/pgSQL)**. (6 P)
+    b) Schreibe einen Trigger, der die Regel bei INSERT und UPDATE auf `buchung` sichert. Eine verletzende Änderung wird mit einer Fehlermeldung abgewiesen; ein fester Meldungstext genügt. Der Trigger darf bei jedem UPDATE feuern, eine Einschränkung auf bestimmte Spalten ist nicht verlangt. Gleichzeitig laufende Transaktionen musst du nicht berücksichtigen. Wähle **Firebird 3 (PSQL)** oder **PostgreSQL (PL/pgSQL)**. (7 P)
 
-    c) Nenne zwei verschiedene UPDATE-Anweisungen auf `buchung`, die die Regel verletzen können. Warum braucht es keinen Trigger für DELETE? (1,5 P)
-
-    d) Auch mit dem Trigger können in seltenen Fällen zwei überschneidende Buchungen entstehen, wenn zwei Gäste zur selben Zeit denselben Platz buchen. Erkläre, wie das geschieht. (1,5 P)
+    c) Nenne eine UPDATE-Anweisung auf `buchung`, die die Regel verletzen kann. Warum braucht es keinen Trigger für DELETE? (2 P)
   solution: |-
     a) `a₁ < b₂ AND a₂ < b₁`. Beide Vergleiche sind streng, weil Abreise- und Anreisetag zusammenfallen dürfen. Gleichwertig: `NOT (b₁ <= a₂ OR b₂ <= a₁)`.
 
@@ -666,17 +635,18 @@ tasks:
     FOR EACH ROW EXECUTE FUNCTION f_buchung_belegung();
     ```
     - Eine stornierte Buchung belegt nichts und wird nicht geprüft. Wird sie später wieder auf 'bestaetigt' gesetzt, läuft die Prüfung beim UPDATE.
-    - Die Bedingung auf `buchung_nr` schließt beim UPDATE die alte Fassung der eigenen Zeile aus; sonst würde jede Änderung einer Buchung an sich selbst scheitern. `IS DISTINCT FROM` ist auch dann richtig, wenn die Nummer im BEFORE-INSERT-Trigger noch NULL sein sollte; mit `<>` fände die Unterabfrage in diesem Fall nie eine Zeile. In PostgreSQL ist der Identity-Wert vor dem BEFORE-Trigger schon vergeben, dort ist `<>` ebenfalls korrekt.
-    - Gleichwertig: ein AFTER-Trigger mit derselben Prüfung (die Exception nimmt die Anweisung zurück), in PostgreSQL `BEFORE INSERT OR UPDATE OF platz_nr, anreise, abreise, status`. In PostgreSQL ist `FOR EACH ROW` Pflicht, ohne diese Angabe entsteht ein Anweisungstrigger ohne `NEW`.
+    - Die Bedingung auf `buchung_nr` schließt beim UPDATE die alte Fassung der eigenen Zeile aus; sonst würde jede Änderung einer Buchung an sich selbst scheitern. Beim INSERT steht die neue Zeile im BEFORE-Trigger noch nicht in der Tabelle.
+    - `IS DISTINCT FROM NEW.buchung_nr` ist in jedem Fall richtig, auch wenn `NEW.buchung_nr` beim INSERT noch NULL wäre. Ob Firebird 3 den Identity-Wert schon vor dem BEFORE-INSERT-Trigger in `NEW` einträgt, legt die Referenz nicht ausdrücklich fest; mit `<> NEW.buchung_nr` hinge die Prüfung beim INSERT davon ab. In PostgreSQL steht der Identity-Wert im BEFORE-Trigger schon fest, dort ist `<>` ebenfalls korrekt.
+    - Gleichwertig in PostgreSQL: `(TG_OP = 'INSERT' OR b.buchung_nr <> OLD.buchung_nr)`; `OLD` ist bei INSERT dort NULL. In Firebird ist die entsprechende Form `(INSERTING OR b.buchung_nr <> OLD.buchung_nr)` heikel, weil die Referenz Bezüge auf `OLD` in INSERT-Triggern als ungültig bezeichnet; sicher ist eine Fallunterscheidung mit `IF (UPDATING) THEN …` oder eben `IS DISTINCT FROM NEW.buchung_nr`.
+    - Ebenfalls gleichwertig: ein AFTER-Trigger mit derselben Prüfung (die Exception nimmt die Anweisung zurück), in PostgreSQL `BEFORE INSERT OR UPDATE OF platz_nr, anreise, abreise, status`, in Firebird ein eigener Meldungstext hinter `EXCEPTION ex_platz_belegt '…'`. In PostgreSQL ist `FOR EACH ROW` Pflicht, ohne diese Angabe entsteht ein Anweisungstrigger ohne `NEW`.
+    - Nicht verlangt: Zwei gleichzeitige Transaktionen können sich trotz Trigger überschneidende Buchungen eintragen, weil keine die noch nicht bestätigte Zeile der anderen sieht. Abhilfe wäre z. B., vor der Prüfung die Zeile des Stellplatzes zu sperren.
 
-    c) Zwei davon:
+    c) Eine davon:
     - `UPDATE buchung SET abreise = DATE '2026-07-20' WHERE buchung_nr = 17;` (Verlängerung in eine Folgebuchung hinein)
     - `UPDATE buchung SET platz_nr = 12 WHERE buchung_nr = 17;` (Umzug auf einen belegten Platz)
     - `UPDATE buchung SET status = 'bestaetigt' WHERE buchung_nr = 18;` (eine stornierte Buchung wird wieder aktiv, ihr Platz ist inzwischen vergeben)
 
-    Ein DELETE entfernt eine Buchung. Danach gibt es höchstens weniger Überschneidungen, keine neuen.
-
-    d) Beide Buchungen laufen in getrennten Transaktionen. Jeder Trigger prüft, **bevor** die andere Transaktion bestätigt ist, und sieht deren noch nicht bestätigte Zeile nicht (Isolation). Beide Prüfungen finden keine Überschneidung, beide Transaktionen schreiben ihre Buchung und bestätigen sie mit `COMMIT`. Danach überschneiden sich die beiden Buchungen. (Nicht verlangt: Abhilfe schafft z. B., vor der Prüfung die Zeile des Stellplatzes zu sperren, damit Buchungen desselben Platzes nacheinander laufen.)
+    Ein DELETE entfernt eine Buchung. Danach gibt es höchstens weniger Überschneidungen, keine neuen; die Regel verbietet nur das gemeinsame Vorhandensein zweier überlappender Zeilen.
   rubric:
     - criterion: "a) beide Teilbedingungen a₁ < b₂ und a₂ < b₁ (je 0,5); mit <= statt < insgesamt höchstens 0,5"
       points: 1
@@ -686,17 +656,17 @@ tasks:
       points: 1
     - criterion: "b) Suche nach einer anderen, nicht stornierten Buchung desselben Stellplatzes"
       points: 1
-    - criterion: "b) eigene Zeile beim UPDATE ausgeschlossen, ohne die Prüfung beim INSERT auszuhebeln (IS DISTINCT FROM; <> in PostgreSQL voll, in Firebird 0,5)"
+    - criterion: "b) eigene Zeile beim UPDATE ausgeschlossen, ohne die Prüfung beim INSERT auszuhebeln: IS DISTINCT FROM NEW.buchung_nr, IF (UPDATING) bzw. in PostgreSQL TG_OP = 'INSERT' OR … <> OLD.buchung_nr voll; <> NEW.buchung_nr in PostgreSQL voll, in Firebird 0,5; INSERTING OR … <> OLD.buchung_nr in Firebird 0,5"
       points: 1
     - criterion: "b) Überschneidungsbedingung mit NEW richtig (strenge Vergleiche)"
       points: 1
-    - criterion: "b) Abbruch mit Fehlermeldung (CREATE EXCEPTION/EXCEPTION bzw. RAISE EXCEPTION) und formal passende Syntax (Firebird: SET TERM bzw. Hinweis; PostgreSQL: RETURN NEW, CREATE TRIGGER … EXECUTE FUNCTION)"
+    - criterion: "b) Abbruch mit Fehlermeldung (CREATE EXCEPTION/EXCEPTION bzw. RAISE EXCEPTION)"
       points: 1
-    - criterion: "c) zwei verschiedene verletzende UPDATEs (je 0,5); DELETE kann keine Überschneidung erzeugen (0,5)"
-      points: 1.5
-    - criterion: "d) gleichzeitige Transaktionen prüfen vor dem COMMIT der anderen (0,5); unbestätigte Zeile der anderen unsichtbar (0,5); beide bestätigen, Überschneidung entsteht (0,5)"
-      points: 1.5
-  space: lines:32
+    - criterion: "b) formal passende Syntax (Firebird: SET TERM bzw. Hinweis darauf, FOR buchung … AS BEGIN … END; PostgreSQL: Funktion RETURNS trigger mit RETURN NEW, CREATE TRIGGER … EXECUTE FUNCTION)"
+      points: 1
+    - criterion: "c) verletzendes UPDATE mit kurzer Begründung (1); DELETE kann keine Überschneidung erzeugen (1)"
+      points: 2
+  space: lines:28
 - id: e05-p010
   topic: t12
   status: draft
@@ -705,12 +675,10 @@ tasks:
     - id: wp-datenbankindex
       ref: "Definition, B+-Baum, zusammengesetzte Indexe, automatischer Index auf Primärschlüssel"
     - id: postgresql-17-docs-sql
-      ref: "Kap. 11 Indexes (11.1 Nutzen und Pflegeaufwand, 11.2 B-Tree und LIKE mit festem Präfix, 11.3 mehrspaltige Indexe); 5.5 Constraints (kein automatischer Index für FOREIGN KEY)"
+      ref: "Kap. 11 Indexes (11.1 Nutzen und Pflegeaufwand, 11.3 mehrspaltige Indexe); 5.5 Constraints (kein automatischer Index für FOREIGN KEY)"
     - id: firebird-30-language-reference
-      ref: "Kap. 5.5 INDEX (automatischer Index zu PRIMARY KEY, UNIQUE und FOREIGN KEY)"
-    - id: wp-datenunabhaengigkeit
-      ref: "physische Datenunabhängigkeit"
-  tags: [index, physischer-entwurf, selektivitaet, zusammengesetzter-index, like, fremdschluessel-index, datenunabhaengigkeit]
+      ref: "Kap. 5.4 TABLE (automatischer Index zu PRIMARY KEY, UNIQUE und FOREIGN KEY); Kap. 5.5 INDEX"
+  tags: [index, physischer-entwurf, selektivitaet, zusammengesetzter-index, fremdschluessel-index]
   type: explain
   difficulty: 2
   points: 5
@@ -718,29 +686,23 @@ tasks:
   prompt: |-
     Nach einigen Jahren enthält `buchung` rund 40 000 Zeilen, `gast` rund 25 000. Für die Leistung werden diese Indexe vorgeschlagen. Beurteile jeden Vorschlag und begründe.
 
-    1. Das Portal prüft bis zu 300-mal pro Stunde mit `… WHERE platz_nr = ? AND anreise < ? AND abreise > ?`, ob ein Platz frei ist. Vorschlag A: `CREATE INDEX ix_buchung_a ON buchung (anreise, platz_nr);`, Vorschlag B: `CREATE INDEX ix_buchung_b ON buchung (platz_nr, anreise);`. Welcher ist besser? (1,5 P)
+    1. Das Portal prüft bis zu 300-mal pro Stunde mit `… WHERE platz_nr = ? AND anreise < ? AND abreise > ?`, ob ein Platz frei ist. Vorschlag A: `CREATE INDEX ix_buchung_a ON buchung (anreise, platz_nr);`, Vorschlag B: `CREATE INDEX ix_buchung_b ON buchung (platz_nr, anreise);`. Welcher ist besser? (2 P)
     2. `CREATE INDEX ix_buchung_status ON buchung (status);`, damit die Rezeption schneller alle nicht stornierten Buchungen findet. Etwa 90 % der Buchungen sind nicht storniert. (1 P)
-    3. `CREATE INDEX ix_gast_nachname ON gast (nachname);` Die Rezeption sucht beim Einchecken mehrmals pro Stunde mit `nachname LIKE 'Mül%'`, gelegentlich auch mit `nachname LIKE '%mann'`. (1 P)
-    4. `CREATE INDEX ix_buchung_gast ON buchung (gast_nr);` für die Anzeige aller Buchungen eines Gastes. `gast_nr` ist Fremdschlüssel. Beurteile getrennt für Firebird 3 und PostgreSQL. (1 P)
-    5. Muss das Portalprogramm geändert werden, nachdem der bessere Index aus 1 angelegt wurde? (0,5 P)
+    3. `CREATE INDEX ix_buchung_gast ON buchung (gast_nr);` für die Anzeige aller Buchungen eines Gastes. `gast_nr` ist Fremdschlüssel. Beurteile getrennt für Firebird 3 und PostgreSQL. (2 P)
   solution: |-
     1. **B ist besser.** Im zusammengesetzten Index sind die Einträge zuerst nach der ersten Spalte geordnet. Bei B springt das DBMS zu `platz_nr = ?` und liest innerhalb dieses Platzes nur die Einträge mit `anreise < ?`; `abreise > ?` prüft es an den wenigen gefundenen Zeilen. Bei A steht vorn eine Bereichsbedingung: `anreise < ?` trifft fast alle früheren Buchungen, `platz_nr` kann die Suche innerhalb dieses großen Bereichs kaum eingrenzen. Faustregel: Spalten mit `=` nach vorn, die Bereichsbedingung dahinter.
     2. **Nicht sinnvoll.** Die Bedingung trifft rund 90 % der Zeilen (geringe Selektivität); die Tabelle am Stück zu lesen ist billiger, als fast jede Zeile einzeln über den Index anzuspringen. Zusätzlich muss der Index bei jedem Statuswechsel nachgezogen werden.
-    3. **Sinnvoll** für die häufige Suche mit festem Präfix (`'Mül%'`) und für Gleichheit: Der B-Baum findet den Anfang des Bereichs direkt. Für `LIKE '%mann'` hilft er nicht, weil der Anfang des Suchwerts offen ist; diese seltene Suche bleibt ein Durchlauf. (In PostgreSQL nutzt der Index das Präfix-`LIKE` nur bei der Sortierung `C` oder mit `text_pattern_ops`.)
-    4. **Firebird 3:** überflüssig, denn Firebird legt für jeden Fremdschlüssel automatisch einen Index an. Ein zweiter Index auf dieselbe Spalte kostet nur Pflegeaufwand. **PostgreSQL:** sinnvoll, denn dort entsteht für Fremdschlüssel kein automatischer Index. Er beschleunigt die Suche je Gast (und die Prüfung beim Löschen oder Ändern eines Gastes).
-    5. **Nein.** Ein Index gehört zur internen Ebene; Abfragen und Ergebnisse bleiben gleich (physische Datenunabhängigkeit). Ob er benutzt wird, entscheidet der Optimierer.
+    3. **Firebird 3:** überflüssig. Laut Language Reference legt Firebird zu jedem `FOREIGN KEY`-Constraint automatisch einen Index an (Name `RDB$FOREIGNn`). Ein zweiter Index auf dieselbe Spalte kostet nur Pflegeaufwand. **PostgreSQL:** sinnvoll, denn dort entsteht für die Fremdschlüsselspalte kein automatischer Index (nur für `PRIMARY KEY` und `UNIQUE`). Er beschleunigt die Suche je Gast und die Prüfung beim Löschen oder Ändern eines Gastes.
+
+    Dass der Index ohne Änderung am Portalprogramm wirkt, ist physische Datenunabhängigkeit: Ob er benutzt wird, entscheidet der Optimierer.
   rubric:
-    - criterion: "1) B gewählt (0,5); Begründung mit Gleichheitsspalte vorn bzw. Bereichsbedingung auf der führenden Spalte bei A (1)"
-      points: 1.5
-    - criterion: "2) nicht sinnvoll wegen geringer Selektivität (0,5); Pflegeaufwand bei Änderungen (0,5)"
+    - criterion: "1) B gewählt (0,5); Begründung mit Gleichheitsspalte vorn (0,75) und Bereichsbedingung auf der führenden Spalte bei A (0,75)"
+      points: 2
+    - criterion: "2) nicht sinnvoll wegen geringer Selektivität (0,5); Pflegeaufwand bei Änderungen bzw. Full Scan billiger (0,5)"
       points: 1
-    - criterion: "3) sinnvoll für Präfix- bzw. Gleichheitssuche (0,5); nutzlos für '%mann' (0,5)"
-      points: 1
-    - criterion: "4) Firebird: automatischer FK-Index, also überflüssig (0,5); PostgreSQL: kein automatischer FK-Index, also sinnvoll (0,5)"
-      points: 1
-    - criterion: "5) nein, physische Datenunabhängigkeit bzw. Optimierer entscheidet"
-      points: 0.5
-  space: lines:14
+    - criterion: "3) Firebird: automatischer Index zum Fremdschlüssel (0,5), also überflüssig bzw. doppelt (0,5); PostgreSQL: kein automatischer FK-Index (0,5), also sinnvoll für Suche je Gast bzw. FK-Prüfung (0,5)"
+      points: 2
+  space: lines:12
 - id: e05-p011
   topic: t11
   status: draft
@@ -769,13 +731,11 @@ tasks:
                 PK (gast_nr, platz_nr, saison)
     ```
 
-    Die Zahl der Nächte einer Buchung ist `abreise - anreise`; Firebird 3 und PostgreSQL liefern für die Differenz zweier Daten die Zahl der Tage.
+    Die Zahl der Nächte einer Buchung ist `abreise - anreise`; Firebird 3 und PostgreSQL liefern für die Differenz zweier Daten die Zahl der Tage. Maßgeblich für das Jahr einer Buchung ist immer das Jahr der Anreise.
 
-    a) Für die Saison 2027 erhält jeder Gast, der eine bestätigte Buchung mit Anreise im Jahr 2026 und mindestens 14 Nächten hatte, eine Vormerkung auf denselben Stellplatz. Schreibe dafür **eine** Anweisung. (2 P)
+    a) Für die Saison 2027 erhält jeder Gast, der eine bestätigte Buchung mit Anreise im Jahr 2026 und mindestens 14 Nächten hatte, eine Vormerkung auf denselben Stellplatz. `vormerkung` enthält noch keine Zeilen für 2027. Schreibe dafür **eine** Anweisung. (2,5 P)
 
-    b) Alle noch nicht bestätigten Anfragen (Status 'angefragt') für Stellplätze, die nicht mehr buchbar sind, werden storniert. (1,5 P)
-
-    c) Trage in `naechte_vorjahr` für jeden Stellplatz die Summe der Nächte aller bestätigten Buchungen mit Anreise im Jahr 2026 ein. Stellplätze ohne eine solche Buchung erhalten 0. (1,5 P)
+    b) Trage in `naechte_vorjahr` für jeden Stellplatz die Summe der Nächte aller bestätigten Buchungen mit Anreise im Jahr 2026 ein. Stellplätze ohne eine solche Buchung erhalten 0. (2,5 P)
   solution: |-
     a)
     ```sql
@@ -786,18 +746,9 @@ tasks:
       AND anreise >= DATE '2026-01-01' AND anreise < DATE '2027-01-01'
       AND abreise - anreise >= 14;
     ```
-    `DISTINCT` ist nötig: Hat ein Gast 2026 zweimal lange auf demselben Platz gestanden, entstünde dieselbe Vormerkung doppelt. Der Primärschlüssel würde dann die **ganze** Anweisung abweisen. Gleichwertig für das Jahr: `EXTRACT(YEAR FROM anreise) = 2026`.
+    `DISTINCT` ist nötig: Hat ein Gast 2026 zweimal lange auf demselben Platz gestanden, entstünde dieselbe Vormerkung doppelt. Der Primärschlüssel würde dann die **ganze** Anweisung abweisen. Gleichwertig für das Jahr: `EXTRACT(YEAR FROM anreise) = 2026`. Ein zusätzliches `NOT EXISTS` gegen schon vorhandene Vormerkungen schadet nicht, ist hier aber nicht nötig.
 
     b)
-    ```sql
-    UPDATE buchung
-    SET status = 'storniert'
-    WHERE status = 'angefragt'
-      AND platz_nr IN (SELECT platz_nr FROM stellplatz WHERE buchbar = FALSE);
-    ```
-    Gleichwertig mit `EXISTS` oder `NOT s.buchbar`.
-
-    c)
     ```sql
     UPDATE stellplatz
     SET naechte_vorjahr = (SELECT COALESCE(SUM(b.abreise - b.anreise), 0)
@@ -807,23 +758,19 @@ tasks:
                              AND b.anreise >= DATE '2026-01-01'
                              AND b.anreise < DATE '2027-01-01');
     ```
-    Ein äußeres `WHERE` fehlt bewusst, denn alle Stellplätze bekommen einen Wert. Ohne `COALESCE` liefert `SUM` über keine Zeile NULL; das verletzt `NOT NULL`, und das DBMS weist das **ganze** UPDATE ab. Statt des Tabellennamens ist ein Alias für `stellplatz` gleichwertig, sofern das System ihn im UPDATE erlaubt.
+    Ein äußeres `WHERE` fehlt bewusst, denn alle Stellplätze bekommen einen Wert. Ohne `COALESCE` liefert `SUM` über keine Zeile NULL; das verletzt `NOT NULL`, und das DBMS weist das **ganze** UPDATE ab. Gleichwertig: `COALESCE((SELECT SUM(…) …), 0)` um die Unterabfrage herum. Statt des Tabellennamens ist ein Alias für `stellplatz` gleichwertig, sofern das System ihn im UPDATE erlaubt.
   rubric:
     - criterion: "a) INSERT INTO vormerkung (…) SELECT … ohne VALUES, mit der Konstante 2027"
-      points: 0.75
+      points: 1
     - criterion: "a) Bedingungen: bestätigt, Anreise 2026, abreise - anreise >= 14"
       points: 0.75
     - criterion: "a) DISTINCT bzw. gleichwertige Vermeidung doppelter Vormerkungen"
-      points: 0.5
-    - criterion: "b) UPDATE buchung SET status = 'storniert' mit status = 'angefragt'"
       points: 0.75
-    - criterion: "b) Unterabfrage auf stellplatz mit buchbar = FALSE (IN oder EXISTS)"
-      points: 0.75
-    - criterion: "c) korrelierte Unterabfrage im SET mit SUM(abreise - anreise) und richtigen Bedingungen"
+    - criterion: "b) korrelierte Unterabfrage im SET mit SUM(abreise - anreise) und richtigen Bedingungen (bestätigt, Anreise 2026, gleicher Platz)"
+      points: 1.5
+    - criterion: "b) COALESCE(…, 0) innerhalb oder außerhalb der Unterabfrage bzw. gleichwertige Behandlung der Plätze ohne Buchung"
       points: 1
-    - criterion: "c) COALESCE(…, 0) bzw. gleichwertige Behandlung der Plätze ohne Buchung"
-      points: 0.5
-  space: lines:22
+  space: lines:18
 - id: e05-p012
   topic: t10
   status: draft
@@ -895,11 +842,11 @@ tasks:
       ref: "Einleitung (einheitliche Java-API, Treiber je DBMS)"
     - id: wpen-java-database-connectivity
       ref: "Examples (DriverManager.getConnection, executeUpdate, setAutoCommit, commit, rollback)"
-  tags: [schichtenarchitektur, drei-schichten, fat-client, jdbc, treiber, auto-commit, transaktion]
+  tags: [schichtenarchitektur, drei-schichten, fat-client, jdbc, auto-commit, transaktion]
   type: explain
   difficulty: 2
   points: 6
-  minutes: 5
+  minutes: 6
   prompt: |-
     Gäste buchen im Browser. Ein Java-Anwendungsserver beim Hoster nimmt ihre Anfragen entgegen und greift über JDBC auf den Firebird-Server zu. Die Rezeption nutzt dagegen ein Desktop-Programm, das sich von jedem Rezeptions-PC aus direkt mit dem Firebird-Server verbindet.
 
@@ -907,11 +854,11 @@ tasks:
     1. Kalender, in dem der Gast An- und Abreise anklickt
     2. Prüfung im Java-Programm, dass die Anreise nicht in der Vergangenheit liegt, und Berechnung des Gesamtpreises
     3. Trigger, der überschneidende Buchungen abweist
-    4. Senden der Verfügbarkeitsabfrage als `PreparedStatement`
+    4. Java-Code im Anwendungsserver, der die Verfügbarkeitsabfrage als `PreparedStatement` vorbereitet und absendet
     5. Prüfung der Fremdschlüssel beim Einfügen einer Buchung
     6. Seite mit der Buchungsbestätigung und der Platznummer
 
-    b) Welche Architektur hat das Rezeptionsprogramm? Nenne einen Nachteil gegenüber dem Portal, bezogen auf Sicherheit oder Wartung. (1 P)
+    b) Welche Architektur hat das Rezeptionsprogramm? Nenne einen Nachteil gegenüber dem Portal, bezogen auf Sicherheit oder Wartung. (1,5 P)
 
     c) Beim Buchen kann ein Gast einen Gutschein einlösen (`gutschein (code PK, wert, eingeloest BOOLEAN NOT NULL)`). Buchung und Einlösung sollen ganz oder gar nicht gespeichert werden. Ergänze die Aufrufe an den Stellen (1) bis (4). (2 P)
 
@@ -947,13 +894,11 @@ tasks:
     }
     ```
 
-    d) Was ginge ohne den Aufruf an Stelle (1) schief? (0,5 P)
-
-    e) Welche Aufgabe hat der JDBC-Treiber? Auf welchen Rechnern muss ein Datenbanktreiber installiert sein, beim Portal und beim Rezeptionsprogramm? (1 P)
+    d) Was ginge ohne den Aufruf an Stelle (1) schief? (1 P)
   solution: |-
     a)
     - Präsentation: 1, 6
-    - Logik: 2, 4
+    - Logik: 2, 4 (der Datenzugriffscode läuft im Anwendungsserver; erst die Ausführung der Abfrage geschieht in der Datenhaltung)
     - Datenhaltung: 3, 5
 
     b) **Zwei-Schichten-Architektur** (klassisches Client-Server, *Fat Client*): Oberfläche und Logik laufen auf jedem PC, der sich selbst mit der Datenbank verbindet. Nachteil, einer davon:
@@ -967,18 +912,14 @@ tasks:
     - (4) `con.rollback();`
 
     d) In JDBC ist Auto-Commit anfangs eingeschaltet. Das INSERT wäre sofort bestätigt, und bei einem ungültigen Gutschein bliebe die Buchung trotzdem gespeichert. Außerdem lösen `commit()` und `rollback()` im Auto-Commit-Modus eine `SQLException` aus.
-
-    e) Der Treiber übersetzt die einheitlichen JDBC-Aufrufe in das Protokoll des jeweiligen DBMS, hier Firebird. Beim Portal braucht ihn nur der **Anwendungsserver**, der Browser des Gastes kennt die Datenbank nicht. Beim Rezeptionsprogramm braucht ihn **jeder Rezeptions-PC**.
   rubric:
     - criterion: "a) je richtiger Zuordnung 0,25"
       points: 1.5
-    - criterion: "b) Zwei-Schichten bzw. Client-Server mit Fat Client (0,5); passender Nachteil (0,5)"
-      points: 1
+    - criterion: "b) Zwei-Schichten bzw. Client-Server mit Fat Client (0,5); passender Nachteil mit Begründung (1)"
+      points: 1.5
     - criterion: "c) (1) setAutoCommit(false), (2) rollback, (3) commit, (4) rollback, je 0,5"
       points: 2
-    - criterion: "d) Auto-Commit bestätigt das INSERT sofort, die Buchung bliebe bei ungültigem Gutschein bestehen"
-      points: 0.5
-    - criterion: "e) Treiber übersetzt die JDBC-Aufrufe für ein bestimmtes DBMS (0,5); Portal nur Anwendungsserver, Rezeption jeder PC (0,5)"
+    - criterion: "d) Auto-Commit bestätigt das INSERT sofort (0,5); die Buchung bliebe bei ungültigem Gutschein bestehen bzw. Buchung und Einlösung wären nicht atomar (0,5)"
       points: 1
   space: lines:14
 - id: e05-p014
@@ -987,12 +928,12 @@ tasks:
   reviews: []
   sources:
     - id: wp-sql-injection
-      ref: "Vorgang (Kommentare, Bedingung aushebeln); Gegenmaßnahmen (Prepared Statements, minimale Rechte); Java (JDBC): Statement, PreparedStatement, setString"
+      ref: "Vorgang (Kommentare, Bedingung aushebeln); Gegenmaßnahmen (Prepared Statements); Java (JDBC): Statement, PreparedStatement, setString"
     - id: wpen-sql-injection
-      ref: "Root cause (Verkettung); Mitigation (parameterized statements, least privilege)"
+      ref: "Root cause (Verkettung); Mitigation (parameterized statements)"
     - id: wp-prepared-statement
       ref: "Funktionsweise (Platzhalter, Parameterbindung), Beispiel Java"
-  tags: [sql-injection, java, jdbc, prepared-statement, zahlenparameter, operatorrangfolge, minimale-rechte]
+  tags: [sql-injection, java, jdbc, prepared-statement, zahlenparameter, operatorrangfolge]
   type: explain
   difficulty: 2
   points: 8
@@ -1017,9 +958,9 @@ tasks:
 
     b) Der Entwickler weist daraufhin jede E-Mail-Adresse ab, die ein Apostroph enthält. Zeige mit einer Eingabe im Feld `nr`, dass der Angriff trotzdem gelingt; die E-Mail-Adresse ist dabei harmlos, z. B. `kaya@example.org`. Erkläre, warum. (2 P)
 
-    c) Schreibe den Code mit einem `PreparedStatement` neu. (2,5 P)
+    c) Schreibe den Code ab der Zeile `String sql` mit einem `PreparedStatement` neu. Die beiden ersten Zeilen bleiben; `nr` darfst du als Text binden oder vorher mit `Integer.parseInt` umwandeln. Fehlerbehandlung ist nicht verlangt. (3 P)
 
-    d) Warum schützt das Prepared Statement? Nenne außerdem eine Maßnahme, die den Schaden begrenzt, falls an anderer Stelle des Portals doch eine Lücke bleibt, und wende sie auf `portal_app` an. (1,5 P)
+    d) Warum schützt das Prepared Statement vor diesen Angriffen? (1 P)
   solution: |-
     a)
     ```sql
@@ -1035,24 +976,22 @@ tasks:
 
     c)
     ```java
-    String email = request.getParameter("email");
-    int nr = Integer.parseInt(request.getParameter("nr"));  // keine Zahl: Ausnahme, Anfrage abweisen
-    PreparedStatement ps = con.prepareStatement(
-        "SELECT b.buchung_nr, b.platz_nr, b.anreise, b.abreise, g.nachname "
-      + "FROM buchung b JOIN gast g ON g.gast_nr = b.gast_nr "
-      + "WHERE g.email = ? AND b.buchung_nr = ?");
+    String sql = "SELECT b.buchung_nr, b.platz_nr, b.anreise, b.abreise, g.nachname "
+               + "FROM buchung b JOIN gast g ON g.gast_nr = b.gast_nr "
+               + "WHERE g.email = ? AND b.buchung_nr = ?";
+    PreparedStatement ps = con.prepareStatement(sql);
     ps.setString(1, email);
-    ps.setInt(2, nr);
+    ps.setInt(2, Integer.parseInt(nr));   // keine Zahl: NumberFormatException, Anfrage abweisen
     ResultSet rs = ps.executeQuery();
     while (rs.next()) {
         // Zeile anzeigen
     }
     ```
-    Die Platzhalter stehen ohne Anführungszeichen. `executeQuery()` wird ohne SQL-Text aufgerufen.
+    Die Platzhalter stehen ohne Anführungszeichen. `executeQuery()` wird ohne SQL-Text aufgerufen. Gleichwertig: `ps.setString(2, nr)` (das DBMS wandelt den Text dann selbst um oder weist ihn ab) und try-with-resources.
 
-    d)
-    - Die Struktur der Anweisung steht fest, bevor die Eingaben ankommen. Die Werte werden getrennt vom SQL-Text übergeben und nur als Werte benutzt, nie als SQL gelesen. `' OR 1=1 --` ist dann eine E-Mail-Adresse, die es nicht gibt.
-    - **Minimale Rechte:** `portal_app` bekommt nur, was das Portal braucht, z. B. Lesen und Einfügen bei `buchung` und `gast`, aber kein `UPDATE` oder `DELETE` dort, keine Rechte auf `zahlung`, und das Portal verbindet sich nie als Administrator oder Eigentümer der Tabellen. Eine Injection läuft mit genau diesen Rechten.
+    d) Die Struktur der Anweisung steht fest, bevor die Eingaben ankommen. Die Werte werden getrennt vom SQL-Text übergeben und nur als Werte benutzt, nie als SQL gelesen. `' OR 1=1 --` ist dann eine E-Mail-Adresse, die es nicht gibt, und `0 OR 1=1` ist keine gültige Zahl.
+
+    Nicht verlangt: Den Schaden einer verbleibenden Lücke begrenzen minimale Rechte für `portal_app` (siehe Aufgabe e05-p015).
   rubric:
     - criterion: "a) WHERE-Klausel richtig mit leerem Literal, OR 1=1 und auskommentiertem Rest"
       points: 1
@@ -1062,15 +1001,15 @@ tasks:
       points: 1
     - criterion: "b) AND vor OR, daher alle Zeilen (0,5); Zahl ohne Anführungszeichen, Apostroph-Filter wirkungslos (0,5)"
       points: 1
-    - criterion: "c) prepareStatement mit zwei Platzhaltern ohne Anführungszeichen"
+    - criterion: "c) SQL-Text mit zwei Platzhaltern ohne Anführungszeichen und prepareStatement(sql)"
       points: 1
-    - criterion: "c) setString(1, email) (0,5); Nummer gebunden mit setInt nach Umwandlung oder setString (0,5)"
-      points: 1
-    - criterion: "c) executeQuery auf dem PreparedStatement ohne SQL-Argument"
+    - criterion: "c) setString(1, email)"
+      points: 0.75
+    - criterion: "c) Nummer gebunden mit setInt nach Umwandlung oder mit setString"
+      points: 0.75
+    - criterion: "c) executeQuery() auf dem PreparedStatement ohne SQL-Argument"
       points: 0.5
-    - criterion: "d) Struktur vorab festgelegt, Werte getrennt übergeben, nie als SQL gelesen"
-      points: 0.5
-    - criterion: "d) minimale Rechte mit konkretem Bezug auf portal_app (1); nur Eingabeprüfung bzw. Whitelisting ohne Rechtebezug 0,5"
+    - criterion: "d) Struktur vorab festgelegt (0,5); Werte getrennt übergeben, nie als SQL gelesen (0,5)"
       points: 1
   space: lines:22
 - id: e05-p015
@@ -1079,7 +1018,7 @@ tasks:
   reviews: []
   sources:
     - id: firebird-30-language-reference
-      ref: "Kap. 13 Security: CREATE ROLE, GRANT (Spaltenliste bei UPDATE, Rollen, eine aktive Rolle je Sitzung), REVOKE, SET ROLE"
+      ref: "Kap. 13 Security: CREATE ROLE, GRANT (Spaltenliste bei UPDATE, ALL = SELECT, INSERT, UPDATE, DELETE, REFERENCES; nicht mehrere Rollen gleichzeitig), REVOKE; Kap. 14.1.1 SET ROLE; Kap. 11 CURRENT_ROLE (NONE ohne Rolle); Kap. 5.6 VIEW (Rechte auf Sichten)"
     - id: postgresql-17-docs-sql-commands
       ref: "GRANT (Rollenmitgliedschaft, INHERIT); REVOKE"
     - id: oer-informatik-datenbanken
@@ -1088,17 +1027,17 @@ tasks:
   type: sql-write
   difficulty: 2
   points: 6
-  minutes: 5
+  minutes: 6
   prompt: |-
     Firebird 3. Eigentümerin aller Tabellen und Sichten ist die Entwicklerin; sie führt alle Anweisungen aus. Es gibt die Tabellen `stellplatz`, `gast`, `buchung`, `zahlung`, `gutschein`, die Sicht `v_anreise_heute`, die Benutzer `lena`, `jonas` und `portal_app` sowie die Rollen `r_rezeption` und `r_buchhaltung`.
 
     a) Lege die Rolle `r_platzwart` an. Sie darf `stellplatz` lesen und dort nur die Spalte `buchbar` ändern. (1,5 P)
 
-    b) `r_rezeption` erhält diese Rechte: `v_anreise_heute` lesen; `gast` lesen, einfügen und ändern; `buchung` lesen, einfügen und ändern. Löschen darf die Rezeption nichts. (1,5 P)
+    b) `r_rezeption` erhält diese Rechte: `v_anreise_heute` lesen; `gast` lesen, einfügen und ändern; `buchung` lesen, einfügen und ändern. Löschen darf die Rezeption nichts. Weitere Rechte sind nicht verlangt. (1,5 P)
 
     c) Lena arbeitet an der Rezeption. Jonas ist Platzwart und hilft in der Nebensaison an der Rezeption aus. Weise die Rollen zu. (0,5 P)
 
-    d) Jonas meldet sich ohne Angabe einer Rolle an und führt `UPDATE stellplatz SET buchbar = FALSE WHERE platz_nr = 33;` aus. Was passiert? Was muss er tun, um danach an der Rezeption eine Buchung anzulegen? (1 P)
+    d) Jonas hat keine direkt an ihn vergebenen Tabellenrechte, und `PUBLIC` hat keine Rechte auf `stellplatz`. Er meldet sich ohne Angabe einer Rolle an und führt `UPDATE stellplatz SET buchbar = FALSE WHERE platz_nr = 33;` aus. Was passiert? Was muss er tun, um danach an der Rezeption eine Buchung anzulegen? (1 P)
 
     e) Eine Prüfung zeigt, dass die Entwicklerin `portal_app` früher `ALL` auf `buchung` und `gast` gegeben hat. Das Portal soll dort nur lesen und einfügen. Außerdem wechselt Lena in die Buchhaltung. Schreibe die nötigen Anweisungen. (1,5 P)
   solution: |-
@@ -1115,7 +1054,7 @@ tasks:
     GRANT SELECT, INSERT, UPDATE ON gast TO r_rezeption;
     GRANT SELECT, INSERT, UPDATE ON buchung TO r_rezeption;
     ```
-    Für die Sicht braucht die Rolle keine Rechte auf die Basistabellen. Firebird empfiehlt die eindeutige Form `TO ROLE r_rezeption`; ohne Schlüsselwort ist es ebenfalls richtig.
+    Für die Sicht braucht die Rolle keine eigenen Rechte auf die Basistabellen: Die Entwicklerin ist Eigentümerin der Sicht und der Tabellen und darf deshalb Rechte auf die Sicht weitergeben. Die Form `TO ROLE r_rezeption` macht den Empfängertyp eindeutig; ohne Schlüsselwort ist es ebenfalls richtig.
 
     c)
     ```sql
@@ -1124,7 +1063,7 @@ tasks:
     GRANT r_rezeption TO jonas;
     ```
 
-    d) Das UPDATE wird **abgewiesen**. Ohne Rollenangabe ist in Firebird 3 keine Rolle aktiv (`CURRENT_ROLE` ist `NONE`); es zählen nur Jonas' direkte Rechte und die von `PUBLIC`. Er muss sich mit der Rolle `r_platzwart` verbinden oder `SET ROLE r_platzwart;` ausführen. Weil je Sitzung nur **eine** Rolle aktiv ist, wechselt er für die Buchung mit `SET ROLE r_rezeption;` (oder verbindet sich neu mit dieser Rolle). In PostgreSQL erbt Jonas die Rechte beider Rollen in der Regel automatisch (`INHERIT`).
+    d) Das UPDATE wird mit einem Rechtefehler **abgewiesen**, Platz 33 bleibt unverändert. Ohne Rollenangabe ist in Firebird 3 keine Rolle aktiv (`CURRENT_ROLE` ist `NONE`); es zählen nur Jonas' direkte Rechte und die von `PUBLIC`, hier also keine. Er muss sich mit der Rolle `r_platzwart` verbinden oder in der Sitzung `SET ROLE r_platzwart;` ausführen (beides gibt es in Firebird 3). Mehrere Rollen gleichzeitig unterstützt Firebird nicht; `SET ROLE` ersetzt die Rechte der bisherigen Rolle. Für die Buchung wechselt er deshalb mit `SET ROLE r_rezeption;` oder verbindet sich neu mit dieser Rolle. Beide Wege sind gleichwertig. In PostgreSQL erbt Jonas die Rechte beider Rollen in der Regel automatisch (`INHERIT`).
 
     e)
     ```sql
@@ -1141,7 +1080,7 @@ tasks:
       points: 1.5
     - criterion: "c) drei richtige Rollenzuweisungen"
       points: 0.5
-    - criterion: "d) abgewiesen, weil keine Rolle aktiv ist (0,5); Rolle beim Verbinden bzw. SET ROLE und Wechsel zu r_rezeption, weil nur eine Rolle aktiv ist (0,5)"
+    - criterion: "d) abgewiesen, weil keine Rolle aktiv ist (0,5); Wechsel zu r_rezeption per Neuanmeldung mit Rolle oder SET ROLE, weil nur eine Rolle aktiv ist (0,5; jeder der beiden Wege voll)"
       points: 1
     - criterion: "e) UPDATE und DELETE auf buchung und gast entzogen bzw. REVOKE ALL mit neuem GRANT SELECT, INSERT (1; REFERENCES nicht verlangt); REVOKE r_rezeption FROM lena und GRANT r_buchhaltung TO lena (0,5)"
       points: 1.5
