@@ -1,0 +1,331 @@
+- id: t07-q001
+  status: draft
+  reviews: []
+  tags: [anomalien]
+  type: single
+  question: |-
+    A diving school stores everything in Buchung(TaucherNr, KursNr, Kursbezeichnung, LehrerKürzel, Lehrername, Zahlstatus) with the key {TaucherNr, KursNr}. The new instructor Lea Wolf (abbreviation LW) is to be recorded, but she does not yet have a course with participants. Which anomaly is this?
+  options:
+    - text: "Insertion anomaly"
+      correct: true
+      explain: "Without a booking, TaucherNr and KursNr, i.e. the key, are missing. The instructor cannot be stored independently."
+    - text: "Update anomaly"
+      correct: false
+      explain: "An update anomaly concerns updating values stored several times, but here something new is to be entered."
+    - text: "Deletion anomaly"
+      correct: false
+      explain: "Nothing is deleted. A deletion anomaly would exist if the instructor disappeared along with the last booking of a course."
+    - text: "No anomaly, you simply enter NULL for TaucherNr and KursNr."
+      correct: false
+      explain: "Key attributes must not be NULL (entity integrity). This very workaround shows the insertion anomaly."
+- id: t07-q002
+  status: draft
+  reviews: []
+  tags: [fd]
+  type: multi
+  question: |-
+    Which statements about functional dependencies are correct?
+  options:
+    - text: "X → Y means: two tuples with the same X value also have the same Y value."
+      correct: true
+      explain: "That is exactly the definition t₁[X] = t₂[X] ⇒ t₁[Y] = t₂[Y]."
+    - text: "X → Y means: two tuples with the same Y value also have the same X value."
+      correct: false
+      explain: "That would be Y → X. The direction is crucial: one brevet (Y) can belong to many divers (X)."
+    - text: "X → A and X → B imply X → A, B."
+      correct: true
+      explain: "Union rule; it follows from Armstrong's axioms."
+    - text: "X, Z → A always implies X → A."
+      correct: false
+      explain: "Shrinking the left-hand side is not allowed. This is precisely what distinguishes full from partial dependency."
+    - text: "X → Y and Y → Z imply X → Z."
+      correct: true
+      explain: "Transitivity, one of Armstrong's three axioms."
+- id: t07-q003
+  status: draft
+  reviews: []
+  tags: [fd]
+  type: truefalse
+  question: |-
+    In all six sample rows of a courier table, each date has exactly one KurierNr. So the functional dependency Datum → KurierNr holds.
+  options:
+    - text: "True"
+      correct: false
+      explain: "Sample data can only refute an FD, not prove it. Whether it holds is decided by the rules of the mini-world, e.g. whether several couriers may ride on the same day."
+    - text: "False"
+      correct: true
+      explain: "Correct. FDs must hold for all permissible instances, i.e. they must come from the business rules."
+- id: t07-q004
+  status: draft
+  reviews: []
+  tags: [attributhuelle]
+  type: single
+  question: |-
+    (Going further) Given R(A, B, C, D, E) with F = {A → B, B → C, C D → E}. What is {A, D}⁺?
+  options:
+    - text: "{A, B, C, D, E}"
+      correct: true
+      explain: "Start with {A, D}. A → B adds B, B → C adds C. Now C D lies in the closure, so C D → E adds E."
+    - text: "{A, B, C, D}"
+      correct: false
+      explain: "The computation was stopped too early. After adding C, C D → E is also applicable."
+    - text: "{A, B, D}"
+      correct: false
+      explain: "The chain via B → C was not followed up. The steps are repeated until nothing changes any more."
+    - text: "{A, D, E}"
+      correct: false
+      explain: "C D → E is only applicable once C lies in the closure. C only gets in via A → B → C."
+- id: t07-q005
+  status: draft
+  reviews: []
+  tags: [fd, triviale-fd]
+  type: single
+  question: |-
+    Which functional dependency is trivial?
+  options:
+    - text: "{TourNr, StoppNr} → TourNr"
+      correct: true
+      explain: "The right-hand side is a subset of the left-hand side. Such an FD always holds (reflexivity)."
+    - text: "TourNr → TourNr, Datum"
+      correct: false
+      explain: "Datum is not in the left-hand side. The FD is only partly trivial and says something about the mini-world."
+    - text: "{TourNr, StoppNr} → Empfänger"
+      correct: false
+      explain: "Empfänger is not part of the left-hand side. Whether the FD holds depends on the rules."
+    - text: "StoppNr → TourNr"
+      correct: false
+      explain: "TourNr is not contained in the left-hand side, so the FD is not trivial. It does not even hold here, because every tour has a stop 1."
+- id: t07-q006
+  status: draft
+  reviews: []
+  tags: [partielle-abhaengigkeit, 2nf]
+  type: single
+  question: |-
+    Relation Stopp(TourNr, StoppNr, Empfänger, Datum) with the only candidate key {TourNr, StoppNr}. {TourNr, StoppNr} → Empfänger and TourNr → Datum hold. Which statement is correct?
+  options:
+    - text: "Datum is partially dependent on the key; the relation is not in 2NF."
+      correct: true
+      explain: "Datum is already determined by TourNr, a proper part of the key."
+    - text: "Datum is transitively dependent on the key; the relation is in 2NF but not in 3NF."
+      correct: false
+      explain: "TourNr is part of the key, not a non-key attribute. The dependency on the key part is partial and already violates 2NF."
+    - text: "Empfänger is partially dependent on the key."
+      correct: false
+      explain: "According to the given information, the whole key is needed for Empfänger; the dependency is full."
+    - text: "The relation is in 3NF because it has a primary key."
+      correct: false
+      explain: "A key alone says nothing about the normal form. What matters are the FDs of the non-key attributes."
+- id: t07-q007
+  status: draft
+  reviews: []
+  tags: [transitive-abhaengigkeit]
+  type: multi
+  question: |-
+    Z is transitively dependent on X. Which conditions belong to the (strict) definition in the course text?
+  options:
+    - text: "X → Y and Y → Z"
+      correct: true
+      explain: "The chain via an intermediate attribute Y is the core of transitive dependency."
+    - text: "Y → X does not hold."
+      correct: true
+      explain: "Otherwise X and Y determine each other. If X is a key, Y would then be a superkey, and the chain causes no redundancy. Many texts omit the condition because, with a key X, it follows as soon as Y consists only of non-key attributes."
+    - text: "Y is not contained in any candidate key (in the simplest case a non-key attribute)."
+      correct: true
+      explain: "If Y is a key part, there is a partial dependency, not a transitive one. This condition separates the violation of 2NF from that of 3NF. Some representations only require that Y → X does not hold and then count partial dependencies among the transitive ones; in the course text, the condition is part of the definition."
+    - text: "Z lies neither in X nor in Y."
+      correct: true
+      explain: "Otherwise the FD Y → Z or X → Z would be trivial."
+    - text: "X consists of at least two attributes."
+      correct: false
+      explain: "That is the prerequisite for partial dependencies, not for transitive ones. Transitive chains also exist with a single-attribute key."
+- id: t07-q008
+  status: draft
+  reviews: []
+  tags: [schluessel, attributhuelle]
+  type: single
+  question: |-
+    (Going further) Given R(A, B, C, D) with F = {A B → C, C → D, D → A}. Which set contains exactly all candidate keys?
+  options:
+    - text: "{A, B}, {B, C}, {B, D}"
+      correct: true
+      explain: "B never appears on the right, so it is in every key. {B}⁺ = {B}. {A, B}⁺, {B, C}⁺ and {B, D}⁺ each yield all attributes and are minimal."
+    - text: "only {A, B}"
+      correct: false
+      explain: "{B, C}⁺ = {B, C, D, A} and {B, D}⁺ = {B, D, A, C} are complete too. You have to check all combinations."
+    - text: "{A, B, C, D}"
+      correct: false
+      explain: "That is a superkey, but not minimal."
+    - text: "{B}"
+      correct: false
+      explain: "B must indeed be in every key, but {B}⁺ = {B} determines nothing further."
+- id: t07-q009
+  status: draft
+  reviews: []
+  tags: [1nf, 0nf]
+  type: single
+  question: |-
+    A courier table contains the column “Telefonnummern” with values such as “0151 2233; 0176 8899”. What is correct?
+  options:
+    - text: "The table is not in 1NF because a cell contains several values of the same kind."
+      correct: true
+      explain: "That is a repeating group in one cell. The values are not atomic."
+    - text: "The table is in 1NF but not in 2NF."
+      correct: false
+      explain: "2NF is only checked once 1NF is satisfied. Several values in one cell already violate 1NF."
+    - text: "The table is in 1NF as long as the numbers are separated by semicolons."
+      correct: false
+      explain: "The separator does not change the fact that several values are in one cell."
+    - text: "The correct approach would be to create the columns Telefon1, Telefon2 and Telefon3."
+      correct: false
+      explain: "Numbered columns are also a repeating group. The correct approach is a relation of its own, Telefon(KurierNr, Nummer)."
+- id: t07-q010
+  status: draft
+  reviews: []
+  tags: [2nf, notationsvariante]
+  type: truefalse
+  question: |-
+    A relation in 1NF whose candidate keys **all** consist of exactly one attribute is automatically in 2NF.
+  options:
+    - text: "True"
+      correct: true
+      explain: "A single-attribute key has no proper non-empty part on which something could be partially dependent. The widespread rule of thumb about the single-attribute primary key is correct if it is the only candidate key; if there is a composite alternate key, you have to check more closely according to the version based on all candidate keys."
+    - text: "False"
+      correct: false
+      explain: "Partial dependencies require a composite determinant. Without a composite candidate key, there are none."
+- id: t07-q011
+  status: draft
+  reviews: []
+  tags: [3nf, bcnf, transitive-abhaengigkeit]
+  type: single
+  question: |-
+    (Outlook BCNF) Kurier(KurierNr, Name, Handynummer). Each cell phone number belongs to exactly one courier and vice versa. KurierNr → Name, Handynummer and Handynummer → KurierNr hold. Which statement is correct?
+  options:
+    - text: "The relation is in BCNF."
+      correct: true
+      explain: "{KurierNr} and {Handynummer} are both candidate keys. So every determinant is a superkey."
+    - text: "The relation violates 3NF because KurierNr → Handynummer → Name is transitive."
+      correct: false
+      explain: "No transitive dependency, because Handynummer → KurierNr holds. Handynummer is itself a candidate key."
+    - text: "The relation is only in 2NF because Name depends on Handynummer and Handynummer is not a primary key."
+      correct: false
+      explain: "All candidate keys count, not just the chosen primary key. Handynummer is an alternate key."
+    - text: "The relation is not in 1NF because it has two keys."
+      correct: false
+      explain: "Several candidate keys are allowed and common. 1NF concerns atomic values and repeating groups."
+- id: t07-q012
+  status: draft
+  reviews: []
+  tags: [zerlegung, verlustfrei]
+  type: single
+  question: |-
+    Tour(TourNr, Datum, KurierNr) with TourNr → Datum, KurierNr. Several couriers ride on the same day. Which decomposition is lossless?
+  options:
+    - text: "(TourNr, Datum) and (TourNr, KurierNr)"
+      correct: true
+      explain: "The common attribute TourNr is a key of both parts. The join yields exactly the original tuples."
+    - text: "(TourNr, Datum) and (Datum, KurierNr)"
+      correct: false
+      explain: "Datum is not a key in either part. With two tours on the same day, spurious tuples arise."
+    - text: "(TourNr, Datum) and (KurierNr)"
+      correct: false
+      explain: "Without a common attribute, the join becomes the Cartesian product, and every tour is combined with every courier."
+    - text: "(TourNr) and (Datum, KurierNr)"
+      correct: false
+      explain: "Again no common attribute. The assignment tour ↔ courier is lost."
+- id: t07-q013
+  status: draft
+  reviews: []
+  tags: [zerlegung, verlustfrei]
+  type: truefalse
+  question: |-
+    With a lossy decomposition, some tuples of the original relation are missing from the join of the component relations.
+  options:
+    - text: "True"
+      correct: false
+      explain: "The join of the projections always contains all original tuples. The problem is additional spurious tuples, which make the genuine combinations unrecognizable."
+    - text: "False"
+      correct: true
+      explain: "Correct. “Loss” means loss of information through too many tuples, not too few."
+- id: t07-q014
+  status: draft
+  reviews: []
+  tags: [3nf]
+  type: multi
+  question: |-
+    Which statements about 3NF are correct?
+  options:
+    - text: "A relation is in 3NF if, for every non-trivial FD X → A: X is a superkey or A is a prime attribute."
+      correct: true
+      explain: "That is the equivalent formulation via superkeys and prime attributes."
+    - text: "Every relation in 3NF is also in 2NF."
+      correct: true
+      explain: "The normal forms build on one another."
+    - text: "A relation in which all attributes are prime attributes is automatically in 3NF."
+      correct: true
+      explain: "Then every right-hand side A is a prime attribute, so the condition is always satisfied. That does not mean it is already in BCNF."
+    - text: "3NF forbids any FD between two attributes that are not the primary key."
+      correct: false
+      explain: "An FD such as Handynummer → Name is allowed if Handynummer is an alternate key. What matters are all candidate keys."
+- id: t07-q015
+  status: draft
+  reviews: []
+  tags: [denormalisierung]
+  type: multi
+  question: |-
+    Which statements about denormalization are true?
+  options:
+    - text: "You denormalize selectively after the design has been completely normalized."
+      correct: true
+      explain: "First normalize, then allow redundancy at justified places in the physical design."
+    - text: "A typical reason is faster reading through fewer joins."
+      correct: true
+      explain: "Frequent evaluations save themselves joins or aggregations."
+    - text: "Denormalized data can no longer cause anomalies because the DBMS keeps them in sync."
+      correct: false
+      explain: "Redundancy brings the anomalies back. Synchronization must be implemented explicitly, e.g. via a trigger."
+    - text: "An index or a materialized view can be an alternative."
+      correct: true
+      explain: "Both speed up read accesses without making the logical schema redundant."
+    - text: "Denormalization always speeds up writing as well."
+      correct: false
+      explain: "Usually the opposite is the case: every copy must be changed as well."
+- id: t07-q016
+  status: draft
+  reviews: []
+  tags: [bcnf]
+  type: single
+  question: |-
+    (Outlook BCNF) Bootseinsatz(Tag, Boot, Skipper). On a given day, a boat is sailed by exactly one skipper (Tag, Boot → Skipper). Each skipper always sails the same boat (Skipper → Boot). What is the highest normal form of the relation?
+  options:
+    - text: "3NF, but not BCNF"
+      correct: true
+      explain: "The candidate keys are {Tag, Boot} and {Tag, Skipper}. All attributes are prime, so 3NF. But Skipper → Boot has no superkey on the left."
+    - text: "BCNF"
+      correct: false
+      explain: "In BCNF, every determinant would have to be a superkey. Skipper alone does not determine the day."
+    - text: "2NF, but not 3NF"
+      correct: false
+      explain: "Boot is a prime attribute (part of {Tag, Boot}). The 3NF exception “A is a prime attribute” applies."
+    - text: "1NF, because Boot is partially dependent on {Tag, Skipper}"
+      correct: false
+      explain: "2NF only concerns non-key attributes. Boot is a prime attribute."
+- id: t07-q017
+  status: draft
+  reviews: []
+  tags: [4nf]
+  type: single
+  question: |-
+    (Outlook 4NF) Lehrkraft(Kürzel, Sprache, Spezialkurs). An instructor's languages and specialty courses are independent of each other; all three attributes together form the key. What is true?
+  options:
+    - text: "The relation is in BCNF but not in 4NF. You decompose it into (Kürzel, Sprache) and (Kürzel, Spezialkurs)."
+      correct: true
+      explain: "The multivalued dependencies Kürzel ↠ Sprache and Kürzel ↠ Spezialkurs hold, and Kürzel is not a superkey."
+    - text: "The relation is not in 2NF because Sprache is partially dependent on the key."
+      correct: false
+      explain: "Sprache is part of the key, i.e. a prime attribute. There is no non-trivial FD."
+    - text: "The relation is in 4NF because it has no functional dependencies."
+      correct: false
+      explain: "4NF concerns multivalued dependencies. Without FDs, only BCNF is guaranteed."
+    - text: "You should store the languages comma-separated in one column."
+      correct: false
+      explain: "That violates 1NF (a repeating group in one cell)."

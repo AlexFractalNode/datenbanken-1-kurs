@@ -1,0 +1,335 @@
+- id: t07-c001
+  status: draft
+  reviews: []
+  tags: [grundbegriffe]
+  front: "What is normalization and what is its goal?"
+  back: |-
+    **Normalization** decomposes relations step by step based on their functional dependencies until every fact is stored in only one place.
+    Goal: avoid redundancy so that no anomalies arise and the data set remains consistent. The normal forms (1NF, 2NF, 3NF, …) are test criteria that build on one another.
+- id: t07-c002
+  status: draft
+  reviews: []
+  tags: [anomalien]
+  front: "What is an update anomaly? Give an example."
+  back: |-
+    A fact is stored several times. On a change, all copies must be adjusted, otherwise the data set becomes inconsistent (*update anomaly*).
+    Example: the course name “Wracktauchen” appears in every booking row. If it is changed in only one row, course K7 has two names.
+- id: t07-c003
+  status: draft
+  reviews: []
+  tags: [anomalien]
+  front: "What is an insertion anomaly? Give an example."
+  back: |-
+    A fact cannot be stored as long as another, independent fact is missing (*insertion anomaly*). Usually part of the key is missing.
+    Example: in a table Buchung(TaucherNr, KursNr, Kursname, …), a new course can only be recorded once someone has booked it.
+- id: t07-c004
+  status: draft
+  reviews: []
+  tags: [anomalien]
+  front: "What is a deletion anomaly? Give an example."
+  back: |-
+    When one fact is deleted, other information is unintentionally lost along with it (*deletion anomaly*).
+    Example: if the only tour of courier K5 is deleted, the information that K5 exists with this name is also gone.
+- id: t07-c005
+  status: draft
+  reviews: []
+  tags: [fd]
+  front: "What is the formal definition of the functional dependency X → Y?"
+  back: |-
+    X → Y holds in R if, in every permissible instance, the following holds for any two tuples t₁, t₂:
+    t₁[X] = t₂[X] ⇒ t₁[Y] = t₂[Y] (⇒ means “implies” here).
+    Intuitively: for each X value there is exactly one Y value. Variant: “at most one”, because Y can also be empty (NULL). X is called the **determinant**.
+- id: t07-c006
+  status: draft
+  reviews: []
+  tags: [fd]
+  front: "Can you read a functional dependency off the sample data of a table?"
+  back: |-
+    No. FDs are rules of the mini-world and hold for **all** permissible instances. Sample data can only **refute** an FD (two rows with the same X but a different Y).
+    That only one courier occurs for each date in five sample rows does not prove Datum → KurierNr.
+- id: t07-c007
+  status: draft
+  reviews: []
+  tags: [fd]
+  front: "What is a trivial functional dependency?"
+  back: |-
+    X → Y is trivial if Y ⊆ X, e.g. {TourNr, StoppNr} → StoppNr.
+    It holds in every relation and says nothing about the mini-world. When checking normal forms, only non-trivial FDs are considered.
+- id: t07-c008
+  status: draft
+  reviews: []
+  tags: [fd, armstrong]
+  front: "What are Armstrong's three axioms? (going further)"
+  back: |-
+    - **Reflexivity:** if Y ⊆ X, then X → Y.
+    - **Augmentation:** X → Y implies XZ → YZ.
+    - **Transitivity:** X → Y and Y → Z imply X → Z.
+
+    Derived: union (X → Y and X → Z imply X → YZ), decomposition (X → YZ implies X → Y), pseudotransitivity (X → Y and WY → Z imply WX → Z).
+- id: t07-c009
+  status: draft
+  reviews: []
+  tags: [volle-abhaengigkeit]
+  front: "When is Y fully functionally dependent on X?"
+  back: |-
+    When X → Y holds and no proper subset of X already determines Y.
+    Example: Zahlstatus is fully dependent on {TaucherNr, KursNr}. A diver books several courses, a course has several participants, and only both together determine the status.
+    Notation: some texts write the full FD as X ⇒ Y; in the course, ⇒ stands for “implies”.
+- id: t07-c010
+  status: draft
+  reviews: []
+  tags: [partielle-abhaengigkeit]
+  front: "What is a partial dependency and when can it occur at all?"
+  back: |-
+    X → Y holds, but a **proper part** of X already determines Y. Example: {TaucherNr, KursNr} → Kursbezeichnung, although KursNr → Kursbezeichnung suffices.
+    It requires a determinant with at least two attributes, typically a composite candidate key.
+- id: t07-c011
+  status: draft
+  reviews: []
+  tags: [transitive-abhaengigkeit]
+  front: "When is Z transitively dependent on X?"
+  back: |-
+    When X → Y and Y → Z hold, but **not** Y → X, Y is not contained in any candidate key (usually a non-key attribute) and Z lies neither in X nor in Y.
+    Example: TaucherNr → Brevet → MaxTiefe; Brevet is a non-key attribute and belongs to many divers.
+    If Y is a key part, the dependency is partial, not transitive.
+- id: t07-c012
+  status: draft
+  reviews: []
+  tags: [transitive-abhaengigkeit]
+  front: "Why does the strict definition of transitive dependency require “not Y → X”?"
+  back: |-
+    If Y → X also holds, X and Y determine each other. If X is a key, Y is then a superkey, and no redundancy arises.
+    Example: Kurier(KurierNr, Name, Handynummer) with a unique cell phone number: KurierNr → Handynummer → Name is not transitive.
+    Variant: many texts only require “Y is a non-key attribute”; with a key X, Y ↛ X follows from this.
+- id: t07-c013
+  status: draft
+  reviews: []
+  tags: [attributhuelle]
+  front: "(Going further) How do you compute the attribute closure X⁺?"
+  back: |-
+    1. X⁺ := X
+    2. For every FD A → B with A ⊆ X⁺: add B to X⁺.
+    3. Repeat step 2 until X⁺ no longer changes.
+
+    X⁺ contains exactly the attributes that X functionally determines.
+- id: t07-c014
+  status: draft
+  reviews: []
+  tags: [attributhuelle, schluessel]
+  front: "What is the attribute closure used for?"
+  back: |-
+    - Checking an FD: X → Y holds if and only if Y ⊆ X⁺.
+    - Superkey: X⁺ contains all attributes of the relation.
+    - Candidate key: X is a superkey, but for every omitted attribute the closure is no longer complete (minimality).
+- id: t07-c015
+  status: draft
+  reviews: []
+  tags: [schluessel, attributhuelle]
+  front: "(Going further) Which two rules of thumb help in finding all candidate keys?"
+  back: |-
+    - An attribute that occurs on **no right-hand side** is in **every** candidate key.
+    - An attribute that occurs only on the right and **never on the left** belongs to **no** candidate key.
+
+    Then start with the mandatory attributes and extend them step by step by one attribute at a time. A combination with a complete closure is a candidate key if it does not contain one already found; keep searching afterwards, because there can be several.
+- id: t07-c016
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  front: "What is a prime attribute, and what is a non-key attribute?"
+  back: |-
+    - **Prime attribute:** contained in **at least one** candidate key.
+    - **Non-key attribute** (also *non-prime attribute*): contained in **no** candidate key.
+
+    Caution: all candidate keys count, not just the chosen primary key.
+- id: t07-c017
+  status: draft
+  reviews: []
+  tags: [0nf, notationsvariante]
+  front: "How do you recognize an unnormalized table (0NF)?"
+  back: |-
+    - **Repeating groups:** several values (or groups of values) of the same kind in one cell, or numbered columns (Kurs1, Kurs2, …)
+    - non-atomic values, e.g. “K3 Jana Pohl” in one cell
+
+    Names: 0NF (German textbooks), *unnormalized form* (UNF), NF². Caution: NF² also denotes deliberately nested relations (object-relational), not only design errors.
+- id: t07-c018
+  status: draft
+  reviews: []
+  tags: [1nf]
+  front: "When is a relation in 1NF and how do you convert a 0NF table?"
+  back: |-
+    **1NF:** every column has a fixed, uniform domain (one data type); this domain is unstructured, i.e. every value is atomic (no set, list, enumeration or composite value); no repeating groups.
+    **Step:** resolve the repeating group (one row per element, repeat the header data) or move it into a relation of its own. Split composite cells into individual attributes. Then determine the key anew; it is often composite.
+- id: t07-c019
+  status: draft
+  reviews: []
+  tags: [2nf]
+  front: "When is a relation in 2NF?"
+  back: |-
+    It is in 1NF, and every **non-key attribute** is **fully** functionally dependent on **every candidate key**.
+    In short: no non-key attribute already depends on a proper part of a candidate key.
+- id: t07-c020
+  status: draft
+  reviews: []
+  tags: [2nf, notationsvariante]
+  front: "“Single-attribute primary key, so automatically 2NF.” When does this rule of thumb hold?"
+  back: |-
+    It follows from the widespread 2NF version based on the primary key and holds if the primary key is the **only** candidate key.
+    According to the version based on **all** candidate keys (course), a partial dependency can still exist if there is a composite alternate key.
+    Safe in both versions: all candidate keys consist of a single attribute ⇒ 2NF.
+- id: t07-c021
+  status: draft
+  reviews: []
+  tags: [2nf, zerlegung]
+  front: "How do you remove a partial dependency (step to 2NF)?"
+  back: |-
+    The determinant (the key part) is moved together with all non-key attributes dependent on it into a new relation, where it is the primary key.
+    In the original relation, the determinant remains as a foreign key. The dependent attributes are removed there.
+- id: t07-c022
+  status: draft
+  reviews: []
+  tags: [3nf]
+  front: "When is a relation in 3NF? Give both common formulations."
+  back: |-
+    1. In 2NF, and no non-key attribute is **transitively** dependent on a candidate key.
+    2. For every non-trivial FD X → A: X is a **superkey** or A is a **prime attribute**.
+
+    Variant 2 is often quicker to check: look at each FD individually.
+- id: t07-c023
+  status: draft
+  reviews: []
+  tags: [3nf, notationsvariante]
+  front: "What is the weakness of the short form “No non-key attribute depends on another non-key attribute”?"
+  back: |-
+    It does not cover every case. If a determinant consists of a key part **and** a non-key attribute, it looks harmless according to the short form, but it can violate 3NF.
+    The safe test is: for every non-trivial FD X → A, X is a superkey or A is a prime attribute.
+- id: t07-c024
+  status: draft
+  reviews: []
+  tags: [zerlegung, verlustfrei]
+  front: "What does lossless decomposition (lossless join) mean?"
+  back: |-
+    The natural join of the component relations yields exactly the original relation again for every permissible instance: π_{R1}(r) ⋈ π_{R2}(r) = r.
+    “Loss” means: the join yields **additional spurious tuples**, so that the genuine combinations can no longer be recognized. Original tuples are never missing.
+- id: t07-c025
+  status: draft
+  reviews: []
+  tags: [zerlegung, verlustfrei]
+  front: "How do you check whether the decomposition of R into R1 and R2 is lossless?"
+  back: |-
+    The common attributes R1 ∩ R2 must functionally determine R1 or R2, i.e. be a superkey of one of the two parts.
+    Example: (TourNr, Datum) and (TourNr, KurierNr) is lossless, because TourNr is a key of both parts. (TourNr, Datum) and (Datum, KurierNr) is not.
+- id: t07-c026
+  status: draft
+  reviews: []
+  tags: [zerlegung, abhaengigkeitserhaltung]
+  front: "What does dependency preservation mean for a decomposition?"
+  back: |-
+    Every original FD can be checked within the component relations after the decomposition. More precisely: the entire set of FDs can be derived from the FDs of the parts. Simpler, sufficient version: every FD lies completely within one part.
+    If it is missing, the DBMS can no longer enforce a rule via keys, e.g. Brevet → MaxTiefe after the decomposition into (TaucherNr, Brevet) and (TaucherNr, MaxTiefe).
+- id: t07-c027
+  status: draft
+  reviews: []
+  tags: [zerlegung, bcnf]
+  front: "Which guarantees apply to decompositions into 3NF and BCNF?"
+  back: |-
+    - **3NF:** can always be reached losslessly **and** dependency-preserving.
+    - **BCNF:** can always be reached losslessly, but **not always** dependency-preserving.
+
+    This is why in practice one sometimes settles for 3NF.
+- id: t07-c028
+  status: draft
+  reviews: []
+  tags: [denormalisierung]
+  front: "What is denormalization, and when and why is it used?"
+  back: |-
+    Deliberately reversing normalization, i.e. selective redundancy (*denormalization*).
+    When: only after a completely normalized design, in the physical design.
+    Why: above all faster reading (fewer joins), e.g. pre-computed totals or a name brought back for frequent reports.
+- id: t07-c029
+  status: draft
+  reviews: []
+  tags: [denormalisierung]
+  front: "What are the risks of denormalization and what alternatives are there?"
+  back: |-
+    **Risks:** anomalies return, copies must be kept in sync (e.g. via a trigger), write accesses and bulk changes become slower, more storage.
+    **Alternatives:** index, materialized view.
+    Always document it and specify how consistency is ensured.
+- id: t07-c030
+  status: draft
+  reviews: []
+  tags: [bcnf]
+  front: "(Outlook) When is a relation in BCNF and how does it differ from 3NF?"
+  back: |-
+    **BCNF:** for every non-trivial FD X → A, X is a superkey (every determinant is a key).
+    Compared with 3NF, the exception “A is a prime attribute” is dropped; a difference only arises with overlapping composite candidate keys.
+    Caution: some texts call BCNF “3NF according to Boyce-Codd” and then mean BCNF by “3NF”.
+- id: t07-c031
+  status: draft
+  reviews: []
+  tags: [4nf]
+  front: "(Outlook) What is a multivalued dependency and what does 4NF require?"
+  back: |-
+    **Multivalued dependency** X ↠ Y (MVD): an X value is associated with a set of Y values, independently of the remaining attributes.
+    **4NF:** BCNF, and every non-trivial MVD has a superkey on the left. Independent sets (e.g. the languages and specialty courses of an instructor) go into separate relations.
+- id: t07-c032
+  status: draft
+  reviews: []
+  tags: [bcnf, 4nf, schluessel]
+  front: "What normal form is an all-key relation (all attributes together form the only key) in, at least?"
+  back: |-
+    At least in **BCNF**. If there were a non-trivial FD X → A, “all attributes except A” would already be a superkey, and the full set would not be minimal.
+    **4NF**, by contrast, is not guaranteed. Independent multivalued facts can still cause redundancy.
+- id: t07-c033
+  status: draft
+  reviews: []
+  tags: [3nf, vorgehen]
+  front: "How do you justify in an exercise that a relation violates 3NF?"
+  back: |-
+    Name a concrete FD, e.g. Zone → Zuschlag, and give one of the two equivalent justifications:
+    - Chain key → Zone → Zuschlag: the non-key attribute Zuschlag is transitively dependent on the key via the non-key attribute Zone.
+    - Test: Zone is not a superkey, Zuschlag is not a prime attribute.
+- id: t07-c034
+  status: draft
+  reviews: []
+  tags: [notation, schluessel]
+  front: "How are primary and foreign keys marked in the relation schemas of the course?"
+  back: |-
+    Primary key <u>underlined</u>, foreign key with a trailing arrow to the target relation: Lieferung(<u>LiefNr</u>, Datum, CafeNr → Cafe).
+    The schema arrow is always followed by a relation name; an FD, by contrast, connects attributes and stands outside the schema.
+    Variants: ↑CafeNr↑, suffixes (PK)/(FK).
+- id: t07-c035
+  status: draft
+  reviews: []
+  tags: [grundbegriffe, notationsvariante]
+  front: "Which synonymous terms exist for decomposition, lossless and spurious tuple?"
+  back: |-
+    - decomposition (*Zerlegung* = *Dekomposition*)
+    - lossless = lossless join (*verlustfrei* = *verlustlos* = *verbundtreu*)
+    - spurious tuples (*Scheintupel* = *unechte Tupel*)
+    - normal form theory (*Normalformenlehre*): umbrella term for normal forms and procedures
+    - 1NF = 1.NF = 1st normal form
+- id: t07-c036
+  status: draft
+  reviews: []
+  tags: [5nf, ausblick]
+  front: "(Outlook) How does the series of normal forms continue after 4NF?"
+  back: |-
+    **5NF** concerns join dependencies: some relations can only be decomposed losslessly into three or more parts, not into two.
+    Every relation in 5NF is also in 4NF, BCNF, 3NF, etc. In practice, the design usually ends at 3NF or BCNF.
+- id: t07-c037
+  status: draft
+  reviews: []
+  tags: [fd, armstrong]
+  front: "(Going further) Apply pseudotransitivity. Given LiefNr → CafeNr and {CafeNr, SortenNr} → Rabatt (one discount per café and variety). What follows?"
+  back: |-
+    Rule: X → Y and WY → Z imply WX → Z.
+    With X = LiefNr, Y = CafeNr, W = SortenNr and Z = Rabatt, this yields {LiefNr, SortenNr} → Rabatt.
+    Intuitively: the delivery determines the café, and café and variety determine the discount.
+- id: t07-c038
+  status: draft
+  reviews: []
+  tags: [1nf]
+  front: "What does it mean in 1NF that the domain of an attribute must be “unstructured”?"
+  back: |-
+    Every attribute value is a single, indivisible (atomic) value. Set-valued or tuple-valued types, i.e. type constructors, are excluded: no set or list of values, no composite record and no embedded table. An enumerated type (ENUM) with one value per cell, by contrast, is atomic.
+    In addition, there is a fixed domain per attribute: all values of a column have the same data type.

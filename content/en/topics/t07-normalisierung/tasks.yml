@@ -1,0 +1,615 @@
+- id: t07-p001
+  status: draft
+  reviews: []
+  tags: [fd, transitive-abhaengigkeit, 3nf]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 7
+  prompt: |-
+    Explain the terms **functional dependency** and **transitive dependency**.
+    Give an example of your **own** (not from the course text) as a relation with a key and concrete FDs in which a transitive dependency occurs. Justify why the relation is not in 3NF, and give the decomposition into 3NF with primary and foreign keys.
+  solution: |-
+    - **Functional dependency X → Y:** if two tuples have the same X value, they also have the same Y value. So for each X value there is exactly one (equivalently: at most one) Y value. This holds for all permissible instances, not just for the data currently stored.
+    - **Transitive dependency:** Z is transitively dependent on X if X → Y and Y → Z hold and the intermediate link Y is not a key (or key part), in the simplest case a non-key attribute. The stricter version additionally requires Y ↛ X and Z ∉ X ∪ Y explicitly. Both versions are correct. Also correct is the widespread version with X → Y, Y → Z, Y ↛ X and Z ∉ X ∪ Y, but without the condition “not a key part”. There, a partial dependency counts as a special case of a transitive one; the course text keeps the two separate.
+
+    Example (model answer, other suitable examples are equally valid): an instrument rental stores Leihvertrag(<u>VertragNr</u>, Beginn, InstrumentNr, Instrumentart).
+    - VertragNr → Beginn, InstrumentNr (each contract concerns exactly one instrument)
+    - InstrumentNr → Instrumentart (inventory number 88 is always a cello)
+    - InstrumentNr is a non-key attribute; InstrumentNr ↛ VertragNr, because the same instrument is rented out many times in succession.
+
+    Justification (one of the two formulations is enough):
+    - The non-key attribute Instrumentart is transitively dependent on the key VertragNr via InstrumentNr.
+    - For the FD InstrumentNr → Instrumentart, InstrumentNr is not a superkey and Instrumentart is not a prime attribute.
+
+    Consequence: the type of instrument is repeated in every contract (update anomaly).
+
+    3NF decomposition:
+    - Instrument(<u>InstrumentNr</u>, Instrumentart)
+    - Leihvertrag(<u>VertragNr</u>, Beginn, InstrumentNr → Instrument)
+  rubric:
+    - criterion: "Functional dependency explained correctly (equal X values force equal Y values; “exactly one” or “at most one” Y value per X value are equivalent)"
+      points: 1
+    - criterion: "Transitive dependency defined correctly: chain X → Y → Z via an intermediate link Y that is not a key (or key part); the version with the additional condition Y ↛ X is just as fully correct, as is the version with Y ↛ X instead of “not a key (or key part)”"
+      points: 1
+    - criterion: "Own example (not from the course text) as a relation with a key and concrete FDs justified by a business rule"
+      points: 1.5
+    - criterion: "The example actually contains a transitive dependency (the intermediate attribute is a non-key attribute)"
+      points: 0.5
+    - criterion: "3NF violation justified, either via “non-key attribute is transitively dependent on the key” or via “determinant not a superkey and dependent attribute not a prime attribute”"
+      points: 1
+    - criterion: "Correct decomposition with primary and foreign key"
+      points: 1
+  space: lines:16
+- id: t07-p002
+  status: draft
+  reviews: []
+  tags: [zerlegung, verlustfrei, abhaengigkeitserhaltung]
+  type: define-example
+  difficulty: 2
+  points: 9
+  minutes: 10
+  prompt: |-
+    Explain the terms **lossless decomposition** and **dependency-preserving decomposition**.
+    a) Using an example of your **own** with at least two concrete data rows, show a decomposition that is **not** lossless. Give all resulting spurious tuples and name a lossless alternative.
+    b) Name a criterion with which you can check, for a decomposition into two parts, whether it is lossless without computing the join. Apply it to your alternative from a).
+    c) Using an example of your own, show a decomposition that is lossless but **not** dependency-preserving. Explain which problem this causes.
+  solution: |-
+    - **Lossless decomposition:** the natural join of the component relations yields exactly the original relation again for every permissible instance. With a lossy decomposition, no tuples are missing; instead, additional spurious tuples arise.
+    - **Dependency-preserving decomposition:** every FD of the original relation can be checked within the component relations after the decomposition, i.e. the entire original set of FDs can be derived from the FDs of the parts. (The simpler version “every FD lies completely within one component relation” is also correct.)
+
+    a) Example (model answer): Kurs(<u>KursNr</u>, Lehrer, Becken) with KursNr → Lehrer, Becken. An instructor leads several courses.
+
+    | KursNr | Lehrer | Becken |
+    |---|---|---|
+    | K4 | Berg | Becken 1 |
+    | K9 | Berg | Becken 2 |
+
+    Decomposition into R1(KursNr, Lehrer) and R2(Lehrer, Becken): R1 ⋈ R2 yields four tuples instead of two; the spurious tuples are (K4, Berg, Becken 2) and (K9, Berg, Becken 1). Which course takes place in which pool can no longer be recognized.
+    Lossless alternative: R1(KursNr, Lehrer) and R2(KursNr, Becken).
+
+    b) Criterion: the common attributes R1 ∩ R2 must be a superkey of at least one of the two parts (they functionally determine R1 or R2). In the alternative, the common attribute is KursNr, and KursNr is a key of both parts, so the decomposition is lossless. In the wrong decomposition, the common attribute Lehrer is a key in neither part.
+
+    c) Example (model answer): Taucher(<u>TaucherNr</u>, Brevet, MaxTiefe) with TaucherNr → Brevet and Brevet → MaxTiefe.
+    Decomposition into (TaucherNr, Brevet) and (TaucherNr, MaxTiefe): lossless, because TaucherNr is a key of both parts. However, the FD Brevet → MaxTiefe lies in no part and cannot be derived from the FDs of the parts. The DBMS can no longer prevent two divers with the brevet “1 Stern” from getting different maximum depths.
+    Correct: (TaucherNr, Brevet) and (Brevet, MaxTiefe). This is lossless and dependency-preserving.
+  rubric:
+    - criterion: "Lossless decomposition defined correctly (the join yields exactly the original relation; loss means additional spurious tuples, not missing tuples)"
+      points: 1.5
+    - criterion: "Dependency preservation defined correctly (every FD checkable in a component relation, or derivable from the FDs of the parts; both versions are equivalent)"
+      points: 1
+    - criterion: "a) Own example with original relation, concrete rows and a lossy decomposition"
+      points: 1
+    - criterion: "a) Spurious tuples given completely and correctly"
+      points: 1.5
+    - criterion: "a) Correct lossless alternative"
+      points: 0.5
+    - criterion: "b) Criterion named (the common attributes are a superkey of at least one part) and applied to the alternative"
+      points: 1
+    - criterion: "c) Own lossless example in which an FD no longer lies in any part; the lost FD is named"
+      points: 1.5
+    - criterion: "c) Consequence explained (rule can no longer be enforced via keys, inconsistency possible)"
+      points: 1
+  space: box:160
+- id: t07-p003
+  status: draft
+  reviews: []
+  tags: [attributhuelle, schluessel, fd, vertiefung]
+  type: normalize
+  difficulty: 3
+  points: 11
+  minutes: 11
+  prompt: |-
+    **Going further:** attribute closure and systematic key search go beyond the minimum. This exercise trains them specifically; in most normalization exercises, the key can be read directly from the business rules.
+
+    Given the relation R(A, B, C, D, E, G) with the set of FDs
+    F = { A B → C,  C → D,  D → A,  D E → B,  C → G }.
+
+    a) Compute the attribute closure {C, E}⁺ step by step. For each step, state the FD used.
+    b) Determine **all** candidate keys of R. Justify why your list is complete and why each candidate is minimal.
+    c) Give all prime attributes and all non-key attributes.
+    d) Is {A, B, C, E} a superkey? Is it a candidate key? Justify briefly.
+    e) What is the highest normal form (1NF, 2NF or 3NF) that R is in? You may assume atomic values. Justify with a concrete FD.
+  solution: |-
+    a) Start with {C, E}.
+    - C → D: {C, D, E}
+    - C → G: {C, D, E, G}
+    - D → A: {A, C, D, E, G}
+    - D E → B: {A, B, C, D, E, G}
+    - A B → C adds nothing new. Result: {C, E}⁺ = {A, B, C, D, E, G}, all attributes.
+
+    b) E is on no right-hand side and must therefore be contained in **every** key. G is only on the right and never on the left, so it belongs to no key. {E}⁺ = {E} is not enough.
+    Two-element sets with E:
+    - {A, E}⁺ = {A, E} and {B, E}⁺ = {B, E}: no
+    - {C, E}⁺ = all (see a): **candidate key**
+    - {D, E}⁺: D → A yields {A, D, E}, D E → B yields {A, B, D, E}, A B → C yields {A, B, C, D, E}, C → G yields all: **candidate key**
+
+    Of the three-element sets that contain neither C nor D (otherwise a superset of a key already found), only {A, B, E} remains: A B → C, C → D, C → G yields all attributes. {A, E} and {B, E} are not enough, so {A, B, E} is minimal and a **candidate key**. Larger sets without C and D contain {A, B, E} and are not minimal.
+    Candidate keys: **{C, E}, {D, E}, {A, B, E}**. {C, E} and {D, E} are minimal because {C}, {D} and {E} alone do not determine everything.
+
+    c) Prime attributes: A, B, C, D, E. Non-key attribute: G.
+
+    d) {A, B, C, E} is a superkey because it contains {C, E} and thus determines everything. It is not a candidate key, because A and B can be omitted (not minimal).
+
+    e) The highest normal form is **1NF**. The FD C → G shows that the non-key attribute G already depends on C, a proper part of the candidate key {C, E}. This partial dependency violates 2NF.
+  rubric:
+    - criterion: "a) Closure {C, E}⁺ computed completely and step by step with the FDs stated"
+      points: 2
+    - criterion: "b) Justification that E must be in every key (and G in none)"
+      points: 1
+    - criterion: "b) All three candidate keys {C, E}, {D, E}, {A, B, E} found and each supported by its closure (1 point each)"
+      points: 3
+    - criterion: "b) Completeness and minimality justified comprehensibly"
+      points: 1
+    - criterion: "c) Prime attributes and non-key attribute correct"
+      points: 1
+    - criterion: "d) Superkey yes, candidate key no, with justification"
+      points: 1
+    - criterion: "e) 1NF with reference to the partial dependency C → G on {C, E}"
+      points: 2
+  space: lines:22
+- id: t07-p004
+  status: draft
+  reviews: []
+  tags: [anomalien, 1nf, 2nf, 3nf]
+  type: normalize
+  difficulty: 2
+  points: 15
+  minutes: 15
+  prompt: |-
+    A diving school has so far managed its course bookings in one table:
+
+    | TaucherNr | Name | Brevet | MaxTiefe | Kurse |
+    |---|---|---|---|---|
+    | 301 | Kern, Mia | 1 Stern | 20 m | K4 Nachttauchen (TB Tom Berg), bezahlt; K7 Wracktauchen (SA Sina Arslan), offen |
+    | 302 | Vogt, Ilias | 2 Sterne | 30 m | K7 Wracktauchen (SA Sina Arslan), bezahlt |
+    | 303 | Haas, Rena | 1 Stern | 20 m | K4 Nachttauchen (TB Tom Berg), bezahlt; K9 Strömungstauchen (TB Tom Berg), offen |
+
+    Business rules:
+    - Each diver has exactly one current brevet level. The level determines the permitted maximum depth.
+    - Each course is led by exactly one instructor. An instructor (abbreviation unique) can lead several courses.
+    - The payment status (bezahlt/offen, i.e. paid/open) applies per diver and course.
+    - It must be possible to sort divers by last name.
+
+    a) Give one **concrete** example each from this table of an insertion, an update and a deletion anomaly.
+    b) Justify why the table is not in 1NF, and give the attributes of the 1NF relation.
+    c) Give a complete set of non-trivial FDs with minimal left-hand sides from which all further FDs can be derived, and determine the key of the 1NF relation.
+    d) Convert to 2NF and justify the step.
+    e) Convert to 3NF, justify the step and give the final result with primary and foreign keys.
+  solution: |-
+    a) Anomalies (one example each is enough, other suitable ones are equally valid):
+    - Insertion anomaly: a new course K12 “Eistauchen” with instructor TB cannot be stored as long as nobody has booked it. Likewise, a new level “3 Sterne, 40 m” cannot be recorded without a matching diver.
+    - Update anomaly: Tom Berg will be called Tom Berg-Lind from now on. His name appears three times (301/K4, 303/K4, 303/K9). If one place is forgotten, the data set is inconsistent.
+    - Deletion anomaly: if Ilias Vogt (302) is deleted, the only information that “2 Sterne” permits 30 m is lost.
+
+    b) The column Kurse is a repeating group (several courses in one cell). In addition, the course data are not atomic, and because of the sorting rule, Name must be split into Nachname and Vorname. 1NF relation with one row per diver and course (five rows):
+    Buchung(TaucherNr, Nachname, Vorname, Brevet, MaxTiefe, KursNr, Kursbezeichnung, LehrerKürzel, Lehrername, Zahlstatus)
+
+    c) FDs:
+    - TaucherNr → Nachname, Vorname, Brevet
+    - Brevet → MaxTiefe
+    - KursNr → Kursbezeichnung, LehrerKürzel
+    - LehrerKürzel → Lehrername
+    - TaucherNr, KursNr → Zahlstatus
+
+    Key: {TaucherNr, KursNr}. Both are on no right-hand side, so they must be in every key. Their closure comprises all attributes, so they are the only candidate key.
+
+    d) 2NF: Nachname, Vorname, Brevet and MaxTiefe already depend on TaucherNr alone, Kursbezeichnung, LehrerKürzel and Lehrername already on KursNr alone. These are partial dependencies on the key. The key parts are moved out with their dependent attributes:
+    - Taucher(<u>TaucherNr</u>, Nachname, Vorname, Brevet, MaxTiefe)
+    - Kurs(<u>KursNr</u>, Kursbezeichnung, LehrerKürzel, Lehrername)
+    - Buchung(<u>TaucherNr → Taucher, KursNr → Kurs</u>, Zahlstatus)
+
+    e) 3NF: in Taucher, TaucherNr → Brevet → MaxTiefe holds; in Kurs, KursNr → LehrerKürzel → Lehrername holds. Brevet and LehrerKürzel are non-key attributes; the dependencies are transitive. Move them out:
+    - Brevetstufe(<u>Brevet</u>, MaxTiefe)
+    - Taucher(<u>TaucherNr</u>, Nachname, Vorname, Brevet → Brevetstufe)
+    - Lehrkraft(<u>LehrerKürzel</u>, Lehrername)
+    - Kurs(<u>KursNr</u>, Kursbezeichnung, LehrerKürzel → Lehrkraft)
+    - Buchung(<u>TaucherNr → Taucher, KursNr → Kurs</u>, Zahlstatus)
+  rubric:
+    - criterion: "a) One concrete, accurate example each of an insertion, update and deletion anomaly (1 point each)"
+      points: 3
+    - criterion: "b) Repeating group or non-atomic values named as the reason"
+      points: 0.5
+    - criterion: "b) Name split into Nachname and Vorname with reference to the sorting rule"
+      points: 0.5
+    - criterion: "b) Complete, flat attribute list of the 1NF relation"
+      points: 1
+    - criterion: "c) FDs: 0.5 points per correct FD with a minimal left-hand side (at most 2.5); 0.5 points deducted per wrong FD, not below 0"
+      points: 2.5
+    - criterion: "c) Key {TaucherNr, KursNr} correct (1 point) and justified, e.g. via the closure or “never on the right” (0.5 points)"
+      points: 1.5
+    - criterion: "d) Partial dependencies on TaucherNr and on KursNr named"
+      points: 1
+    - criterion: "d) Correct decomposition into three relations with keys"
+      points: 2
+    - criterion: "e) Both transitive dependencies named (0.5 points each)"
+      points: 1
+    - criterion: "e) Correct final result (five relations) with primary and foreign keys"
+      points: 2
+  space: lines:32
+- id: t07-p005
+  status: draft
+  reviews: []
+  tags: [anomalien, 1nf, 2nf, 3nf]
+  type: normalize
+  difficulty: 2
+  points: 16
+  minutes: 16
+  prompt: |-
+    A bicycle courier service has so far recorded its tours like this. Empty cells mean “as in the row above”:
+
+    | TourNr | Datum | KurierNr | Kuriername | RadNr | Radtyp | StoppNr | Empfänger | Zone | Zuschlag |
+    |---|---|---|---|---|---|---|---|---|---|
+    | T81 | 02.06.2027 | K3 | Jana Pohl | R12 | Lastenrad | 1 | Blumen Kaya | Z1 | 0,00 € |
+    |  |  |  |  |  |  | 2 | Kanzlei Röder | Z2 | 1,50 € |
+    |  |  |  |  |  |  | 3 | Blumen Kaya | Z3 | 3,00 € |
+    | T82 | 02.06.2027 | K5 | Emil Sauer | R07 | Rennrad | 1 | Apotheke am Tor | Z2 | 1,50 € |
+    | T83 | 03.06.2027 | K3 | Jana Pohl | R07 | Rennrad | 1 | Kanzlei Röder | Z2 | 1,50 € |
+    |  |  |  |  |  |  | 2 | Apotheke am Tor | Z2 | 1,50 € |
+
+    Business rules:
+    - Each courier has a unique KurierNr and exactly one name. Each bike has a unique RadNr and a fixed bike type.
+    - A tour has a date and is ridden by exactly one courier on exactly one bike. The bike is assigned per tour: a courier can also ride different bikes on different tours on the same day.
+    - Stops are numbered per tour, starting at 1.
+    - Each stop has a recipient and lies in a rate zone. The surcharge depends only on the zone.
+    - A recipient can have several branches in different zones.
+
+    a) Give one concrete example each of an insertion, an update and a deletion anomaly.
+    b) Justify why the table in this form is not in 1NF, and describe the conversion.
+    c) Give a complete set of non-trivial FDs with minimal left-hand sides from which all further FDs can be derived.
+    d) Determine the key of the 1NF relation and support it with the attribute closure.
+    e) Convert to 2NF and justify.
+    f) Convert to 3NF, justify and give the final result with primary and foreign keys.
+  solution: |-
+    a) Anomalies (other suitable examples are equally valid):
+    - Insertion anomaly: a new zone Z4 with a surcharge of €4.50 can only be entered once a stop lies there. Likewise, a new courier without a tour cannot be recorded.
+    - Update anomaly: the surcharge for Z2 rises to €2.00. It appears in four rows and must be changed everywhere, otherwise Z2 has two surcharges.
+    - Deletion anomaly: if tour T82 is deleted, all information about courier K5 Emil Sauer disappears as well.
+
+    b) The tour data appear only in the first row of a tour. The stops form a repeating group for each tour, and the following rows cannot be interpreted without the row above. Conversion: the empty cells are filled with the tour data, so that each row describes a complete stop (six rows).
+
+    c) FDs:
+    - TourNr → Datum, KurierNr, RadNr
+    - KurierNr → Kuriername
+    - RadNr → Radtyp
+    - TourNr, StoppNr → Empfänger, Zone
+    - Zone → Zuschlag
+
+    Not valid are, for example, Empfänger → Zone (branches in several zones), KurierNr → RadNr and also KurierNr, Datum → RadNr (the bike is assigned per tour).
+
+    d) Key {TourNr, StoppNr}. Closure: start with {TourNr, StoppNr}. TourNr → Datum, KurierNr, RadNr. KurierNr → Kuriername. RadNr → Radtyp. TourNr, StoppNr → Empfänger, Zone. Zone → Zuschlag. Result: all ten attributes. TourNr⁺ = {TourNr, Datum, KurierNr, RadNr, Kuriername, Radtyp} and StoppNr⁺ = {StoppNr} are not enough, so the key is minimal. Neither attribute ever appears on the right, which is why it is the only candidate key.
+
+    e) 2NF: Datum, KurierNr, Kuriername, RadNr and Radtyp already depend on TourNr alone (partially). Decomposition:
+    - Tour(<u>TourNr</u>, Datum, KurierNr, Kuriername, RadNr, Radtyp)
+    - Stopp(<u>TourNr → Tour, StoppNr</u>, Empfänger, Zone, Zuschlag)
+
+    f) 3NF: in Tour, TourNr → KurierNr → Kuriername and TourNr → RadNr → Radtyp hold, both transitive. In Stopp, {TourNr, StoppNr} → Zone → Zuschlag holds. So the relation with the full key also contains a transitive dependency. Final result:
+    - Kurier(<u>KurierNr</u>, Kuriername)
+    - Rad(<u>RadNr</u>, Radtyp)
+    - Tour(<u>TourNr</u>, Datum, KurierNr → Kurier, RadNr → Rad)
+    - Tarifzone(<u>Zone</u>, Zuschlag)
+    - Stopp(<u>TourNr → Tour, StoppNr</u>, Empfänger, Zone → Tarifzone)
+  rubric:
+    - criterion: "a) One concrete, accurate example each of an insertion, update and deletion anomaly (1 point each)"
+      points: 3
+    - criterion: "b) Repeating group or incomplete following rows recognized as the reason (1 point) and conversion by filling in described (1 point)"
+      points: 2
+    - criterion: "c) FDs: 0.5 points per correct FD (at most 2.5); 0.5 points deducted per wrong FD (e.g. KurierNr → RadNr, KurierNr, Datum → RadNr, Empfänger → Zone), not below 0"
+      points: 2.5
+    - criterion: "d) Key {TourNr, StoppNr} supported by the closure (1.5 points) and minimality shown (0.5 points)"
+      points: 2
+    - criterion: "e) Partial dependency on TourNr named"
+      points: 1
+    - criterion: "e) Correct decomposition into Tour and Stopp with keys"
+      points: 2
+    - criterion: "f) All three transitive dependencies recognized, incl. Zone → Zuschlag in Stopp (0.5 points each)"
+      points: 1.5
+    - criterion: "f) Correct final result (five relations) with primary and foreign keys"
+      points: 2
+  space: lines:34
+- id: t07-p006
+  status: draft
+  reviews: []
+  tags: [anomalien, schluessel, 2nf, 3nf, notationsvariante]
+  type: normalize
+  difficulty: 3
+  points: 22
+  minutes: 23
+  prompt: |-
+    The box office of a club with a concert hall keeps this sales list:
+
+    | TicketNr | KonzertNr | Veranstaltung | Reihe | Platz | Kategorie | Preis | Kundenmail |
+    |---|---|---|---|---|---|---|---|
+    | 9001 | K12 | Nachtfalter, 14.03.2027 | 1 | 4 | A | 48 € | lena@example.org |
+    | 9002 | K12 | Nachtfalter, 14.03.2027 | 1 | 5 | A | 48 € | lena@example.org |
+    | 9003 | K12 | Nachtfalter, 14.03.2027 | 6 | 2 | B | 32 € | jo@example.org |
+    | 9004 | K15 | Die Brausepulver, 21.03.2027 | 1 | 4 | A | 48 € | jo@example.org |
+    | 9005 | K15 | Die Brausepulver, 21.03.2027 | 9 | 11 | C | 22 € | ali@example.org |
+
+    Business rules:
+    - A ticket is valid for exactly one seat (row, seat) at exactly one concert and is sold to exactly one customer email address.
+    - Each seat can be sold only once per concert.
+    - A concert has a band and a date. There can be several concerts on one day (early and late show); the same band can also play twice on the same day.
+    - The category depends only on the row. A category comprises several rows (e.g. rows 1 to 3 belong to A). Each category has a fixed price for the season.
+    - The box office evaluates sales separately by band and by date.
+
+    a) Justify why the table is not in 1NF, and give the attributes of the 1NF relation.
+    b) Give one concrete example each of an insertion, an update and a deletion anomaly.
+    c) Give a complete set of non-trivial FDs with minimal left-hand sides from which all further FDs can be derived.
+    d) Determine **all** candidate keys using the attribute closure, and give the prime attributes and non-key attributes.
+    e) A colleague says: “TicketNr is the primary key and consists of only one attribute, so after 1NF the table is automatically in 2NF.” Classify the statement: under which condition, or according to which version of the 2NF definition, is it correct, and what applies here according to the definition based on all candidate keys? Then convert the relation to 2NF according to this definition.
+    f) Convert to 3NF and give the final result with primary keys, foreign keys and the alternate key.
+  solution: |-
+    a) The column Veranstaltung is not atomic; it contains the band and the date. Because the box office evaluates separately by band and by date, both must be attributes of their own. 1NF relation:
+    Ticket(TicketNr, KonzertNr, Band, Datum, Reihe, Platz, Kategorie, Preis, Kundenmail)
+
+    b) Anomalies (other suitable examples are equally valid):
+    - Insertion anomaly: concert K18 is planned, but no ticket has been sold yet. Without a TicketNr, the concert cannot be recorded.
+    - Update anomaly: the price of category A rises to €52. It must be changed in three rows (9001, 9002, 9004).
+    - Deletion anomaly: ticket 9005 is canceled and deleted. This loses the only information that row 9 belongs to category C and that C costs €22.
+
+    c) FDs:
+    - TicketNr → KonzertNr, Reihe, Platz, Kundenmail
+    - KonzertNr, Reihe, Platz → TicketNr
+    - KonzertNr → Band, Datum
+    - Reihe → Kategorie
+    - Kategorie → Preis
+
+    Not valid are, for example, Datum → KonzertNr and Band, Datum → KonzertNr (several concerts per day, even by the same band).
+
+    d) TicketNr⁺: TicketNr → KonzertNr, Reihe, Platz, Kundenmail. KonzertNr → Band, Datum. Reihe → Kategorie. Kategorie → Preis. Result: all attributes.
+    {KonzertNr, Reihe, Platz}⁺: first TicketNr, then all attributes as above. No part is enough: {KonzertNr, Reihe}⁺ = {KonzertNr, Reihe, Band, Datum, Kategorie, Preis} without Platz, TicketNr and Kundenmail; the remaining two-element combinations determine even less.
+    Completeness: TicketNr can only be derived via {KonzertNr, Reihe, Platz}, and KonzertNr, Reihe and Platz can only be derived via TicketNr. So every superkey contains TicketNr or all three.
+    Candidate keys: **{TicketNr}** and **{KonzertNr, Reihe, Platz}**.
+    Prime attributes: TicketNr, KonzertNr, Reihe, Platz. Non-key attributes: Band, Datum, Kategorie, Preis, Kundenmail.
+
+    e) Classification:
+    - The statement reflects a widespread rule of thumb that follows from the version of 2NF based on the **primary key**. It is correct if the single-attribute primary key is the **only** candidate key.
+    - Here, however, there is a second, composite candidate key {KonzertNr, Reihe, Platz}. According to the definition based on **all** candidate keys, Band and Datum already depend on KonzertNr, and Kategorie and Preis already on Reihe, i.e. each on a proper part of this candidate. The relation is therefore not in 2NF.
+    - Anyone who uses the primary key version classifies the relation as 2NF. The same dependencies then appear as transitive dependencies (TicketNr → KonzertNr → Band, TicketNr → Reihe → Kategorie) and are moved out at 3NF. The final result in f) is the same in both versions.
+
+    2NF according to the definition based on all candidate keys:
+    - Konzert(<u>KonzertNr</u>, Band, Datum)
+    - Sitzreihe(<u>Reihe</u>, Kategorie, Preis)
+    - Ticket(<u>TicketNr</u>, KonzertNr → Konzert, Reihe → Sitzreihe, Platz, Kundenmail)
+
+    f) In Sitzreihe, Reihe → Kategorie → Preis holds, and according to the business rule Kategorie ↛ Reihe (a category comprises several rows; the sample data alone could not establish this). Kategorie is a non-key attribute; the dependency is transitive. Konzert and Ticket are already in 3NF: their determinants are candidate keys. Final result:
+    - Konzert(<u>KonzertNr</u>, Band, Datum)
+    - Preisklasse(<u>Kategorie</u>, Preis)
+    - Sitzreihe(<u>Reihe</u>, Kategorie → Preisklasse)
+    - Ticket(<u>TicketNr</u>, KonzertNr → Konzert, Reihe → Sitzreihe, Platz, Kundenmail) with the alternate key (KonzertNr, Reihe, Platz), e.g. as a UNIQUE constraint
+  rubric:
+    - criterion: "a) Non-atomic attribute Veranstaltung recognized and justified with the evaluation rule"
+      points: 1
+    - criterion: "a) Veranstaltung split into Band and Datum, complete attribute list"
+      points: 1
+    - criterion: "b) One concrete, accurate example each of an insertion, update and deletion anomaly (1 point each)"
+      points: 3
+    - criterion: "c) FD KonzertNr, Reihe, Platz → TicketNr given"
+      points: 1
+    - criterion: "c) Remaining four FDs 0.5 points each; 0.5 points deducted per wrong FD (e.g. Band, Datum → KonzertNr), not below 0"
+      points: 2
+    - criterion: "d) Both candidate keys supported by the closure"
+      points: 2
+    - criterion: "d) Completeness (no further candidates) and minimality justified"
+      points: 1
+    - criterion: "d) Prime attributes and non-key attributes correct"
+      points: 1
+    - criterion: "e) Scope of the rule of thumb stated (primary key version, or primary key is the only candidate key)"
+      points: 1
+    - criterion: "e) According to the definition based on all candidate keys: second candidate and partial dependencies named concretely"
+      points: 1
+    - criterion: "e) Correct 2NF decomposition (Konzert, Sitzreihe, Ticket 1 point each)"
+      points: 3
+    - criterion: "f) Transitive dependency Reihe → Kategorie → Preis named (1 point) and justified with the rule Kategorie ↛ Reihe (1 point)"
+      points: 2
+    - criterion: "f) Final result with primary and foreign keys (2 points) and alternate key (KonzertNr, Reihe, Platz) (1 point)"
+      points: 3
+  space: lines:40
+- id: t07-p007
+  status: draft
+  reviews: []
+  tags: [2nf, 3nf, bcnf, schluessel, ausblick]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    For each relation, determine the candidate keys and the **highest** normal form satisfied (1NF, 2NF or 3NF). You may assume atomic values. Justify each with a concrete FD. For relation 4, additionally answer an outlook question on BCNF.
+
+    1. Röstung(ChargeNr, Röstdatum, SortenNr, Sortenname) with ChargeNr → Röstdatum, SortenNr and SortenNr → Sortenname
+    2. Lagerbestand(LagerNr, SortenNr, Menge_kg, Lagerort) with LagerNr, SortenNr → Menge_kg and LagerNr → Lagerort
+    3. Rad(RadNr, Rahmennummer, Radtyp, Wartungsintervall) with RadNr → Rahmennummer, Radtyp and Rahmennummer → RadNr and Radtyp → Wartungsintervall
+    4. Einlass(KonzertNr, Tor, Ordner) with KonzertNr, Tor → Ordner and KonzertNr, Ordner → Tor (per concert, a steward stands at exactly one gate; at other concerts, possibly at other gates). Outlook: is the relation also in BCNF?
+  solution: |-
+    1. Key {ChargeNr}. Single-attribute and the only candidate, so 2NF. ChargeNr → SortenNr → Sortenname is transitive (SortenNr is a non-key attribute, SortenNr ↛ ChargeNr, because a variety is roasted often). **Highest normal form: 2NF.**
+    2. Key {LagerNr, SortenNr}. Lagerort already depends on LagerNr, a proper part of the key (partial). **Highest normal form: 1NF.**
+    3. Candidate keys {RadNr} and {Rahmennummer}. Both single-attribute, so 2NF. Rahmennummer → RadNr is unproblematic because Rahmennummer is a candidate key. But Radtyp → Wartungsintervall violates 3NF: Radtyp is not a superkey, Wartungsintervall is not a prime attribute (transitive: RadNr → Radtyp → Wartungsintervall). **Highest normal form: 2NF.**
+    4. Candidate keys {KonzertNr, Tor} and {KonzertNr, Ordner}. All attributes are prime attributes, so **3NF**. Outlook BCNF: both determinants are candidate keys, so the relation is also in **BCNF**. (Ordner → Tor does not hold, because a steward can stand at different gates at different concerts.)
+  rubric:
+    - criterion: "1. Key, and 2NF justified with the transitive dependency via SortenNr"
+      points: 2
+    - criterion: "2. Key, and 1NF justified with the partial dependency LagerNr → Lagerort"
+      points: 2
+    - criterion: "3. Both candidate keys recognized (0.5 points), 2NF because of single-attribute candidates (0.5 points), 3NF violation through Radtyp → Wartungsintervall (1 point)"
+      points: 2
+    - criterion: "4. Both candidate keys recognized and 3NF justified (all attributes prime)"
+      points: 1.5
+    - criterion: "4. Outlook: BCNF, because both determinants are candidate keys"
+      points: 0.5
+  space: lines:16
+- id: t07-p008
+  status: draft
+  reviews: []
+  tags: [anomalien]
+  type: define-example
+  difficulty: 1
+  points: 7
+  minutes: 7
+  prompt: |-
+    Explain the **insertion, update and deletion anomaly** using an example **of your own choosing** (not from the course text).
+    a) Sketch a non-normalized table (column headers and at least three data rows) in which redundancy occurs.
+    b) Describe each of the three anomalies in general in one sentence and show it on a concrete row or a concrete value of your table.
+    c) Name the common cause of the anomalies and state into which relations you would decompose the table.
+  solution: |-
+    Example (model answer, other suitable scenarios are equally valid): a rehearsal room rental stores all bookings in one table; the key is BuchungNr.
+
+    | BuchungNr | Datum | RaumNr | Raumgröße | BandNr | Bandname |
+    |---|---|---|---|---|---|
+    | 701 | 10.05.2027 | P1 | 20 m² | B4 | Funkenflug |
+    | 702 | 11.05.2027 | P2 | 35 m² | B4 | Funkenflug |
+    | 703 | 11.05.2027 | P1 | 20 m² | B9 | Mondschaukel |
+
+    b) Anomalies:
+    - **Insertion anomaly:** a fact cannot be stored as long as another one is missing. The new room P3 (50 m²) cannot be entered as long as it has not been booked, because without a booking the key value BuchungNr is missing.
+    - **Update anomaly:** a fact stored several times must be changed in all places. If B4 renames itself “Funkenregen”, rows 701 and 702 must be changed; if one is forgotten, B4 has two names.
+    - **Deletion anomaly:** deleting unintentionally loses other information. If booking 702 is canceled and deleted, the only information that P2 is 35 m² in size is lost.
+
+    c) Cause: one table contains several mutually independent facts (booking, room, band). As a result, room and band data are stored redundantly. Decomposition:
+    - Raum(<u>RaumNr</u>, Raumgröße)
+    - Band(<u>BandNr</u>, Bandname)
+    - Buchung(<u>BuchungNr</u>, Datum, RaumNr → Raum, BandNr → Band)
+  rubric:
+    - criterion: "a) Own table with at least three rows in which the same fact is stored several times"
+      points: 1
+    - criterion: "b) Insertion anomaly described in general (0.5 points) and shown concretely on your own table (1 point)"
+      points: 1.5
+    - criterion: "b) Update anomaly described in general (0.5 points) and shown concretely on your own table (1 point)"
+      points: 1.5
+    - criterion: "b) Deletion anomaly described in general (0.5 points) and shown concretely on your own table (1 point)"
+      points: 1.5
+    - criterion: "c) Cause named (several independent facts in one table, redundancy)"
+      points: 0.5
+    - criterion: "c) Sensible decomposition with primary and foreign keys"
+      points: 1
+  space: lines:18
+- id: t07-p009
+  status: draft
+  reviews: []
+  tags: [denormalisierung]
+  type: define-example
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    Explain the term **denormalization**.
+    a) Name two reasons for denormalization and show a sensible denormalization using an example of your **own** (schema before and after).
+    b) Name three risks or disadvantages.
+    c) Name an alternative that speeds up read accesses without making the schema redundant.
+    d) In an invoice line item, the unit price at the time of purchase is stored. Is that denormalization? Justify briefly.
+  solution: |-
+    **Denormalization** is the deliberate, justified reversal of normalization: after the design has been completely normalized, data are stored redundantly again at selected places in the physical design.
+
+    a) Reasons (two are enough): faster read accesses, because frequent queries need fewer joins; pre-computed totals or counts for reports and evaluations; simpler queries for pure read evaluations.
+    Example (model answer): normalized, a courier service has Tour(<u>TourNr</u>, Datum, KurierNr → Kurier) and Stopp(<u>TourNr → Tour, StoppNr</u>, Empfänger, Zone → Tarifzone). Dispatch constantly displays the number of stops per tour. After: Tour(<u>TourNr</u>, Datum, KurierNr → Kurier, AnzahlStopps). AnzahlStopps is redundant because it can be counted from Stopp.
+
+    b) Risks (three are enough): anomalies return (AnzahlStopps no longer matches the stops if an adjustment is forgotten); the copy must be kept in sync, e.g. via a trigger; write accesses and bulk changes become slower; more storage required; additional documentation effort.
+
+    c) An index on Stopp(TourNr) or a materialized view with the number of stops per tour.
+
+    d) No. The price at the time of purchase is a fact of its own: ArtikelNr → Kaufpreis does not hold, because the list price can change later. No normal form is violated, even if some representations call this a deliberate deviation.
+  rubric:
+    - criterion: "Definition: deliberate reversal after complete normalization, selective redundancy"
+      points: 1
+    - criterion: "a) Two plausible reasons (0.5 points each)"
+      points: 1
+    - criterion: "a) Own example with schema before and after, redundant attribute recognizable"
+      points: 1.5
+    - criterion: "b) Three accurate risks (0.5 points each)"
+      points: 1.5
+    - criterion: "c) Index or materialized view named"
+      points: 0.5
+    - criterion: "d) No, because the price at the time of purchase is a fact of its own (an FD to the current price does not hold)"
+      points: 0.5
+  space: lines:14
+- id: t07-p010
+  status: draft
+  reviews: []
+  tags: [volle-abhaengigkeit, partielle-abhaengigkeit, 2nf]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 6
+  prompt: |-
+    Explain the terms **full functional dependency** and **partial dependency**.
+    Give a relation of your **own** (not from the course text) with a composite key in which both kinds occur. Name one FD of each kind and justify the classification with a business rule. State which normal form is violated, and decompose the relation so that the partial dependency disappears.
+  solution: |-
+    - **Full functional dependency:** Y is fully functionally dependent on X if X → Y holds and no proper subset of X already determines Y. (Some texts write a double arrow X ⇒ Y for this; any explained notation is fine.)
+    - **Partial dependency:** X → Y holds, but a proper part of X already determines Y. This requires a determinant with at least two attributes.
+
+    Example (model answer, other suitable examples are equally valid): a choir records Probenbesuch(<u>SängerNr, ProbeNr</u>, Stimmlage, Probendatum, Anwesenheit).
+    - SängerNr, ProbeNr → Anwesenheit is **full**: a person attends many rehearsals, a rehearsal has many participants; only both together determine whether the person was present at this rehearsal.
+    - SängerNr, ProbeNr → Stimmlage is **partial**: each person sings in a fixed voice type, so SängerNr → Stimmlage already holds. (Likewise ProbeNr → Probendatum.)
+
+    **2NF** is violated: a non-key attribute depends on a proper part of the key.
+
+    Decomposition:
+    - Sänger(<u>SängerNr</u>, Stimmlage)
+    - Probe(<u>ProbeNr</u>, Probendatum)
+    - Probenbesuch(<u>SängerNr → Sänger, ProbeNr → Probe</u>, Anwesenheit)
+  rubric:
+    - criterion: "Full functional dependency defined correctly (X → Y, no proper subset of X determines Y)"
+      points: 1
+    - criterion: "Partial dependency defined correctly (a proper part of the determinant already determines Y)"
+      points: 1
+    - criterion: "Own relation with a composite key and concrete FDs"
+      points: 1
+    - criterion: "Full dependency justified for one FD (why no part of the key is enough)"
+      points: 0.5
+    - criterion: "Partial dependency justified for one FD (which part is enough)"
+      points: 0.5
+    - criterion: "2NF named as the violated normal form"
+      points: 0.5
+    - criterion: "Correct decomposition with primary and foreign keys"
+      points: 1.5
+  space: lines:14
+- id: t07-p011
+  status: draft
+  reviews: []
+  tags: [2nf, 3nf, kurzaufgabe]
+  type: normalize
+  difficulty: 1
+  points: 8
+  minutes: 8
+  prompt: |-
+    Two short exercises: in each, define a normal form and bring a small table into this normal form.
+
+    a) Define **2NF**. Bring the following relation into 2NF. The key is {SortenNr, PrüferNr}. Each coffee variety has a fixed name, and each taster gives exactly one grade per variety.
+
+    | SortenNr | PrüferNr | Sortenname | Note |
+    |---|---|---|---|
+    | S12 | P1 | Bergnebel | 2 |
+    | S12 | P2 | Bergnebel | 1 |
+    | S15 | P1 | Rotblüte | 3 |
+
+    b) Define **3NF**. Bring the following relation into 3NF. The key is KurierNr. Each courier is assigned to exactly one district, and each district has exactly one district manager.
+
+    | KurierNr | Kuriername | Bezirk | Bezirksleitung |
+    |---|---|---|---|
+    | K3 | Jana Pohl | Nord | Ruth Lenz |
+    | K5 | Emil Sauer | Süd | Can Öztürk |
+    | K8 | Lio Brandt | Nord | Ruth Lenz |
+  solution: |-
+    a) **2NF:** the relation is in 1NF, and every non-key attribute is fully dependent on every candidate key, i.e. not already on a proper part of one. (The version based on the primary key is equivalent here, because {SortenNr, PrüferNr} is the only candidate key.)
+    Sortenname already depends on SortenNr alone (partially), Note fully on the whole key. Decomposition:
+    - Sorte(<u>SortenNr</u>, Sortenname) with the rows (S12, Bergnebel), (S15, Rotblüte)
+    - Verkostung(<u>SortenNr → Sorte, PrüferNr</u>, Note) with the rows (S12, P1, 2), (S12, P2, 1), (S15, P1, 3)
+
+    b) **3NF:** the relation is in 2NF, and no non-key attribute is transitively dependent on a candidate key. Equivalent: for every non-trivial FD X → A, X is a superkey or A is a prime attribute.
+    The relation is in 2NF (single-attribute, only key). KurierNr → Bezirk → Bezirksleitung holds; Bezirk is a non-key attribute, and Bezirk ↛ KurierNr (K3 and K8 ride in Nord). So Bezirksleitung is transitively dependent on the key. Decomposition:
+    - Zustellbezirk(<u>Bezirk</u>, Bezirksleitung) with the rows (Nord, Ruth Lenz), (Süd, Can Öztürk)
+    - Kurier(<u>KurierNr</u>, Kuriername, Bezirk → Zustellbezirk)
+  rubric:
+    - criterion: "a) 2NF defined correctly (1NF and full dependency of every non-key attribute on the key; version based on all candidate keys or on the primary key)"
+      points: 1.5
+    - criterion: "a) Partial dependency SortenNr → Sortenname named"
+      points: 1
+    - criterion: "a) Correct decomposition with primary and foreign key"
+      points: 1.5
+    - criterion: "b) 3NF defined correctly (2NF and no transitive dependency of a non-key attribute, or the test via superkey and prime attribute)"
+      points: 1.5
+    - criterion: "b) Transitive dependency KurierNr → Bezirk → Bezirksleitung named, Bezirk recognized as a non-key attribute"
+      points: 1
+    - criterion: "b) Correct decomposition with primary and foreign key"
+      points: 1.5
+  space: lines:20
