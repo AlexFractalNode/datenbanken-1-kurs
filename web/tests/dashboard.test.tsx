@@ -166,6 +166,8 @@ describe('Dashboard island', () => {
   });
 
   it('shows progress per topic, due cards, coverage and streak', async () => {
+    // card() dates are relative to NOW; pin the clock so "due in 4 days" stays in the future
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
     progress.update((p) => {
       p.cards['t04-c001'] = card(2, -1);
       p.cards['t04-c002'] = card(2, 4);
