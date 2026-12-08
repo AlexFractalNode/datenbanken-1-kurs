@@ -282,6 +282,8 @@
     - `durchschnitt`: durchschnittliche Monatsgebühr dieser Kurse, auf **zwei Nachkommastellen gerundet**,
     - `guenstigste_leihe`: die niedrigste Leihgebühr unter den Instrumenten dieser Kurse. Ist keines davon ausleihbar (Leihgebühr NULL), **soll hier NULL stehen, nicht 0**.
 
+    Deine Anweisung soll den gerundeten Durchschnitt **auch in Firebird 3** richtig liefern, nicht nur in PostgreSQL, in dem die automatische Prüfung hier läuft.
+
     Spalten: `familie`, `kurse`, `durchschnitt`, `guenstigste_leihe`.
   solution: |-
     SELECT i.familie,
@@ -696,7 +698,7 @@
   db: musikschule
   kind: query
   prompt: |-
-    Wie viele Kurse gibt eine Lehrkraft **höchstens** (`hoechstens`), und wie viele **im Durchschnitt** (`durchschnitt`)? Gezählt werden nur Lehrkräfte, die mindestens einen Kurs geben. Zähle zuerst die Kurse je Lehrkraft in einer **abgeleiteten Tabelle** im FROM und werte diese dann aus.
+    Wie viele Kurse gibt eine Lehrkraft **höchstens** (`hoechstens`), und wie viele **im Durchschnitt** (`durchschnitt`)? Gezählt werden nur Lehrkräfte, die mindestens einen Kurs geben. Zähle zuerst die Kurse je Lehrkraft in einer **abgeleiteten Tabelle** im FROM und werte diese dann aus. Der Durchschnitt soll **auch in Firebird 3** genau sein (mit Nachkommastellen), nicht nur in PostgreSQL, in dem die automatische Prüfung hier läuft.
 
     Spalten: `hoechstens`, `durchschnitt`.
   solution: |-
