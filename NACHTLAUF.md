@@ -16,6 +16,9 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 
 ## Entscheidungen
 
+- Prüfung vor dem Push: `check.py --engines pg` und `pytest` laufen in einem eigenen Worktree auf dem jeweiligen HEAD, weil parallel arbeitende Agenten den Arbeitsbaum ändern. **Ausnahme:** Der Push von `content(t04): …` (968fa41) ging trotz eines roten `web-test`-Schritts hinaus (Fehler im Skript-Aufruf). Ursache war ein Zeitlimit (7 s statt 5 s) eines PGlite-Tests unter Last, behoben im nächsten Commit `test(web): give the transaction guard tests a 30 s timeout`; danach wieder alles grün.
+- Astro 7 schickt `astro preview` in den Hintergrund, wenn es eine Agenten-Umgebung erkennt; Playwright meldet dann „exited early“ und Port 4329 bleibt belegt. Lokale E2E-Läufe in dieser Sitzung liefen daher teils mit einer Kopie der Konfiguration (eigener Port, `astro preview --ignore-lock`). Das Repo ist dafür nicht geändert.
+
 - Arbeitsbranch ist der Session-Branch (siehe oben).
 - Ohne Docker: keine Änderungen an `db/DIALECT-NOTES.md`, #14 bleibt offen.
 - Karteikarten: Es gibt 468 Karten (der Auftrag nennt 469); gezählt mit `yaml.safe_load` über alle `cards.yml`.
@@ -25,7 +28,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 | Teil | Stand |
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
-| B Probeklausuren | exam-03, exam-04, exam-05 als Entwurf committet; Blindlösung und Korrektur laufen |
+| B Probeklausuren | erledigt: exam-03, exam-04, exam-05 als Entwurf, blind gelöst und korrigiert |
 | D Version 1.1 | läuft (#16, #17, #19, #18, #9 erledigt; #13, #12, #20 teilweise; #15, #10 in Arbeit) |
 | C Karteikarten | offen |
 
@@ -66,11 +69,26 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 - Schwäche des Verfahrens: In den Löser-Ordnern lag auch die Datei mit den Musterlösungen; die Löser bestätigten, sie nicht geöffnet zu haben. Die Vergleichs-Agenten durften Zusammenfassungen lesen.
 - Basis-Fix vorab: `web/tests/dashboard.test.tsx` war seit 2026-11-10 rot (festes Testdatum gegen echte Uhr), Uhr im Test fixiert.
 
+## Teil B: Probeklausuren
+
+| Klausur | Szenario | Aufgaben | Punkte je Thema | Blindlauf vorher | `minutes` nachher |
+|---|---|---|---|---|---|
+| exam-03 | Volkssternwarte „Orion“ (Entwurfsweg bis zur Normalform) | 11 | t01 4, t02 5, t03 16, t04 21, t05 7, t06 18, t07 15, t08 4 | ca. 108 min | 81 |
+| exam-04 | Wochenmarkt „Am Brunnenplatz“ (Anfragen: Algebra, SQL, NULL, DML) | 13 | t02 4, t07 5, t08 24, t09 7, t10 35, t11 15 | ca. 119 min | 82 |
+| exam-05 | Campingplatz „Seeblick“ (Integrität, Sichten, Trigger, Anwendungszugriff) | 15 | t01 4, t03 5, t05 19, t09 10, t10 3, t11 5, t12 24, t13 20 | ca. 118 min | 83 |
+
+- Zusammen decken exam-03 bis exam-05 alle 13 Themen ab. Jede Klausur hat 90 Punkte, alle Aufgaben `status: draft`.
+- Einordnung nach Blindlauf: exam-03 7 stimmt / 4 mehrdeutig; exam-04 10 stimmt / 3 mehrdeutig; exam-05 6 stimmt / 8 mehrdeutig / 1 Löser falsch. Keine Musterlösung war falsch; alle Mehrdeutigkeiten wurden präzisiert oder als gleichwertige Alternative ins Raster aufgenommen. Tabellen: `reviews/2026-12-07-gegenpruefung.md`, Abschnitt „Teil B“.
+- Nach den Kürzungen liegt die hochgerechnete Löserzeit bei etwa 84 (exam-03) bzw. 90–92 Minuten (exam-04, exam-05); ein zweiter Blindlauf fand nicht statt. Für exam-04/05 ist das knapp.
+- Firebird-Teile (PSQL-Trigger, Rollen, `ALTER TABLE`) nur gegen Doku geprüft, nicht am System.
+- Web-App: Build grün, vitest grün, E2E mit echtem Inhalt (`smoke.real.spec.ts` um exam-03 bis exam-05 erweitert) 46 bestanden / 2 übersprungen auf Desktop und Mobil.
+
 ## Offene Punkte für Alexander
 
 - t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
 - Fünf-Schichten-Modell (t02): keine zweite offene Quelle gefunden, die Zusammenfassung hat dafür gar keine Quelle. Entscheiden, ob der Absatz bleibt (#13).
 - Glossar: offene Fälle im Anhang „Glossar-Vorschläge“ (#12).
+- Probeklausuren 4 und 5: nach Kürzung hochgerechnet noch 90–92 Minuten Löserzeit; ggf. je eine Teilaufgabe streichen (Teil B).
 - Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
 
 ## Teil D: Version 1.1

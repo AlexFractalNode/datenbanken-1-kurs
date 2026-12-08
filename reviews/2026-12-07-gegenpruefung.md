@@ -556,3 +556,92 @@ Nicht geändert, aber gemeldet: `t02` Zusammenfassung und typische Fehler beschr
 | e02-p012 | stimmt | INSERT und UPDATE liefern gleiche Zustände; DELETE Veranstaltung 12 scheitert an NO ACTION von ticket (ausgeführt), DELETE Bestellung kaskadiert auf Tickets. | firebird-30-language-reference (Kap. 6 Data Manipulation (DML) Statements (INSERT, UPDATE, DELETE)) |
 | e02-p013 | stimmt | Sicht liefert identische Zeilen, GRANT (mit bzw. ohne ROLE, laut Muster gleichwertig) wirkt gleich. | wp-sicht-datenbank (Sichten) |
 | e02-p014 | stimmt | Treiber übersetzt JDBC-API je DBMS; Treiber und URL ändern, JDBC-Code/Standard-SQL bleibt. | wp-java-database-connectivity (Einleitung (einheitliche Java-API, Treiber je DBMS)) |
+
+## Teil B: Blindlösung der neuen Probeklausuren
+Je Probeklausur löste ein unabhängiger Agent die Aufgaben nur mit Aufgabentext (Musterlösung außerhalb seiner Reichweite) und schätzte die Bearbeitungszeit. Ein zweiter Agent verglich, entschied Abweichungen mit offener Quelle (PGlite für PostgreSQL, Firebird 3.0 Language Reference und `db/DIALECT-NOTES.md` für Firebird, ohne Firebird-System) und korrigierte die YAML-Datei. Alle drei Klausuren waren in der ersten Fassung zu lang (geschätzt 108, 119 und 118 Minuten) und wurden durch Streichen von Teilaufgaben gekürzt, nicht durch geschönte Zeitangaben.
+
+### exam-03
+
+| ID | Einordnung | Begründung (ein Satz) | Quelle | geändert |
+|---|---|---|---|---|
+| e03-p001 | stimmt | Löser und Musterlösung stimmen in Schema/Ausprägung, Data Dictionary und DBS = DBMS + DB überein. | wp-datenbank, wp-data-dictionary | ja (nur Minuten 5→6) |
+| e03-p002 | mehrdeutig | Elemente 5/6 sind zugleich Integritätsbedingungen und Teil des konkreten Schemas, die Aufforderung „Bestandteil oder Schema“ ließ beide Zuordnungen zu (Löser: Schema). | wp-datenbankmodell (Definition: konkrete Relationen bilden das Schema), t02-Summary (modellinhärent vs. explizit im Schema) | ja: Prompt präzisiert (drei Bestandteile + genau ein Schema-Element), „Schema der Sternwarte“ bei 5/6 in Lösung und Raster gleichwertig, Minuten 4→5 |
+| e03-p003 | mehrdeutig | Die sechs Phasen waren nicht genannt; ansonsten deckt sich der Löser mit der Lösung (Satz 5 = Verarbeitung laut Kurs-Faustregel „wer darf“). | t03-Summary (Kursstandard sechs Phasen; Faustregel Berechtigung = Verarbeitung) | ja: Phasen im Prompt aufgezählt, Satz 2 primär Datendefinition (logischer Entwurf gleichwertig), Minuten 4→5 |
+| e03-p004 | mehrdeutig | „sieben Konflikte“ war eine Zählfrage (z. B. Bezeichnung/Name als weiteres Synonym, Plattform), und offen war, ob die Plattform modelliert werden muss; Lösers „Wertebereichskonflikt“ für Zoll/mm widerspricht der Kursregel (umrechenbar = Typkonflikt). | t03-Summary (Konfliktarten, Faustregel Typ vs. Wertebereich), wp-schema-informatik | ja: Zahl gestrichen, fünf statt sechs Konflikte (a 5 P, b 5 P), Plattform „muss nicht gespeichert werden“, Attribut-Synonym und „Einheitenkonflikt“ als gleichwertig, Minuten 9 |
+| e03-p005 | stimmt | Löser-Diagramm entspricht der Musterlösung; Aufgabe war aber zu lang (16 statt 12 min). | wp-entity-relationship-modell, oer-informatik-erm | ja: gekürzt (⟨passt zu⟩ und abgeleitetes Attribut gestrichen), Raster neu gewichtet (13 P), Minuten 12→11 |
+| e03-p006 | stimmt | Alle vier Fehler und Aussagen wie in der Musterlösung. | wp-entity-relationship-modell | ja: zur Zeitersparnis triviale Aussage b2 gestrichen, je Aussage 1 P, Minuten 7→6 |
+| e03-p007 | mehrdeutig | „alle nötigen NOT NULL“ war für name/datum/titel nicht festgelegt und ob Spalten der anderen Art NULL sein müssen, stand nicht im Text. | postgresql-17-docs-sql 5.5 (CHECK erfüllt bei TRUE/NULL); PGlite-Test des CHECK (art NULL wird ohne NOT NULL angenommen) | ja: Pflicht zu leeren Fremdspalten im Text, NOT NULL „aus Modell und Angaben“, b) nur gast+anmeldung (3 P), c) 6 P inkl. organisator_nr NOT NULL, Minuten 10→11 |
+| e03-p008 | stimmt | Bausteine, Kardinalitäten und Antwort zu b) identisch. | oer-informatik-relationenmodell, wp-schluessel-datenbank | nein |
+| e03-p009 | stimmt | PGlite bestätigt alle 12 Ergebnisse und den Endzustand; NOT NULL ordnet der Kurs (t05-Karten) der Domänenintegrität zu, wie Löser und Lösung. | t05 cards.yml/tasks.yml, PGlite-Lauf | ja: kurze Begründung bei 7, Raster toleriert benutzerdefinierte Integrität bei 7; Minuten 7→8 |
+| e03-p010 | stimmt | Hüllen, drei Schlüsselkandidaten, 1NF, 3NF-Synthese und 6-Tupel-Join selbst nachgerechnet und wie Löser; Aufgabe war mit 18 min zu lang. | wp-funktionale-abhaengigkeit, wikibooks-en-relational-database-design | ja: Hinweis „Datum, Beginn nie rechts“, d) nur noch Kriterium + ein Scheintupel statt Join-Tabelle, Minuten 14→12 |
+| e03-p011 | stimmt | E1–E5 selbst nachgerechnet, identisch mit Löser. | wp-relationale-algebra | nein |
+
+Zeit (Runde 1): Punkte 90, Summe `minutes` 82 → 83. Löser-Schätzung vorher 108 min; nach den Kürzungen geschätzt ca. 90–92 min (p004 ~10, p005 ~12, p006 ~7, p007 ~11, p010 ~12–13).
+Validierung: `uv run tools/validate.py --no-min` → content OK; `uv run tools/leakguard.py --tree` → Exit 0.
+
+##### Runde 2: weitere Kürzung (Ziel: geschätzte Löserzeit ≤ 85 min)
+
+| ID | Änderung | Punkte | Minuten |
+|---|---|---|---|
+| e03-p001 | b) Data Dictionary gestrichen, alte c) wird b); Quelle wp-data-dictionary und Tags entfernt | 6 → 4 | 6 → 4 |
+| e03-p002 | Minuten an die Löserschätzung angepasst | 5 | 5 → 6 |
+| e03-p004 | b) aufgewertet: Wartung als schwacher Entitätstyp als eigenes Kriterium (1 P) | 10 → 11 | 9 → 10 |
+| e03-p005 | Zusatz-Integritätsbedingung gestrichen (in der Lösung als „nicht verlangt“ belassen), Raster neu gewichtet | 13 | 11 → 10 |
+| e03-p006 | a) je Fehler 1,25 P (benannt 0,25, begründet 0,5, Korrektur 0,5) | 7 → 8 | 6 → 7 |
+| e03-p007 | a) verkürzt: nur noch „warum vertikal/horizontal A1 nicht sichern“ + Begründung der Gesamttabelle mit A1/A2 (je 1 P) | 12 | 11 → 10 |
+| e03-p008 | a) je Fremdschlüssel 1,25 P (zusätzlich 0,25 für die Begründung aus NULL/NOT NULL/UNIQUE bzw. Rollen/partieller Schlüssel) | 5 → 6 | 5 → 6 |
+| e03-p009 | b) Endzustand gestrichen (in der Lösung als Kontrolle belassen); a) 7 P mit eigenem Kriterium für die Erklärungen bei 3, 6, 8 und 11 | 7 | 8 → 7 |
+| e03-p011 | E1 (Dreifach-Join) gestrichen, E2–E5 zu E1–E4 umnummeriert | 5 → 4 | 5 → 4 |
+
+Die 3 frei gewordenen Punkte (p001 −2, p011 −1) gehen an Aufgaben, deren Löserzeit über ihren Punkten lag (p004, p006, p008 je +1). Summe 90 Punkte, Raster = Aufgabenpunkte, `minutes` 81.
+Geschätzte Löserzeit jetzt ca. 83–84 min (p001 ~4, p002 ~6, p003 ~5,5, p004 ~10, p005 ~11, p006 ~7, p007 ~10, p008 ~6, p009 ~6,5, p010 ~12,5, p011 ~4).
+Validierung: `uv run tools/validate.py --no-min` → content OK (Exit 0); `uv run tools/leakguard.py --tree` → Exit 0.
+
+### exam-04
+
+Zeit: Der Löser schätzte ≈ 119 min für die alte Fassung (Summe `minutes` 82). Gekürzt wurden Teilaufgaben, keine Zeiten geschönt. Nach den Kürzungen schätze ich im Maßstab des Lösers ≈ 90 min; die Summe der `minutes` beträgt 82, die Punkte bleiben 90 (Aufgabensummen unverändert, Punkte innerhalb der Aufgaben umverteilt).
+
+| ID | Einordnung | Begründung (ein Satz) | Quelle | geändert |
+|---|---|---|---|---|
+| e04-p001 | stimmt | Zuordnung und navigierender/deklarativer Zugriff stimmen mit der Musterlösung überein. | wp-datenbankmodell | ja (nur minutes 4 → 5) |
+| e04-p002 | stimmt | Verbund mit 2 Scheintupeln, Kriterium über HaendlerNr und Zerlegung über StandNr stimmen überein (selbst nachgerechnet). | wpen-functional-dependency (Heath) | ja (nur minutes 5 → 7) |
+| e04-p003 | stimmt | Alle Knoten, die Projektions-Differenz-Falle und die Zählung stimmen; mit PGlite nachgeprüft ({Berger, Lindqvist, Siebert}). | wp-relationale-algebra | ja (gekürzt: Knoten ② und Teil d gestrichen, Punkte umverteilt, 8 → 7 min) |
+| e04-p004 | stimmt | Anti-/Semi-Join {Siebert} und Division {1, 2} stimmen, per PGlite nachgeprüft. | wpen-join-relational-algebra | ja (gekürzt: Outer-Join-Teil a und Teil d gestrichen, Teile neu benannt, 6 → 5 min) |
+| e04-p005 | mehrdeutig | In a) war offen, ob ⋉ benutzt werden darf, und b) lieferte auf den Daten die leere Menge, sodass die falsche Lösung `reihe='A' AND reihe='B'` dasselbe Ergebnis hatte. | wp-relationale-algebra; db/DIALECT-NOTES.md (kein INTERSECT in FB3); PGlite-Lauf | ja (⋉ oder ⋈/π ausdrücklich erlaubt; Ausdruck auf strom ja/nein umgestellt, Ergebnis {Obst, Käse}; nur noch eine portable SQL-Fassung; Teil c gestrichen) |
+| e04-p006 | stimmt | Alle Firebird-Aussagen sind belegt: Die FB-3.0-Referenz (ALTER TABLE, „Points to Be Aware of“) sagt, dass ein neuer CHECK vorhandene Daten nicht prüft und eine NOT-NULL-Spalte ohne DEFAULT scheitert; die Syntax kennt nur `ADD <col_def>` ohne COLUMN; DEFAULT vor NOT NULL steht in den DIALECT-NOTES; PG-Verhalten per PGlite geprüft. | firebird-30-language-reference; db/DIALECT-NOTES.md; postgresql-17-docs-sql-commands | ja (vorsichtiger formuliert mit Quellenverweis, Dreischritt-Variante als gleichwertig aufgenommen; Teil b (strom-CHECK) gestrichen) |
+| e04-p007 | mehrdeutig | c) fragte nur nach FROM und GROUP BY, dabei müssen auch SELECT und ORDER BY auf h.h_nr umgestellt werden (PGlite lehnt `s.h_nr` ab). | PGlite-Lauf; postgresql-17-docs-sql-commands (SELECT/GROUP BY) | ja (c fragt nach der geänderten Abfrage, Lösung und Raster ergänzt; Teil d gestrichen) |
+| e04-p008 | stimmt | Ergebnisse von A, B, C und D stimmen, per PGlite nachgeprüft. | postgresql-17-docs-sql 7.2.1.1 | ja (gekürzt: Abfrage C (COUNT, Dopplung mit p007) gestrichen, D heißt jetzt C) |
+| e04-p009 | stimmt | 3VL-Tabelle, leeres NOT IN und NOT EXISTS {1, 3, 4, 6} stimmen. | wp-dreiwertige-logik | ja (nur minutes 5 → 6) |
+| e04-p010 | mehrdeutig | Der Name der zweiten Spalte in b) war nicht vorgegeben, und in c) war offen, was ohne Sondermarkt 2026 gilt (NOT EXISTS: alle, Zählvariante: niemand). | PGlite-Lauf (beide Varianten {1, 4}); db/DIALECT-NOTES.md (ORDER BY nach UNION) | ja (Spalte `belegt_von` vorgegeben; Annahme „mindestens ein Sondermarkt“; Zählvariante im Raster gleichwertig; Teil a (NOT EXISTS, Dopplung) gestrichen) |
+| e04-p011 | stimmt | Die fünf Fehler und die Korrektur stimmen überein. | postgresql-17-docs-sql 4.1.1, 7.2.3 | ja (nur minutes 5 → 7) |
+| e04-p012 | stimmt | UPDATE mit korrelierter Unterabfrage und INSERT … SELECT stimmen, per PGlite nachgeprüft; laut FB-Referenz hat UPDATE keine FROM-Klausel. | firebird-30-language-reference 6.3 | ja (gekürzt: Teil c (DELETE) gestrichen, Punkte umverteilt) |
+| e04-p013 | stimmt | Alle referenziellen Aktionen stimmen mit der Musterlösung überein (selbst nachvollzogen). | postgresql-17-docs-sql 5.5.5 | ja (gekürzt: Anweisung 5 alt und Teil b gestrichen, 8 → 7 min) |
+
+### exam-05
+
+| ID | Einordnung | Begründung (ein Satz) | Quelle | geändert |
+|---|---|---|---|---|
+| e05-p001 | mehrdeutig | Löser und Lösung stimmen überein, aber b4 („für Juli sind 214 Buchungen gespeichert“) ließ sich als Metadatum lesen; jetzt steht dort, dass die Zahl nirgends als eigener Wert abgelegt ist, und c) nennt die Rollenbegriffe des Kurses. | t01-Summary (Endnutzer/Anwendungsentwickler/DBA), wp-data-dictionary | ja |
+| e05-p002 | mehrdeutig | Das Phasenmodell war offen (Löser: logischer/physischer Entwurf statt Datendefinition); jetzt ist das Kursmodell vorgegeben, andere benannte Modelle zählen im Raster, und zur Zeitersparnis sind es 6 statt 8 Sätze und in b) nur noch Satz 2 (Index) und Satz 4 (Rechte). | t03-Summary (sechs Phasen, „Rechte → Datendefinition, Index → physischer Entwurf“) | ja |
+| e05-p003 | mehrdeutig | Inhaltlich gleich mit dem Löser; offen waren die Einordnung von „Abreise nach Anreise“ und ob ein CHECK mit Unterabfrage als deklarativ gilt, deshalb ist jetzt die Kurseinteilung vorgegeben und „deklarativ“ definiert; gekürzt auf 4 Regeln (ohne PK und FK, die p004/p006 abdecken), b) nennt die Überschneidungsregel selbst. | t05-Summary (CHECK über mehrere Spalten = benutzerdefiniert), DIALECT-NOTES (CHECK mit Unterabfrage nur bei eigener Zeile geprüft) | ja |
+| e05-p004 | stimmt | Der Löser findet dieselben vier Fehler; in PGlite nachgeprüft: FK auf `nachname` und VARCHAR→INTEGER werden abgewiesen, SET NULL auf NOT NULL scheitert erst beim DELETE; nur die Punkte gehen von 6 auf 7. | PGlite-Test; FB3 LangRef 5.4 (FK-Aktionen) | ja (nur Punkte/Zeit) |
+| e05-p005 | stimmt | Wahrheitswerte und Korrektur (I2, NOT NULL DEFAULT 0 oder verschärfter CHECK) stimmen bei Löser und Lösung überein; nur die Zeit geht von 4 auf 5 min. | PostgreSQL 5.5 (CHECK bei TRUE/NULL erfüllt), selbst nachgerechnet | ja (nur Zeit) |
+| e05-p006 | mehrdeutig | `erfasst_von = NULL` hieß nur „Portal“ und vertrug sich nicht mit ON DELETE SET NULL; jetzt heißt NULL „Portal oder Person ausgeschieden“, und weil der Teil zu lang war, gibt es nur noch eine Domäne und keine Spalten `personen`/`gebucht_am` mehr (12 → 10 P). | FB3 LangRef 5.4 (Identity implizit NOT NULL, nur BY DEFAULT; FK-Aktionen ohne RESTRICT; NULL-fähige Domänen empfohlen), PG CREATE DOMAIN Notes; PGlite-Test der DDL | ja |
+| e05-p007 | stimmt | Sicht und Erklärung stimmen überein; zur Zeitersparnis ist der Teil zur automatischen Änderbarkeit gestrichen, die Punkte stecken jetzt in a) und c) (jetzt b)). | FB3 LangRef 5.6 (änderbar nur über eine Tabelle) | ja (gekürzt) |
+| e05-p008 | stimmt | Alle fünf Vorhersagen stimmen (A2/A4 in PGlite mit „violates check option“ nachgeprüft); Platz 40 steht jetzt auf FALSE, damit A3 prüfbar zeigt, dass Platz 40 unberührt bleibt; 4 → 5 P. | FB3 LangRef 5.6 (WITH CHECK OPTION), PGlite-Test | ja |
+| e05-p009 | mehrdeutig | Offen waren die Spalteneinschränkung und ob Nebenläufigkeit schon in b) zu lösen ist; beides steht jetzt im Prompt. d) (Nebenläufigkeit) ist gestrichen, c) verlangt nur noch ein UPDATE, und laut Referenz sind OLD-Bezüge in INSERT-Triggern ungültig, deshalb zählt die Löserform `INSERTING OR … <> OLD…` in Firebird nur 0,5 und die unbelegte Aussage zum Identity-Wert im BEFORE-Trigger ist vorsichtig formuliert. | FB3 LangRef 7.6 (OLD in INSERT-Triggern ungültig), 7.8.3 EXCEPTION; PGlite-Test (Trigger weist Überschneidung/Umbuchung ab, Grenzberührung erlaubt, NEW.buchung_nr im BEFORE-Trigger belegt) | ja |
+| e05-p010 | stimmt | Die Beurteilungen stimmen überein, der automatische FK-Index in Firebird ist belegt; zur Zeitersparnis sind die Punkte zu LIKE und Datenunabhängigkeit gestrichen, es bleiben 3 Punkte. | FB3 LangRef 5.4/5.5 („automatically creates the corresponding index … foreign key“), PG 5.5 | ja (gekürzt) |
+| e05-p011 | mehrdeutig | Offen war, ob es schon Vormerkungen für 2027 gibt und welches Jahr bei Buchungen über den Jahreswechsel zählt; beides steht jetzt im Prompt. Teil b) (Storno) ist zur Zeitersparnis gestrichen, und COALESCE außerhalb der Unterabfrage zählt jetzt ausdrücklich als gleichwertig. | PGlite-Test (DISTINCT, COALESCE, ohne COALESCE NOT-NULL-Fehler) | ja |
+| e05-p012 | stimmt | Ergebnis 11, 14 bzw. leer stimmt, in PGlite nachgeprüft. | PGlite-Test | nein |
+| e05-p013 | mehrdeutig | Element a4 (Senden als PreparedStatement) war ein Grenzfall; jetzt steht dort ausdrücklich „Java-Code im Anwendungsserver“, und e) (Treiber) ist zur Zeitersparnis gestrichen, die Punkte stecken jetzt in b) und d). | wp-schichtenarchitektur | ja |
+| e05-p014 | mehrdeutig | In d) war offen, welche Rechte `portal_app` braucht; dieser Teil überschnitt sich mit p015 e) und ist gestrichen. c) verlangt jetzt nur den Code ab `String sql` ohne Fehlerbehandlung (Hauptzeitfresser). | wp-sql-injection, wp-prepared-statement | ja |
+| e05-p015 | loeser-falsch | Der Löser behauptet, `SET ROLE` gebe es erst ab Firebird 4, aber die Firebird-3-Referenz dokumentiert `SET ROLE` (14.1.1), ebenso CURRENT_ROLE = NONE und dass mehrere Rollen nicht gleichzeitig aktiv sein können; Neuanmeldung und SET ROLE zählen beide voll. Zusätzlich ist präzisiert: keine weiteren Rechte verlangt, keine direkten bzw. PUBLIC-Rechte für Jonas; „Firebird empfiehlt TO ROLE“ (unbelegt) ist umformuliert. | FB3 LangRef 13 („logging in with multiple roles simultaneously is not supported“), 14.1.1 SET ROLE, 11.3 CURRENT_ROLE, 5.6 (Rechte auf Sichten); DIALECT-NOTES | ja |
+
+##### Zeit
+
+Der Löser hat ursprünglich ≈ 118 min geschätzt. Gekürzt wurden p002, p003, p006, p007, p009 (d), p010, p011 (b), p013 (e) und p014 (c/d). Hochgerechnet auf die Skala des Lösers ergeben sich damit etwa 90–92 min, `minutes` summiert sich auf 83, die Punkte bleiben bei 90.
+
+Punkte: p001 4, p002 5, p003 8, p004 7, p005 4, p006 10, p007 4, p008 5, p009 10, p010 5, p011 5, p012 3, p013 6, p014 8, p015 6 = 90.
+Minuten: 4, 5, 6, 7, 5, 8, 3, 5, 9, 4, 5, 3, 6, 7, 6 = 83.
+
+`uv run tools/validate.py --no-min`: content OK; `uv run tools/leakguard.py --tree`: Exit 0.
