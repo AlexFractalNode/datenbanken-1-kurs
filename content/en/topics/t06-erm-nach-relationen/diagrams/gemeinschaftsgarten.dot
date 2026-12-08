@@ -1,0 +1,75 @@
+// Initial ERM for task t06-p005 (community garden) in Chen notation.
+// Edge labels: Chen cardinality, (min,max) below it.
+// Contains: n:1 (belongs to), 1:1 (speaks for) - together a cycle between
+// Gardener and Working group -, recursive 1:n with roles (is sponsor of)
+// and ternary (tends: exactly one gardener per bed and plant species).
+graph gemeinschaftsgarten {
+  layout=neato;
+  overlap=false;
+  splines=true;
+  sep="+12";
+  node [fontsize=11];
+  edge [fontsize=10];
+
+  gaertner [shape=box, label="Gardener"];
+  ag       [shape=box, label="Working group"];
+  beet     [shape=box, label="Bed"];
+  art      [shape=box, label="Plant species"];
+
+  gehoert  [shape=diamond, label="belongs to"];
+  spricht  [shape=diamond, label="speaks for"];
+  pate     [shape=diamond, label="is sponsor of"];
+  betreut  [shape=diamond, label="tends"];
+
+  g_nr      [shape=ellipse, label=<<u>Member no.</u>>];
+  g_vorname [shape=ellipse, label="First name"];
+  g_nachname[shape=ellipse, label="Last name"];
+  g_mail    [shape=ellipse, label="Email"];
+
+  ag_nr     [shape=ellipse, label=<<u>Group no.</u>>];
+  ag_bez    [shape=ellipse, label="Name"];
+
+  b_nr      [shape=ellipse, label=<<u>Bed no.</u>>];
+  b_flaeche [shape=ellipse, label="Area (m²)"];
+  b_lage    [shape=ellipse, label="Location"];
+
+  a_nr      [shape=ellipse, label=<<u>Species no.</u>>];
+  a_name    [shape=ellipse, label="Species name"];
+  a_monat   [shape=ellipse, label="Harvest month (1-12)"];
+
+  be_datum  [shape=ellipse, label="planted on"];
+
+  // belongs to: every gardener in exactly one working group, every working group at least one member
+  gaertner -- gehoert [label="n\n(1,1)"];
+  gehoert -- ag       [label="1\n(1,n)"];
+
+  // speaks for: every working group has exactly one spokesperson, a gardener speaks for at most one working group
+  gaertner -- spricht [label="1\n(0,1)"];
+  spricht -- ag       [label="1\n(1,1)"];
+
+  // is sponsor of: recursive
+  gaertner -- pate [label="Sponsor\n1\n(0,n)"];
+  pate -- gaertner [label="New member\nn\n(0,1)"];
+
+  // tends: ternary
+  gaertner -- betreut [label="1\n(0,n)"];
+  beet -- betreut     [label="m\n(0,n)"];
+  betreut -- art      [label="n\n(0,n)"];
+  betreut -- be_datum;
+
+  gaertner -- g_nr;
+  gaertner -- g_vorname;
+  gaertner -- g_nachname;
+  gaertner -- g_mail;
+
+  ag -- ag_nr;
+  ag -- ag_bez;
+
+  beet -- b_nr;
+  beet -- b_flaeche;
+  beet -- b_lage;
+
+  art -- a_nr;
+  art -- a_name;
+  art -- a_monat;
+}

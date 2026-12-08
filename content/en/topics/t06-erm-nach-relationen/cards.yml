@@ -1,0 +1,415 @@
+- id: t06-c001
+  status: draft
+  reviews: []
+  tags: [relationenschema, notation]
+  front: "What is a relation schema, and how is it written in shorthand notation?"
+  back: |-
+    The logical description of the tables: name, columns, primary and foreign keys.
+    Shorthand notation in the course: `table(PK, attribute, FK → target)`, PK underlined, FK with an arrow to the target table, e.g. kurs(<u>kurs_nr</u>, titel, ausbilder_nr → ausbilder).
+    Variants: additions `(PK)`, `(FK)` after the column, or FK marked graphically (dashed underline, italics, `#`/`↑`). State the notation you use.
+- id: t06-c002
+  status: draft
+  reviews: []
+  tags: [entitaetstyp]
+  front: "How is a strong entity type translated into the relational model?"
+  back: |-
+    - a table of its own
+    - every simple attribute becomes a column
+    - the key of the entity type becomes the primary key
+    - further candidate keys get `UNIQUE`
+- id: t06-c003
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "How is a composite attribute such as “address (street, postal code, city)” mapped?"
+  back: |-
+    It is broken up into its component attributes: three columns `strasse`, `plz`, `ort`. There is no column “address” for the whole.
+- id: t06-c004
+  status: draft
+  reviews: []
+  tags: [attribute, mehrwertig]
+  front: "How is a multivalued attribute (e.g. several phone numbers) mapped?"
+  back: |-
+    As a table of its own with the owner's foreign key and the value. Together, the two form the primary key:
+    teilnehmer_telefon(<u>teilnehmer_nr → teilnehmer, telefon</u>).
+    No comma-separated list and no columns `telefon1`, `telefon2`.
+- id: t06-c005
+  status: draft
+  reviews: []
+  tags: [attribute]
+  front: "What happens to derived attributes during the translation?"
+  back: |-
+    As a rule, they are not stored as a column but computed when needed (e.g. age from date of birth). If stored, they would become outdated and create redundancy.
+- id: t06-c006
+  status: draft
+  reviews: []
+  tags: [1-n]
+  front: "1:n relationship: Where does the foreign key go, and why not on the other side?"
+  back: |-
+    The PK of the 1 side becomes an FK in the table of the **n side**. Attributes of the relationship go there too.
+    On the 1 side, each row would have only one cell for any number of partners.
+- id: t06-c007
+  status: draft
+  reviews: []
+  tags: [1-n, not-null, min-max]
+  front: "When does a foreign key column get NOT NULL?"
+  back: |-
+    When the side that carries the FK has the lower bound 1 according to (min,max), i.e. (1,1): every row must have a partner.
+    With (0,1), the column remains nullable.
+- id: t06-c008
+  status: draft
+  reviews: []
+  tags: [min-max, grenzen]
+  front: "Which cardinality constraints cannot be enforced with PK, FK, NOT NULL and UNIQUE?"
+  back: |-
+    - minimum participation of the **referenced** side, e.g. “every instructor leads at least one course” (1,n)
+    - fixed upper bounds > 1, e.g. “at most 8 participants”
+    These rules need triggers or checks in the application.
+- id: t06-c009
+  status: draft
+  reviews: []
+  tags: [min-max, umrechnung]
+  front: "In (min,max) notation, how can you tell where the foreign key of a binary relationship goes?"
+  back: |-
+    By the side with **max = 1**: it takes part in at most one relationship, so the partner fits into one column.
+    In Chen this is the same side, but there it shows “n”, because the values are written the other way around.
+    max > 1 on both sides means a junction table.
+- id: t06-c010
+  status: draft
+  reviews: []
+  tags: [1-1]
+  front: "What options are there for mapping a 1:1 relationship?"
+  back: |-
+    1. merge both types into one table (in several sources the first, simplest option)
+    2. FK on one side with `UNIQUE` (side freely selectable; course: preferably the mandatory side)
+    3. shared PK: the PK of the dependent table is also an FK
+    4. separate relationship table with two `UNIQUE` columns (optional on both sides, time reference)
+    Which one counts as the standard varies by source. Justify your choice.
+- id: t06-c011
+  status: draft
+  reviews: []
+  tags: [1-1, unique]
+  front: "Why does the foreign key of a 1:1 relationship need UNIQUE?"
+  back: |-
+    Without `UNIQUE`, the same value could appear in several rows. Then, for example, one boat could be assigned to several moorings, and the schema would actually represent 1:n.
+- id: t06-c012
+  status: draft
+  reviews: []
+  tags: [1-1, not-null]
+  front: "1:1 relationship with two tables: On which side do you put the foreign key?"
+  back: |-
+    In terms of the business logic, the side is freely selectable. This course recommends the side with **mandatory participation** (1,1): then the column is `NOT NULL UNIQUE`, there are no empty cells, and the lower bound is enforced.
+    Example: Mooring (1,1), Boat (0,1) → `liegeplatz.boot_nr NOT NULL UNIQUE`. In `boot`, the column would be nullable, which is also correct.
+- id: t06-c013
+  status: draft
+  reviews: []
+  tags: [1-1]
+  front: "When does it make sense to map a 1:1 relationship by merging the tables?"
+  back: |-
+    When both sides participate mandatorily ((1,1) to (1,1)) and the data are almost always needed together. Then no NULL columns arise. The key of the incorporated side is kept as a `UNIQUE` column. Some sources name merging as the standard solution for 1:1.
+- id: t06-c014
+  status: draft
+  reviews: []
+  tags: [m-n, zwischentabelle]
+  front: "How is an m:n relationship mapped?"
+  back: |-
+    As a **junction table**: it contains the PKs of both sides as foreign keys, and together they form the composite primary key.
+    buchung(<u>teilnehmer_nr → teilnehmer, kurs_nr → kurs</u>, …)
+    This resolves m:n into **two 1:n relationships** (teilnehmer 1:n buchung, kurs 1:n buchung).
+- id: t06-c015
+  status: draft
+  reviews: []
+  tags: [m-n, beziehungsattribut]
+  front: "Where do the attributes of an m:n relationship (e.g. booking date) go?"
+  back: |-
+    Into the junction table. They belong to the combination of the two partners and differ for each pair. In neither of the two entity tables would they have a unique place.
+- id: t06-c016
+  status: draft
+  reviews: []
+  tags: [m-n, schluessel]
+  front: "When is the PK made of the two foreign keys of a junction table not sufficient?"
+  back: |-
+    When the same pair may occur more than once, e.g. with history (the same person books the same course in several years). Then add a further attribute (e.g. a date) to the PK, or use a surrogate key plus a suitable `UNIQUE`.
+- id: t06-c017
+  status: draft
+  reviews: []
+  tags: [ternaer]
+  front: "How is a ternary relationship mapped?"
+  back: |-
+    As a table of its own with **three foreign keys** (one per participating entity type) and the relationship attributes. Splitting it into three pair tables loses the three-way combination.
+- id: t06-c018
+  status: draft
+  reviews: []
+  tags: [ternaer, schluessel]
+  front: "How do you determine the primary key of the table of a ternary relationship?"
+  back: |-
+    - n/m everywhere: all three FKs form the PK
+    - Chen 1 at one participant: its FK does **not** belong in the PK (it is determined by the other two), only `NOT NULL`
+    - FKs of participants with n/m are always part of the PK
+    - several 1s: several candidate keys, one becomes the PK, the rest `UNIQUE`
+    - combination repeatable: additionally a time attribute (e.g. a date) in the PK
+- id: t06-c019
+  status: draft
+  reviews: []
+  tags: [rekursiv]
+  front: "Which two mappings are there for a recursive 1:n relationship?"
+  back: |-
+    1. FK to **the same table**, named after the role: ausbilder(<u>ausbilder_nr</u>, …, mentor_nr → ausbilder), nullable (top of the hierarchy).
+    2. Separate relationship relation: mentoring(<u>schuetzling_nr → ausbilder</u>, mentor_nr → ausbilder). PK on the n role. No NULLs, room for attributes such as “since”, but one more join.
+- id: t06-c020
+  status: draft
+  reviews: []
+  tags: [rekursiv, m-n]
+  front: "How is a recursive m:n relationship mapped?"
+  back: |-
+    As a junction table with two foreign keys to **the same** table, column names after the roles:
+    kurs_voraussetzung(<u>kurs_nr → kurs, voraussetzung_nr → kurs</u>), sensibly with `CHECK (kurs_nr <> voraussetzung_nr)`.
+- id: t06-c021
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  front: "What is the primary key of the table of a weak entity type?"
+  back: |-
+    **Foreign key of the owner + partial key**, e.g. wartung(<u>boot_nr → boot, lfd_nr</u>, …). The identifying relationship does not need a table of its own.
+- id: t06-c022
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet, referenzielle-aktion]
+  front: "Which three properties does the owner foreign key of a weak entity type get, and why?"
+  back: |-
+    - **mandatory value** `NOT NULL` (part of the PK anyway)
+    - **cascading delete** `ON DELETE CASCADE`: without its owner, the row makes no sense.
+    - **cascading update** `ON UPDATE CASCADE`: a changed owner key is carried over.
+    The same applies to the PK-FK of subtype tables (vertical variant).
+- id: t06-c023
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion, firebird]
+  front: "Which referential actions does Firebird 3 support for ON DELETE / ON UPDATE?"
+  back: |-
+    - `NO ACTION` (default): the operation is rejected as long as references exist
+    - `CASCADE`: the delete/update is passed on to the referencing rows
+    - `SET NULL`: the FK columns become NULL
+    - `SET DEFAULT`: the FK columns get their default
+    `RESTRICT` exists in PostgreSQL, not in Firebird 3.
+- id: t06-c024
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "Generalization: What does vertical fragmentation (Class Table Inheritance) look like?"
+  back: |-
+    One table each for the supertype and every subtype. The subtype table contains only its additional attributes; its **PK is also an FK** to the supertype.
+    boot(<u>boot_nr</u>, …), jolle(<u>boot_nr → boot</u>, schwertart)
+    Variant 1 in the course. Also *Table per Type* (TPT) or *Joined*.
+- id: t06-c025
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "Generalization: What does horizontal fragmentation (Concrete Table Inheritance) look like, and what is it unsuitable for?"
+  back: |-
+    Only subtype tables, each with all attributes inherited from the supertype, no supertype table (variant 2 in the course).
+    Unsuitable for **partial** specialization (entities without a subtype have no place). With overlapping specialization, redundancy arises. No FK “to all” possible. Supertype changes affect every subtype table.
+- id: t06-c026
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "Generalization: What does the combined table (“virtual” fragmentation, Single Table Inheritance) look like, and what is its main drawback?"
+  back: |-
+    One table with all attributes of all subtypes and a **type attribute** (`NOT NULL`). Columns that do not apply remain NULL (variant 3 in the course, also *Table per Hierarchy*).
+    Main drawback: many NULL values, i.e. storage. Mandatory subtype fields can only be enforced via `CHECK`.
+- id: t06-c027
+  status: draft
+  reviews: []
+  tags: [generalisierung, ueberlappend]
+  front: "Which generalization variants are suitable for an overlapping specialization?"
+  back: |-
+    - vertical (Class Table): yes, an entity then has rows in several subtype tables
+    - combined table (Single Table): only with one flag per subtype (e.g. BOOLEAN columns) instead of a single type attribute
+    - horizontal (Concrete Table): only with redundancy (shared attributes stored several times)
+- id: t06-c028
+  status: draft
+  reviews: []
+  tags: [generalisierung, grenzen]
+  front: "Can “total” and “disjoint” be enforced declaratively with vertical fragmentation (Class Table Inheritance)?"
+  back: |-
+    No. PK/FK only ensure that every subtype row has a supertype. Whether an entity is in exactly one or at least one subtype table is only checked by triggers or the application. With the combined table, this is possible via `NOT NULL` and `CHECK` on the type attribute.
+- id: t06-c029
+  status: draft
+  reviews: []
+  tags: [reihenfolge]
+  front: "In which order do you create tables with foreign keys?"
+  back: |-
+    First tables without foreign keys, then in each step tables whose referenced tables already exist (dependency order). An FK to the table itself is no obstacle. Data are inserted in the same order.
+- id: t06-c030
+  status: draft
+  reviews: []
+  tags: [reihenfolge]
+  front: "In which order do you delete rows or tables?"
+  back: |-
+    In reverse order of creation: first the referencing tables (e.g. `buchung`), then the referenced ones (`kurs`). For rows, `ON DELETE CASCADE` takes care of deleting the dependent rows.
+- id: t06-c031
+  status: draft
+  reviews: []
+  tags: [reihenfolge, zyklus]
+  front: "How do you create two tables that reference each other?"
+  back: |-
+    1. create the first table **without** the FK to the second
+    2. create the second table with the FK to the first
+    3. add the missing FK afterwards: `ALTER TABLE t1 ADD CONSTRAINT fk_… FOREIGN KEY (…) REFERENCES t2 (…);`
+    For the teardown, first `ALTER TABLE … DROP CONSTRAINT`.
+- id: t06-c032
+  status: draft
+  reviews: []
+  tags: [zyklus, firebird]
+  front: "Why must at least one FK column allow NULL with cyclic foreign keys in Firebird?"
+  back: |-
+    Firebird checks every foreign key immediately. If both columns are `NOT NULL`, every new row needs an already existing partner in the other table, and no row can be the first. Solution: insert a row with NULL, insert the partner, then fill in the value via `UPDATE`. Alternatively, PostgreSQL can defer checks with `DEFERRABLE`.
+- id: t06-c033
+  status: draft
+  reviews: []
+  tags: [firebird, ddl]
+  front: "Why should you name constraints in CREATE TABLE, and what do you need to keep in mind in Firebird 3?"
+  back: |-
+    With names, constraints can be removed specifically via `ALTER TABLE … DROP CONSTRAINT name`, and error messages are easier to trace. Course convention: prefixes `pk_…`, `fk_…`, `uq_…`, `ck_…`. Other conventions (e.g. `PK_KURS`, `kurs_pk`) are equally valid. In Firebird 3, identifiers may be at most 31 bytes long.
+- id: t06-c034
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, ddl]
+  front: "What may a foreign key refer to?"
+  back: |-
+    To the primary key or a `UNIQUE` key of another table or of the same table, with matching data types and the same number of columns. An FK always has exactly **one** target table.
+- id: t06-c035
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, schwache-entitaet]
+  front: "What is a composite foreign key, and when do you need one?"
+  back: |-
+    An FK made of several columns that refers to a composite key. Necessary when the target has a multi-column PK, e.g. a reference to a weak entity: `FOREIGN KEY (boot_nr, lfd_nr) REFERENCES wartung (boot_nr, lfd_nr)`.
+- id: t06-c036
+  status: draft
+  reviews: []
+  tags: [generalisierung, begriffe]
+  front: "What are the three mapping variants of generalization called as fragmentation terms and as ORM patterns?"
+  back: |-
+    1. supertype + subtype tables: **vertical fragmentation**, **Class Table Inheritance**
+    2. subtype tables only: **horizontal fragmentation**, **Concrete Table Inheritance**
+    3. combined table with type attribute: **“virtual” fragmentation**, **Single Table Inheritance**
+    Numbering, and occasionally also vertical/horizontal, varies by source, so always name the variant.
+- id: t06-c037
+  status: draft
+  reviews: []
+  tags: [generalisierung, vergleich]
+  front: "How do the three generalization variants differ in table accesses, management of what belongs together, and storage?"
+  back: |-
+    - vertical: join of 2 tables per entity; the DBMS knows the connection (PK = FK); no subtype NULLs
+    - horizontal: 1 table per entity if the subtype is known (otherwise up to k), union across all; only the application knows the connection; compact
+    - combined table: always 1 table; DBMS via type attribute/CHECK; many NULLs
+- id: t06-c038
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  front: "Which drawback of horizontal fragmentation (Concrete Table Inheritance) shows up with schema changes?"
+  back: |-
+    The supertype attributes are in every subtype table. If a supertype attribute is changed or added (e.g. a new attribute `heimathafen` (home port) for all boats), **every** subtype table has to be changed. With the other two variants, this affects only one table.
+- id: t06-c039
+  status: draft
+  reviews: []
+  tags: [abbildung, ziele]
+  front: "Which goals do you pursue when mapping an ER model to relations?"
+  back: |-
+    - preserve information (all facts, as many cardinalities as possible as constraints)
+    - minimal redundancy
+    - as few relations as possible (fewer joins)
+    - traceable mapping (every table/every FK can be assigned to an ERM element)
+    The goals compete, e.g. fewer tables vs. fewer NULLs.
+- id: t06-c040
+  status: draft
+  reviews: []
+  tags: [abbildung, zusammenfassen]
+  front: "When do you merge two relations with the same primary key into one?"
+  back: |-
+    When the key means the same thing in both, almost every row of one has a matching row in the other (hardly any NULLs), and the data are mostly queried together. Not if this creates many NULL columns or repetitions.
+- id: t06-c041
+  status: draft
+  reviews: []
+  tags: [1-n, 1-1, zeitbezug]
+  front: "When do you also map a 1:n or 1:1 relationship as a separate relation?"
+  back: |-
+    - with optional participation that would otherwise produce many NULLs
+    - with relationship attributes of its own
+    - with a **time reference/history**: then the start belongs in the PK, e.g. leitung(<u>kurs_nr → kurs, von</u>, bis, ausbilder_nr → ausbilder)
+    Without history: for 1:n PK = FK of the n side, for 1:1 PK = FK of one side and the other FK `UNIQUE`.
+- id: t06-c042
+  status: draft
+  reviews: []
+  tags: [rekursiv, 1-1]
+  front: "How do you map a recursive 1:1 relationship, and what do you need to watch out for with symmetric relationships?"
+  back: |-
+    FK to the same table with `UNIQUE` (nullable), or a separate relation vertretung(<u>ausbilder_nr → ausbilder</u>, vertreter_nr → ausbilder) with `vertreter_nr NOT NULL UNIQUE`.
+    Symmetric (partners): storing both directions = redundancy; one direction = queries must check both columns.
+- id: t06-c043
+  status: draft
+  reviews: []
+  tags: [ternaer, schluessel, zeitbezug]
+  front: "Ternary relationship: What applies to the primary key if the same combination may occur more than once?"
+  back: |-
+    Then the foreign keys are not enough. As with m:n, a time attribute is added, e.g. pruefung(<u>ausbilder_nr, teilnehmer_nr, art_nr, datum</u>, ergebnis) if retakes are allowed. Four PK columns are then correct.
+- id: t06-c044
+  status: draft
+  reviews: []
+  tags: [ddl, alter-table]
+  front: "How do you add a relationship to an existing table afterwards?"
+  back: |-
+    Column and constraints via `ALTER TABLE`:
+    `ALTER TABLE ausbilder ADD vertretung_nr INTEGER;`
+    `ALTER TABLE ausbilder ADD CONSTRAINT fk_ausbilder_vertretung FOREIGN KEY (vertretung_nr) REFERENCES ausbilder (ausbilder_nr);`
+    The new column is NULL at first; `NOT NULL` only once all rows have a value.
+- id: t06-c045
+  status: draft
+  reviews: []
+  tags: [ddl, firebird, standard]
+  front: "Is there a DROP TABLE … CASCADE?"
+  back: |-
+    In the SQL standard and in PostgreSQL, yes: `DROP TABLE name [RESTRICT | CASCADE]`. **Not in Firebird 3.** There, `DROP TABLE` is rejected as long as a foreign key points to the table (like `RESTRICT`). So you first drop the referencing tables or constraints.
+- id: t06-c046
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, begriffe]
+  front: "What do parent/child table and master/detail table mean?"
+  back: |-
+    Parent or master table: the **referenced** table, e.g. `kurs`.
+    Child or detail table: the **referencing** table with the foreign key, e.g. `buchung`.
+    With recursive relationships, both are the same table.
+- id: t06-c047
+  status: draft
+  reviews: []
+  tags: [ternaer, fremdschluessel, reihenfolge]
+  front: "Ternary assignment (course, participant, boat): How can you ensure that only people who have booked are assigned, and what follows for the creation order?"
+  back: |-
+    Instead of two separate FKs to `kurs` and `teilnehmer`, `(kurs_nr, teilnehmer_nr)` refers to `buchung` as a **composite foreign key**. This is stricter (only existing bookings) and saves one FK.
+    Consequence: `einteilung` must be created after `buchung`, so it moves back one level: … → `buchung`, `kurs_voraussetzung` → `einteilung`.
+- id: t06-c048
+  status: draft
+  reviews: []
+  tags: [rekursiv, 1-1, redundanz]
+  front: "Symmetric recursive 1:1 relationship (tandem partner): What weaknesses do the two ways of storing it have?"
+  back: |-
+    - **Both directions** (A→B and B→A): redundant, and no constraint checks that the two entries match.
+    - **Only one direction**: no redundancy, but every query must check both columns (`WHERE ausbilder_nr = 7 OR partner_nr = 7`), and `UNIQUE` per column no longer prevents a person from being in two pairs.
+- id: t06-c049
+  status: draft
+  reviews: []
+  tags: [1-1, zeitbezug, grenzen]
+  front: "How do you map a 1:1 relationship with history (e.g. which boat was at which mooring when), and what remains declaratively unchecked?"
+  back: |-
+    As a separate relation with the start in the PK: belegung(<u>platz_nr → liegeplatz, von</u>, bis, boot_nr → boot). At any point in time there is one boat per mooring, over the years many.
+    That the periods do not overlap cannot be checked with PK, FK, `UNIQUE` or `NOT NULL`. This requires a trigger (t12) or the application.
+- id: t06-c050
+  status: draft
+  reviews: []
+  tags: [generalisierung, begriffe]
+  front: "Which other names are common for the three mapping variants of generalization?"
+  back: |-
+    1. supertype + subtype tables (vertical, Class Table Inheritance): *Table per Type* (TPT), *Joined*, “table per subclass”
+    2. subtype tables only (horizontal, Concrete Table Inheritance): *Table per Concrete Class* (TPC), “table per concrete class”
+    3. combined table (“virtual”, Single Table Inheritance): *Table per Hierarchy* (TPH), “table per inheritance hierarchy”
