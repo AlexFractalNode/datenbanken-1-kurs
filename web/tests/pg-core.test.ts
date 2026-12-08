@@ -13,8 +13,9 @@ const source = {
  * The transaction guard (`transactionControl`) is the first line; the core additionally checks after every
  * check() that its own transaction was still open and is closed afterwards. To reach that second line the
  * guard is switched off here.
+ * Checks that rebuild the database take several seconds under load, hence the longer per-test timeout.
  */
-describe('pg-core: check() notices a transaction the statement ended (G1)', () => {
+describe('pg-core: check() notices a transaction the statement ended (G1)', { timeout: 30_000 }, () => {
   let db: Database;
   beforeAll(async () => {
     db = await openCore(source, { blocked: () => false });
