@@ -25,7 +25,7 @@ describe('playwright.config', () => {
     const ci = await load(true);
     expect(ci.use?.trace).toBe('retain-on-failure');
     expect(ci.use?.screenshot).toBe('only-on-failure');
-    const reporters = ci.reporter as [string, Record<string, unknown>?][];
+    const reporters = ci.reporter as ReadonlyArray<readonly [string, Record<string, unknown>?]>;
     expect(reporters.map((r) => r[0])).toEqual(['github', 'html']);
     expect(reporters[1][1]).toMatchObject({ open: 'never', outputFolder: 'playwright-report' });
     expect(ci.outputDir).toBe('test-results');
@@ -36,7 +36,7 @@ describe('playwright.config', () => {
     process.env.E2E_REAL = '1';
     try {
       const ci = await load(true);
-      const reporters = ci.reporter as [string, Record<string, unknown>?][];
+      const reporters = ci.reporter as ReadonlyArray<readonly [string, Record<string, unknown>?]>;
       expect(reporters[1][1]).toMatchObject({ outputFolder: 'playwright-report-real' });
       expect(ci.outputDir).toBe('test-results-real');
     } finally {
