@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Web-App
+- Fortschritts-Export enthält die Tageszählung neuer Karten; ein Import übernimmt sie nur vom selben lokalen Tag, ältere Exportdateien bleiben importierbar (#19).
+
 ### Technik und CI
 - GitHub Actions auf Node-24-Versionen aktualisiert und weiter per SHA gepinnt (#16).
 - CI lädt bei fehlgeschlagenen Playwright-Tests Traces, Screenshots und den HTML-Report als Artefakt hoch (7 Tage) (#17).

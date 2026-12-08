@@ -1,12 +1,14 @@
 /**
- * UI settings that are not learning progress (`db1:settings:*`): they are neither exported nor
- * imported with the progress. Every access is guarded. Like `progress.ts`, a value that could not be
+ * UI settings that are not learning progress (`db1:settings:*`): they are not stored under the
+ * progress keys and are kept when the progress is reset (except `newToday`, see below). Every access is guarded. Like `progress.ts`, a value that could not be
  * written is kept in memory and wins over storage until a later write succeeds; without storage the
  * app therefore still honours a changed limit and counts today's new cards, as long as the page is open.
  *
  * - `newCardsPerDay`: how many unseen cards the trainer and the dashboard offer per day.
- * - `newToday`: the cards that were new at their first review today (`{day, ids}`), so the daily
- *   limit survives a reload. It is removed when the progress is reset.
+ * - `newToday`: the cards that were new at their first review today (`{day, ids}`, `day` the local
+ *   calendar day YYYY-MM-DD), so the daily limit survives a reload. It is removed when the progress is
+ *   reset, and it travels with the progress export as the top-level field `newToday` (#19); an import
+ *   only takes it over if it is from the current local day.
  */
 import { localDay } from './day';
 import { readItem, removeItem, writeItem } from './storage';
@@ -24,9 +26,15 @@ export function parseNewCardLimit(raw: string): number | null {
   return n <= MAX_NEW_CARDS_PER_DAY ? n : null;
 }
 
+/** Cards that were new at their first review on the local calendar day `day` (YYYY-MM-DD). */
+export interface IntroducedToday {
+  day: string;
+  ids: string[];
+}
+
 /** Values whose write failed (null: storage holds the current value). */
 let limitInMemory: number | null = null;
-let todayInMemory: { day: string; ids: string[] } | null = null;
+let todayInMemory: IntroducedToday | null = null;
 
 /** Forgets the in-memory copies (tests; a fresh page starts without them anyway). */
 export function clearSettingsMemory(): void {
@@ -75,6 +83,32 @@ export function recordIntroduced(id: string, now: Date = new Date()): boolean {
   const ok = writeItem(NEW_TODAY_KEY, JSON.stringify(record));
   todayInMemory = ok ? null : record;
   return ok;
+}
+
+/** Today's record for the progress export (an older record counts as an empty today). */
+export function exportIntroducedToday(now: Date = new Date()): IntroducedToday {
+  return { day: localDay(now), ids: readToday(now) };
+}
+
+/** Strict check of an imported record: `{day: 'YYYY-MM-DD', ids: string[]}`; duplicate ids are removed. Null if broken. */
+export function parseIntroducedRecord(v: unknown): IntroducedToday | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const { day, ids } = v as { day?: unknown; ids?: unknown };
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === 'string')) return null;
+  return { day, ids: [...new Set(ids)] };
+}
+
+/**
+ * Takes over an imported record, but only if it is from the current local day: an older count would
+ * otherwise block the new cards of today. Returns whether it was taken over (if the write fails, it is
+ * kept in memory like `recordIntroduced`).
+ */
+export function importIntroducedToday(record: IntroducedToday, now: Date = new Date()): boolean {
+  if (record.day !== localDay(now)) return false;
+  const copy = { day: record.day, ids: [...record.ids] };
+  todayInMemory = writeItem(NEW_TODAY_KEY, JSON.stringify(copy)) ? null : copy;
+  return true;
 }
 
 export function clearIntroducedToday(): void {

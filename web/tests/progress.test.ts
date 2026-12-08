@@ -9,7 +9,8 @@ import {
   recordActivity,
   type ProgressV1,
 } from '../src/lib/progress';
-import { PROGRESS_FORMAT, PROGRESS_PREFIX, THEME_KEY } from '../src/lib/storage';
+import { NEW_TODAY_KEY, readIntroducedToday, recordIntroduced } from '../src/lib/settings';
+import { PROGRESS_FORMAT, PROGRESS_PREFIX, THEME_KEY, importProgress as importStorage } from '../src/lib/storage';
 
 function throwingStorage(): Storage {
   const fail = () => {
@@ -344,6 +345,101 @@ describe('progress store', () => {
     progress.save(sample());
     const parsed = JSON.parse(progress.export());
     expect(JSON.parse(parsed.data['db1:progress:tasks'])).toEqual(sample().tasks);
+  });
+});
+
+describe('daily count of new cards in the export (#19)', () => {
+  const morning = new Date(2026, 10, 6, 9);
+  const evening = new Date(2026, 10, 6, 22);
+  const nextDay = new Date(2026, 10, 7, 8);
+
+  /** An export file as written by the app before #19: no `newToday` field. */
+  function oldFile(): string {
+    return JSON.stringify({ format: PROGRESS_FORMAT, version: 1, exportedAt: morning.toISOString(), data: entries(sample()) });
+  }
+
+  it('exports the counter of the local day as a top-level field, outside the storage data', () => {
+    progress.save(sample());
+    recordIntroduced('t04-c001', morning);
+    recordIntroduced('t04-c002', morning);
+    const parsed = JSON.parse(progress.export(evening));
+    expect(parsed.newToday).toEqual({ day: '2026-11-06', ids: ['t04-c001', 't04-c002'] });
+    // data keeps only db1:progress:* keys, so older app versions can still import the file
+    expect(Object.keys(parsed.data).every((key) => key.startsWith(PROGRESS_PREFIX))).toBe(true);
+    expect(parsed.data).not.toHaveProperty(NEW_TODAY_KEY);
+    expect(parsed.version).toBe(1);
+    expect(parsed.data[VERSION_KEY]).toBe('1');
+  });
+
+  it('exports an empty counter of today when no new card was introduced (an older record counts as 0)', () => {
+    recordIntroduced('t04-c001', morning);
+    expect(JSON.parse(progress.export(nextDay)).newToday).toEqual({ day: '2026-11-07', ids: [] });
+  });
+
+  it('import of an old file without the field keeps the local counter', () => {
+    recordIntroduced('t04-c009', morning);
+    expect(progress.import(oldFile(), evening)).toEqual({ ok: true, count: AREAS.length });
+    expect(progress.load()).toEqual(sample());
+    expect(readIntroducedToday(evening)).toEqual(['t04-c009']);
+    expect(localStorage.getItem(VERSION_KEY)).toBe('1');
+  });
+
+  it('import of a new file from the same local day replaces the local counter', () => {
+    progress.save(sample());
+    recordIntroduced('t04-c001', morning);
+    recordIntroduced('t04-c002', morning);
+    const json = progress.export(morning);
+
+    progress.reset();
+    recordIntroduced('t04-c009', evening);
+    expect(progress.import(json, evening)).toEqual({ ok: true, count: AREAS.length });
+    expect(progress.load()).toEqual(sample());
+    expect(readIntroducedToday(evening)).toEqual(['t04-c001', 't04-c002']);
+    expect(JSON.parse(localStorage.getItem(NEW_TODAY_KEY)!)).toEqual({ day: '2026-11-06', ids: ['t04-c001', 't04-c002'] });
+    expect(localStorage.getItem(VERSION_KEY)).toBe('1');
+  });
+
+  it('import of a new file from another day keeps the local counter (an old count must not block today)', () => {
+    progress.save(sample());
+    recordIntroduced('t04-c001', morning);
+    const json = progress.export(morning);
+
+    progress.reset();
+    recordIntroduced('t04-c009', nextDay);
+    expect(progress.import(json, nextDay)).toEqual({ ok: true, count: AREAS.length });
+    expect(progress.load()).toEqual(sample());
+    expect(readIntroducedToday(nextDay)).toEqual(['t04-c009']);
+  });
+
+  it('removes duplicate ids of an imported counter', () => {
+    const file = { ...JSON.parse(oldFile()), newToday: { day: '2026-11-06', ids: ['a', 'b', 'a'] } };
+    expect(progress.import(JSON.stringify(file), evening).ok).toBe(true);
+    expect(readIntroducedToday(evening)).toEqual(['a', 'b']);
+  });
+
+  it.each([
+    ['not an object', 5],
+    ['null', null],
+    ['day missing', { ids: [] }],
+    ['day not YYYY-MM-DD', { day: '6.11.2026', ids: [] }],
+    ['ids not a list', { day: '2026-11-06', ids: 'a' }],
+    ['ids not strings', { day: '2026-11-06', ids: ['a', 3] }],
+  ])('rejects a broken counter (%s) and keeps progress and counter', (_name, newToday) => {
+    progress.save(emptyProgress());
+    recordIntroduced('t04-c009', evening);
+    const result = progress.import(JSON.stringify({ ...JSON.parse(oldFile()), newToday }), evening);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/Tageszähler/);
+    expect(progress.load()).toEqual(emptyProgress());
+    expect(readIntroducedToday(evening)).toEqual(['t04-c009']);
+  });
+
+  it('a new file stays importable by the generic importer of older app versions', () => {
+    recordIntroduced('t04-c001', morning);
+    progress.save(sample());
+    const json = progress.export(morning);
+    progress.reset();
+    expect(importStorage(json)).toEqual({ ok: true, count: AREAS.length + 1 });
   });
 });
 

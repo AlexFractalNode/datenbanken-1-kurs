@@ -11,6 +11,8 @@
  *   db1:progress:streak   {last: 'YYYY-MM-DD' | '', days}
  *
  * Version 0 had no version marker and only the `cards` area; it is migrated on load.
+ * The export file additionally carries the daily count of new cards (`newToday`, a setting of
+ * settings.ts) as a top-level field outside `data`; it does not touch the stored layout or version.
  * Broken areas (invalid JSON or shape) are reset individually and reported via `recovered`.
  * Reading and writing are checked separately: a full quota still lets the app read the stored
  * progress. Whenever a write fails (or storage is missing) everything keeps working on an in-memory
@@ -18,7 +20,7 @@
  * overwritten; the app then works on an empty in-memory store and says so.
  */
 import { localDay, previousLocalDay } from './day';
-import { clearIntroducedToday } from './settings';
+import { clearIntroducedToday, exportIntroducedToday, importIntroducedToday, parseIntroducedRecord, type IntroducedToday } from './settings';
 import {
   PROGRESS_FORMAT,
   PROGRESS_PREFIX,
@@ -383,19 +385,26 @@ function toEntries(p: ProgressV1): Record<string, string> {
  * loaded (migrated and repaired) state, so an export can be imported again even if the repair could
  * not be written; other progress keys are kept as stored. Data with an unknown version marker is
  * exported unchanged, so it is not lost.
+ *
+ * `newToday` (the new cards of the local day `now`) sits next to `data`, not inside it: `data` keeps
+ * only `db1:progress:*` keys, so older app versions, whose importer rejects other keys and ignores
+ * unknown top-level fields, can still import the file.
  */
 export function exportJson(now: Date = new Date()): string {
   const loaded = loadDetailed();
   const stored = isStorageReadable() ? exportStorage(now).data : {};
   const data = loaded.unknownVersion ? stored : { ...stored, ...toEntries(loaded.progress) };
-  return JSON.stringify({ format: PROGRESS_FORMAT, version: PROGRESS_VERSION, exportedAt: now.toISOString(), data }, null, 2);
+  const newToday = exportIntroducedToday(now);
+  return JSON.stringify({ format: PROGRESS_FORMAT, version: PROGRESS_VERSION, exportedAt: now.toISOString(), data, newToday }, null, 2);
 }
 
 /**
- * Validates the known areas, then replaces the stored progress (storage.ts rolls back on write errors).
- * `count` is the number of imported entries without the version marker.
+ * Validates the known areas and the optional `newToday` field, then replaces the stored progress
+ * (storage.ts rolls back on write errors). `count` is the number of imported entries without the
+ * version marker. `newToday` replaces the local daily count only if it is from the local day of `now`;
+ * files without it (older exports) and counts of other days leave the local count unchanged.
  */
-export function importJson(json: string): ImportResult {
+export function importJson(json: string, now: Date = new Date()): ImportResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
@@ -403,6 +412,11 @@ export function importJson(json: string): ImportResult {
     return { ok: false, error: 'Die Datei enthält kein JSON.' };
   }
   let hasVersion = false;
+  let newToday: IntroducedToday | null = null;
+  if (isObject(parsed) && parsed.newToday !== undefined) {
+    newToday = parseIntroducedRecord(parsed.newToday);
+    if (newToday === null) return { ok: false, error: 'Der Tageszähler neuer Karten ist beschädigt.' };
+  }
   if (isObject(parsed) && isObject(parsed.data)) {
     const data = parsed.data;
     const version = data[VERSION_KEY];
@@ -423,6 +437,7 @@ export function importJson(json: string): ImportResult {
   memory = null;
   unsaved = false;
   loadDetailed(); // migrates an imported version-0 state right away
+  if (newToday) importIntroducedToday(newToday, now);
   return { ok: true, count: hasVersion ? result.count - 1 : result.count };
 }
 
