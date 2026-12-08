@@ -1,0 +1,782 @@
+title: "Probeklausur 3: Volkssternwarte „Orion“"
+minutes: 90
+tasks:
+- id: e03-p001
+  topic: t01
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbank
+      ref: "Komponenten eines Datenbanksystems (DBMS, Datenbank bzw. Datenbasis, Datenbankanwendung)"
+    - id: wp-schema-informatik
+      ref: "Datenbankschema vs. Ausprägung"
+    - id: wp-data-dictionary
+      ref: "Einleitung (Metadatenkatalog), Inhalte (Tabellen, Felder, Schlüssel, Integritätsbedingungen, Zugriffsrechte)"
+    - id: watt-database-design-2e
+      ref: "Kap. 2 Fundamental Concepts; Kap. 4/5 (Schema und Instanz)"
+  tags: [schema, auspraegung, data-dictionary, metadaten, dbms, datenbanksystem, datenbankanwendung]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 5
+  prompt: |-
+    Die Volkssternwarte „Orion“ ist ein Verein. Ehrenamtliche Mitglieder bieten öffentliche Beobachtungsabende mit Führungen an, Gäste melden sich dafür an, und der Verein pflegt seine Teleskope und das Zubehör. Bisher stehen die Anmeldungen in einer Liste auf Papier. Künftig sollen sie in einer Datenbank stehen: Auf dem Vereinsserver läuft Firebird 3, und Gäste melden sich über eine Seite auf der Vereinswebsite an.
+
+    a) Erkläre die Begriffe **Schema** und **Ausprägung**. Gib zu jedem ein Beispiel aus der Anmeldeverwaltung der Sternwarte an und nenne die Art von SQL-Anweisungen (DDL oder DML), mit der jeweils geändert wird. (2 P)
+
+    b) Erkläre, was das **Data Dictionary** ist. Gib ein Beispiel für einen Eintrag darin und ein Beispiel für eine Angabe der Sternwarte, die **nicht** darin steht. Warum nennt man ein Datenbanksystem deshalb selbstbeschreibend? (2 P)
+
+    c) Ordne zu: **DBMS**, **Datenbank** (Datenbasis) oder **Datenbankanwendung**. Gib außerdem an, was zusammen das **Datenbanksystem** bildet. (2 P)
+    1. Firebird 3 auf dem Vereinsserver
+    2. die Anmeldeseite auf der Vereinswebsite
+    3. die gespeicherten Tabellen mit Gästen, Abenden und Anmeldungen samt den zugehörigen Beschreibungen
+  solution: |-
+    a)
+    - **Schema:** Beschreibung der Struktur, also welche Tabellen, Spalten, Datentypen und Bedingungen es gibt. Es legt fest, wie gültige Daten aussehen, und ändert sich selten. Beispiel: Tabelle anmeldung(gast_nr, abend_nr, personen) mit `personen SMALLINT NOT NULL` und höchstens 6 Personen. Geändert wird es mit **DDL** (`CREATE`, `ALTER`, `DROP`).
+    - **Ausprägung** (Instanz, Datenbankzustand): die Menge der Daten, die zu einem Zeitpunkt gespeichert sind. Sie ändert sich ständig. Beispiel: Am 10. März stehen für den Abend am 12. März 37 Anmeldungen in `anmeldung`. Nach der nächsten Anmeldung sind es 38, das Schema ist gleich geblieben. Geändert wird sie mit **DML** (`INSERT`, `UPDATE`, `DELETE`).
+
+    b) Das Data Dictionary (Systemkatalog) ist der vom DBMS gepflegte Katalog der **Metadaten**: Tabellen, Spalten, Datentypen, Schlüssel, Integritätsbedingungen, Sichten, Benutzer und Rechte.
+    - Eintrag im Data Dictionary: „Die Spalte `anmeldung.personen` hat den Typ SMALLINT und ist NOT NULL.“ Gleichwertig: „Die Rolle der Programmleitung darf `anmeldung` lesen.“
+    - Nicht darin: „Kaya Brandt hat sich für den 12. März mit zwei Personen angemeldet.“ Das ist ein Anwendungsdatum.
+    - Selbstbeschreibend: Die Beschreibung der Daten steht zentral im System selbst und nicht in jedem Programm. Jede DDL-Anweisung aktualisiert den Katalog, und das DBMS liest ihn, um Rechte und Bedingungen zu prüfen.
+
+    c)
+    1. **DBMS**
+    2. **Datenbankanwendung**; sie nutzt das Datenbanksystem, gehört aber nicht dazu.
+    3. **Datenbank** (Datenbasis aus Anwendungsdaten und Data Dictionary)
+
+    Das **Datenbanksystem** besteht aus 1 und 3 (DBS = DBMS + DB).
+  rubric:
+    - criterion: "a) Schema erklärt mit Beispiel aus der Sternwarte und DDL"
+      points: 1
+    - criterion: "a) Ausprägung erklärt (Daten zu einem Zeitpunkt, ändert sich ständig) mit Beispiel und DML"
+      points: 1
+    - criterion: "b) Data Dictionary als vom DBMS gepflegter Katalog der Metadaten"
+      points: 0.5
+    - criterion: "b) passendes Beispiel für einen Eintrag (0,5) und für ein Anwendungsdatum, das nicht darin steht (0,5)"
+      points: 1
+    - criterion: "b) selbstbeschreibend: Beschreibung zentral im System, vom DBMS genutzt bzw. gepflegt"
+      points: 0.5
+    - criterion: "c) je richtiger Zuordnung von 1 bis 3 0,5"
+      points: 1.5
+    - criterion: "c) Datenbanksystem = 1 und 3, die Anwendung gehört nicht dazu"
+      points: 0.5
+  space: lines:14
+- id: e03-p002
+  topic: t02
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbankmodell
+      ref: "Abschnitt „Definition“ (generische Datenstruktur, generische Operatoren, Integritätsbedingungen; konkrete Relationen bilden das Schema)"
+    - id: wp-datenmodellierung
+      ref: "Einleitung („Datenmodell“ auch als Ergebnis der Modellierung)"
+    - id: wp-integritaetsbedingung
+      ref: "Abschnitt „Definition“"
+  tags: [datenbankmodell, codd, datenstruktur, operatoren, integritaetsbedingung, modellinhaerent, uebergangsbedingung, schema]
+  type: explain
+  difficulty: 2
+  points: 5
+  minutes: 4
+  prompt: |-
+    Im Vorstandsprotokoll steht: „Wir haben das relationale Datenbankmodell der Sternwarte entworfen.“
+
+    a) Nenne die drei Bestandteile eines Datenbankmodells nach Codd. (1,5 P)
+
+    b) Ordne jedes Element einem dieser drei Bestandteile des **relationalen Datenbankmodells** zu oder kennzeichne es als Teil des **Schemas der Sternwarte**. Gib bei jeder Integritätsbedingung zusätzlich an, ob sie **modellinhärent** oder **explizit** festgelegt ist und ob sie einen Zustand oder einen Übergang betrifft. (3 P)
+    1. Daten werden als Relationen dargestellt, also als Mengen von Tupeln über benannten Attributen.
+    2. In einer Relation kommt kein Tupel doppelt vor.
+    3. Zwei Relationen lassen sich über gleiche Attributwerte zu einer neuen Relation verbinden.
+    4. Die Relation teleskop hat die Attribute inv_nr, name und oeffnung_mm.
+    5. Die Öffnung eines Teleskops liegt zwischen 50 und 1000 mm.
+    6. Die Personenzahl einer Anmeldung darf nach dem Anmeldeschluss nicht mehr erhöht werden.
+
+    c) Warum ist der Satz aus dem Protokoll begrifflich ungenau? (0,5 P)
+  solution: |-
+    a) **generische Datenstrukturen** (statische Eigenschaften), **generische Operatoren** (dynamische Eigenschaften: abfragen, ändern, ableiten) und **Integritätsbedingungen** (zulässige Zustände und Übergänge).
+
+    b)
+    1. **Datenstruktur** des relationalen Modells.
+    2. **Integritätsbedingung**, **modellinhärent** (folgt aus der Mengeneigenschaft der Relation), Zustand.
+    3. **Operator** (Verbund).
+    4. **Schema der Sternwarte**: eine konkrete Relation, beschrieben mit den Mitteln des Modells.
+    5. **Integritätsbedingung**, **explizit** im Schema der Sternwarte festgelegt (z. B. per `CHECK`), Zustand.
+    6. **Integritätsbedingung**, **explizit**, betrifft einen **Übergang** (alter gegen neuen Wert, dynamische Bedingung). In SQL bräuchte man dafür einen Trigger.
+
+    c) Das Datenbankmodell ist allgemein und für alle Anwendungen dasselbe. Entworfen hat der Verein ein **Schema** (ein Datenmodell im Sinne des Entwurfsergebnisses) mit den Mitteln des relationalen Modells. Gleichwertig: Der Begriff „Datenmodell“ wird in der Entwurfsliteratur auch für das Ergebnis verwendet. Gemeint ist dann das Schema, nicht das Datenbankmodell.
+  rubric:
+    - criterion: "a) je Bestandteil 0,5"
+      points: 1.5
+    - criterion: "b) je Element 0,5: richtiger Bestandteil bzw. Schema; bei 2, 5 und 6 zählt die Zuordnung nur mit richtiger Angabe modellinhärent/explizit und Zustand/Übergang"
+      points: 3
+    - criterion: "c) Unterschied allgemeines Datenbankmodell vs. konkretes Schema der Sternwarte"
+      points: 0.5
+  space: lines:12
+- id: e03-p003
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Kap. 13 Database Development Process: Requirements Gathering (data and functional requirements)"
+    - id: wp-datenmodellierung
+      ref: "Abschnitt „Verfahren“ (konzeptuelles, logisches und physisches Schema)"
+    - id: wpen-database-design
+      ref: "Conceptual data modeling (Determining data to be stored), Physical design (indexing)"
+  tags: [anforderungsanalyse, informationsanforderung, verarbeitungsanforderung, miniwelt, phasenmodell]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 4
+  prompt: |-
+    Die Datenbank der Sternwarte soll öffentliche Abende, Führungen, Anmeldungen von Gästen, Mitglieder sowie Geräte und deren Wartung verwalten. Aus den Gesprächen mit dem Vorstand stammen diese Sätze:
+
+    1. „Jedes Teleskop hat eine im Verein eindeutige Inventarnummer.“
+    2. „Zu einem Beobachtungsabend dürfen insgesamt höchstens 60 Personen angemeldet sein.“
+    3. „Am Vortag jedes Abends druckt die Programmleitung die Teilnehmerliste, sortiert nach Nachnamen.“
+    4. „Bei Himmelsereignissen wie einer Mondfinsternis muss die Anmeldeseite auch bei 300 Anmeldungen pro Stunde in unter einer Sekunde antworten.“
+    5. „Nur der Vorstand darf die Telefonnummern der Gäste sehen.“
+    6. „Ein Gast kann eine Telefonnummer angeben, muss aber nicht.“
+    7. „Im Vereinsraum steht ein Getränkeautomat; die Kassenwartin notiert jede Woche, wie viele Flaschen fehlen.“
+
+    a) Ordne die Sätze 1 bis 6 als **Informationsanforderung** oder **Verarbeitungsanforderung** ein. (3 P)
+
+    b) Nenne für die Sätze 2, 4 und 5 jeweils, in welcher Entwurfsphase (Phasenmodell mit sechs Phasen) und mit welchem Mittel sie umgesetzt werden. (1,5 P)
+
+    c) Gehört Satz 7 in die Anforderungsspezifikation? Begründe kurz. (0,5 P)
+  solution: |-
+    a)
+    1. **Information** (Schlüssel, Eindeutigkeit im Bestand)
+    2. **Information** (Integritätsbedingung des Bestands, auch wenn sie wie eine Regel klingt)
+    3. **Verarbeitung** (Auswertung mit Häufigkeit)
+    4. **Verarbeitung** (Antwortzeit und Last, nicht-funktionaler Anteil)
+    5. **Verarbeitung** (Berechtigung)
+    6. **Information** (optionales Attribut)
+
+    b)
+    - **2:** logischer Entwurf bzw. Datendefinition als benutzerdefinierte Integritätsbedingung. Weil die Summe über mehrere Anmeldungen gebildet wird, reicht ein `CHECK` auf eine Zeile nicht, nötig ist ein Trigger oder eine Prüfung in der Anwendung.
+    - **4:** physischer Entwurf: Index, z. B. auf die Abendspalte der Anmeldungen; Antwortzeit mit realistischer Last prüfen.
+    - **5:** Datendefinition: externes Schema als Sicht ohne Telefonnummern für die übrigen Gruppen und Rechte (`GRANT`) nur für den Vorstand auf die Telefonnummern.
+
+    c) Nein. Der Getränkeautomat gehört nicht zur Miniwelt: Der Zweck der Datenbank sind Abende, Anmeldungen, Mitglieder und Geräte. Der Satz wird bei der Abgrenzung ausgeschlossen.
+  rubric:
+    - criterion: "a) je richtig eingeordnetem Satz 0,5"
+      points: 3
+    - criterion: "b) je Satz 0,5 für passende Phase mit passendem Mittel (2: Constraint bzw. Trigger; 4: Index im physischen Entwurf; 5: Sicht und Rechte in der Datendefinition)"
+      points: 1.5
+    - criterion: "c) nicht Teil der Miniwelt, mit Bezug auf den Zweck der Datenbank"
+      points: 0.5
+  space: lines:12
+- id: e03-p004
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-schema-informatik
+      ref: "Abschnitt „Schematische Heterogenität“ (Synonyme und Homonyme; strukturelle vs. semantische Heterogenität; abweichende Datentypen bzw. Einheiten)"
+    - id: wpen-schema-matching
+      ref: "Abschnitt „Impediments“ (Synonyme, Homonyme, Einheiten) und Methodology „Conforming the Schemas“"
+    - id: oer-informatik-erm
+      ref: "Konzeptueller Datenbankentwurf; Bottom-Up-Entwurf per Generalisierung"
+  tags: [sichtenintegration, namenskonflikt, synonym, homonym, typkonflikt, wertebereichskonflikt, bedingungskonflikt, strukturkonflikt, ober-unterbegriff]
+  type: erm-read
+  difficulty: 3
+  points: 10
+  minutes: 9
+  prompt: |-
+    Zwei Benutzergruppen haben ihre Sicht als Teil-ER-Modell beschrieben (Chen-Notation; an jeder Kante steht beim Entitätstyp zuerst die Chen-Kardinalität, dann dessen (min,max)-Angabe; [[…]] = schwacher Entitätstyp, ⟨⟨…⟩⟩ = identifizierende Beziehung).
+
+    **Sicht A – Gerätewart:in**
+    ```
+    [Instrument]  Inv-Nr. (Schlüssel, Text wie „OR-017“), Bezeichnung,
+                  Öffnung_Zoll, Standort, Status
+    [Mitglied]    Mitglieds-Nr. (Schlüssel), Name, Telefon
+    [[Termin]]    Datum (partieller Schlüssel), Arbeit, Kosten
+
+    [Mitglied]   1 (0,n) — ⟨ist Pat:in von⟩ — n (1,1) [Instrument]
+    [Instrument] 1 (0,n) — ⟨⟨hat⟩⟩ — n (1,1) [[Termin]]
+    ```
+    Standort ist ein Text wie „Nordkuppel“, „Südkuppel“ oder „Plattform“. Status ∈ {einsatzbereit, in Wartung, defekt}.
+
+    **Sicht B – Programmleitung**
+    ```
+    [Teleskop]     Name (Schlüssel), Öffnung_mm, Status
+    [Kuppel]       Kuppelname (Schlüssel), Durchmesser_m, Sitzplätze
+    [Termin]       Datum (Schlüssel), Thema, Beginn
+    [Referent:in]  Mitglieds-Nr. (Schlüssel), Name
+
+    [Teleskop]    1 (0,1) — ⟨steht in⟩ — 1 (1,1) [Kuppel]
+    [Referent:in] m (1,n) — ⟨betreut⟩ — n (1,n) [Termin]
+    [Teleskop]    m (0,n) — ⟨wird gezeigt an⟩ — n (0,n) [Termin]
+    ```
+    Status ∈ {einsatzbereit, defekt}.
+
+    Auskünfte der Fachseite:
+    - Mit „Instrument“ und „Teleskop“ sind dieselben Geräte gemeint, nämlich alle Teleskope des Vereins.
+    - Ein Termin in Sicht A ist ein Wartungstermin, ein Termin in Sicht B ein öffentlicher Beobachtungsabend.
+    - Die beiden baugleichen Reiseteleskope heißen im Verein beide „Reisedobson“.
+    - Referent:innen sind Mitglieder mit Führungsschein. Die meisten Mitglieder haben keinen.
+    - Die Reiseteleskope stehen auf der Plattform, nicht in einer Kuppel.
+
+    a) Die beiden Sichten enthalten sieben Konflikte bzw. Begriffsprobleme. Beschreibe **sechs** davon: Wo liegt der Konflikt, welche Art ist es, und wie löst du ihn begründet auf? (6 P)
+
+    b) Gib das integrierte Gesamtschema an: alle Entitätstypen mit Schlüssel (weitere Attribute nicht nötig) und alle Beziehungstypen mit (min,max)-Angaben. (4 P)
+  solution: |-
+    a) Die sieben Fälle (sechs genügen):
+
+    | Fundstelle | Art | Auflösung |
+    |---|---|---|
+    | Instrument (A) / Teleskop (B) | Namenskonflikt: **Synonym** | ein Name, z. B. „Teleskop“; Attribute vereinigen; ins Glossar |
+    | Termin (A) / Termin (B) | Namenskonflikt: **Homonym** | umbenennen in **Wartung** und **Beobachtungsabend** |
+    | Öffnung_Zoll (A) / Öffnung_mm (B) | **Typkonflikt** (Einheit, umrechenbar) | eine Einheit festlegen, z. B. mm; Altwerte umrechnen (1 Zoll = 25,4 mm) |
+    | Status: A kennt „in Wartung“, B nicht | **Wertebereichskonflikt** | Vereinigung der Wertemengen {einsatzbereit, in Wartung, defekt}, denn Wartung kommt tatsächlich vor; die Programmleitung zeigt nur einsatzbereite Teleskope |
+    | Schlüssel Inv-Nr. (A) vs. Name (B) | **Bedingungskonflikt** (Schlüssel) | Inv-Nr. wird Schlüssel, weil der Name nicht eindeutig ist (zweimal „Reisedobson“); Name bleibt einfaches Attribut |
+    | Standort als Attribut (A) vs. Kuppel als Entitätstyp (B) | **Strukturkonflikt** | Entitätstyp Kuppel, denn die Kuppel hat eigene Attribute (Durchmesser, Sitzplätze); Teleskop mit (0,1) in ⟨steht in⟩, weil Reiseteleskope in keiner Kuppel stehen |
+    | Referent:in (B) / Mitglied (A) | **Ober- und Unterbegriff** (Teilmenge, kein Synonym) | Referent:in als Spezialisierung von Mitglied (is-a, partiell) oder Mitglied mit (0,n) an ⟨betreut⟩. Die (1,n) aus B darf nicht auf alle Mitglieder übertragen werden, sonst wären Mitglieder ohne Führungen nicht speicherbar. |
+
+    b) Gesamtschema (an jeder Kante Chen, dann (min,max)):
+    - **Mitglied** (<u>Mitglieds-Nr.</u>), Spezialisierung **Referent:in** (is-a, partiell; erbt den Schlüssel)
+    - **Teleskop** (<u>Inv-Nr.</u>)
+    - **Kuppel** (<u>Kuppelname</u>)
+    - **Wartung**, schwach (partieller Schlüssel Datum, identifiziert über Inv-Nr. + Datum)
+    - **Beobachtungsabend** (<u>Datum</u>)
+    ```
+    [Mitglied]     1 (0,n) — ⟨ist Pat:in von⟩    — n (1,1) [Teleskop]
+    [Teleskop]     1 (0,n) — ⟨⟨hat⟩⟩             — n (1,1) [[Wartung]]
+    [Teleskop]     1 (0,1) — ⟨steht in⟩          — 1 (1,1) [Kuppel]
+    [Referent:in]  m (1,n) — ⟨betreut⟩           — n (1,n) [Beobachtungsabend]
+    [Teleskop]     m (0,n) — ⟨wird gezeigt an⟩   — n (0,n) [Beobachtungsabend]
+    ```
+    Gleichwertig ohne Subtyp: ⟨betreut⟩ zwischen Mitglied (0,n) und Beobachtungsabend (1,n).
+  rubric:
+    - criterion: "a) je beschriebenem Konflikt (höchstens sechs gewertet): richtige Fundstelle und Art (0,5), begründete Auflösung (0,5). Synonym und Homonym zählen als zwei Fälle; bei Ober-/Unterbegriff gilt auch „Namenskonflikt“ mit Hinweis auf die Teilmenge"
+      points: 6
+    - criterion: "b) Entitätstypen mit Schlüsseln, darunter die umbenannten Wartung (schwach) und Beobachtungsabend sowie Kuppel als Entitätstyp und Inv-Nr. als Schlüssel von Teleskop"
+      points: 1.5
+    - criterion: "b) Referent:in als Teilmenge von Mitglied abgebildet (Spezialisierung oder optionale Teilnahme)"
+      points: 1
+    - criterion: "b) fünf Beziehungstypen mit passenden (min,max)-Angaben; je fehlendem oder falschem −0,5, nicht unter 0"
+      points: 1.5
+  space: box:200
+- id: e03-p005
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Begriffe (Attribute, Beziehungstypen, Kardinalität, schwache Entitätstypen); Spezialisierung und Generalisierung (disjunkt, partiell)"
+    - id: oer-informatik-erm
+      ref: "Kardinalitäten lesen; Erweiterte Notationsmittel (mehrwertige, zusammengesetzte und abgeleitete Attribute, schwache Entitätstypen)"
+  tags: [erm, chen, min-max, generalisierung, mehrwertig, zusammengesetzt, abgeleitet, zeitbezug, schwache-entitaet]
+  type: erm-model
+  difficulty: 3
+  points: 13
+  minutes: 12
+  prompt: |-
+    Die Sternwarte verleiht Geräte an ihre Mitglieder. Es gelten folgende Anforderungen:
+
+    - Ein Mitglied wird über seine Mitglieds-Nr. identifiziert. Gespeichert werden außerdem das Eintrittsdatum, der Name aus Vor- und Nachname sowie die Telefonnummern; jedes Mitglied gibt mindestens eine an, viele mehrere.
+    - Jedes Gerät hat eine Inventar-Nr., eine Bezeichnung und ein Anschaffungsjahr. Teleskope haben zusätzlich Öffnung und Brennweite in mm, Zubehörteile (Okulare, Filter, Kameras) zusätzlich eine Art. Ein Gerät ist nie zugleich Teleskop und Zubehörteil; Dinge wie der Werkzeugkoffer sind keins von beiden.
+    - Jedes Zubehörteil passt zu mindestens einem Teleskop. Zu einem Teleskop können beliebig viele Zubehörteile passen, auch keines.
+    - Ein Teleskop darf nur ausleihen, wer dafür eingewiesen ist. Für jede Einweisung eines Mitglieds an einem Teleskop wird das Datum gespeichert; ein Mitglied wird für jedes Teleskop höchstens einmal eingewiesen.
+    - Jede Ausleihe betrifft genau ein Gerät und genau ein Mitglied. Gespeichert werden das Ausleihdatum und das Rückgabedatum, das leer bleibt, bis das Gerät zurück ist. Dasselbe Mitglied kann dasselbe Gerät mehrmals ausleihen. Ein Gerät wird an einem Tag höchstens einmal ausgeliehen.
+    - In der Geräteliste soll zu jedem Gerät stehen, wie oft es bisher ausgeliehen wurde.
+
+    Erstelle ein ER-Diagramm in **Chen-Notation** mit allen Attributen und Schlüsseln. Gib an jeder Beziehung die Chen-Kardinalität **und** die (min,max)-Angaben an. Notiere zusätzlich **eine** Integritätsbedingung aus dem Text, die das Diagramm nicht darstellen kann.
+  solution: |-
+    Diagramm als Text (Rechteck = Entitätstyp, Raute = Beziehungstyp, Ellipse = Attribut). An jeder Kante steht beim Entitätstyp zuerst die Chen-Angabe, dann die (min,max)-Angabe.
+
+    **Entitätstypen und Attribute**
+    - **Mitglied:** <u>Mitglieds-Nr.</u>, Eintrittsdatum; Name als zusammengesetztes Attribut (Vorname, Nachname); Telefon als mehrwertiges Attribut (doppelte Ellipse, mindestens ein Wert).
+    - **Gerät:** <u>Inventar-Nr.</u>, Bezeichnung, Anschaffungsjahr; Anzahl_Ausleihen als **abgeleitetes** Attribut (gestrichelte Ellipse), weil es sich aus den Ausleihen zählen lässt.
+    - Spezialisierung von Gerät (Dreieck „is-a“, **disjunkt, partiell**): **Teleskop** (Öffnung_mm, Brennweite_mm) und **Zubehörteil** (Art), beide ohne eigenen Schlüssel.
+    - **Ausleihe** als schwacher Entitätstyp von Gerät: partieller Schlüssel Ausleihdatum (gestrichelt unterstrichen), Rückgabedatum (optional).
+
+    **Beziehungstypen**
+    ```
+    [Zubehörteil] m (1,n) — ⟨passt zu⟩ — n (0,n) [Teleskop]
+    [Mitglied]    m (0,n) — ⟨ist eingewiesen für⟩ — n (0,n) [Teleskop]
+                  Attribut an der Raute: Datum
+    [Gerät]       1 (0,n) — ⟨⟨betrifft⟩⟩ (identifizierend) — n (1,1) [[Ausleihe]]
+    [Mitglied]    1 (0,n) — ⟨leiht aus⟩ — n (1,1) [[Ausleihe]]
+    ```
+
+    Hinweise:
+    - **Ausleihe** muss ein eigener Entitätstyp sein. Eine m:n-Beziehung Mitglied–Gerät mit dem Ausleihdatum an der Raute reicht nicht: Eine Beziehung ist durch das Paar (Mitglied, Gerät) bestimmt, mehrere Ausleihen desselben Paars wären nicht darstellbar. Gleichwertig ist ein starker Entitätstyp Ausleihe mit künstlicher Ausleih-Nr.; die Regel „höchstens einmal je Tag und Gerät“ wird dann als Zusatzbedingung notiert.
+    - ⟨passt zu⟩ und ⟨ist eingewiesen für⟩ hängen an den **Subtypen**, nicht an Gerät: Nur Zubehörteile passen zu Teleskopen, eingewiesen wird nur für Teleskope.
+
+    **Zusatzbedingung** (eine genügt): Ein Teleskop darf nur ein Mitglied ausleihen, das für dieses Teleskop eingewiesen ist. Gleichwertig: Rückgabedatum ≥ Ausleihdatum; ein Gerät hat höchstens eine Ausleihe ohne Rückgabedatum.
+  rubric:
+    - criterion: "Mitglied: Schlüssel, Eintrittsdatum, Name zusammengesetzt, Telefon mehrwertig (je 0,5)"
+      points: 2
+    - criterion: "Gerät mit Schlüssel und Attributen (0,5); Anzahl_Ausleihen als abgeleitetes Attribut oder ausdrücklich als berechnet vermerkt (0,5)"
+      points: 1
+    - criterion: "Teleskop und Zubehörteil als Subtypen mit eigenen Attributen und ohne eigenen Schlüssel (1); disjunkt und partiell (1)"
+      points: 2
+    - criterion: "passt zu zwischen Zubehörteil und Teleskop (0,5); Chen m:n (0,5); (min,max) Zubehörteil (1,n), Teleskop (0,n) (0,5)"
+      points: 1.5
+    - criterion: "ist eingewiesen für zwischen Mitglied und Teleskop (0,5); m:n mit (0,n)/(0,n) (0,5); Datum an der Raute (0,5)"
+      points: 1.5
+    - criterion: "Ausleihe als eigener Entitätstyp (1) mit Begründung über mehrfache Ausleihe desselben Paars (0,5); Schlüssel als partieller Schlüssel Ausleihdatum oder künstliche Nr. (0,5); Rückgabedatum optional (0,5)"
+      points: 2.5
+    - criterion: "Ausleihe–Gerät und Ausleihe–Mitglied je mit Chen 1:n und (min,max) (0,n) bzw. (1,1) (je 0,75)"
+      points: 1.5
+    - criterion: "eine zutreffende Integritätsbedingung, die das Diagramm nicht zeigt"
+      points: 1
+  space: box:220
+- id: e03-p006
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Besondere Sachverhalte: schwache Entitätstypen, rekursive Beziehungen; Kardinalität"
+    - id: oer-informatik-erm
+      ref: "Kardinalitäten lesen; Besondere Beziehungstypen (rekursiv); Validierung"
+  tags: [erm-lesen, fehler-finden, schwache-entitaet, rekursiv, fremdschluessel-im-erm, redundante-beziehung, mengensicht]
+  type: erm-read
+  difficulty: 2
+  points: 7
+  minutes: 7
+  prompt: |-
+    Ein Vereinsmitglied hat den Führungsdienst modelliert (Chen-Notation; an jeder Kante beim Entitätstyp bzw. bei der Rolle zuerst die Chen-Kardinalität, dann die (min,max)-Angabe; [[…]] = schwacher Entitätstyp, ⟨⟨…⟩⟩ = identifizierende Beziehung).
+
+    ```
+    [Beobachtungsabend]  Datum (Schlüssel), Thema
+    [Mitglied]           Mitglieds-Nr. (Schlüssel), Name, Führungsschein_seit
+    [[Führung]]          Beginn (partieller Schlüssel), max_Gäste, Leiter-Nr.
+
+    1. [Beobachtungsabend] 1 (0,n) — ⟨⟨umfasst⟩⟩ — n (0,1) [[Führung]]
+    2. [Mitglied] 1 (0,n) — ⟨leitet⟩ — n (1,1) [[Führung]]
+    3. [Mitglied] Rolle Mentor:in 1 (0,n) — ⟨begleitet⟩ —
+                  Rolle Neuling   n (1,1) [Mitglied]   (beide Kanten am selben Rechteck)
+    4. [Mitglied] m (0,n) — ⟨hat Dienst an⟩ — n (1,n) [Beobachtungsabend]
+    ```
+    Beschreibung im Modell: „Ein Mitglied hat an einem Abend Dienst, wenn es dort eine Führung leitet. Neue Mitglieder werden von einem erfahrenen Mitglied begleitet.“
+
+    a) Das Modell enthält **vier** Fehler. Nenne jeden, begründe ihn und gib die Korrektur an. (4 P)
+
+    b) Entscheide für das **korrigierte** Modell, ob die Aussage richtig oder falsch ist, und begründe in einem Satz. (3 P)
+    1. An einem Abend können zwei Führungen um 20:00 Uhr beginnen.
+    2. Ein Beobachtungsabend kann gespeichert werden, bevor es Führungen dazu gibt.
+    3. Ein Mitglied, das selbst noch begleitet wird, kann Mentor:in eines anderen Mitglieds sein.
+    4. Wird ein Beobachtungsabend aus dem Bestand entfernt, bleiben seine Führungen erhalten.
+  solution: |-
+    a)
+    1. **Führung (0,1) an der identifizierenden Beziehung:** Ein schwacher Entitätstyp ist existenzabhängig und nur mit dem Schlüssel des Besitzers identifizierbar, also gehört jede Führung zu **genau einem** Abend. Korrektur: Führung **(1,1)**.
+    2. **Attribut Leiter-Nr. an Führung:** Das ist ein Fremdschlüssel im ER-Modell. Die Verbindung drückt schon ⟨leitet⟩ aus, die Angabe ist doppelt und kann widersprechen. Korrektur: Leiter-Nr. streichen; der Fremdschlüssel entsteht erst bei der Überführung.
+    3. **Rolle Neuling (1,1) bei ⟨begleitet⟩:** Jedes Mitglied müsste eine Mentor:in haben, auch die erfahrensten. Bei einer hierarchischen Rekursion gibt es dann keinen Anfang; eine endliche Hierarchie wäre unmöglich. Korrektur: Neuling **(0,1)**.
+    4. **⟨hat Dienst an⟩ ist redundant:** Laut Beschreibung folgt der Dienst aus Mitglied —⟨leitet⟩— Führung —⟨⟨umfasst⟩⟩— Abend. Die zusätzliche Beziehung müsste bei jeder Änderung mitgepflegt werden und kann dem Rest widersprechen; ihre (1,n) bei Abend widerspricht außerdem der (0,n) bei ⟨umfasst⟩. Korrektur: streichen; die Diensteinteilung ergibt sich per Abfrage.
+
+    b)
+    1. **Falsch.** Beginn ist partieller Schlüssel: Innerhalb eines Abends identifiziert der Beginn die Führung, Datum + Beginn sind eindeutig.
+    2. **Richtig.** Beobachtungsabend hat (0,n) an ⟨⟨umfasst⟩⟩.
+    3. **Richtig.** Die Rollen sind unabhängig: Als Neuling hat das Mitglied (0,1) eine Mentor:in, als Mentor:in begleitet es (0,n) andere.
+    4. **Falsch.** Führungen sind existenzabhängig vom Abend (schwacher Entitätstyp, (1,1)); ohne ihn gibt es sie nicht.
+  rubric:
+    - criterion: "a) je Fehler 1: Fehler benannt und begründet (0,5), Korrektur (0,5)"
+      points: 4
+    - criterion: "b) je Aussage 0,75: richtig/falsch (0,25) und zutreffende Begründung (0,5)"
+      points: 3
+  space: lines:16
+- id: e03-p007
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-objektrelationale-abbildung
+      ref: "Abbildung von Vererbungshierarchien (Tabelle pro Vererbungshierarchie, pro Unterklasse, pro konkrete Klasse)"
+    - id: wpen-single-table-inheritance
+      ref: "Example"
+    - id: oer-informatik-relationenmodell
+      ref: "Transformationsschritte: Kardinalitäten in Fremdschlüssel transformieren (1:N, M:N)"
+    - id: firebird-30-language-reference
+      ref: "Kap. 5 DDL: CREATE TABLE (PRIMARY KEY, FOREIGN KEY, CHECK)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (Check Constraints: erfüllt bei TRUE oder NULL)"
+  tags: [generalisierung, single-table-inheritance, abbildungsvariante, entwurfsentscheidung, check, dreiwertige-logik, erm-ddl]
+  type: erm-to-sql
+  difficulty: 3
+  points: 12
+  minutes: 10
+  prompt: |-
+    Für das Veranstaltungsprogramm liegt dieses ER-Modell vor (an jeder Kante beim Entitätstyp zuerst die Chen-Kardinalität, dann dessen (min,max)-Angabe):
+
+    ```
+    [Gast]           Gast-Nr. (Schlüssel), Name, E-Mail
+    [Veranstaltung]  V-Nr. (Schlüssel), Datum, Beginn, Titel, max_Plätze
+        △ is-a  (disjunkt, total)
+        ├── [Beobachtungsabend]  (Ersatzthema)
+        └── [Vortrag]            (Vortragende:r, Honorar)
+
+    [Gast]     m (0,n) — ⟨meldet an⟩ — n (0,n) [Veranstaltung]
+               Attribute an der Raute: Personen, angemeldet_am
+    [Mitglied] 1 (0,n) — ⟨organisiert⟩ — n (1,1) [Veranstaltung]
+    ```
+    - Die E-Mail eines Gasts ist Pflicht und eindeutig. Eine Anmeldung umfasst 1 bis 6 Personen.
+    - Ersatzthema (Programm bei Bewölkung) ist bei jedem Beobachtungsabend Pflicht, Vortragende:r bei jedem Vortrag. Das Honorar ist optional.
+    - Die Tabelle mitglied(<u>mitglied_nr</u>, …) mit `mitglied_nr INTEGER` existiert bereits.
+
+    Die Programmleitung stellt zwei Anforderungen:
+    - (A1) Das DBMS soll **ohne Trigger** sicherstellen, dass jede Veranstaltung genau einer Art angehört und die Pflichtangaben ihrer Art hat.
+    - (A2) Die Website zeigt ständig die Liste aller kommenden Veranstaltungen mit allen Angaben. Auswertungen nur über eine Art sind selten.
+
+    a) Bewerte die drei Abbildungsvarianten der Generalisierung, also vertikale Fragmentierung (Class Table Inheritance), horizontale Fragmentierung (Concrete Table Inheritance) und Gesamttabelle (Single Table Inheritance), mit je einem auf dieses Modell bezogenen Satz gegen A1 und A2 und wähle eine. (3 P)
+
+    b) Gib das Relationenschema für Gast, Veranstaltung (in der gewählten Variante) und die Anmeldungen in Kurzschreibweise an: Primärschlüssel unterstrichen, Fremdschlüssel mit Pfeil. Nenne alle nötigen `NOT NULL` außerhalb von Primärschlüsseln und alle `UNIQUE`. (4 P)
+
+    c) Schreibe `CREATE TABLE veranstaltung` für die Gesamttabelle so, dass sie in Firebird 3 und PostgreSQL läuft, mit allen Schlüsseln und einem `CHECK`, der A1 sichert. Erkläre, warum die Spalte für die Art trotz des `CHECK` zusätzlich `NOT NULL` braucht. (5 P)
+  solution: |-
+    a)
+    - **Vertikale Fragmentierung** (Tabellen veranstaltung, beobachtungsabend, vortrag): A1 nicht erfüllt, denn ob eine Veranstaltung in genau einer Subtyp-Tabelle steht, lässt sich deklarativ nicht prüfen. Für A2 braucht jede Listenabfrage Joins mit beiden Subtyp-Tabellen.
+    - **Horizontale Fragmentierung** (nur beobachtungsabend und vortrag): Die Anmeldung müsste auf **alle** Veranstaltungen verweisen, ein Fremdschlüssel hat aber nur eine Zieltabelle. Die Eindeutigkeit der V-Nr. über beide Tabellen ist nicht gesichert. A2 braucht eine Vereinigung.
+    - **Gesamttabelle** (eine Tabelle veranstaltung mit Typ-Attribut): A1 mit `art NOT NULL` und `CHECK` erfüllbar, A2 ohne Join. Die wenigen NULL-Spalten (ein bzw. zwei Subtyp-Attribute) stören kaum, und Anmeldungen verweisen auf eine Tabelle.
+
+    **Wahl: Gesamttabelle.**
+
+    b)
+    - gast(<u>gast_nr</u>, name, email), `email NOT NULL UNIQUE`
+    - veranstaltung(<u>v_nr</u>, datum, beginn, titel, max_plaetze, art, ersatzthema, vortragende, honorar, organisator_nr → mitglied), `art NOT NULL`, `organisator_nr NOT NULL`; ersatzthema und vortragende bleiben NULL-fähig, ihre Pflicht je Art sichert ein `CHECK` (siehe c)
+    - anmeldung(<u>gast_nr → gast, v_nr → veranstaltung</u>, personen, angemeldet_am), `personen NOT NULL` mit `CHECK (personen BETWEEN 1 AND 6)`
+
+    Begründung: ⟨organisiert⟩ ist 1:n mit Veranstaltung (1,1), also FK in veranstaltung und `NOT NULL`. ⟨meldet an⟩ ist m:n und wird zur Zwischentabelle; die Raute-Attribute werden ihre Spalten. Die E-Mail ist ein Alternativschlüssel. Ob Name, Datum, Beginn, Titel, max_Plätze und angemeldet_am Pflicht sind, sagt das Modell nicht; `NOT NULL` dort ist sinnvoll, wird aber nicht verlangt.
+
+    c)
+    ```sql
+    CREATE TABLE veranstaltung (
+      v_nr           INTEGER      NOT NULL,
+      datum          DATE         NOT NULL,
+      beginn         TIME         NOT NULL,
+      titel          VARCHAR(80)  NOT NULL,
+      max_plaetze    SMALLINT     NOT NULL,
+      art            CHAR(1)      NOT NULL,
+      ersatzthema    VARCHAR(80),
+      vortragende    VARCHAR(60),
+      honorar        NUMERIC(7,2),
+      organisator_nr INTEGER      NOT NULL,
+      CONSTRAINT pk_veranstaltung PRIMARY KEY (v_nr),
+      CONSTRAINT fk_veranstaltung_organisator FOREIGN KEY (organisator_nr)
+        REFERENCES mitglied (mitglied_nr),
+      CONSTRAINT ck_veranstaltung_art CHECK (
+           (art = 'B' AND ersatzthema IS NOT NULL
+                      AND vortragende IS NULL AND honorar IS NULL)
+        OR (art = 'V' AND vortragende IS NOT NULL
+                      AND ersatzthema IS NULL)
+      )
+    );
+    ```
+    - Der `CHECK` lässt nur die Arten 'B' und 'V' zu (disjunkt, und mit `NOT NULL` auch total) und verlangt die Pflichtangabe der jeweiligen Art. Fremde Subtyp-Spalten müssen NULL sein. Gleichwertig sind andere Codes oder Texte für die Art, ein zusätzliches `CHECK (art IN ('B', 'V'))` und ein `CHECK` ohne die Bedingung auf die fremden Spalten (dann −0,5, weil z. B. ein Abend mit Honorar möglich bleibt).
+    - **Warum `NOT NULL`:** Ein `CHECK` weist nur FALSE ab, TRUE **und UNKNOWN** gelten als erfüllt. Ist `art` NULL, ergeben `art = 'B'` und `art = 'V'` UNKNOWN. Bei einer Zeile mit Ersatzthema und ohne Vortragende:n wird der erste Teil UNKNOWN, der zweite FALSE, das Ganze UNKNOWN. Die Zeile würde also angenommen, obwohl sie keiner Art angehört.
+  rubric:
+    - criterion: "a) vertikal: A1 nicht deklarativ prüfbar bzw. Joins für A2"
+      points: 0.75
+    - criterion: "a) horizontal: kein FK der Anmeldung auf alle Veranstaltungen bzw. V-Nr. nicht tabellenübergreifend eindeutig, Vereinigung für A2"
+      points: 0.75
+    - criterion: "a) Gesamttabelle: A1 per NOT NULL und CHECK, A2 ohne Join"
+      points: 0.75
+    - criterion: "a) Wahl Gesamttabelle, folgerichtig aus der Bewertung"
+      points: 0.75
+    - criterion: "b) gast mit PK und email NOT NULL UNIQUE"
+      points: 1
+    - criterion: "b) veranstaltung als eine Tabelle mit Typ-Attribut und allen Subtyp-Attributen (0,5); organisator_nr als FK NOT NULL (0,5)"
+      points: 1
+    - criterion: "b) anmeldung mit PK aus beiden FKs (1), Raute-Attribute als Spalten (0,5), personen NOT NULL bzw. mit Bereich 1 bis 6 (0,5)"
+      points: 2
+    - criterion: "c) Spalten mit passenden Typen, art NOT NULL (übrige NOT NULL wie in b) nicht verlangt)"
+      points: 1
+    - criterion: "c) PRIMARY KEY (0,5) und FOREIGN KEY auf mitglied (0,5)"
+      points: 1
+    - criterion: "c) CHECK: je Art Pflichtangabe (1) und fremde Subtyp-Spalten NULL bzw. nur zwei zulässige Arten (1)"
+      points: 2
+    - criterion: "c) Begründung für NOT NULL über UNKNOWN im CHECK"
+      points: 1
+  space: lines:34
+- id: e03-p008
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: oer-informatik-relationenmodell
+      ref: "Kardinalitäten in Fremdschlüssel transformieren (1:N, 1:1); schwache Entitätstypen"
+    - id: wp-schluessel-datenbank
+      ref: "Abschnitt „Fremdschlüssel“"
+    - id: wp-referentielle-integritaet
+      ref: "Begriffe und ihre Bedeutung; Löschweitergabe"
+  tags: [relationen-nach-erm, rueckrichtung, fremdschluessel, unique, not-null, rekursiv, schwache-entitaet, min-max]
+  type: explain
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    Für die Vereinsverwaltung existiert bereits ein Relationenschema, aber kein ER-Modell mehr. Kurzschreibweise: Primärschlüssel unterstrichen, Fremdschlüssel mit Pfeil auf die Zieltabelle.
+
+    - mitglied(<u>mitglied_nr</u>, name, eintritt, geworben_von → mitglied); `geworben_von` darf NULL sein
+    - schluessel(<u>schluessel_nr</u>, tuer, inhaber_nr → mitglied); `inhaber_nr` darf NULL sein, kein `UNIQUE`
+    - amt(<u>bezeichnung</u>, seit, inhaber_nr → mitglied); `inhaber_nr NOT NULL UNIQUE`
+    - beitrag(<u>mitglied_nr → mitglied, jahr</u>, betrag, bezahlt_am); FK mit `ON DELETE CASCADE`
+
+    a) Gib für jeden der vier Fremdschlüssel an, welcher ER-Baustein ihm zugrunde liegt, und nenne die Chen-Kardinalität sowie die (min,max)-Angaben beider Seiten. Bei rekursiven Beziehungen gibst du Rollennamen an. (4 P)
+
+    b) Welche (min,max)-Angabe lässt sich aus einem Relationenschema mit Fremdschlüssel, `NOT NULL` und `UNIQUE` grundsätzlich **nicht** ablesen? Begründe. (1 P)
+  solution: |-
+    a)
+    1. `mitglied.geworben_von`: **rekursive 1:n-Beziehung** ⟨wirbt⟩ an Mitglied mit den Rollen **Werber:in** (Chen 1, (0,n)) und **Geworbene:r** (Chen n, (0,1)). NULL erlaubt, also hat nicht jedes Mitglied eine Werber:in.
+    2. `schluessel.inhaber_nr`: **1:n-Beziehung** Mitglied 1 (0,n) — ⟨hat⟩ — n (0,1) Schlüssel. Ohne `UNIQUE` kann ein Mitglied mehrere Schlüssel haben; NULL heißt, der Schlüssel liegt im Schrank.
+    3. `amt.inhaber_nr`: **1:1-Beziehung** Mitglied 1 (0,1) — ⟨bekleidet⟩ — 1 (1,1) Amt. `UNIQUE` begrenzt ein Mitglied auf höchstens ein Amt, `NOT NULL` verlangt für jedes Amt eine Inhaber:in.
+    4. `beitrag`: **schwacher Entitätstyp** Beitrag mit partiellem Schlüssel Jahr und identifizierender Beziehung, Mitglied 1 (0,n) — ⟨⟨zahlt⟩⟩ — n (1,1) Beitrag. Dafür sprechen der PK aus Besitzer-FK plus Jahr und die Löschweitergabe.
+
+    b) Die **Untergrenze auf der referenzierten Seite** (bei Mitglied), z. B. ob jedes Mitglied mindestens einen Beitrag oder einen Schlüssel haben muss. Fremdschlüssel, `NOT NULL` und `UNIQUE` wirken nur auf die verweisende Tabelle; eine Pflicht für die Gegenseite würde ein Trigger oder die Anwendung prüfen. Aus dem Schema allein liest man dort deshalb (0,…) ab und muss im Zweifel bei der Fachseite nachfragen.
+  rubric:
+    - criterion: "a) je Fremdschlüssel: Baustein und Chen-Kardinalität (0,5), (min,max) beider Seiten (0,5); bei 1 auch Rollennamen, bei 4 schwacher Entitätstyp mit partiellem Schlüssel Jahr"
+      points: 4
+    - criterion: "b) Untergrenze der referenzierten Seite (0,5) mit Begründung (0,5)"
+      points: 1
+  space: lines:14
+- id: e03-p009
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-integritaetsbedingung
+      ref: "Abschnitt „Definition“"
+    - id: wp-referentielle-integritaet
+      ref: "Begriffe und ihre Bedeutung; Löschweitergabe"
+    - id: postgresql-17-docs-sql
+      ref: "5.2 Default Values; 5.5 Constraints (Check, Not-Null, Unique, Primary Key, Foreign Key)"
+    - id: firebird-30-language-reference
+      ref: "Kap. 5 DDL: CREATE TABLE (Constraints, ON DELETE)"
+    - id: wp-dreiwertige-logik
+      ref: "Kleene-Logik (SQL: TRUE/FALSE/UNKNOWN)"
+  tags: [integritaet, constraints-auswerten, unique-null, default, check-unknown, on-delete-cascade, no-action]
+  type: sql-predict
+  difficulty: 2
+  points: 7
+  minutes: 7
+  prompt: |-
+    Die Anmeldeverwaltung ist vereinfacht so angelegt (läuft in Firebird 3 und PostgreSQL); alle Tabellen sind anfangs leer:
+
+    ```sql
+    CREATE TABLE gast (
+      gast_nr INTEGER     NOT NULL,
+      name    VARCHAR(40) NOT NULL,
+      email   VARCHAR(60),
+      CONSTRAINT pk_gast PRIMARY KEY (gast_nr),
+      CONSTRAINT uq_gast_email UNIQUE (email)
+    );
+    CREATE TABLE abend (
+      abend_nr    INTEGER  NOT NULL,
+      datum       DATE     NOT NULL,
+      max_plaetze SMALLINT NOT NULL,
+      CONSTRAINT pk_abend PRIMARY KEY (abend_nr),
+      CONSTRAINT ck_abend_plaetze CHECK (max_plaetze BETWEEN 1 AND 60)
+    );
+    CREATE TABLE anmeldung (
+      gast_nr  INTEGER  NOT NULL,
+      abend_nr INTEGER  NOT NULL,
+      personen SMALLINT DEFAULT 1 NOT NULL,
+      kinder   SMALLINT,
+      CONSTRAINT pk_anmeldung PRIMARY KEY (gast_nr, abend_nr),
+      CONSTRAINT fk_anmeldung_gast FOREIGN KEY (gast_nr)
+        REFERENCES gast (gast_nr) ON DELETE CASCADE,
+      CONSTRAINT fk_anmeldung_abend FOREIGN KEY (abend_nr)
+        REFERENCES abend (abend_nr),
+      CONSTRAINT ck_anmeldung_personen CHECK (personen BETWEEN 1 AND 6),
+      CONSTRAINT ck_anmeldung_kinder CHECK (kinder < personen)
+    );
+    ```
+
+    Die folgenden Anweisungen werden einzeln nacheinander ausgeführt, jede wird sofort festgeschrieben. Eine abgewiesene Anweisung ändert nichts.
+
+    ```sql
+    /*  1 */ INSERT INTO gast VALUES (1, 'Kaya Brandt', 'kaya@example.org');
+    /*  2 */ INSERT INTO gast VALUES (2, 'Ole Wendt', NULL);
+    /*  3 */ INSERT INTO gast VALUES (3, 'Mia Roth', NULL);
+    /*  4 */ INSERT INTO gast VALUES (2, 'Jan Roth', 'jan@example.org');
+    /*  5 */ INSERT INTO abend VALUES (10, DATE '2027-03-12', 40);
+    /*  6 */ INSERT INTO anmeldung (gast_nr, abend_nr) VALUES (1, 10);
+    /*  7 */ INSERT INTO anmeldung VALUES (2, 10, NULL, NULL);
+    /*  8 */ INSERT INTO anmeldung VALUES (3, 10, 3, NULL);
+    /*  9 */ INSERT INTO anmeldung VALUES (2, 11, 2, 1);
+    /* 10 */ INSERT INTO anmeldung VALUES (2, 10, 2, 2);
+    /* 11 */ DELETE FROM gast WHERE gast_nr = 1;
+    /* 12 */ DELETE FROM abend WHERE abend_nr = 10;
+    ```
+
+    a) Gib für jede Anweisung an, ob sie ausgeführt oder abgewiesen wird. Nenne bei abgewiesenen Anweisungen die verletzte Bedingung und die Integritätsart (Entitäts-, referenzielle, Domänen- oder benutzerdefinierte Integrität). Erkläre bei 3, 6, 8 und 11 kurz, was passiert. (6 P)
+
+    b) Gib den Inhalt aller drei Tabellen nach Anweisung 12 an. (1 P)
+  solution: |-
+    a)
+    | Nr. | Ergebnis | Begründung |
+    |---|---|---|
+    | 1 | ausgeführt | |
+    | 2 | ausgeführt | `email` ist optional |
+    | 3 | **ausgeführt** | Ein einspaltiges `UNIQUE` erlaubt in Firebird 3 und PostgreSQL mehrere NULL, weil zwei NULL nicht als gleich gelten. |
+    | 4 | abgewiesen | `pk_gast`: Schlüsselwert 2 gibt es schon (**Entitätsintegrität**) |
+    | 5 | ausgeführt | 40 liegt im Bereich |
+    | 6 | **ausgeführt** | `personen` erhält den Vorgabewert 1, `kinder` wird NULL |
+    | 7 | abgewiesen | ausdrückliches NULL für `personen`: Der `DEFAULT` greift nur, wenn die Spalte weggelassen wird; `NOT NULL` verletzt (**Domänenintegrität**) |
+    | 8 | **ausgeführt** | `kinder < personen` ergibt mit `kinder` = NULL UNKNOWN; ein `CHECK` weist nur FALSE ab |
+    | 9 | abgewiesen | `fk_anmeldung_abend`: Abend 11 gibt es nicht (**referenzielle Integrität**) |
+    | 10 | abgewiesen | `ck_anmeldung_kinder`: 2 < 2 ist FALSE (**benutzerdefinierte Integrität**, `CHECK` über zwei Spalten) |
+    | 11 | **ausgeführt** | Gast 1 wird gelöscht, `ON DELETE CASCADE` löscht seine Anmeldung (1, 10) mit |
+    | 12 | abgewiesen | `fk_anmeldung_abend` ohne Aktion (`NO ACTION`): Die Anmeldung (3, 10) verweist noch auf Abend 10 (**referenzielle Integrität**) |
+
+    b)
+    - gast: (2, 'Ole Wendt', NULL), (3, 'Mia Roth', NULL)
+    - abend: (10, 2027-03-12, 40)
+    - anmeldung: (3, 10, 3, NULL)
+  rubric:
+    - criterion: "a) je Anweisung 0,5: richtig ausgeführt/abgewiesen (0,25) und zutreffende Begründung bzw. Bedingung mit Integritätsart (0,25); bei 3, 6, 8 und 11 zählt die zweite Hälfte nur mit der Erklärung (mehrere NULL bei UNIQUE, DEFAULT, UNKNOWN im CHECK, Kaskade)"
+      points: 6
+    - criterion: "b) Endzustand aller drei Tabellen, folgerichtig aus den eigenen Ergebnissen in a)"
+      points: 1
+  space: lines:18
+- id: e03-p010
+  topic: t07
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-funktionale-abhaengigkeit
+      ref: "Attributhülle; Normalisierung mit funktionalen Abhängigkeiten"
+    - id: wpen-functional-dependency
+      ref: "Definition, Armstrong's axioms"
+    - id: wp-normalisierung-datenbank
+      ref: "Normalformen 1NF, 2NF, 3NF"
+    - id: wikibooks-en-relational-database-design
+      ref: "Kapitel Normalization (3NF-Zerlegung, Abhängigkeitserhaltung, verlustfreie Zerlegung)"
+  tags: [normalisierung, attributhuelle, schluesselkandidaten, primattribut, 3nf, verlustfreie-zerlegung, scheintupel, abhaengigkeitserhaltung]
+  type: normalize
+  difficulty: 3
+  points: 15
+  minutes: 14
+  prompt: |-
+    Die Programmleitung plant die Führungen in den Kuppeln bisher in einer einzigen Tabelle (Ausschnitt):
+
+    | Datum | Beginn | Kuppel | Teleskop | Oeffnung | MitgliedNr | MitgliedName | Thema |
+    |---|---|---|---|---|---|---|---|
+    | 12.03.2027 | 19:30 | Nord | T1 | 150 | M3 | Lena Vogt | Mond |
+    | 12.03.2027 | 19:30 | Süd | T2 | 400 | M7 | Timo Hahn | Mond |
+    | 12.03.2027 | 21:00 | Nord | T1 | 150 | M7 | Timo Hahn | Mond |
+    | 19.03.2027 | 19:30 | Nord | T1 | 150 | M3 | Lena Vogt | Jupiter |
+
+    Aus den Regeln der Sternwarte ergeben sich diese funktionalen Abhängigkeiten:
+    - F1: Kuppel → Teleskop (in jeder Kuppel ist genau ein Teleskop fest eingebaut)
+    - F2: Teleskop → Kuppel, Oeffnung
+    - F3: Datum → Thema (jeder Abend hat ein Thema)
+    - F4: Datum, Beginn, Kuppel → MitgliedNr (in einer Kuppel beginnt zu einer Zeit höchstens eine Führung, geleitet von genau einem Mitglied)
+    - F5: Datum, Beginn, MitgliedNr → Kuppel (ein Mitglied leitet zu einer Zeit höchstens eine Führung)
+    - F6: MitgliedNr → MitgliedName
+
+    a) Berechne die Attributhüllen {Datum, Beginn}⁺ und {Datum, Beginn, MitgliedNr}⁺ Schritt für Schritt. Bestimme damit **alle** Schlüsselkandidaten und begründe, warum es keine weiteren gibt. (4,5 P)
+
+    b) Nenne die Primattribute. Welche höchste Normalform (1NF, 2NF oder 3NF) erfüllt die Tabelle? Begründe mit einer konkreten Abhängigkeit. (2,5 P)
+
+    c) Zerlege die Tabelle verlustfrei und abhängigkeitserhaltend in Relationen in 3NF. Gib Primärschlüssel, Fremdschlüssel und `UNIQUE` an und begründe die Verlustfreiheit. (5 P)
+
+    d) Ein Kollege schlägt für einen Teil der Attribute vor, X(Datum, Beginn, Kuppel, MitgliedNr) und Y(MitgliedNr, Thema) zu bilden, „damit das Thema beim Mitglied steht“. Berechne X ⋈ Y für die vier Beispielzeilen, vergleiche mit der Projektion der Ausgangstabelle auf dieselben fünf Attribute und begründe mit dem Kriterium für verlustfreie Zerlegungen. (3 P)
+  solution: |-
+    a)
+    - {Datum, Beginn}⁺: Start {Datum, Beginn}; F3 ergänzt Thema; keine weitere FD anwendbar. Ergebnis **{Datum, Beginn, Thema}**, kein Superschlüssel.
+    - {Datum, Beginn, MitgliedNr}⁺: Start {Datum, Beginn, MitgliedNr}; F3 ergänzt Thema; F5 ergänzt Kuppel; F6 ergänzt MitgliedName; F1 ergänzt Teleskop; F2 ergänzt Oeffnung. Ergebnis: **alle acht Attribute**, also Superschlüssel.
+    - Ebenso ergeben {Datum, Beginn, Kuppel}⁺ (F1, F2, F3, F4, F6) und {Datum, Beginn, Teleskop}⁺ (F2 liefert Kuppel, dann wie eben) alle Attribute.
+
+    Schlüsselkandidaten: **{Datum, Beginn, Kuppel}**, **{Datum, Beginn, Teleskop}**, **{Datum, Beginn, MitgliedNr}**.
+
+    Begründung: Datum und Beginn stehen auf keiner rechten Seite und müssen in jedem Schlüssel stecken. Allein reichen sie nicht ({Datum, Beginn}⁺ oben), also braucht jeder Schlüssel ein drittes Attribut. Die drei Kandidaten sind minimal, denn jede echte Teilmenge enthält Datum und Beginn nicht beide oder ist {Datum, Beginn}. Oeffnung, MitgliedName und Thema stehen nur rechts und bestimmen nichts, sie gehören zu keinem Schlüssel. Ein Schlüssel braucht also neben Datum und Beginn mindestens eines von Kuppel, Teleskop oder MitgliedNr und enthält damit schon einen der drei Kandidaten.
+
+    b) Primattribute: **Datum, Beginn, Kuppel, Teleskop, MitgliedNr**. Nichtschlüsselattribute: Oeffnung, MitgliedName, Thema.
+
+    Nur **1NF**: Thema hängt nach F3 schon von Datum ab, einem echten Teil jedes Schlüsselkandidaten. Das ist eine partielle Abhängigkeit, die 2NF ist verletzt. Ebenso partiell: MitgliedName von MitgliedNr (Teil von {Datum, Beginn, MitgliedNr}) oder Oeffnung von Teleskop bzw. Kuppel. Kuppel → Teleskop verletzt die 2NF nicht, weil Teleskop Primattribut ist.
+
+    c)
+    - Abend(<u>Datum</u>, Thema)
+    - Mitglied(<u>MitgliedNr</u>, MitgliedName)
+    - Teleskop(<u>Teleskop</u>, Kuppel, Oeffnung), `Kuppel NOT NULL UNIQUE` (Alternativschlüssel wegen F1)
+    - Fuehrung(<u>Datum → Abend, Beginn, Kuppel → Teleskop(Kuppel)</u>, MitgliedNr → Mitglied), `MitgliedNr NOT NULL`, `UNIQUE (Datum, Beginn, MitgliedNr)`
+
+    Der Fremdschlüssel Kuppel verweist auf den `UNIQUE`-Schlüssel Kuppel in Teleskop. Gleichwertig: Fuehrung mit Teleskop statt Kuppel im Primärschlüssel (FK auf den Primärschlüssel von Teleskop) oder eine eigene Relation Kuppel(<u>Kuppel</u>, Teleskop) mit `Teleskop UNIQUE` neben Teleskop(<u>Teleskop</u>, Oeffnung).
+
+    - **Abhängigkeitserhaltend:** F1 und F2 liegen in Teleskop, F3 in Abend, F4 und F5 in Fuehrung, F6 in Mitglied.
+    - **3NF:** In jeder Relation ist jede Determinante ein Schlüssel der Relation (in Fuehrung sind {Datum, Beginn, Kuppel} und {Datum, Beginn, MitgliedNr} Schlüsselkandidaten). Damit gilt sogar BCNF.
+    - **Verlustfrei:** Fuehrung enthält den Schlüsselkandidaten {Datum, Beginn, Kuppel} der Ausgangstabelle. Jeder weitere Verbund geht über ein gemeinsames Attribut, das Schlüssel des anderen Teils ist: Datum in Abend, MitgliedNr in Mitglied, Kuppel in Teleskop (Alternativschlüssel).
+
+    d)
+    - X: (12.03., 19:30, Nord, M3), (12.03., 19:30, Süd, M7), (12.03., 21:00, Nord, M7), (19.03., 19:30, Nord, M3)
+    - Y: (M3, Mond), (M7, Mond), (M3, Jupiter)
+    - X ⋈ Y hat **6 Tupel**: Die beiden M3-Zeilen von X verbinden sich je mit Mond und Jupiter, die beiden M7-Zeilen nur mit Mond. Die Projektion der Ausgangstabelle hat 4 Tupel. Scheintupel: (12.03., 19:30, Nord, M3, **Jupiter**) und (19.03., 19:30, Nord, M3, **Mond**).
+    - Kriterium: Das gemeinsame Attribut MitgliedNr ist weder in X noch in Y Schlüssel (in Y gilt MitgliedNr → Thema nicht, ein Mitglied leitet an Abenden mit verschiedenen Themen). Die Zerlegung ist **nicht verlustfrei**. Das Thema hängt vom Datum ab und gehört deshalb zu Abend.
+  rubric:
+    - criterion: "a) {Datum, Beginn}⁺ schrittweise richtig"
+      points: 1
+    - criterion: "a) {Datum, Beginn, MitgliedNr}⁺ schrittweise mit den verwendeten FDs"
+      points: 1
+    - criterion: "a) alle drei Schlüsselkandidaten (je 0,5)"
+      points: 1.5
+    - criterion: "a) Begründung: Datum und Beginn nie rechts, minimal, keine weiteren"
+      points: 1
+    - criterion: "b) Primattribute vollständig"
+      points: 1
+    - criterion: "b) nur 1NF (0,5) mit konkreter partieller Abhängigkeit eines Nichtschlüsselattributs (1); folgerichtig aus den eigenen Schlüsseln"
+      points: 1.5
+    - criterion: "c) Abend und Mitglied ausgelagert (je 0,5)"
+      points: 1
+    - criterion: "c) Teleskop mit Kuppel und Oeffnung und UNIQUE für den zweiten Schlüssel (bzw. gleichwertige Aufteilung in Kuppel und Teleskop)"
+      points: 1.5
+    - criterion: "c) Fuehrung mit PK, Fremdschlüsseln und UNIQUE (Datum, Beginn, MitgliedNr)"
+      points: 1.5
+    - criterion: "c) Begründung der Verlustfreiheit über Schlüssel der gemeinsamen Attribute bzw. enthaltenen Schlüsselkandidaten"
+      points: 1
+    - criterion: "d) X ⋈ Y mit 6 Tupeln bzw. beiden Scheintupeln"
+      points: 1.5
+    - criterion: "d) Kriterium angewendet: MitgliedNr in keinem Teil Schlüssel, nicht verlustfrei"
+      points: 1.5
+  space: lines:34
+- id: e03-p011
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Selektion, Projektion, natürlicher Verbund; Mengenoperationen mit Typkompatibilität"
+    - id: wikibooks-relationenalgebra-und-sql
+      ref: "Selektion; Projektion; Join; Vereinigung, Durchschnitt, Differenz"
+  tags: [relationale-algebra, auswerten, differenz, durchschnitt, selektion-und, vereinigungsvertraeglichkeit]
+  type: relalg
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    Gegeben sind drei Relationen der Anmeldeverwaltung. Ein ⋈ ohne Bedingung bezeichnet den natürlichen Join.
+
+    `Gast(gnr, name)`: (1, Kaya), (2, Ole), (3, Mia), (4, Jan)
+
+    `Abend(anr, thema)`: (A1, Mond), (A2, Jupiter), (A3, Mond)
+
+    `Anmeldung(gnr, anr, personen)`: (1, A1, 2), (1, A2, 1), (2, A2, 4), (3, A3, 1)
+
+    Werte die Ausdrücke aus. Bei E2 und E3 beschreibst du zusätzlich in einem Satz, was der Ausdruck liefert. Bei E4 erklärst du, warum das Ergebnis von dem in E3 abweicht. Ist ein Ausdruck nicht definiert, begründe das.
+
+    - E1 = π_{name}(Gast ⋈ Anmeldung ⋈ σ_{thema='Mond'}(Abend))
+    - E2 = π_{gnr}(Gast) − π_{gnr}(Anmeldung)
+    - E3 = π_{gnr}(Anmeldung ⋈ σ_{thema='Mond'}(Abend)) ∩ π_{gnr}(Anmeldung ⋈ σ_{thema='Jupiter'}(Abend))
+    - E4 = π_{gnr}(σ_{thema='Mond' ∧ thema='Jupiter'}(Anmeldung ⋈ Abend))
+    - E5 = π_{gnr}(Anmeldung) ∪ π_{anr}(Abend)
+  solution: |-
+    - **E1** = {(Kaya), (Mia)}. Mond-Abende sind A1 und A3; dazu angemeldet sind Gast 1 (A1) und Gast 3 (A3).
+    - **E2** = {(4)}. Die Gäste, die zu keinem Abend angemeldet sind.
+    - **E3** = {(1)}. Mond: {1, 3}, Jupiter: {1, 2}, Schnitt {1}. Die Gäste, die sowohl zu einem Mond-Abend als auch zu einem Jupiter-Abend angemeldet sind.
+    - **E4** = ∅ (leere Relation mit dem Attribut gnr). Die Selektion prüft jedes Tupel einzeln, und kein Tupel hat zugleich zwei Themen. Die beiden Anmeldungen von Gast 1 stehen in verschiedenen Tupeln; erst der Durchschnitt in E3 bringt sie zusammen.
+    - **E5** ist **nicht definiert**: Die Operanden sind nicht vereinigungsverträglich, denn sie haben verschiedene Attribute (gnr bzw. anr) mit verschiedenen Wertebereichen. Formal ginge es erst mit einer Umbenennung ρ, fachlich ergäbe die Vereinigung von Gast- und Abendnummern aber keinen Sinn.
+  rubric:
+    - criterion: "E1 richtiges Ergebnis, jeder Name einmal"
+      points: 1
+    - criterion: "E2 Ergebnis (0,5) und Beschreibung (0,5)"
+      points: 1
+    - criterion: "E3 Ergebnis (0,5) und Beschreibung (0,5)"
+      points: 1
+    - criterion: "E4 leeres Ergebnis (0,5) und Begründung tupelweise Selektion (0,5)"
+      points: 1
+    - criterion: "E5 nicht definiert (0,5), weil nicht vereinigungsverträglich (0,5)"
+      points: 1
+  space: lines:12
