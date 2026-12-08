@@ -302,7 +302,7 @@
   front: "Wie unterscheiden sich die drei Generalisierungsvarianten bei Tabellenzugriffen, Verwaltung der Zusammengehörigkeit und Speicher?"
   back: |-
     - vertikal: Join aus 2 Tabellen je Entität; DBMS kennt Zusammenhang (PK = FK); keine Subtyp-NULLs
-    - horizontal: 1 Tabelle je Entität, aber Vereinigung über alle; nur die Anwendung kennt den Zusammenhang; kompakt
+    - horizontal: 1 Tabelle je Entität bei bekanntem Subtyp (sonst bis zu k), Vereinigung über alle; nur die Anwendung kennt den Zusammenhang; kompakt
     - Gesamttabelle: immer 1 Tabelle; DBMS über Typ-Attribut/CHECK; viele NULLs
 - id: t06-c038
   status: reviewed
@@ -338,14 +338,14 @@
     - bei optionaler Teilnahme mit sonst vielen NULLs
     - bei eigenen Beziehungsattributen
     - bei **Zeitbezug/Historie**: Dann gehört der Beginn in den PK, z. B. leitung(<u>kurs_nr → kurs, von</u>, bis, ausbilder_nr → ausbilder)
-    Ohne Historie: PK = FK der n-Seite.
+    Ohne Historie: bei 1:n PK = FK der n-Seite, bei 1:1 PK = FK einer Seite und der andere FK `UNIQUE`.
 - id: t06-c042
   status: reviewed
   reviews: [fach, aufgaben, leak]
   tags: [rekursiv, 1-1]
   front: "Wie bildet man eine rekursive 1:1-Beziehung ab, und was ist bei symmetrischen Beziehungen zu beachten?"
   back: |-
-    FK auf dieselbe Tabelle mit `UNIQUE` (NULL-fähig) oder eigene Relation vertretung(<u>ausbilder_nr → ausbilder</u>, vertreter_nr UNIQUE).
+    FK auf dieselbe Tabelle mit `UNIQUE` (NULL-fähig) oder eigene Relation vertretung(<u>ausbilder_nr → ausbilder</u>, vertreter_nr → ausbilder) mit `vertreter_nr NOT NULL UNIQUE`.
     Symmetrisch (Partner:innen): beide Richtungen speichern = Redundanz; eine Richtung = Abfragen müssen beide Spalten prüfen.
 - id: t06-c043
   status: reviewed
