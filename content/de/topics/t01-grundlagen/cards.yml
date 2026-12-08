@@ -39,7 +39,7 @@
   front: "Was ist Redundanz, und warum ist sie gefährlich?"
   back: |-
     **Redundanz** (*redundancy*): Eine Angabe ist mehrfach gespeichert oder aus anderen ableitbar, also eigentlich überflüssig.
-    Gefahr: Bei einer Änderung wird nicht jede Kopie angepasst, und der Bestand wird inkonsistent. Zusätzlich kostet sie Speicher und doppelte Pflegearbeit.
+    Gefahr (bei unkontrollierter Redundanz): Bei einer Änderung wird nicht jede Kopie angepasst, und der Bestand wird inkonsistent. Zusätzlich kostet sie Speicher und doppelte Pflegearbeit.
 - id: t01-c006
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -74,7 +74,7 @@
   tags: [dateisystem-vs-dbs, datenunabhaengigkeit]
   front: "Was bedeutet Datenunabhängigkeit?"
   back: |-
-    Anwendungen greifen über eine feste Schnittstelle auf die Daten zu und müssen nicht wissen, wie sie gespeichert sind. Ändert sich die Speicherung (physisch, z. B. neuer Index) oder in Grenzen die logische Struktur (z. B. neue Spalte), laufen die Anwendungen unverändert weiter.
+    Anwendungen greifen über eine feste Schnittstelle auf die Daten zu und müssen nicht wissen, wie sie gespeichert sind. Ändert sich die Speicherung (physisch, z. B. neuer Index), laufen die Anwendungen unverändert weiter. Bei einfachen logischen Änderungen (z. B. neue Spalte) gilt das für Anwendungen, die Spalten über ihren Namen ansprechen, nicht für `SELECT *` oder ein `INSERT` ohne Spaltenliste.
     Ebenen und Arten im Detail: siehe t02.
 - id: t01-c010
   status: reviewed
@@ -293,7 +293,7 @@
   status: draft
   reviews: []
   tags: [redundanz-konsistenz]
-  front: "Woher kommt der Begriff Redundanz, und was bedeutet er übertragen auf Daten?"
+  front: "Was bedeutet Redundanz in der Technik, und was bei Daten?"
   back: |-
     In der Technik meint Redundanz zusätzliche Ressourcen, die im Normalbetrieb nicht nötig sind und einen Ausfall abfangen, z. B. eine gespiegelte zweite Festplatte.
     Bei Daten heißt redundant: Eine Angabe ist mehrfach gespeichert oder aus anderen Angaben ableitbar, also eigentlich überflüssig.

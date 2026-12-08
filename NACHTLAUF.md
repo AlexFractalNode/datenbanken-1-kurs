@@ -66,6 +66,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t03, t05, t12, t13 (summary) | D #13 | nur Frontmatter `sources`: Zweitquellen ergänzt, Text unverändert |
 | t13 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, acht Aussagen in neue Entwurfskarten t13-c028 bis c035 verschoben; Rechtegraph-, Python-Ablauf- und Whitelisting-Beispiel entfallen (stehen in t13-c024/q011, c008, pitfalls Nr. 4/c014) |
 | t12 (summary) | D #15 | auf ca. 2700 Wörter gestrafft, sieben Aussagen in neue Entwurfskarten t12-c023 bis c029 verschoben (u. a. vollständiger Code der Storno-Prozedur und des Protokolltriggers) |
+| t01-c005 | C | Gefahr ausdrücklich nur für unkontrollierte Redundanz (passend zu t01-c007 und Stolperfalle 4) |
+| t01-c009 | C | „Programme überstehen neue Spalte“ nur bei Zugriff über Spaltennamen, nicht bei `SELECT *` oder `INSERT` ohne Spaltenliste |
 | t02-c016 | C | `INHERITS` als PostgreSQL-eigene Erweiterung statt als Beispiel für SQL:1999 |
 | t02-c022 | C | zweite Grenze ergänzt: stabile Schnittstelle (kein `SELECT *` direkt auf Basistabellen) |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
