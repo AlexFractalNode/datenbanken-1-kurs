@@ -42,6 +42,8 @@ def test_allowlist():
         ".gitignore",
         ".gitattributes",
         ".python-version",
+        "NACHTLAUF.md",
+        "reviews/2026-12-07-gegenpruefung.md",
     ]
     for p in must_be_ignored:
         assert _ignored(p), f"{p} should be ignored"

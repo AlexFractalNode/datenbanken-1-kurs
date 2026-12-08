@@ -23,6 +23,8 @@
 !/package-lock.json
 !/.python-version
 !/docker-compose.test.yml
+!/NACHTLAUF.md
+!/reviews/
 
 # Never versioned, anywhere
 .claude/
