@@ -30,7 +30,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | erledigt: exam-03, exam-04, exam-05 als Entwurf, blind gelöst und korrigiert |
 | D Version 1.1 | läuft (#16, #17, #19, #18, #9, #10, #15 erledigt; #13, #12, #20 teilweise) |
-| C Karteikarten | offen |
+| C Karteikarten | erledigt: 540 Karten geprüft, 20 korrigiert (19 ungenau, 1 Widerspruch, 0 falsch); Bericht `reviews/2026-12-07-gegenpruefung.md`, Abschnitt „Teil C“ |
 
 ## Geändert, erneut prüfen
 
@@ -104,6 +104,12 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 - Firebird-Teile (PSQL-Trigger, Rollen, `ALTER TABLE`) nur gegen Doku geprüft, nicht am System.
 - Web-App: Build grün, vitest grün, E2E mit echtem Inhalt (`smoke.real.spec.ts` um exam-03 bis exam-05 erweitert) 46 bestanden / 2 übersprungen auf Desktop und Mobil.
 
+## Teil C: Karteikarten
+
+- Alle 540 Karten von t01–t13 (inkl. der #15-Entwürfe) gegen `summary.md`, `pitfalls.md` und offene Quellen gelesen; PostgreSQL-Aussagen mit PGlite nachgestellt, Firebird nur gegen Doku.
+- Ergebnis: 520 stimmt, 19 ungenau, 1 Widerspruch (t02-c016), 0 falsch. Alle 20 korrigiert, je Thema ein Commit, IDs und Status unverändert. Geänderte `reviewed`-Karten stehen in „Geändert, erneut prüfen“.
+- Befunde außerhalb der Karten wurden nicht geändert und stehen im Bericht unter „Offene Punkte außerhalb der Karten“ (u. a. t08 pitfalls Nr. 8, t11 pitfalls Nr. 9, NUMERIC-Speicherung in `db/DIALECT-NOTES.md`).
+
 ## Offene Punkte für Alexander
 
 - t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
@@ -113,6 +119,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 - Glossar: offene Fälle im Anhang „Glossar-Vorschläge“ (#12).
 - E2E `learn.spec.ts` „quiz › keyboard …“ ist schon vor diesem Lauf instabil: `.quiz-feedback` bekommt gelegentlich keinen Fokus (lokal 2 von 10 Wiederholungen auf dem Stand vor #10, 1 von 6 danach; CI fängt das mit 2 Wiederholungen ab). Nicht behoben, weil außerhalb der Issues.
 - Probeklausuren 4 und 5: nach Kürzung hochgerechnet noch 90–92 Minuten Löserzeit; ggf. je eine Teilaufgabe streichen (Teil B).
+- Teil C: Befunde außerhalb der Karten (Bericht, Abschnitt „Teil C“ → „Offene Punkte außerhalb der Karten“), u. a. fehlende Quellen für t01-c032/t02-c032 (Entwürfe), DISTINCT-Hinweis in t08 pitfalls Nr. 8, Speicherung von NUMERIC(p≤9) in `db/DIALECT-NOTES.md` (laut Doku SMALLINT/INTEGER).
 - Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
 
 ## Teil D: Version 1.1

@@ -645,3 +645,60 @@ Punkte: p001 4, p002 5, p003 8, p004 7, p005 4, p006 10, p007 4, p008 5, p009 10
 Minuten: 4, 5, 6, 7, 5, 8, 3, 5, 9, 4, 5, 3, 6, 7, 6 = 83.
 
 `uv run tools/validate.py --no-min`: content OK; `uv run tools/leakguard.py --tree`: Exit 0.
+
+## Teil C: Karten gegen Zusammenfassung und offene Quellen
+
+Jede Karte (Frage und Antwort) wurde gegen die `summary.md` ihres Themas, `pitfalls.md` und die offenen Quellen aus `sources.yml` gelesen. PostgreSQL-Aussagen wurden, wo möglich, mit `tools/pglite-runner.mjs` nachgestellt. Firebird-Aussagen sind nur gegen die Firebird 3.0 Language Reference und `db/DIALECT-NOTES.md` geprüft (kein Firebird-System verfügbar). Einordnung: stimmt, falsch, ungenau, widerspruch (zur Zusammenfassung). Korrigiert wurde nur bei bestätigtem Befund; IDs und Status bleiben unverändert.
+
+| Thema | geprüft | stimmt | falsch | ungenau | widerspruch | geändert |
+|---|---|---|---|---|---|---|
+| t01 | 33 | 30 | 0 | 3 | 0 | 3 |
+| t02 | 32 | 30 | 0 | 1 | 1 | 2 |
+| t03 | 39 | 39 | 0 | 0 | 0 | 0 |
+| t04 | 56 | 56 | 0 | 0 | 0 | 0 |
+| t05 | 35 | 33 | 0 | 2 | 0 | 2 |
+| t06 | 50 | 47 | 0 | 3 | 0 | 3 |
+| t07 | 38 | 36 | 0 | 2 | 0 | 2 |
+| t08 | 35 | 34 | 0 | 1 | 0 | 1 |
+| t09 | 62 | 60 | 0 | 2 | 0 | 2 |
+| t10 | 62 | 60 | 0 | 2 | 0 | 2 |
+| t11 | 34 | 32 | 0 | 2 | 0 | 2 |
+| t12 | 29 | 29 | 0 | 0 | 0 | 0 |
+| t13 | 35 | 34 | 0 | 1 | 0 | 1 |
+| **Summe** | **540** | **520** | **0** | **19** | **1** | **20** |
+
+### Befunde
+
+| ID | Einordnung | Begründung | Quelle | geändert |
+|---|---|---|---|---|
+| t01-c005 | ungenau | Die Karte stellt Redundanz pauschal als gefährlich dar, obwohl kontrollierte Redundanz (Index, Replikat, Backup) laut Zusammenfassung, Pitfall 4 und t01-c007 gewollt ist. | summary.md „Redundanz und Konsistenz“; pitfalls.md Nr. 4 | ja |
+| t01-c009 | ungenau | „Neue Spalte → Anwendungen laufen unverändert weiter“ gilt laut Zusammenfassung nur bei Zugriff über Spaltennamen, nicht bei `SELECT *` oder `INSERT` ohne Spaltenliste. | summary.md „Datenunabhängigkeit“; t02-Karte „Wo endet die logische Datenunabhängigkeit?“ | ja |
+| t01-c032 | ungenau | Die Frage „Woher kommt der Begriff“ wird mit der technischen Bedeutung beantwortet, die nicht der Wortursprung ist; die technische Bedeutung selbst stimmt, hat aber keine Quelle in sources.yml. | eigenes Wissen (Redundanz in der Technik); in sources.yml keine passende Quelle | ja (Frage umformuliert) |
+| t02-c016 | widerspruch | Die Klammer „(SQL:1999, z. B. `INHERITS` in PostgreSQL)“ stellt die PostgreSQL-Tabellenvererbung als Beispiel für SQL:1999 dar, die Zusammenfassung nennt sie ausdrücklich PostgreSQL-spezifisch und nicht die SQL:1999-Typvererbung. | t02 summary.md (Abschnitt Objektrelational); postgresql-17-docs-sql, 5.11 Inheritance | ja |
+| t02-c022 | ungenau | Auf die Frage nach den Grenzen nennt die Karte nur die informationserhaltenden Änderungen und lässt die zweite Grenze aus der Zusammenfassung und Pitfall 7 weg: die nötige stabile Schnittstelle (kein `SELECT *` direkt auf Basistabellen). | t02 summary.md (Grenzen), pitfalls.md Nr. 7 | ja |
+| t05-c015 | ungenau | „DELETE in der Kindtabelle ist harmlos“ stand ohne die Ausnahme der Selbstreferenz, die die Zusammenfassung ausdrücklich nennt (Tabelle ist dann Kind und Eltern zugleich). | summary.md, Abschnitt „Referenzielle Integrität“; wp-referentielle-integritaet (Selbstreferenz) | ja: Ausnahme-Satz ergänzt |
+| t05-c028 | ungenau | „Darf nach einer Projektion doppelte Zeilen enthalten“ vermischt Modell und SQL: Im Modell ist das Ergebnis einer Projektion eine Menge ohne Duplikate (t08), Duplikate gibt es nur in SQL ohne DISTINCT. | t08 cards.yml (π ↔ SELECT DISTINCT); summary.md t05 „Eigenschaften einer Relation“ | ja: Duplikate ausdrücklich auf SQL bezogen, Modell-Hinweis ergänzt |
+| t06-c037 | ungenau | „1 Tabelle je Entität“ bei horizontal suggeriert immer einen Zugriff, laut Zusammenfassung gilt das nur bei bekanntem Subtyp, sonst bis zu k. | summary.md (Vergleichstabelle Generalisierung) | ja |
+| t06-c041 | ungenau | Die Frage umfasst 1:n und 1:1, die Antwort nennt ohne Historie nur den 1:n-Schlüssel; bei 1:1 fehlt das nötige `UNIQUE` auf dem zweiten FK, sonst entsteht 1:n. | summary.md (Abschnitt „Beziehung als eigene Relation“) | ja |
+| t06-c042 | ungenau | In vertretung(…) war `vertreter_nr` nicht als Fremdschlüssel auf `ausbilder` markiert und ohne `NOT NULL`, die Zusammenfassung verlangt `vertreter_nr → ausbilder` mit `NOT NULL UNIQUE`. | summary.md (Abschnitt „Rekursive Beziehungen“) | ja |
+| t07-c015 | ungenau | „Erweitern, bis die Hülle vollständig ist“ legt nahe, nach dem ersten gefundenen Schlüssel aufzuhören, obwohl die Karte nach allen Schlüsselkandidaten fragt (genau Fehler 8 in pitfalls.md). | pitfalls.md Nr. 8; summary.md „Attributhülle und Schlüsselkandidaten“ | ja |
+| t07-c038 | ungenau | „Aufzählung“ als ausgeschlossener Typkonstruktor lässt sich als Aufzählungstyp (ENUM) lesen, der aber einen einzelnen, atomaren Wert je Zelle hat; summary.md und Wikipedia nennen nur mengenwertige, zusammengesetzte und geschachtelte Wertebereiche. | summary.md „1NF“; wp-normalisierung-datenbank, Abschnitt „Erste Normalform“; PostgreSQL-17-Doku „Enumerated Types“ | ja |
+| t08-c035 | ungenau | „Bei NOT-NULL-Spalten liefern beide Formen dasselbe“ gilt nur, wenn die EXISTS-/NOT-EXISTS-Form mit DISTINCT Duplikate entfernt (INTERSECT/EXCEPT tun das immer; vgl. Karte in t10 zu den Firebird-Ersatzformen). | postgresql-17-docs-sql (7.4 Combining Queries); summary.md (Abschnitt „∩ und − in Firebird 3“: `SELECT DISTINCT … WHERE EXISTS`); PGlite-Test | ja |
+| t09-c019 | ungenau | „PostgreSQL erlaubt beliebige Ausdrücke“ als DEFAULT stimmt nicht: Spaltenbezüge sind verboten (Zusammenfassung: „Ausdrücke ohne Spaltenbezug“; PGlite: „cannot use column reference in DEFAULT expression“). | postgresql-17-docs-sql (5.2 Default Values), summary.md, PGlite-Test | ja: „Ausdrücke, solange sie keine Spalte verwenden (z. B. `nextval(…)`)“ |
+| t09-c059 | ungenau | `ALTER COLUMN … ADD IDENTITY` ist keine gültige PostgreSQL-Syntax (PGlite: syntax error), richtig ist `ADD GENERATED { ALWAYS \| BY DEFAULT } AS IDENTITY`. | postgresql-17-docs-sql-commands (ALTER TABLE), PGlite-Test | ja: `ADD GENERATED BY DEFAULT AS IDENTITY` |
+| t10-c031 | ungenau | „Nach ANY/ALL steht immer eine Unterabfrage“ übergeht, dass PostgreSQL dort auch ein Array annimmt, wie Zusammenfassung und DIALECT-NOTES festhalten. | summary.md (Unterabfragen, Schreibweise); db/DIALECT-NOTES.md; PGlite-Test `5 > ANY (ARRAY[1,2,3])` = TRUE | ja |
+| t10-c050 | ungenau | `STARTING WITH` steht als Mittel für Suche ohne Groß-/Kleinschreibung da, hängt laut Firebird-Referenz aber von der Sortierfolge ab (nur `CONTAINING` ist nicht case-sensitiv). | firebird-30-language-reference (Prädikate STARTING WITH, CONTAINING); db/DIALECT-NOTES.md | ja |
+| t11-c004 | ungenau | „Wert für jede Spalte, Defaults greifen nicht“ gilt nur für Firebird 3; PostgreSQL nimmt auch weniger Werte an (Rest bekommt Default/Identity/NULL) und erlaubt `DEFAULT` als Wert (mit pglite getestet). | firebird-30-language-reference 6.2.1; postgresql-17-docs-sql-commands (INSERT); pglite-runner | ja |
+| t11-c028 | ungenau | „Für ihre eigenen Kinder passiert nichts“ lässt die in summary.md genannte Ausnahme weg: Wird die per SET NULL geänderte FK-Spalte selbst referenziert, greift deren ON-UPDATE-Regel (pglite: Enkelzeile per ON UPDATE CASCADE auf NULL gesetzt). | summary.md („Mehrstufige Wirkung“); postgresql-17-docs-sql 5.5.5; pglite-runner | ja |
+| t13-c017 | ungenau | „oder eine seiner Rollen“ legt nahe, dass alle zugewiesenen Rollen zählen, in Firebird 3 zählt aber nur die eine aktive Rolle (Zusammenfassung, c023). | summary.md (Abschnitt Firebird 3, Dialekttabelle); firebird-30-language-reference 13.5; db/DIALECT-NOTES.md | ja |
+
+### Offene Punkte außerhalb der Karten (nicht geändert)
+
+- t01-c032 (Entwurf, Redundanz in der Technik) und t02-c032 (Entwurf, spaltenorientierte Ablage beschleunigt Auswertungen über wenige Spalten): Aussage stimmt, aber keine Quelle in `sources.yml` (Vorschlag: de.wikipedia „Redundanz (Technik)“, „Spaltenorientierte Datenbank“) – vor `reviewed` nachtragen.
+- t03 summary Frontmatter `oer-informatik-erm`: Fundstellen („Inside-Out-Entwurf“ u. a.) liegen heute auf den Unterseiten `erm-kern`/`erm-experte`; inhaltlich richtig, Verweis veraltet.
+- t04 summary (Abschnitt „Prüfen“) und pitfalls Nr. 15, ebenso Karte t04-c049: „jedes Attribut genau eine Verbindung“ passt wörtlich nicht zu zusammengesetzten Attributen; gemeint ist wohl „genau einem Element zugeordnet“.
+- `db/DIALECT-NOTES.md`, Zeile `NUMERIC(p,s)` mit p ≤ 9: „gespeichert als INTEGER/BIGINT“; laut Firebird 3.0 Language Reference (Tabelle „Method of Physical Storage“) p 1–4 SMALLINT, 5–9 INTEGER, BIGINT erst ab 10. Nicht geändert (Firebird-Aussagen nur nach Systemprüfung).
+- t08 pitfalls Nr. 8: Die Ausweichform mit EXISTS ist erst mit `SELECT DISTINCT` gleichwertig zu INTERSECT (Duplikate). Karte t08-c035 ist korrigiert, der Fallstrick-Text noch nicht (reviewed, für Alexander).
+- t11 summary „Ohne Spaltenliste“ und sql-tasks.yml (dialect_note, Zeile 49): Aussage „Defaults greifen nicht“ ohne Hinweis, dass PostgreSQL weniger Werte und DEFAULT akzeptiert. Für die Aufgabe selbst korrekt; nicht geändert.
+- t11 pitfalls Nr. 9 und quiz.yml (Zeile 288): „Bei SET NULL endet die Kette“ ohne die Ausnahme (geänderte FK-Spalte selbst referenziert). Im Beispiel korrekt; Vereinfachung, nicht geändert.
+- t12 Firebird-Trigger-Karten c025–c028: nur gegen Doku/DIALECT-NOTES geprüft, nicht am System.
