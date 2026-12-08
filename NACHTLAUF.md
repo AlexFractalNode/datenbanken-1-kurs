@@ -26,7 +26,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | exam-03, exam-04, exam-05 als Entwurf committet; Blindlösung und Korrektur laufen |
-| D Version 1.1 | läuft (#16, #17, #19, #18, #9 erledigt; #13, #12 teilweise; #15, #20 in Arbeit) |
+| D Version 1.1 | läuft (#16, #17, #19, #18, #9 erledigt; #13, #12, #20 teilweise; #15, #10 in Arbeit) |
 | C Karteikarten | offen |
 
 ## Geändert, erneut prüfen
@@ -81,6 +81,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #18 Playground-Schutz | erledigt | `feat(web): harden the playground check transaction guard, explain missing module workers` | – (erkennt beendete Prüf-Transaktion an der Transaktions-ID plus Savepoint; Hinweis für Browser ohne Modul-Worker; E2E mit gestubbtem Worker. Nicht abgedeckt: `PREPARE`-Statements überleben ein Rollback, außerhalb des Issues) |
 | #13 Zweitquellen | teilweise | `content: add second open sources for view integration, RE terms, constraints and JDBC auto-commit` | Fünf-Schichten-Modell (t02): keine offene Quelle gefunden (gesucht: de/en-Wikipedia „Datenbank“, „Schichtenarchitektur“, „Theo Härder“, „Database engine“; oer-informatik.de; Wikibooks/Wikiversity; Websuche fand nur geschützte Folien/Bücher). Schwach belegt: Wertebereichskonflikt (nur Näherung über „Content Discrepancy“), statisch/dynamisch (Artikel „Transition constraint“ ohne diese Wörter) |
 | #12 Glossar | teilweise | `content: add the English term for naming conflict, unmark crow's foot as English` | Vorschlagsliste im Anhang unten; 9 × `en: "–"` und 11 strittige `keep_english`-Fälle zur Entscheidung |
+| #20 Web-Fixtures | teilweise | `test: align web test fixtures with the content schema` | Beide Web-Fixtures werden jetzt gegen `schema/` validiert (`content_empty` war nicht schemakonform). Nicht zusammengelegt mit `tests/fixtures/content_ok`: Python- und Web-Tests prüfen jeweils eigene Platzhaltertexte bzw. Sonderfälle. Offen: die zod-Schemas in `web/src/lib/content.ts` wiederholen Enums und Pflichtfelder aus `schema/*.json` und werden nicht dagegen geprüft (dritte Stelle bei Schemaänderungen) |
 
 ## Anhang: Glossar-Vorschläge zu `en: "–"` und strittigen `keep_english`-Fällen (#12)
 
