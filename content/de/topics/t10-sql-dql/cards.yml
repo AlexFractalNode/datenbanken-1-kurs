@@ -473,3 +473,136 @@
     - Platzhalter: nur `%` und `_`
 
     `*` und `?` als Platzhalter oder Text in doppelten Anführungszeichen sind Konventionen einzelner Desktop-Datenbanken (z. B. Access), nicht von Firebird, PostgreSQL oder dem Standard.
+- id: t10-c049
+  status: draft
+  reviews: []
+  tags: [alias, dialekt]
+  front: "Welchen Spaltennamen bekommt ein Ausdruck in der SELECT-Liste, wenn man keinen Alias vergibt?"
+  back: |-
+    Einen, den das System selbst festlegt – je System verschieden:
+    - Firebird z. B. `COUNT` für `COUNT(*)` oder `CONCATENATION` für eine Verkettung
+    - PostgreSQL z. B. `count` oder `?column?`
+
+    Wer einen festen Namen braucht, vergibt einen Alias mit `AS`.
+- id: t10-c050
+  status: draft
+  reviews: []
+  tags: [where, like, dialekt]
+  front: "Wie sucht man mit LIKE ohne Rücksicht auf Groß- und Kleinschreibung?"
+  back: |-
+    LIKE unterscheidet Groß- und Kleinschreibung. Portabel wandelt man beide Seiten um: `UPPER(x) LIKE UPPER('tal%')`.
+
+    Systemeigene Zusätze: Firebird kennt `CONTAINING` und `STARTING WITH`, PostgreSQL `ILIKE`.
+- id: t10-c051
+  status: draft
+  reviews: []
+  tags: [dreiwertige-logik, xor, boolean]
+  front: "Wie schreibt man ein XOR in Firebird 3 oder PostgreSQL, und wie prüft man direkt auf UNKNOWN?"
+  back: |-
+    Ein `XOR` für Wahrheitswerte gibt es nicht. Man schreibt `(a OR b) AND NOT (a AND b)` aus oder vergleicht zwei BOOLEAN-Ausdrücke mit `<>`. Auch `<>` liefert UNKNOWN, sobald eine Seite NULL ist.
+
+    Mit dem Datentyp `BOOLEAN` lässt sich der dritte Wert direkt prüfen: `ausdruck IS UNKNOWN`.
+- id: t10-c052
+  status: draft
+  reviews: []
+  tags: [aggregat, "null", avg]
+  front: "Für welche Datentypen funktionieren SUM, AVG, MIN und MAX, und was ergibt AVG von 10, 20, NULL, 30?"
+  back: |-
+    - `SUM` und `AVG` brauchen Zahlen.
+    - `MIN` und `MAX` gehen auch für Zeichenketten (nach Sortierfolge) und Datumswerte, z. B. `MIN(startdatum)` für den frühesten Beginn.
+
+    `AVG` setzt sich aus SUM und COUNT der Werte zusammen und übergeht NULL: (10 + 20 + 30) / 3 = 20, nicht 15.
+- id: t10-c053
+  status: draft
+  reviews: []
+  tags: [extremwert, unterabfrage, korreliert]
+  front: "Wie findet man den Datensatz mit dem höchsten Wert je Gruppe, und welche Form ist bei der Frage nach „dem“ Höchstwert sicher?"
+  back: |-
+    Der Vergleich mit dem Maximum wird korreliert:
+    ```sql
+    WHERE x.preis = (SELECT MAX(y.preis) FROM t y WHERE y.gruppe = x.gruppe)
+    ```
+    Diese Form liefert bei Gleichstand alle Gleichplatzierten und ist deshalb die sichere Wahl. Eine Ergebnisbegrenzung wie `FIRST 1` passt nur, wenn ausdrücklich genau eine Zeile verlangt ist.
+- id: t10-c054
+  status: draft
+  reviews: []
+  tags: [group-by, order-by]
+  front: "Liefert GROUP BY die Gruppen sortiert?"
+  back: |-
+    Nein. Manche Systeme geben die Gruppen zufällig in der Reihenfolge der Gruppierungsspalten aus, weil sie intern sortieren. Garantiert ist eine Reihenfolge nur mit `ORDER BY`.
+- id: t10-c055
+  status: draft
+  reviews: []
+  tags: [join, self-join]
+  front: "Wozu dient beim Self-Join ein LEFT JOIN, und wie findet man Paare aus derselben Tabelle ohne Doppelungen?"
+  back: |-
+    - `lehrgang l LEFT JOIN lehrgang v ON v.lehrgang_id = l.vorstufe_id`: Dank `LEFT` erscheinen auch Einstiegslehrgänge ohne Vorstufe (mit NULL).
+    - `person p1 JOIN person p2 ON p2.ort = p1.ort AND p2.person_id > p1.person_id`: Personen aus demselben Ort, jedes Paar genau einmal und keine Person mit sich selbst.
+
+    Ein Self-Join braucht also keine rekursive Beziehung; die zweite Bedingung ist ein Non-Equi-Join.
+- id: t10-c056
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, union, dialekt]
+  front: "Was tut man bei UNION, wenn einem Teil eine Spalte fehlt, und wie sortiert man das Ergebnis ganz sicher?"
+  back: |-
+    - Fehlende Spalte: mit einer Konstante oder `CAST(NULL AS typ)` auffüllen.
+    - `UNION` entfernt Duplikate auch innerhalb eines Teils.
+    - Firebird 3 lehnt im ORDER BY einer Vereinigung Namen und Aliase ab („invalid ORDER BY clause“, getestet mit 3.0.14). Ganz sicher: Vereinigung als abgeleitete Tabelle, außen sortieren – `SELECT * FROM (… UNION …) u ORDER BY u.nachname`.
+- id: t10-c057
+  status: draft
+  reviews: []
+  tags: [unterabfrage, korreliert, "null"]
+  front: "Was unterscheidet eine unkorrelierte von einer korrelierten Unterabfrage, und was passiert in `WHERE i.leihgebuehr > (korrelierter AVG)` mit Zeilen ohne Leihgebühr?"
+  back: |-
+    Eine unkorrelierte Unterabfrage ist eigenständig lauffähig und liefert für alle äußeren Zeilen dasselbe Ergebnis. Eine korrelierte verweist auf die äußere Abfrage und wird gedanklich für jede äußere Zeile neu ausgewertet.
+
+    Zeilen mit `leihgebuehr` NULL fallen heraus: `NULL > …` ist UNKNOWN.
+- id: t10-c058
+  status: draft
+  reviews: []
+  tags: [unterabfrage, in, join]
+  front: "Warum kann `WHERE id IN (SELECT …)` andere Zeilenzahlen liefern als ein Join über dieselbe Bedingung?"
+  back: |-
+    `IN` prüft nur, ob ein passender Wert existiert; jede äußere Zeile kommt höchstens einmal. Ein Join liefert dagegen eine Zeile je passendem Partner und vervielfacht die äußeren Zeilen, wenn es mehrere Partner gibt.
+
+    Beispiel: `WHERE person_id IN (SELECT schueler_id FROM ausleihe WHERE rueckgabe IS NULL)` listet jede Person mit offener Ausleihe einmal.
+- id: t10-c059
+  status: draft
+  reviews: []
+  tags: [unterabfrage, abgeleitete-tabelle]
+  front: "Warum sollte eine abgeleitete Tabelle immer einen Alias bekommen, obwohl Firebird 3 und PostgreSQL ab 16 ihn nicht verlangen?"
+  back: |-
+    Der SQL-Standard verlangt ihn. Mit Alias läuft die Abfrage deshalb überall, und ihre Spalten lassen sich eindeutig ansprechen:
+    ```sql
+    SELECT AVG(CAST(t.anzahl AS DOUBLE PRECISION)) AS schnitt
+    FROM (SELECT kurs_id, COUNT(*) AS anzahl
+          FROM belegung GROUP BY kurs_id) t;
+    ```
+- id: t10-c060
+  status: draft
+  reviews: []
+  tags: [funktionen, datum, dialekt]
+  front: "Wie bestimmt man den Tag im Jahr so, dass Firebird 3 und PostgreSQL dasselbe liefern, und was gilt für DATEADD/DATEDIFF und CURRENT_DATE?"
+  back: |-
+    `YEARDAY` (Firebird, 1. Januar = 0) und `DOY` (PostgreSQL, 1. Januar = 1) unterscheiden sich um 1. Portabel rechnet man vom 1. Januar aus, für Daten aus 2025: `d - DATE '2025-01-01' + 1`.
+
+    `DATEADD` und `DATEDIFF` gibt es nur in Firebird (Form mit `TO` bzw. `FROM … TO` oder Kommaform); `b - a` und `d + 7` sind portabel. Aufgaben mit festem Ergebnis dürfen nicht von `CURRENT_DATE` abhängen.
+- id: t10-c061
+  status: draft
+  reviews: []
+  tags: [funktionen, string]
+  front: "Welche Fallen gibt es bei SUBSTRING mit POSITION, bei LPAD/RPAD und bei CHAR_LENGTH auf CHAR-Spalten?"
+  back: |-
+    - `SUBSTRING(x FROM 1 FOR POSITION('@' IN x) - 1)`: Ohne `@` liefert POSITION 0, die Länge wird −1 und die Abfrage bricht mit einem Fehler ab. Vorher mit `WHERE x LIKE '%@%'` filtern oder mit `CASE` abfangen.
+    - `LPAD`/`RPAD` füllen ohne drittes Argument mit Leerzeichen auf und kürzen längere Werte auf die Ziellänge.
+    - Bei `CHAR(n)`-Spalten zählt Firebird mit `CHAR_LENGTH` die Füllzeichen mit; vorher `TRIM(x)` anwenden.
+- id: t10-c062
+  status: draft
+  reviews: []
+  tags: [funktionen, mathematik, dialekt]
+  front: "Worin unterscheiden sich ROUND, MOD, SQRT und POWER zwischen Firebird 3 und PostgreSQL?"
+  back: |-
+    - `ROUND(x, n)`: Firebird behält die Skala des Arguments (`ROUND(123.654, 1)` = 123.700). PostgreSQL kennt ROUND mit Stellenzahl nur für `NUMERIC`, nicht für `DOUBLE PRECISION` – vorher `CAST(… AS NUMERIC(12,4))`. Eine genaue 5 rundet bei NUMERIC in beiden vom Nullpunkt weg.
+    - `MOD`: Firebird rundet nicht ganzzahlige Argumente vor der Division, PostgreSQL rechnet mit dem echten Rest – MOD nur mit ganzen Zahlen verwenden.
+    - `SQRT` und `POWER` liefern in Firebird `DOUBLE PRECISION`.
