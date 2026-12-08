@@ -16,6 +16,9 @@ const PAGES = [
   'klausur/',
   'klausur/e01/',
   'klausur/e02/',
+  'klausur/e03/',
+  'klausur/e04/',
+  'klausur/e05/',
   'glossar/',
   'cheatsheet/',
   'spickzettel/',
@@ -38,6 +41,9 @@ test('the exam file names redirect to the exam pages', async ({ page }) => {
   for (const [slug, id] of [
     ['exam-01', 'e01'],
     ['exam-02', 'e02'],
+    ['exam-03', 'e03'],
+    ['exam-04', 'e04'],
+    ['exam-05', 'e05'],
   ]) {
     await page.goto(`klausur/${slug}/`);
     await expect(page).toHaveURL(new RegExp(`/klausur/${id}/$`));
@@ -45,8 +51,16 @@ test('the exam file names redirect to the exam pages', async ({ page }) => {
   }
 });
 
-test('both exams open with their tasks', async ({ page }) => {
-  for (const id of ['e01', 'e02']) {
+test('the exam page lists all five mock exams', async ({ page }) => {
+  await page.goto('klausur/');
+  const unit = page.locator('[data-verify-unit="exam"]');
+  await expect(unit).toHaveAttribute('data-verify-state', 'ready');
+  await expect(unit).toHaveAttribute('data-verify-count', '5');
+  for (const id of ['e01', 'e02', 'e03', 'e04', 'e05']) await expect(unit.locator(`a[href$="/klausur/${id}/"]`)).toHaveCount(1);
+});
+
+test('every exam opens with its tasks', async ({ page }) => {
+  for (const id of ['e01', 'e02', 'e03', 'e04', 'e05']) {
     await page.goto(`klausur/${id}/`);
     const runner = page.locator('[data-verify-unit="exam-runner"]');
     await expect(runner).toHaveAttribute('data-verify-state', 'ready');
