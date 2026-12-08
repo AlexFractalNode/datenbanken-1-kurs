@@ -130,7 +130,7 @@
     - Ein Attribut, das auf **keiner rechten Seite** vorkommt, steckt in **jedem** Schlüsselkandidaten.
     - Ein Attribut, das nur rechts und **nie links** vorkommt, gehört zu **keinem** Schlüsselkandidaten.
 
-    Dann mit den Pflichtattributen starten und schrittweise um je ein Attribut erweitern, bis die Hülle vollständig ist.
+    Dann mit den Pflichtattributen starten und schrittweise um je ein Attribut erweitern. Eine Kombination mit vollständiger Hülle ist Schlüsselkandidat, wenn sie keinen schon gefundenen enthält; danach weitersuchen, denn es kann mehrere geben.
 - id: t07-c016
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -331,5 +331,5 @@
   tags: [1nf]
   front: Was bedeutet in der 1NF, dass der Wertebereich eines Attributs „unstrukturiert“ sein muss?
   back: |-
-    Jeder Attributwert ist ein einzelner, unteilbarer (atomarer) Wert. Ausgeschlossen sind mengen- oder tupelwertige Typen, also Typkonstruktoren: keine Menge, Liste oder Aufzählung, kein zusammengesetzter Datensatz und keine eingebettete Tabelle.
+    Jeder Attributwert ist ein einzelner, unteilbarer (atomarer) Wert. Ausgeschlossen sind mengen- oder tupelwertige Typen, also Typkonstruktoren: keine Menge oder Liste von Werten, kein zusammengesetzter Datensatz und keine eingebettete Tabelle. Ein Aufzählungstyp (ENUM) mit einem Wert je Zelle ist dagegen atomar.
     Dazu kommt ein fester Wertebereich (Domäne) je Attribut: Alle Werte einer Spalte haben denselben Datentyp.

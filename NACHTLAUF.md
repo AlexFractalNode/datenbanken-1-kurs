@@ -70,6 +70,10 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t01-c009 | C | „Programme überstehen neue Spalte“ nur bei Zugriff über Spaltennamen, nicht bei `SELECT *` oder `INSERT` ohne Spaltenliste |
 | t02-c016 | C | `INHERITS` als PostgreSQL-eigene Erweiterung statt als Beispiel für SQL:1999 |
 | t02-c022 | C | zweite Grenze ergänzt: stabile Schnittstelle (kein `SELECT *` direkt auf Basistabellen) |
+| t06-c037 | C | horizontale Variante: „1 Tabelle je Entität“ nur bei bekanntem Subtyp, sonst bis zu k Tabellen |
+| t06-c041 | C | 1:1-Fall ohne Historie ergänzt (PK = FK einer Seite, anderer FK `UNIQUE`) |
+| t06-c042 | C | `vertreter_nr` als FK auf `ausbilder` mit `NOT NULL UNIQUE` markiert, wie in der Zusammenfassung |
+| t07-c015 | C | Schlüsselsuche: nach dem ersten Schlüssel weitersuchen, nur Kombinationen ohne gefundenen Schlüssel |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
