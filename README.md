@@ -42,7 +42,7 @@ Dieses Projekt ist **inoffiziell**. Es wurde von Studierenden erstellt und weder
 
 ## Sprachen
 
-Inhalte und Oberfläche sind auf Deutsch, eine englische Fassung folgt (v1.1). Code, Bezeichner und Commit-Nachrichten sind auf Englisch.
+Inhalte und Oberfläche gibt es auf Deutsch und, unter `/en/`, auf Englisch. Die englische Fassung ist eine Übersetzung im Entwurfsstand; maßgeblich ist die deutsche. Die Beispieldatenbanken samt Tabellen- und Spaltennamen bleiben deutsch. Code, Bezeichner und Commit-Nachrichten sind auf Englisch.
 
 ## Lizenz
 

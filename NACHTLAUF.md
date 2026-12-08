@@ -32,7 +32,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | erledigt: exam-03, exam-04, exam-05 als Entwurf, blind gelöst und korrigiert |
-| D Version 1.1 | läuft (#16, #17, #19, #18, #9, #10, #15, #8 erledigt; #13, #12, #20, #11, #7 teilweise; #14 offen) |
+| D Version 1.1 | erledigt bis auf Reste: #16, #17, #19, #18, #9, #10, #15, #8, #6 erledigt; #13, #12, #20, #11, #7 teilweise; #14 offen (kein Docker) |
 | C Karteikarten | erledigt: 540 Karten geprüft, 20 korrigiert (19 ungenau, 1 Widerspruch, 0 falsch); Bericht `reviews/2026-12-07-gegenpruefung.md`, Abschnitt „Teil C“ |
 
 ## Geändert, erneut prüfen
@@ -126,6 +126,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 - E2E `learn.spec.ts` „quiz › keyboard …“ ist schon vor diesem Lauf instabil: `.quiz-feedback` bekommt gelegentlich keinen Fokus (lokal 2 von 10 Wiederholungen auf dem Stand vor #10, 1 von 6 danach; CI fängt das mit 2 Wiederholungen ab). Nicht behoben, weil außerhalb der Issues.
 - Probeklausuren 4 und 5: nach Kürzung hochgerechnet noch 90–92 Minuten Löserzeit; ggf. je eine Teilaufgabe streichen (Teil B).
 - Teil C: Befunde außerhalb der Karten (Bericht, Abschnitt „Teil C“ → „Offene Punkte außerhalb der Karten“), u. a. fehlende Quellen für t01-c032/t02-c032 (Entwürfe), DISTINCT-Hinweis in t08 pitfalls Nr. 8, Speicherung von NUMERIC(p≤9) in `db/DIALECT-NOTES.md` (laut Doku SMALLINT/INTEGER).
+- #6: englische Fassung vollständig, aber ungeprüft (Prüfstufe `en`); übersetzungsbedingte Wortwahl je Thema in den Commit-Nachrichten bzw. Agentenberichten nicht dokumentiert, Stichprobe empfohlen. Englische Routennamen (`study-plan`, `crib-sheet`, `exams`, `settings`) und das Ausblenden englischer PDFs/Anki-Decks bestätigen.
+- „In der Klausur …“-Formulierungen in t08/t09 (DE und EN) lesen sich teils wie Aussagen über eine echte Klausur; siehe Bericht, Teil C, offene Punkte.
 - Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
 
 ## Teil D: Version 1.1
@@ -146,6 +148,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #11 Stichproben | teilweise | `content: add the spot-check list for version 1.1` | Checkliste `reviews/stichproben-v1.1.md` (39 Elemente, Seed 20261207); das Gegenlesen und Setzen von `verified` bleibt dem Maintainer |
 | #7 Offline-Paket | teilweise | `feat: offline practice package with Docker Compose (Firebird 3, optional PostgreSQL)` | Paket, Bauwerkzeug, 20 Tests, Downloads-Seite und Release-Asset fertig; `docker compose config` gültig, PostgreSQL-Ladeskript lokal mit PostgreSQL 16 geprüft. **Nicht geprüft:** ein echter Docker-Lauf (kein Docker-Daemon) – ob `firebird-init` die Datenbanken im 3.0.14-Image wirklich anlegt, und die Firebird-Befehle im Paket-README (`isql`, `CREATE DATABASE`, `INPUT`) |
 | #8 NoSQL-Ausblick | erledigt | `content: add bonus topic t14 "NoSQL outlook" with bonus flag in schema and web` | – (alles Entwurf: Zusammenfassung ca. 2400 Wörter, 17 Karten, 8 Quiz, 2 Papier-Aufgaben, 9 Stolperfallen, 1 Diagramm, 11 Glossarbegriffe, 12 Wikipedia-Quellen mit geprüfter Lizenz; Feld `bonus` in `topics.yml`; Lernplan führt t14 getrennt unter „Zum Weiterlesen“, Dashboard-Abdeckung zählt nur Pflichtthemen; Klausuren unverändert; axe AA auf Start, Themen, t14, Lernplan ohne Befund) |
+| #6 Englische Fassung | erledigt (Entwurf) | `content(en): add placeholders …`, je Thema `content(en): translate tNN (…)`, `content(en): translate the cheat sheet, crib sheet list and study plan`, `content(en): translate the five mock exams`, `feat(web): English version under /en/ with language switch and per-language content` | – inhaltlich vollständig: 14 Themen (557 Karten, 242 Quiz, 114 Papier-, 61 SQL-Aufgaben), 5 Klausuren (67 Aufgaben), 3 Dokumente; kein `translation: pending` mehr. Alles `draft`, die Prüfstufe `en` fehlt noch (Maintainer). Web: `/en/` mit englischen Routen, Sprachumschalter, Hinweis bei fehlender Übersetzung, axe AA. Nicht umgesetzt: englische PDFs und Anki-Decks (Werkzeuge können `--lang en`, Deploy baut sie nicht); englische Routennamen sind ein Vorschlag |
 
 ### #15: Wortzahlen
 
