@@ -208,3 +208,115 @@
     - **PostgreSQL:** Unterabfragen im CHECK verboten.
 
     In Firebird und PostgreSQL zuverlässig nur mit Triggern auf allen beteiligten Tabellen.
+- id: t12-c023
+  status: draft
+  reviews: []
+  tags: [index, hash-index, b-baum]
+  front: "Was ist ein Hash-Index, und wann taugt er nicht?"
+  back: |-
+    Ein Hash-Index berechnet aus dem Suchschlüssel direkt die Fundstelle. Er eignet sich nur für **Gleichheitssuchen** (`=`).
+
+    Bereichsbedingungen (`<`, `BETWEEN`) und Sortierung unterstützt er nicht, dafür braucht man den B-Baum.
+
+    PostgreSQL: `CREATE INDEX … USING hash`. Firebird 3 bietet nur B-Baum-Indexe.
+- id: t12-c024
+  status: draft
+  reviews: []
+  tags: [view, trigger, stored-procedure, abgrenzung]
+  front: "Wie unterscheiden sich Sicht, Stored Procedure und Trigger?"
+  back: |-
+    - **Sicht:** gespeicherte Abfrage ohne Parameter und ohne Ablaufsteuerung; man fragt sie wie eine Tabelle ab.
+    - **Stored Procedure:** wird ausdrücklich aufgerufen und kann Parameter, Schleifen und Änderungen enthalten.
+    - **Trigger:** läuft ohne Aufruf, ausgelöst durch eine Datenänderung.
+- id: t12-c025
+  status: draft
+  reviews: []
+  tags: [stored-procedure, execute-procedure, psql, firebird]
+  front: "Schreibe für den Teeladen eine ausführbare Firebird-Prozedur `bestellung_stornieren(p_bestellung_id)`: Sie bucht die Mengen aller Posten zurück in den Bestand und setzt den Status auf `'storniert'`. Wie ruft man sie auf?"
+  back: |-
+    ```sql
+    SET TERM ^ ;
+
+    CREATE PROCEDURE bestellung_stornieren (p_bestellung_id INTEGER)
+    AS
+    DECLARE VARIABLE v_tee   INTEGER;
+    DECLARE VARIABLE v_menge INTEGER;
+    BEGIN
+      FOR SELECT tee_id, menge_g FROM bestellposten
+          WHERE bestellung_id = :p_bestellung_id
+          INTO :v_tee, :v_menge
+      DO
+        UPDATE tee SET bestand_g = bestand_g + :v_menge WHERE tee_id = :v_tee;
+
+      UPDATE bestellung SET status = 'storniert'
+      WHERE bestellung_id = :p_bestellung_id;
+    END^
+
+    SET TERM ; ^
+
+    EXECUTE PROCEDURE bestellung_stornieren(4711);
+    ```
+    `FOR SELECT … INTO … DO` durchläuft die Posten zeilenweise. Ohne `SUSPEND` ist die Prozedur ausführbar. Scheitert das zweite UPDATE, nimmt Firebird auch die Bestandsänderungen des Aufrufs zurück.
+- id: t12-c026
+  status: draft
+  reviews: []
+  tags: [trigger, after, protokoll, psql, plpgsql]
+  front: "Jede Preisänderung in `tee (tee_id, …, preis_100g)` soll in `preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)` protokolliert werden. Schreibe den Trigger in Firebird PSQL und in PostgreSQL."
+  back: |-
+    Firebird:
+    ```sql
+    SET TERM ^ ;
+    CREATE TRIGGER trg_tee_preis_au FOR tee
+    ACTIVE AFTER UPDATE POSITION 0
+    AS
+    BEGIN
+      IF (NEW.preis_100g IS DISTINCT FROM OLD.preis_100g) THEN
+        INSERT INTO preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)
+        VALUES (NEW.tee_id, OLD.preis_100g, NEW.preis_100g, CURRENT_TIMESTAMP);
+    END^
+    SET TERM ; ^
+    ```
+    PostgreSQL:
+    ```sql
+    CREATE FUNCTION f_preis_historie() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.preis_100g IS DISTINCT FROM OLD.preis_100g THEN
+        INSERT INTO preis_historie (tee_id, preis_alt, preis_neu, geaendert_am)
+        VALUES (NEW.tee_id, OLD.preis_100g, NEW.preis_100g, CURRENT_TIMESTAMP);
+      END IF;
+      RETURN NULL;          -- bei AFTER wird der Rückgabewert ignoriert
+    END $$;
+
+    CREATE TRIGGER trg_tee_preis_au AFTER UPDATE ON tee
+    FOR EACH ROW EXECUTE FUNCTION f_preis_historie();
+    ```
+    AFTER, weil das Protokoll auf die fertige Änderung reagiert. `IS DISTINCT FROM` statt `<>`, damit auch der Wechsel von oder zu NULL protokolliert wird.
+- id: t12-c027
+  status: draft
+  reviews: []
+  tags: [trigger, psql, firebird, position]
+  front: "Was bedeuten im Firebird-Triggerkopf `ACTIVE`/`INACTIVE` und `POSITION`, und wie schaltet man einen Trigger ab oder löscht ihn?"
+  back: |-
+    - `ACTIVE` ist die Voreinstellung und darf fehlen.
+    - `ALTER TRIGGER name INACTIVE` schaltet einen Trigger ab, `DROP TRIGGER name` löscht ihn.
+    - `POSITION n` legt die Reihenfolge mehrerer Trigger mit demselben Zeitpunkt fest: kleinere Zahl zuerst.
+
+    Neben `CREATE TRIGGER name FOR tabelle ACTIVE BEFORE INSERT …` versteht Firebird die gleichwertige SQL:2003-Form `CREATE TRIGGER name BEFORE INSERT ON tabelle AS …`.
+- id: t12-c028
+  status: draft
+  reviews: []
+  tags: [trigger, sequenz, identity, firebird]
+  front: "Wie vergab man in Firebird vor Version 3 automatische Schlüssel, und was nimmt man heute?"
+  back: |-
+    Mit einem BEFORE-INSERT-Trigger, der den nächsten Wert einer Sequenz einträgt: `NEW.tee_id = NEXT VALUE FOR seq_tee;`.
+
+    Heute erledigt das eine Identity-Spalte (Thema t09).
+- id: t12-c029
+  status: draft
+  reviews: []
+  tags: [trigger, plpgsql, before, dialekt]
+  front: "PostgreSQL: Was bewirkt der Rückgabewert eines BEFORE-Zeilentriggers, und was geht bei `RETURN NEW` in einem BEFORE-DELETE-Trigger schief?"
+  back: |-
+    Der BEFORE-Zeilentrigger gibt die Zeile zurück, mit der es weitergeht: bei INSERT und UPDATE `NEW` (gegebenenfalls geändert), bei DELETE `OLD`. Gibt er `NULL` zurück, entfällt die Änderung dieser Zeile **still**, ohne Fehler.
+
+    Bei DELETE ist `NEW` NULL. `RETURN NEW` liefert dort also NULL, und die Zeile wird **nicht gelöscht**. Richtig ist `RETURN OLD`.
