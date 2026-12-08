@@ -1,7 +1,7 @@
 ---
 id: t07
 lang: en
-title: Normalisation
+title: Normalization
 order: 7
 status: draft
 reviews: []
@@ -25,6 +25,6 @@ sources:
 translation: pending
 ---
 
-# Normalisation
+# Normalization
 
 The English translation of this topic is in progress. Until it is finished, please use the German version of the topic.

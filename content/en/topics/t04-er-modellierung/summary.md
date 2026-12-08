@@ -1,7 +1,7 @@
 ---
 id: t04
 lang: en
-title: ER Modelling
+title: ER Modeling
 order: 4
 status: draft
 reviews: []
@@ -37,6 +37,6 @@ sources:
 translation: pending
 ---
 
-# ER Modelling
+# ER Modeling
 
 The English translation of this topic is in progress. Until it is finished, please use the German version of the topic.
