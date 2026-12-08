@@ -29,7 +29,7 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
 | B Probeklausuren | erledigt: exam-03, exam-04, exam-05 als Entwurf, blind gelöst und korrigiert |
-| D Version 1.1 | läuft (#16, #17, #19, #18, #9 erledigt; #13, #12, #20 teilweise; #15, #10 in Arbeit) |
+| D Version 1.1 | läuft (#16, #17, #19, #18, #9, #10, #15 erledigt; #13, #12, #20 teilweise) |
 | C Karteikarten | offen |
 
 ## Geändert, erneut prüfen
@@ -65,6 +65,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t11 (summary) | D #15 | auf ca. 2640 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t11-c031 bis c034 verschoben |
 | t03, t05, t12, t13 (summary) | D #13 | nur Frontmatter `sources`: Zweitquellen ergänzt, Text unverändert |
 | t13 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, acht Aussagen in neue Entwurfskarten t13-c028 bis c035 verschoben; Rechtegraph-, Python-Ablauf- und Whitelisting-Beispiel entfallen (stehen in t13-c024/q011, c008, pitfalls Nr. 4/c014) |
+| t12 (summary) | D #15 | auf ca. 2700 Wörter gestrafft, sieben Aussagen in neue Entwurfskarten t12-c023 bis c029 verschoben (u. a. vollständiger Code der Storno-Prozedur und des Protokolltriggers) |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
@@ -110,6 +111,28 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #13 Zweitquellen | teilweise | `content: add second open sources for view integration, RE terms, constraints and JDBC auto-commit` | Fünf-Schichten-Modell (t02): keine offene Quelle gefunden (gesucht: de/en-Wikipedia „Datenbank“, „Schichtenarchitektur“, „Theo Härder“, „Database engine“; oer-informatik.de; Wikibooks/Wikiversity; Websuche fand nur geschützte Folien/Bücher). Schwach belegt: Wertebereichskonflikt (nur Näherung über „Content Discrepancy“), statisch/dynamisch (Artikel „Transition constraint“ ohne diese Wörter) |
 | #12 Glossar | teilweise | `content: add the English term for naming conflict, unmark crow's foot as English` | Vorschlagsliste im Anhang unten; 9 × `en: "–"` und 11 strittige `keep_english`-Fälle zur Entscheidung |
 | #20 Web-Fixtures | teilweise | `test: align web test fixtures with the content schema` | Beide Web-Fixtures werden jetzt gegen `schema/` validiert (`content_empty` war nicht schemakonform). Nicht zusammengelegt mit `tests/fixtures/content_ok`: Python- und Web-Tests prüfen jeweils eigene Platzhaltertexte bzw. Sonderfälle. Offen: die zod-Schemas in `web/src/lib/content.ts` wiederholen Enums und Pflichtfelder aus `schema/*.json` und werden nicht dagegen geprüft (dritte Stelle bei Schemaänderungen) |
+| #10 Navigation | erledigt | `feat(web): group the main navigation into Lernen, Üben, Nachschlagen and Mehr` | – (vier beschriftete Listen statt ARIA-Menü; Lernplan rückt an Position 2; mobiles Menü scrollt jetzt innerhalb der Bildschirmhöhe; E2E desktop/mobil mit axe hell/dunkel) |
+| #15 Zusammenfassungen | erledigt | 13 × `content(tNN): tighten the summary …` | – (Richtwert 2500 nicht ganz erreicht: alle Themen 2565–2695 Wörter; weiter nur auf Kosten von Varianten-Passagen, Lernzielen oder Kernbeispielen. Wortzahlen und Verschiebungen siehe Abschnitt „#15: Wortzahlen“) |
+
+### #15: Wortzahlen
+
+Gezählt: Text nach dem Frontmatter, `split()` (Code-Blöcke zählen mit). Jede herausgenommene Aussage steht entweder knapper in der Zusammenfassung, in einer vorhandenen Karte/Aufgabe/Stolperfalle oder in einer neuen Entwurfskarte. Die Zuordnung je Aussage liegt im Sitzungs-Scratchpad (`D/t15/tNN.md`) und ist hier zusammengefasst; die Kurzbeschreibung je Thema steht in „Geändert, erneut prüfen“.
+
+| Thema | vorher | nachher | neue Karten (draft) |
+|---|---|---|---|
+| t01 | 3913 | 2650 | t01-c032–c033 |
+| t02 | 3362 | 2653 | t02-c031–c032 |
+| t03 | 3984 | 2619 | t03-c037–c039 |
+| t04 | 4605 | 2565 | t04-c053–c056 |
+| t05 | 4029 | 2683 | t05-c028–c035 |
+| t06 | 4567 | 2681 | t06-c047–c050 |
+| t07 | 3887 | 2676 | t07-c037–c038 |
+| t08 | 4662 | 2683 | t08-c034–c035 |
+| t09 | 5102 | 2681 | t09-c051–c062 |
+| t10 | 5173 | 2691 | t10-c049–c062 |
+| t11 | 3814 | 2640 | t11-c031–c034 |
+| t12 | 4411 | 2695 | t12-c023–c029 |
+| t13 | 4539 | 2689 | t13-c028–c035 |
 
 ## Anhang: Glossar-Vorschläge zu `en: "–"` und strittigen `keep_english`-Fällen (#12)
 
