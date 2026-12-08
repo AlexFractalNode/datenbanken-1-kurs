@@ -289,3 +289,19 @@
   back: |-
     - Sprachmittel zum Definieren (DDL), zum Einfügen, Abfragen, Ändern und Löschen (DML) und zur Rechtevergabe (DCL)
     - Schnittstellen für unterschiedliche Benutzergruppen, z. B. interaktive Clients (Kommandozeile oder grafisch) für Menschen und Programmierschnittstellen wie ODBC oder JDBC für Anwendungen
+- id: t01-c032
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz]
+  front: "Woher kommt der Begriff Redundanz, und was bedeutet er übertragen auf Daten?"
+  back: |-
+    In der Technik meint Redundanz zusätzliche Ressourcen, die im Normalbetrieb nicht nötig sind und einen Ausfall abfangen, z. B. eine gespiegelte zweite Festplatte.
+    Bei Daten heißt redundant: Eine Angabe ist mehrfach gespeichert oder aus anderen Angaben ableitbar, also eigentlich überflüssig.
+- id: t01-c033
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  front: "Ist ein mit dem DBMS ausgelieferter Abfrage-Client (Kommandozeile oder grafisch) eine Datenbankanwendung?"
+  back: |-
+    Nein. Mitgelieferte Clients sind Zugangswege, die das DBMS selbst bereitstellt.
+    Datenbankanwendungen sind eigene Programme, die das Datenbanksystem nutzen, z. B. die Web-Oberfläche einer Pachtverwaltung; sie gehören nicht zum Datenbanksystem.
