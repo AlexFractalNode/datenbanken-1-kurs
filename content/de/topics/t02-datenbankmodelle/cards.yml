@@ -245,3 +245,19 @@
     - **flache Dateien** als einfachste Form und historische Vorstufe
     - **semistrukturierte** Daten, z. B. XML (baumartig)
     - **NoSQL** (wichtiger ab etwa 2001): Key-Value-Speicher, dokumentenorientierte Datenbanken, Graphdatenbanken, spaltenorientierte Systeme (Achtung, zwei Bedeutungen: spaltenweise Ablage als *Column Store* oder Spaltenfamilien als *Wide Column*)
+- id: t02-c031
+  status: draft
+  reviews: []
+  tags: [relational]
+  front: "Welche Art von Anfrage kann die klassische relationale Algebra nicht ausdrücken, und wie hat SQL darauf reagiert?"
+  back: |-
+    Rekursive Anfragen über beliebig viele Stufen, z. B. „alle Vorgesetzten über beliebig viele Stufen“.
+    SQL wurde später um rekursive Anfragen mit `WITH RECURSIVE` erweitert.
+- id: t02-c032
+  status: draft
+  reviews: []
+  tags: [datenbankmodelle, nosql]
+  front: "„Spaltenorientiert“ hat zwei Bedeutungen. Welche, und wofür ist die spaltenweise Ablage gut?"
+  back: |-
+    - **Column Store:** Die Werte einer Tabelle werden spaltenweise statt zeilenweise abgelegt. Das beschleunigt Auswertungen, die nur wenige Spalten brauchen.
+    - **Wide Column:** Daten werden je Zeilenschlüssel in flexiblen Spaltenfamilien gruppiert.

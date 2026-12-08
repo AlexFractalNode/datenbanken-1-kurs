@@ -53,6 +53,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t10-s013 | A | Aufgabe verlangt einen auch in Firebird 3 richtig gerundeten Durchschnitt |
 | t10-s030 | A | Aufgabe verlangt einen auch in Firebird 3 genauen Durchschnitt (analog zu s013, Nachtrag aus der Gegenprüfung) |
 | t01 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t01-c032/c033 verschoben |
+| t02 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t02-c031/c032 verschoben; Listen zu Fließtext; Fünf-Schichten-Absatz und Netzwerkmodell-Satz inhaltlich unverändert |
 | t04 (summary) | D #15 | auf ca. 2570 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t04-c053 bis c056 verschoben; Abschnitt „Weitere Synonyme“ entfallen (alle Synonyme stehen in den Fachabschnitten), englische Klammerbegriffe weitgehend ins Glossar verwiesen |
 | t06 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t06-c047 bis c050 verschoben; doppelte DDL-Muster der Segelschule durch die Kernklauseln ersetzt; korrigierter CHECK-Satz aus Teil A wörtlich erhalten |
 | t07 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t07-c037/c038 verschoben; Abschnitt „Weitere Normalformen“ auf einen Satz mit Verweis auf t07-c036 gekürzt |
