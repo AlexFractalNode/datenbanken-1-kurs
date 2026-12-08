@@ -59,7 +59,7 @@
 
     b) Beispiel (Musterlösung, Szenario Fahrschule; andere gleichwertig):
     - Physisch: Die Tabelle fahrstunde(<u>stunde_nr</u>, schueler_nr → schueler, datum, beginn) wird langsam nach Datum abgefragt. Es wird ein Index auf fahrstunde(datum) angelegt. Die Terminplanungs-Anwendung schickt dieselben SQL-Anfragen wie vorher; das DBMS entscheidet selbst, den Index zu nutzen, weil die Anfragen deklarativ sind.
-    - Logisch: Die Spalte name in schueler(<u>schueler_nr</u>, name, telefon) wird in vorname und nachname aufgeteilt. Dazu wird eine neue Tabelle schueler_basis(<u>schueler_nr</u>, vorname, nachname, telefon) angelegt, die Daten werden umkopiert und die alte Tabelle schueler gelöscht (Firebird 3 kann Tabellen nicht umbenennen). Danach liefert eine Sicht mit dem alten Namen schueler die Spalte name als `vorname || ' ' || nachname`. Lesende Anwendungen bleiben unverändert. Schreibende Anwendungen bräuchten zusätzlich Trigger auf der Sicht, weil sich die berechnete Spalte name in Firebird nicht direkt beschreiben lässt; im Beispiel wird nur gelesen.
+    - Logisch: Die Spalte name in schueler(<u>schueler_nr</u>, name, telefon) wird in vorname und nachname aufgeteilt. Dazu wird eine neue Tabelle schueler_basis(<u>schueler_nr</u>, vorname, nachname, telefon) angelegt und die Daten werden umkopiert. Weil fahrstunde.schueler_nr per Fremdschlüssel auf schueler verweist und ein Fremdschlüssel nicht auf eine Sicht zeigen kann, wird dieser Fremdschlüssel entfernt und neu auf schueler_basis(schueler_nr) angelegt; erst danach lässt sich die alte Tabelle schueler löschen (Firebird 3 kann Tabellen nicht umbenennen). Danach liefert eine Sicht mit dem alten Namen schueler die Spalte name als `vorname || ' ' || nachname`. Lesende Anwendungen bleiben unverändert. Schreibende Anwendungen bräuchten zusätzlich Trigger auf der Sicht, weil sich die berechnete Spalte name in Firebird nicht direkt beschreiben lässt; im Beispiel wird nur gelesen.
 
     c) Beispiel: Die Spalte fahrstunde.beginn wird vom Datentyp TIMESTAMP auf DATE verkürzt, um Platz zu sparen. Die Uhrzeit ist danach für alle vorhandenen Stunden verloren; keine Sicht kann der Terminplanung zurückliefern, wann eine Stunde beginnt. Logische Datenunabhängigkeit gelingt nur bei informationserhaltenden Änderungen.
   rubric:
@@ -128,7 +128,7 @@
     a) Jeder Satztyp hat genau einen Elternsatztyp. Ein Satztyp Musiker:in kann deshalb nicht zugleich unter Register und unter Ensemble hängen. Lösung im strengen Modell: zwei getrennte Kind-Satztypen, z. B. Orchester → Register → Musiker:in und Orchester → Ensemble → Ensemblemitglied (oder ein zweiter Baum für die Ensembles). Neles Daten stehen dann einmal unter Streicher und als Kopie je einmal unter Quartett Ost und Barockkreis.
     Problem: **Redundanz** (Mehrfachspeicherung) mit Gefahr einer **Änderungsanomalie** bzw. Inkonsistenz: Ändert sich Neles Telefonnummer, muss das in allen Kopien geschehen. Ursache: Die m:n-Beziehung Musiker:in–Ensemble ist im Baum nicht direkt darstellbar (nur über Kopien oder virtuelle Eltern-Kind-Beziehungen).
 
-    b) Im Netzwerkmodell darf ein Satz mehrere übergeordnete Sätze haben (Graph statt Baum). Neles Datensatz existiert einmal und ist über gespeicherte Verweise mit ihrem Register und mit beiden Ensembles verknüpft. Gemeinsamer Nachteil (einer genügt): Zugriff navigierend über gespeicherte Verweise; Programme hängen an den Zugriffspfaden, kaum physische Datenunabhängigkeit; Struktur beim Entwurf fest.
+    b) Im Netzwerkmodell darf ein Satz mehrere übergeordnete Sätze haben (Graph statt Baum): Ein Satztyp kann Member in mehreren Set-Typen sein, jedes Set hat aber genau einen Owner. Die m:n-Beziehung Musiker:in–Ensemble wird deshalb über einen Verbindungssatz (Kettsatz) Mitwirkung aufgelöst, der Member im Set Musiker:in–Mitwirkung und im Set Ensemble–Mitwirkung ist. Neles Datensatz existiert einmal und ist über gespeicherte Verweise mit ihrem Register und über zwei Mitwirkungssätze mit beiden Ensembles verknüpft. Gemeinsamer Nachteil (einer genügt): Zugriff navigierend über gespeicherte Verweise; Programme hängen an den Zugriffspfaden, kaum physische Datenunabhängigkeit; Struktur beim Entwurf fest.
 
     c) Musterlösung:
     - register(<u>register_nr</u>, bezeichnung)
@@ -144,7 +144,7 @@
       points: 1
     - criterion: "a) Problem mit einem Fachbegriff benannt (Redundanz, Änderungsanomalie/Inkonsistenz oder m:n nicht direkt darstellbar)"
       points: 1
-    - criterion: "b) Lösung im Netzwerkmodell: mehrere übergeordnete Sätze, Nele nur einmal gespeichert und verknüpft"
+    - criterion: "b) Lösung im Netzwerkmodell: mehrere übergeordnete Sätze, Nele nur einmal gespeichert und verknüpft; wer mit Sets argumentiert, braucht genau einen Owner je Set und für m:n einen Verbindungssatz (zwei Ensembles als Owner desselben Sets sind falsch)"
       points: 1.5
     - criterion: "b) Gemeinsamer Nachteil korrekt (navigierender Zugriff bzw. Bindung an Zugriffspfade)"
       points: 1
