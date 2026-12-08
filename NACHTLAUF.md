@@ -35,6 +35,11 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 | D Version 1.1 | erledigt bis auf Reste: #16, #17, #19, #18, #9, #10, #15, #8, #6 erledigt; #13, #12, #20, #11, #7 teilweise; #14 offen (kein Docker) |
 | C Karteikarten | erledigt: 540 Karten geprüft, 20 korrigiert (19 ungenau, 1 Widerspruch, 0 falsch); Bericht `reviews/2026-12-07-gegenpruefung.md`, Abschnitt „Teil C“ |
 
+## Abschluss
+
+- Letzter Stand: `check.py --engines pg` und `pytest` grün; Playwright mit echtem Inhalt (DE und EN, desktop und mobil, `--workers=1`) 118 bestanden, 2 übersprungen (Snapshot-Test ohne erzeugte Snapshots).
+- PR-Beschreibung: siehe Draft-PR gegen `main`.
+
 ## Geändert, erneut prüfen
 
 Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
