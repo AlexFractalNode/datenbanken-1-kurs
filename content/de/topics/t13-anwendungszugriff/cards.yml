@@ -152,7 +152,7 @@
   front: "Was ist der Unterschied zwischen Authentifizierung und Autorisierung im DBMS?"
   back: |-
     - **Authentifizierung**: Wer bist du? Anmeldung mit Benutzername und Passwort.
-    - **Autorisierung**: Was darfst du? Das DBMS prüft bei jeder Anweisung, ob der Benutzer (oder eine seiner Rollen oder `PUBLIC`) das nötige Recht hat, sonst wird sie abgewiesen.
+    - **Autorisierung**: Was darfst du? Das DBMS prüft bei jeder Anweisung, ob der Benutzer das nötige Recht hat, direkt, über eine wirksame Rolle (in Firebird 3 nur die aktive) oder über `PUBLIC`, sonst wird sie abgewiesen.
 - id: t13-c018
   status: reviewed
   reviews: [fach, aufgaben, leak]

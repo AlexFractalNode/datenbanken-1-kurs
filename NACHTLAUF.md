@@ -75,6 +75,9 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t06-c041 | C | 1:1-Fall ohne Historie ergänzt (PK = FK einer Seite, anderer FK `UNIQUE`) |
 | t06-c042 | C | `vertreter_nr` als FK auf `ausbilder` mit `NOT NULL UNIQUE` markiert, wie in der Zusammenfassung |
 | t07-c015 | C | Schlüsselsuche: nach dem ersten Schlüssel weitersuchen, nur Kombinationen ohne gefundenen Schlüssel |
+| t09-c019 | C | PostgreSQL-DEFAULT: Ausdrücke ohne Spaltenbezug statt „beliebige Ausdrücke“ |
+| t10-c031 | C | PostgreSQL akzeptiert nach ANY/ALL auch ein Array |
+| t13-c017 | C | Autorisierung: direkt, über eine wirksame Rolle (Firebird 3: nur die aktive) oder PUBLIC |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
