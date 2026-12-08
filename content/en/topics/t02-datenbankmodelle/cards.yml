@@ -1,0 +1,263 @@
+- id: t02-c001
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  front: What is a model, and which three features does general model theory name?
+  back: |-
+    A model is a simplified, purpose-bound representation of an original. Going further, one distinguishes:
+    - **Mapping feature:** The model stands for an original.
+    - **Reduction feature:** It contains only those properties of the original that matter for the purpose.
+    - **Pragmatic feature:** It is made for a particular purpose, particular users and a particular time.
+- id: t02-c002
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  front: Illustrate the reduction feature with an example from a climbing gym.
+  back: |-
+    The membership administration stores name, date of birth, rate and shoe size (for rental shoes). Eye color or favorite food are missing, even though the real person has them. They are unimportant for the purpose "admission and billing" and are deliberately left out.
+- id: t02-c003
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  front: What is the difference between a database model (data model) and the schema of an application?
+  back: |-
+    - **Database model** or **data model** in the general sense: the general means of description – structures, operators, integrity constraints –, e.g. "everything is a relation".
+    - **Schema:** the concrete result for one application, e.g. the tables of the climbing gym.
+    Analogy: construction method vs. the blueprint of one particular house. Variant: design texts also call the result a "data model".
+- id: t02-c004
+  status: draft
+  reviews: []
+  tags: [modellbegriff]
+  front: Which three components make up a database model according to Codd?
+  back: |-
+    1. **Generic data structures** – static properties (relational: relations made of tuples),
+    2. **generic operators** – dynamic properties, querying and changing (relational algebra, SQL),
+    3. **integrity constraints** for permissible states and state transitions; partly **inherent in the model** (e.g. exactly one parent record in the tree), partly defined **explicitly** (e.g. primary and foreign keys).
+- id: t02-c005
+  status: draft
+  reviews: []
+  tags: [hierarchisch]
+  front: How is data structured in the hierarchical database model?
+  back: |-
+    As a **tree**: one record type is the root, every other one has **exactly one** parent record type (parent-child relationship). Record types without children are leaves. Only 1:1 and 1:n can be represented directly. Typical representative: IMS from IBM (emerged in the 1960s, widespread above all in the 1970s).
+- id: t02-c006
+  status: draft
+  reviews: []
+  tags: [hierarchisch]
+  front: Why is an m:n relationship a problem in the hierarchical model?
+  back: |-
+    A child has only one parent record. If Jana plays in two teams, her record has to appear **twice**, under both teams. That is redundancy with an update anomaly (see t07). The only way out is copies or **virtual parent-child relationships** (references to another tree).
+- id: t02-c007
+  status: draft
+  reviews: []
+  tags: [hierarchisch]
+  front: Name two advantages and two disadvantages of the hierarchical model.
+  back: |-
+    **Advantages:** suits naturally hierarchical data; access along the intended paths is simple and fast (still in use in large legacy systems).
+    **Disadvantages:** m:n only with redundancy; structure and access paths fixed at design time, programs depend on them (hardly any physical data independence).
+- id: t02-c008
+  status: draft
+  reviews: []
+  tags: [netzwerk]
+  front: What distinguishes the network model from the hierarchical model?
+  back: |-
+    Instead of a tree, a **general graph**: a record may be linked to **several** higher-level records. This means m:n relationships can also be represented without copies. It was standardized at the end of the 1960s by **CODASYL** (representatives e.g. IDMS, UDS). Access remains **navigational** via stored references.
+- id: t02-c009
+  status: draft
+  reviews: []
+  tags: [netzwerk, hierarchisch]
+  front: What does "navigational access" mean for hierarchical and network databases?
+  back: |-
+    The application program itself follows the stored references, record by record: "Go to the club, then to the department, then to the first team …". It must know the access paths. If the paths change, the program must be changed.
+- id: t02-c010
+  status: draft
+  reviews: []
+  tags: [relational]
+  front: Who proposed the relational model, when, and what is the basic idea?
+  back: |-
+    **Edgar F. Codd** (IBM), 1970. Basic idea: all data is held as values in **relations** (tables made of tuples). Relationships are created via **equal values** (foreign keys), not via pointers. Details on relation, tuple, attribute: see t05.
+- id: t02-c011
+  status: draft
+  reviews: []
+  tags: [relational]
+  front: What does "querying declaratively" mean in the relational model?
+  back: |-
+    You describe **what** you want, not **how** it is found. The DBMS chooses the access path (index, order, join method). Counterpart: navigational access in the hierarchical and the network model.
+- id: t02-c012
+  status: draft
+  reviews: []
+  tags: [relational]
+  front: Name three points of criticism of the relational model.
+  back: |-
+    - Behavior (methods) cannot be stored with the data.
+    - Set-oriented SQL fits poorly with record-oriented programming languages (*impedance mismatch*).
+    - An object is spread across many tables; reading it requires joins.
+    Others: surrogate keys used only for administration; classical relational algebra without recursion.
+- id: t02-c013
+  status: draft
+  reviews: []
+  tags: [objektorientiert]
+  front: What are the basic principles of an object-oriented database (object database)?
+  back: |-
+    - complex objects made of arbitrary types
+    - **object identity** (system-wide unique OID)
+    - **encapsulation** (data and methods as a unit)
+    - **messages** (objects call methods of other objects)
+    - classes, **inheritance** and **specialization**, late binding
+    Query language according to ODMG: OQL. Emerged at the end of the 1980s, widespread (in niches) in the 1990s.
+- id: t02-c014
+  status: draft
+  reviews: []
+  tags: [objektorientiert]
+  front: What is an object identity (OID) and how does it differ from a primary key?
+  back: |-
+    The OID is assigned by the system; it is unique and stays the same even if all attribute values change. A primary key, by contrast, consists of attribute values of the relation that you define yourself (see t04). With an OID, no surrogate keys are needed.
+- id: t02-c015
+  status: draft
+  reviews: []
+  tags: [objektorientiert]
+  front: Name two advantages and two disadvantages of object-oriented databases.
+  back: |-
+    **Advantages:** complex objects readable without joins; no *impedance mismatch* with the OO programming language.
+    **Disadvantages:** data tightly bound to the class model of one language, ad hoc analyses harder; interfaces non-uniform, switching is costly; small market, little tool support (ODBC/JDBC).
+- id: t02-c016
+  status: draft
+  reviews: []
+  tags: [objektrelational]
+  front: What is an object-relational database, and how widespread is it?
+  back: |-
+    A **relational** DBMS extended by user-defined (structured) data types, methods and inheritance; tables and SQL remain the basis (language features for this in SQL:1999; table inheritance with `INHERITS`, by contrast, is a PostgreSQL-specific extension). Emerged in the 1990s through extension of relational systems.
+    Adoption: widely available as an extension of large relational systems (e.g. Oracle, Db2, PostgreSQL), unlike object databases; how much the extensions are actually used is assessed differently.
+- id: t02-c017
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: Which three levels does the ANSI/SPARC architecture have, and what is the task of each level?
+  back: |-
+    - **External** (user/view level): show each group its own section (many schemas).
+    - **Conceptual** (also logical level): the entire logical structure, which data exists and how it is related (exactly one).
+    - **Internal** (also physical): how and where data is stored, e.g. files, indexes (exactly one).
+    Also *three-level model*, proposed in 1975 by ANSI/X3/SPARC.
+- id: t02-c018
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: What goal does the ANSI/SPARC architecture pursue?
+  back: |-
+    Users and applications should be affected as little as possible by changes to the database structure. To this end it separates the description into three levels. Each level depends only on the mapping to the next one. The result is **data independence**.
+- id: t02-c019
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: In a relational database, what belongs at the conceptual level and what at the internal level?
+  back: |-
+    **Conceptual:** the normalized tables with attributes, keys, foreign keys and integrity constraints, complete and free of redundancy.
+    **Internal:** files and pages, record format, file organization (heap, B-tree, hash), indexes, access paths. Deliberate redundancy is allowed here (an index copies column values).
+- id: t02-c020
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit]
+  front: What is physical data independence? Give an example.
+  back: |-
+    The **internal level** can be changed without the conceptual schema and the applications having to be adapted.
+    Example: an index on datum is created for the table besuch. The front-desk application keeps running unchanged, only faster.
+- id: t02-c021
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit]
+  front: What is logical data independence? Give an example.
+  back: |-
+    The **conceptual schema** can be changed without the external schemas and the applications having to be adapted; only the mapping is adjusted (e.g. a view).
+    Example: mitglied gets the new column schuhgroesse. The front-desk view does not show it and stays the same.
+- id: t02-c022
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit]
+  front: Where does logical data independence end?
+  back: |-
+    At changes that **destroy information**. If the date-of-birth column is dropped, no front-desk view can supply the age any more. Logical data independence only applies to information-preserving changes (Codd, rule 9; see t01). It also needs a stable interface: anyone accessing the base table directly with `SELECT *` suddenly receives a new column as well. It can therefore only be achieved to a limited extent, physical data independence by contrast largely.
+- id: t02-c023
+  status: draft
+  reviews: []
+  tags: [datenunabhaengigkeit, hierarchisch, relational]
+  front: Why do hierarchical and network databases offer hardly any physical data independence, whereas relational ones do?
+  back: |-
+    In hierarchical and network databases the programs themselves navigate the stored access paths; if the paths are changed, the programs break. Relational queries are declarative: the DBMS chooses the access path and can use a new index without the query changing.
+- id: t02-c024
+  status: draft
+  reviews: []
+  tags: [ansi-sparc, begriffe]
+  front: Does the ER model belong at the conceptual level of ANSI/SPARC?
+  back: |-
+    It depends on the reading:
+    - **Narrow (architecture):** That level holds the logical overall schema of the running database, so in the relational case the tables; the ER model belongs to design.
+    - **Broad (levels linked to design):** That level holds the ER/semantic schema **and** the table schema derived from it.
+    Use and name the reading of your own course. Caution: the design phase model (t03) calls tables "logical", a four-stage textbook variant calls them "internal".
+- id: t02-c025
+  status: draft
+  reviews: []
+  tags: [hierarchisch, netzwerk, relational, objektorientiert, objektrelational]
+  front: Assign typical DBMS products to their database model.
+  back: |-
+    - hierarchical: IMS (IBM)
+    - network (CODASYL): IDMS, UDS
+    - relational: Firebird, MySQL/MariaDB, SQL Server, SQLite
+    - relational with object-relational extensions, therefore often classed as **object-relational**: Oracle, IBM Db2, PostgreSQL
+    - object-oriented: db4o, ObjectStore, O2
+- id: t02-c026
+  status: draft
+  reviews: []
+  tags: [hierarchisch, netzwerk, relational, objektorientiert, objektrelational]
+  front: Place the database models in time. Why do you find different dates?
+  back: |-
+    Hierarchical (1960s) and network (late 1960s), widespread in the 1970s → relational (proposed in 1970, widespread from the 1980s) → object-oriented (late 1980s, widespread in the 1990s) and object-relational (1990s, SQL:1999).
+    Some accounts give the emergence, others the main period of use.
+- id: t02-c027
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: Which typical statement or schema object belongs to which ANSI/SPARC level?
+  back: |-
+    - external: view (`CREATE VIEW`)
+    - conceptual: table with keys and integrity constraints (`CREATE TABLE`, `ALTER TABLE`)
+    - internal: index (`CREATE INDEX`), file organization (heap, B-tree, hash), record format, storage location
+- id: t02-c028
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: What do the mappings between the ANSI/SPARC levels do, and in which directions do they work?
+  back: |-
+    They translate between external ↔ conceptual and conceptual ↔ internal. **Downwards:** a query on a view is translated into a query on the tables and then into file and index accesses. **Upwards:** the result is brought into the form of the view, e.g. an average is calculated. When changes are made, only the mapping is adjusted.
+- id: t02-c029
+  status: draft
+  reviews: []
+  tags: [ansi-sparc]
+  front: What distinguishes the application view (ANSI/SPARC) from the system view of database architecture?
+  back: |-
+    **Application view:** Which descriptions (schemas) exist, and who sees which? → external, conceptual, internal level.
+    **System view:** How is the DBMS structured internally? → five-layer model (after Härder), roughly: query translation and optimization, record-by-record access via access paths, records on pages, buffer management, files on secondary storage.
+- id: t02-c030
+  status: draft
+  reviews: []
+  tags: [datenbankmodelle, nosql]
+  front: Which forms of data storage exist besides the five classical database models?
+  back: |-
+    - **flat files** as the simplest form and historical precursor
+    - **semi-structured** data, e.g. XML (tree-like)
+    - **NoSQL** (more important from about 2001): key-value stores, document databases, graph databases, column-oriented systems (caution, two meanings: column-by-column storage as a *column store* or column families as *wide column*)
+- id: t02-c031
+  status: draft
+  reviews: []
+  tags: [relational]
+  front: "Which kind of query cannot be expressed in classical relational algebra, and how did SQL respond?"
+  back: |-
+    Recursive queries over any number of levels, e.g. "all superiors over any number of levels".
+    SQL was later extended with recursive queries using `WITH RECURSIVE`.
+- id: t02-c032
+  status: draft
+  reviews: []
+  tags: [datenbankmodelle, nosql]
+  front: "\"Column-oriented\" has two meanings. What are they, and what is column-by-column storage good for?"
+  back: |-
+    - **Column store:** The values of a table are stored column by column instead of row by row. This speeds up analyses that need only a few columns.
+    - **Wide column:** Data is grouped per row key into flexible column families.
