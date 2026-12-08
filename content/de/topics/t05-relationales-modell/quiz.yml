@@ -114,7 +114,7 @@
       explain: "Firebird 3 erlaubt als Ziel auch eine Spalte bzw. Spaltenkombination mit UNIQUE-Constraint. Der Primärschlüssel wird nur dann genommen, wenn nach REFERENCES keine Spalte steht."
     - text: "Falsch"
       correct: true
-      explain: "Richtig. Firebird 3, PostgreSQL und SQLite erlauben als Ziel den Primärschlüssel oder eine UNIQUE-Spaltenkombination. Auf der Ebene des Modells ist die Definition „Fremdschlüssel verweist auf den Primärschlüssel“ trotzdem vollständig richtig. Sie beschreibt den Normalfall, SQL lässt nur mehr zu."
+      explain: "Richtig. Firebird 3, PostgreSQL und SQLite erlauben als Ziel den Primärschlüssel oder eine UNIQUE-Spaltenkombination. Auch im Modell ist „Fremdschlüssel verweist auf den Primärschlüssel“ nur der Normalfall. Allgemein darf ein Fremdschlüssel auf jeden Schlüsselkandidaten verweisen, in SQL auf eine Spaltenkombination mit PRIMARY KEY oder UNIQUE."
 - id: t05-q007
   status: reviewed
   reviews: [fach, aufgaben, leak]
