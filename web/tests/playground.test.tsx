@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Playground, { type PlaygroundDb, type PlaygroundTask } from '../src/components/Playground';
+import { NO_WORKER_ERROR } from '../src/lib/pg-engine';
 import { inProcessWorker } from './support/in-process-worker';
 
 const ENGINE = { spawn: inProcessWorker };
@@ -119,6 +120,21 @@ describe('Playground: contract and basics', () => {
     await waitFor(() => expect(unit(view.container).dataset.verifyState).toBe('error'), READY);
     expect(unit(view.container).dataset.verifyError).toMatch(/Beispieldatenbank konnte nicht aufgebaut werden/);
     expect(screen.getByRole('alert').textContent).toMatch(/nicht aufgebaut/);
+  });
+
+  it('explains in German that the browser lacks module workers, instead of an empty or cryptic area (#18)', async () => {
+    const view = render(<Playground tasks={TASKS} databases={DATABASES} topics={[]} codeMirror={false} engine={{ spawn: () => { throw new Error(NO_WORKER_ERROR); } }} />);
+    await waitFor(() => expect(unit(view.container).dataset.verifyState).toBe('error'), READY);
+    expect(unit(view.container).dataset.verifyError).toBe(NO_WORKER_ERROR);
+    const notice = view.container.querySelector('[data-verify-reason="no-module-worker"]') as HTMLElement;
+    expect(notice).not.toBeNull();
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain(NO_WORKER_ERROR);
+    // reloading cannot help here, so there is no "Erneut laden" button
+    expect(screen.queryByRole('button', { name: 'Erneut laden' })).toBeNull();
+    expect(runButton().disabled).toBe(true);
+    // tasks stay readable
+    expect(screen.getByRole('combobox', { name: 'Aufgabe' })).toBeTruthy();
   });
 
   it('disables "Ausführen" for empty input and enables it with text', async () => {

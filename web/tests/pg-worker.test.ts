@@ -135,12 +135,50 @@ describe('playground engine in a worker with a timeout', () => {
     await expect(openDatabase(source)).rejects.toThrow(NO_WORKER_ERROR);
   });
 
+  it('without module workers (the constructor throws for type: "module") it reports that in plain German (#18)', async () => {
+    let tried = 0;
+    class ClassicOnlyWorker extends FakeWorker {
+      constructor(_url: URL | string, options?: { type?: string }) {
+        if (options?.type === 'module') {
+          tried += 1;
+          throw new TypeError("Failed to construct 'Worker': Module scripts are not supported on DedicatedWorker yet.");
+        }
+        super();
+      }
+    }
+    vi.stubGlobal('Worker', ClassicOnlyWorker);
+    await expect(openDatabase(source)).rejects.toThrow(NO_WORKER_ERROR);
+    expect(tried).toBeGreaterThan(0);
+  });
+
+  it('without module workers (the browser ignores type and would load a classic worker) it refuses as well (#18)', async () => {
+    const made: FakeWorker[] = [];
+    class OldWorker extends FakeWorker {
+      // an old browser does not know the option `type` and never reads it
+      constructor(_url: URL | string, options?: { name?: string }) {
+        super();
+        void options?.name;
+        made.push(this);
+      }
+    }
+    vi.stubGlobal('Worker', OldWorker);
+    await expect(openDatabase(source)).rejects.toThrow(NO_WORKER_ERROR);
+    expect(made.every((w) => w.terminated)).toBe(true);
+  });
+
+  it('the message says what is missing and what to do, without technical jargon only (#18)', () => {
+    expect(NO_WORKER_ERROR).toMatch(/Browser/);
+    expect(NO_WORKER_ERROR).toMatch(/aktuelle/);
+    expect(NO_WORKER_ERROR).toMatch(/Musterlösungen/);
+  });
+
   it('starts a module Web Worker when the browser has one', async () => {
     const created: { url: string; options: unknown }[] = [];
     class BrowserWorker extends FakeWorker {
-      constructor(url: URL | string, options?: unknown) {
+      constructor(url: URL | string, options?: { type?: string; name?: string }) {
         super();
-        created.push({ url: String(url), options });
+        // like a browser: the options dictionary is read (and copied) during construction
+        created.push({ url: String(url), options: { type: options?.type, name: options?.name } });
       }
     }
     vi.stubGlobal('Worker', BrowserWorker);

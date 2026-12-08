@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hint as dialectHint } from '../lib/dialect';
 import { createExpectedCache } from '../lib/expected';
-import { openDatabase, QUERY_TIMEOUT_MS, type CheckRun, type Database, type EngineOptions, type RunResult } from '../lib/pg-engine';
+import { NO_WORKER_ERROR, openDatabase, QUERY_TIMEOUT_MS, type CheckRun, type Database, type EngineOptions, type RunResult } from '../lib/pg-engine';
 import { equal } from '../lib/sqlcheck';
 import { loadSnapshot } from '../lib/snapshots';
 import { topicFromUrl, writeTopicToUrl, type TopicOption } from '../lib/topic-filter';
@@ -315,7 +315,7 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
   } else if (engine.status === 'loading') {
     blocked = 'Die Datenbank wird geladen …';
   } else if (engine.status === 'error') {
-    blocked = 'Die Datenbank konnte nicht geladen werden.';
+    blocked = engine.error === NO_WORKER_ERROR ? 'Dieser Browser kann die Übungsdatenbank nicht starten.' : 'Die Datenbank konnte nicht geladen werden.';
   } else if (sql.trim() === '') {
     blocked = 'Gib zuerst eine SQL-Anweisung ein.';
   } else if (paperOn && !committed) {
@@ -516,7 +516,15 @@ export default function Playground({ tasks, databases, topics, codeMirror = true
         <p class="meta" id={RUN_HELP_ID}>
           {blocked ?? 'Bereit.'} Das Zurücksetzen betrifft das freie Üben; Aufgaben starten ohnehin immer vom Ausgangszustand.
         </p>
-        {engine.status === 'error' && (
+        {engine.status === 'error' && engine.error === NO_WORKER_ERROR && (
+          // Reloading cannot help: no "Erneut laden" button, but a hint on what still works.
+          <div class="notice notice--warn" role="alert" data-verify-reason="no-module-worker">
+            <p>
+              <strong>Playground in diesem Browser nicht verfügbar.</strong> {engine.error}
+            </p>
+          </div>
+        )}
+        {engine.status === 'error' && engine.error !== NO_WORKER_ERROR && (
           <div class="notice notice--error" role="alert">
             <p>{engine.error}</p>
             <button type="button" class="button button--ghost" onClick={() => setAttempt((n) => n + 1)}>

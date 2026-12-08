@@ -25,7 +25,9 @@ export const WORKER_CRASH_ERROR =
   'Sie wurde aus Schema und Beispieldaten neu aufgebaut; eigene Änderungen aus dem freien Üben sind dabei verloren gegangen.';
 
 export const NO_WORKER_ERROR =
-  'Dieser Browser kann die Datenbank nicht im Hintergrund (Web Worker) starten. Nutze bitte einen aktuellen Browser.';
+  'Dein Browser kann die Übungsdatenbank nicht starten: Sie läuft im Hintergrund als Modul-Web-Worker, und das unterstützt dieser Browser nicht. ' +
+  'Öffne den Playground bitte in einer aktuellen Version von Firefox, Chrome, Edge oder Safari. ' +
+  'Aufgaben, Hinweise und Musterlösungen kannst du hier trotzdem lesen und auf Papier bearbeiten.';
 
 /** The part of the Web Worker API the client uses (tests pass a stand-in). */
 export interface WorkerLike {
@@ -50,13 +52,43 @@ interface Conn {
   dead: boolean;
 }
 
+const PROBE_DONE = new Error('module worker probe');
+
+/**
+ * True if the browser knows module workers. A browser without them either throws for `type: 'module'` or
+ * never reads the option and would start the (ES module) script as a classic worker, where it fails with a
+ * misleading crash. The probe reads which happens: a browser that reads `type` hits the getter, which
+ * aborts the construction before a worker exists.
+ */
+function moduleWorkers(): boolean {
+  if (typeof Worker === 'undefined') return false;
+  let read = false;
+  const probe = {
+    get type(): 'module' {
+      read = true;
+      throw PROBE_DONE;
+    },
+  };
+  try {
+    (new Worker('data:,', probe as WorkerOptions) as Worker).terminate();
+  } catch {
+    // PROBE_DONE (type was read) or a refused URL in a browser that did not read it
+  }
+  return read;
+}
+
 /**
  * A module Web Worker. There is deliberately no in-process fallback in the page bundle: it would freeze
  * the tab on an endless statement and ship PGlite a second time.
  */
 function defaultSpawn(): WorkerLike {
-  if (typeof Worker === 'undefined') throw new Error(NO_WORKER_ERROR);
-  return new Worker(new URL('./pg.worker.ts', import.meta.url), { type: 'module', name: 'pglite' }) as unknown as WorkerLike;
+  if (!moduleWorkers()) throw new Error(NO_WORKER_ERROR);
+  try {
+    // Vite bundles the worker only if `new URL(…)` and literal options stand directly in `new Worker(…)`.
+    return new Worker(new URL('./pg.worker.ts', import.meta.url), { type: 'module', name: 'pglite' }) as unknown as WorkerLike;
+  } catch {
+    throw new Error(NO_WORKER_ERROR);
+  }
 }
 
 const EMPTY: RunResult = { cols: [], rows: [], error: null };

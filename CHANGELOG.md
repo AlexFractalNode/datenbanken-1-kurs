@@ -4,6 +4,7 @@
 
 ### Web-App
 - Fortschritts-Export enthält die Tageszählung neuer Karten; ein Import übernimmt sie nur vom selben lokalen Tag, ältere Exportdateien bleiben importierbar (#19).
+- Playground: Der Auto-Check erkennt an der Transaktions-ID, ob eine Anweisung die Prüf-Transaktion beendet hat (auch bei `COMMIT; BEGIN; …` mit anschließendem Fehler oder nachgebauter Markierung), und baut die Prüfdatenbank dann neu auf; Browser ohne Modul-Web-Worker bekommen einen verständlichen Hinweis (#18).
 
 ### Technik und CI
 - GitHub Actions auf Node-24-Versionen aktualisiert und weiter per SHA gepinnt (#16).

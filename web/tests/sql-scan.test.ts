@@ -62,6 +62,60 @@ describe('transactionControl uses the scanner', () => {
   });
 });
 
+describe('transactionControl: bypass attempts of the auto-check guard (#18)', () => {
+  const flagged = [
+    'COMMIT; BEGIN; SELECT 1',
+    "INSERT INTO t VALUES (1); COMMIT; BEGIN; INSERT INTO t VALUES (2)",
+    'END; START TRANSACTION',
+    'end transaction;start transaction isolation level serializable',
+    'ROLLBACK AND CHAIN',
+    'rollback and no chain',
+    'COMMIT AND CHAIN',
+    'ABORT AND CHAIN',
+    'Begin Work',
+    'bEgIn TrAnSaCtIoN',
+    'COMMIT PREPARED \'x\'',
+    'ROLLBACK PREPARED \'x\'',
+    '/* vorher */ COMMIT',
+    '/*a*/COMMIT/*b*/;BEGIN',
+    '-- Kommentar\nCOMMIT',
+    'SELECT 1 -- ; nur Kommentar\n; COMMIT',
+    '/* a /* geschachtelt */ b */ END',
+    'START/**/TRANSACTION',
+    'START\n\tTRANSACTION',
+    'ROLLBACK /* x */ AND CHAIN',
+    "SELECT ';'; COMMIT",
+    "SELECT 'a;b', 'c'';d'; BEGIN",
+    "SELECT E'x\\';y'; COMMIT",
+    'SELECT $$;$$; COMMIT',
+    'SELECT $tag$ $$ ; $tag$; COMMIT',
+    'SELECT \"x;y\"; END',
+    ';;COMMIT',
+    'SELECT 1;\n\n  commit  ;',
+  ];
+  it.each(flagged)('flags %j', (sql) => {
+    expect(transactionControl(sql)).toBe(true);
+  });
+
+  const allowed = [
+    'ROLLBACK TO SAVEPOINT a',
+    'rollback work to a',
+    'ROLLBACK TRANSACTION TO SAVEPOINT a',
+    'ROLLBACK /* x */ TO a',
+    "SELECT 'COMMIT; BEGIN'",
+    'SELECT $$ COMMIT; BEGIN $$',
+    'SELECT $f$ END; START TRANSACTION $f$',
+    "SELECT E'\\'; COMMIT; '",
+    '/* COMMIT; BEGIN */ SELECT 1',
+    '-- COMMIT\nSELECT 1',
+    'SELECT "commit; begin" FROM t',
+    'SELECT beginn, ende, commitment FROM t',
+  ];
+  it.each(allowed)('allows %j', (sql) => {
+    expect(transactionControl(sql)).toBe(false);
+  });
+});
+
 describe('dialect.stripSql uses the same scanner', () => {
   it('keeps keywords after a string with a comment marker', () => {
     expect(stripSql("SELECT '--' AS x, FIRST 3")).toContain('FIRST 3');
