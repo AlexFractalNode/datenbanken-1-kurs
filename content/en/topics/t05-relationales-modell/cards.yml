@@ -1,0 +1,314 @@
+- id: t05-c001
+  status: draft
+  reviews: []
+  tags: [relation, grundbegriffe]
+  front: "What is a relation formally, and what corresponds to it in the table view?"
+  back: |-
+    Formally: a subset of the Cartesian product of the domains of its attributes, r ⊆ D₁ × D₂ × … × Dₙ, i.e. a **set** of tuples with a fixed structure.
+    Table view: a table. Only the small selection of the conceivable value combinations that currently describes the mini-world is stored.
+- id: t05-c002
+  status: draft
+  reviews: []
+  tags: [tupel, attribut, grundbegriffe]
+  front: "What is a tuple, and what is an attribute?"
+  back: |-
+    - **Tuple**: an element of the relation, i.e. a row or record, with exactly one value per attribute.
+    - **Attribute**: a named property with an associated domain; in the table view, a column.
+    Example `raum`: the attribute `plaetze` is a column, (2, 'Studio A', 1, 4, TRUE) is a tuple.
+- id: t05-c003
+  status: draft
+  reviews: []
+  tags: [domaene, grundbegriffe]
+  front: "What is a domain, and how does it differ from the data type?"
+  back: |-
+    The set of permitted, atomic values of an attribute.
+    The data type is only the technical basis. The domain can be narrower: `plaetze` has the type `SMALLINT`, but from a business point of view only values > 0 are allowed. In SQL, domains are emulated with type + `CHECK` or `CREATE DOMAIN`.
+- id: t05-c004
+  status: draft
+  reviews: []
+  tags: [grad, kardinalitaet]
+  front: "What do the degree and the cardinality of a relation indicate, and when do they change?"
+  back: |-
+    - **Degree** (arity): number of attributes. Changes only with a schema change (`ALTER TABLE`).
+    - **Cardinality**: number of tuples. Changes with every `INSERT` or `DELETE` that actually inserts or deletes rows.
+- id: t05-c005
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, verwechslung]
+  front: "What is the difference between the cardinality of a relation and the cardinality of a relationship type?"
+  back: |-
+    - Relation: number of tuples, a number such as 13.
+    - Relationship type in the ER model (t04): number of partners per entity, e.g. 1:n or (0,n).
+    Same word, different concepts. In answers, always state which one is meant.
+- id: t05-c006
+  status: draft
+  reviews: []
+  tags: [relationenschema, auspraegung]
+  front: "What distinguishes relation schema, instance and database schema?"
+  back: |-
+    - **Relation schema**: name + attributes with domains (and integrity constraints), e.g. raum(<u>raum_id</u>, bezeichnung, etage, plaetze, hat_klavier). Usually stays stable for a long time.
+    - **Instance** (state): the set of tuples currently stored. Changes constantly.
+    - **Database schema**: set of all relation schemas, with unique relation names. The relational database is the set of the associated relations.
+- id: t05-c007
+  status: draft
+  reviews: []
+  tags: [eigenschaften, relation]
+  front: "What properties does a relation have in the relational model?"
+  back: |-
+    - no duplicate tuples (set)
+    - no ordering of the tuples
+    - no ordering of the attributes (access via unique attribute names)
+    - atomic attribute values, all values of a column from the same domain (1NF, t07)
+- id: t05-c008
+  status: draft
+  reviews: []
+  tags: [eigenschaften, schluessel]
+  front: "Why does every relation have at least one candidate key?"
+  back: |-
+    Because a relation is a set and no two tuples may be equal. The set of **all** attributes is therefore always a superkey at the very least. Omitting superfluous attributes from it yields a minimal one, i.e. a candidate key (terms: t04, t07).
+- id: t05-c009
+  status: draft
+  reviews: []
+  tags: [sql, eigenschaften]
+  front: "In what ways do SQL tables deviate from relations in the relational model?"
+  back: |-
+    - Duplicate rows are possible if no `PRIMARY KEY`/`UNIQUE` prevents them (multiset, t08).
+    - Columns have a fixed order (`SELECT *`, `INSERT` without a column list).
+    - The row order is unspecified without `ORDER BY`.
+    - `NULL` marks missing values and belongs to no domain (t10).
+- id: t05-c010
+  status: draft
+  reviews: []
+  tags: [integritaet, grundbegriffe]
+  front: "What is an integrity constraint, and when is a database consistent?"
+  back: |-
+    An **integrity constraint** is a rule that every permitted database state must satisfy. It is part of the schema.
+    A state is **consistent** if all constraints are satisfied. The DBMS rejects every change that would violate a constraint.
+- id: t05-c011
+  status: draft
+  reviews: []
+  tags: [integritaet, ueberblick]
+  front: "Which four kinds of integrity does this course distinguish, and by what means is each typically enforced?"
+  back: |-
+    - entity integrity: `PRIMARY KEY`
+    - referential integrity: `FOREIGN KEY`
+    - domain integrity: data type, `NOT NULL`, `CHECK` on one column, `CREATE DOMAIN`
+    - user-defined integrity: `CHECK` over several columns, otherwise a trigger
+    In some representations the kinds are also called primary key, foreign key and attribute constraints (domain integrity also: value range integrity), and the fourth kind also intra-relational integrity. The delimitation there is not always the same.
+- id: t05-c012
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet]
+  front: "What does entity integrity require? Give an example of a violation."
+  back: |-
+    Every relation has a primary key, its values are unique, and **no** attribute of the primary key is NULL.
+    Violation: (17, NULL) is inserted into belegung(<u>schueler_id, kurs_id</u>, …). The tuple could not be uniquely identified.
+    Variant: Some sources include only the NULL prohibition and assign uniqueness to the key constraint instead.
+- id: t05-c013
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, unique, "null"]
+  front: "Does entity integrity also apply to UNIQUE columns, and when is a UNIQUE column an alternate key?"
+  back: |-
+    Entity integrity concerns only the primary key.
+    - Alternate key (candidate key not chosen as primary key) = unique **and** never NULL, in SQL `UNIQUE` + `NOT NULL`, e.g. `raum.bezeichnung`. The DBMS does not check minimality; that is a design task.
+    - `UNIQUE` without `NOT NULL` (e.g. `person.email`) is only a unique constraint. On a single column, Firebird and PostgreSQL allow several NULLs. On several columns with partial NULL, Firebird 3 allows `(1, NULL)` only once, PostgreSQL any number of times.
+- id: t05-c014
+  status: draft
+  reviews: []
+  tags: [referenzielle-integritaet]
+  front: "What does referential integrity require?"
+  back: |-
+    Every foreign key value that is not NULL occurs as a key value in the referenced relation. There are no references into nothing (*dangling references*).
+    Example: `kurs.lehrkraft_id = 4` is only permitted if there is a tuple with `person_id = 4` in `lehrkraft`.
+- id: t05-c015
+  status: draft
+  reviews: []
+  tags: [referenzielle-integritaet, operationen]
+  front: "Which four operations can violate referential integrity, and which two cannot?"
+  back: |-
+    Dangerous:
+    - `INSERT` into the child table
+    - `UPDATE` of the foreign key in the child table
+    - `DELETE` in the parent table
+    - `UPDATE` of the referenced key in the parent table
+    Harmless: `INSERT` into the parent table, `DELETE` in the child table.
+    Exception: If a foreign key refers to its own table, that table is child and parent at the same time. Then a `DELETE` can also create references into nothing.
+- id: t05-c016
+  status: draft
+  reviews: []
+  tags: [domaenenintegritaet]
+  front: "What does domain integrity require? Name two means and give an example."
+  back: |-
+    Every attribute value lies in the domain of its attribute.
+    Means: data type and length, `NOT NULL`, `CHECK` on one column, `CREATE DOMAIN`.
+    Example: `CREATE DOMAIN d_betrag AS NUMERIC(8,2) CHECK (VALUE >= 0);` forbids negative fees in all columns of this domain.
+    A `DEFAULT` only fills in missing values and enforces nothing. Some representations nevertheless count it among the means.
+- id: t05-c017
+  status: draft
+  reviews: []
+  tags: [check, "null"]
+  front: "When is a CHECK constraint considered satisfied, and what follows from this for NULL?"
+  back: |-
+    When the condition evaluates to TRUE **or UNKNOWN**. Only FALSE is rejected.
+    Consequence: `CHECK (plaetze > 0)` lets `plaetze = NULL` through. A mandatory field additionally needs `NOT NULL`.
+- id: t05-c018
+  status: draft
+  reviews: []
+  tags: [benutzerdefinierte-integritaet]
+  front: "What is user-defined integrity? Give two examples with different scope."
+  back: |-
+    Business rules of the mini-world that do not already follow from keys or domains. Also: business rules, *enterprise constraints*. Sources use the term “semantic integrity” inconsistently (user-defined, domain or umbrella term). This course uses it only as an umbrella term.
+    - one row: `enddatum >= startdatum` → `CHECK`
+    - several rows/tables: at most `max_teilnehmer` active enrollments per course → trigger
+- id: t05-c019
+  status: draft
+  reviews: []
+  tags: [deklarativ, prozedural]
+  front: "What distinguishes declarative from procedural integrity enforcement?"
+  back: |-
+    - **Declarative:** The constraint is in the schema (`PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `FOREIGN KEY`, `CHECK`, `DOMAIN`). You describe **what** should hold, and the DBMS checks automatically.
+    - **Procedural:** A program specifies **how** the check is done (trigger, stored procedure). More powerful, but more laborious and more error-prone.
+    Rule of thumb: declarative wherever possible.
+    Variant: Some representations call precisely those rules “procedural” that compare the old and new state (dynamic or transition constraints).
+- id: t05-c020
+  status: draft
+  reviews: []
+  tags: [trigger, prozedural]
+  front: "For which rules is a CHECK constraint not enough, so that a trigger is needed?"
+  back: |-
+    - rules over **several rows** of the same table (capacity, overlapping time periods)
+    - rules over **several tables** that no foreign key covers (appointment within the course period)
+    - rules over **changes** that compare the old and new value (hourly rate must not decrease)
+    PostgreSQL forbids subqueries in a CHECK. Firebird 3 allows them, but checks only when its own row changes, so not reliably. Neither of the two implements `CREATE ASSERTION` (SQL standard).
+- id: t05-c021
+  status: draft
+  reviews: []
+  tags: [anwendung, prozedural]
+  front: "Why is an integrity check only in the application program the weakest solution?"
+  back: |-
+    It applies only to this one program. Other programs, imports or direct SQL access bypass it. Every application would have to implement the rule again, and without errors. Constraints and triggers in the DBMS, by contrast, take effect on every change, no matter where it comes from.
+- id: t05-c022
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, verweisziel]
+  front: "What may a foreign key refer to?"
+  back: |-
+    - Model: the primary key (normal case) or a candidate key of the referenced relation, whether another one or the same one.
+    - SQL: a `PRIMARY KEY` or a `UNIQUE` column (combination). Without a column list after `REFERENCES`, the primary key.
+    The definition “only the primary key” is completely correct as a reading of the model.
+- id: t05-c023
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, datentyp]
+  front: "What requirements apply to the data type and number of columns of a foreign key?"
+  back: |-
+    - Same domain or a compatible data type as the referenced column, e.g. both `INTEGER`.
+    - For composite keys, the same number of columns, matching pairwise.
+    - The name may differ: `kurs.lehrkraft_id → lehrkraft.person_id`.
+- id: t05-c024
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, "null"]
+  front: "May a foreign key be NULL, and may the same FK value occur more than once?"
+  back: |-
+    - **NULL:** yes, if the column is not `NOT NULL`. NULL means “no reference” and is not checked. This is how optional relationships are represented (`kurs.raum_id`).
+    - **More than once:** yes. Many courses can have the same `lehrkraft_id` (n side). Only with an additional `UNIQUE` does this become 1:1 (t06).
+- id: t05-c025
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion]
+  front: "Which referential actions exist for ON DELETE / ON UPDATE in Firebird 3?"
+  back: |-
+    - `NO ACTION` (default): reject as long as references exist
+    - `CASCADE`: delete child rows as well or carry the new value over
+    - `SET NULL`: set the FK to NULL (the column must allow NULL)
+    - `SET DEFAULT`: set the FK to the default
+    PostgreSQL and SQLite additionally know `RESTRICT`, Firebird 3 does not. Details: t09.
+- id: t05-c026
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktion, kaskade]
+  front: "What happens if one step in a chain of referential actions fails?"
+  back: |-
+    The **entire** statement is rolled back.
+    Example: `lehrkraft → person` has `ON DELETE CASCADE`, `kurs.lehrkraft_id → lehrkraft` has `NO ACTION`. If a person who still teaches a course is deleted, the `DELETE` fails. The person and the teacher row are both kept.
+- id: t05-c027
+  status: draft
+  reviews: []
+  tags: [statisch, dynamisch]
+  front: "What do some textbooks distinguish as static and dynamic integrity constraints?"
+  back: |-
+    - **Static** (state constraint): every single state must satisfy it, e.g. `enddatum >= startdatum`, but also PK, FK and domain constraints.
+    - **Dynamic** (transition constraint): concerns the transition old → new, e.g. “the hourly rate must not decrease”. Can only be checked during the change, in SQL via a trigger with `OLD`/`NEW`.
+- id: t05-c028
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, sicht]
+  front: "Does entity integrity also apply to query results and views?"
+  back: |-
+    No. It applies to the **stored** relations, i.e. the base tables.
+    A query result or a view (t12) needs no primary key. In SQL it may also contain duplicate rows, for example after a `SELECT` without `DISTINCT` that omits the key. In the model, by contrast, projection removes duplicates (t08).
+- id: t05-c029
+  status: draft
+  reviews: []
+  tags: [entitaetsintegritaet, sql, "null"]
+  front: "Do you have to write NOT NULL in addition for PRIMARY KEY columns in SQL?"
+  back: |-
+    - PostgreSQL adds the `NOT NULL` for PK columns itself. Firebird 3 does the same with `CREATE TABLE … PRIMARY KEY`.
+    - With a subsequent `ALTER TABLE … ADD PRIMARY KEY`, the columns in Firebird 3 must already be `NOT NULL` (t09).
+    Writing `NOT NULL` explicitly never hurts and makes the intention visible (t06).
+- id: t05-c030
+  status: draft
+  reviews: []
+  tags: [unique, "null", dialekt]
+  front: "Why may a UNIQUE column contain several NULLs, and which combination with NULL does Firebird 3 allow more than once in a multi-column UNIQUE?"
+  back: |-
+    - Single column: two NULLs are not considered equal. That is why Firebird 3 and PostgreSQL allow several rows with NULL.
+    - Multi-column `UNIQUE (a, b)`: Firebird 3 allows only the completely empty key `(NULL, NULL)` more than once, whereas `(1, NULL)` only once. PostgreSQL also allows `(1, NULL)` any number of times.
+- id: t05-c031
+  status: draft
+  reviews: []
+  tags: [domaenenintegritaet, datentyp, dialekt]
+  front: "How precisely does the data type delimit a domain? What applies to NUMERIC(p,s) in Firebird 3?"
+  back: |-
+    The data type excludes things roughly, e.g. a text in a `DATE` column. But it does not always delimit as precisely as it seems:
+    Firebird 3 does not enforce the precision of `NUMERIC(p,s)` with p ≤ 9. `NUMERIC(6,2)` accepts 99999.99 there, while PostgreSQL rejects the value.
+    Upper limits are therefore enforced with a `CHECK`.
+- id: t05-c032
+  status: draft
+  reviews: []
+  tags: [benutzerdefinierte-integritaet, reichweite]
+  front: "Classify by scope and means of enforcement: (a) `vertreter_id <> lehrkraft_id` and `bis >= von` in `vertretung`, (b) appointments lie within the course period, (c) substitution periods of the same teacher do not overlap."
+  back: |-
+    - (a) one row, several columns → `CHECK` (declarative)
+    - (b) several tables (`termin` and `kurs`) → trigger
+    - (c) several rows of the same table → trigger
+    For (b) and (c), `UNIQUE` and `FOREIGN KEY` are not enough: they know no comparisons of time periods, and a CHECK refers only to its own row.
+- id: t05-c033
+  status: draft
+  reviews: []
+  tags: [deklarativ, constraint, sql]
+  front: "What distinguishes column constraints from table constraints in CREATE TABLE?"
+  back: |-
+    - **Column constraint**: placed directly with a column, e.g. `plaetze SMALLINT NOT NULL CHECK (plaetze > 0)`. `NOT NULL` is only possible this way.
+    - **Table constraint**: placed after the columns and can involve several columns, e.g. `PRIMARY KEY (schueler_id, kurs_id)` or `CHECK (enddatum >= startdatum)`.
+- id: t05-c034
+  status: draft
+  reviews: []
+  tags: [trigger, prozedural, kapazitaet]
+  front: "A Firebird trigger `BEFORE INSERT` on `belegung` rejects enrollments in full courses. What gaps does it have?"
+  back: |-
+    - **Only `INSERT`:** The rule can also be violated when an enrollment is moved to a full course via `UPDATE`, when a withdrawal is reversed (`abgemeldet_am` NULL again) or when `max_teilnehmer` in `kurs` is lowered.
+    - **Concurrent transactions:** If two people enroll for the last place at the same time, neither transaction sees the other's not yet committed enrollment. Both checks pass, and the course is overbooked.
+    That it checks only active enrollments, on the other hand, is correct: a row that is entered with a withdrawal date already set does not take up a place.
+- id: t05-c035
+  status: draft
+  reviews: []
+  tags: [fremdschluessel, "null", dialekt]
+  front: "What happens with a composite foreign key if only one of its columns is NULL?"
+  back: |-
+    - PostgreSQL and SQLite do not check it by default as soon as **one** column is NULL.
+    - In PostgreSQL, `MATCH FULL` requires that either all columns or none are NULL.
+    - For Firebird 3, the reference documentation does not describe the behavior.
+    It is therefore best to avoid partial NULL altogether.
