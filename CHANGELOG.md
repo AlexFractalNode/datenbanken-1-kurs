@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Inhalt
+- Glossar: „Namenskonflikt“ hat jetzt die englische Entsprechung *naming conflict*, „Krähenfuß-Notation“ ist nicht mehr als „bleibt englisch“ markiert; die übrigen offenen Fälle (`en: "–"`, strittige `keep_english`) stehen als Vorschlag für die Maintainer an (#12).
 - Zweitquellen in `sources.yml` und in den Quellenangaben von t03, t05, t12 und t13: Konfliktarten der Sichtenintegration, Requirements-Engineering-Begriffe (Lastenheft, Pflichtenheft, User Story, Stakeholder), Übergangsbedingungen und `CREATE ASSERTION`, Auto-Commit als JDBC-Voreinstellung; für das Fünf-Schichten-Modell (t02) fand sich keine offene Quelle (#13).
 
 ### Web-App

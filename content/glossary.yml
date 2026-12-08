@@ -393,7 +393,7 @@
   def_en: "Partial schema a user group has of the mini-world during design. Not the same as an SQL view (see g-view), which implements it in data definition. (t03)"
 - id: g-namenskonflikt
   de: "Namenskonflikt"
-  en: "–"
+  en: "naming conflict"
   keep_english: false
   def_de: "Konflikt der Sichtenintegration durch Bezeichnungen: Synonym (verschiedene Namen, gleiche Sache) oder Homonym (gleicher Name, verschiedene Sachen). Verwandt sind Ober- und Unterbegriffe (Hyperonym/Hyponym): Ein Begriff meint nur eine Teilmenge eines anderen und ist kein Synonym; Auflösung über den Oberbegriff oder eine Spezialisierung. (t03)"
   def_en: "View integration conflict caused by naming: synonym (different names, same thing) or homonym (same name, different things). Related are hypernyms and hyponyms: one term covers only a subset of another and is not a synonym; resolved via the broader term or a specialization. (t03)"
@@ -522,7 +522,7 @@
 - id: g-kraehenfuss-notation
   de: "Krähenfuß-Notation"
   en: "crow's foot notation"
-  keep_english: true
+  keep_english: false
   def_de: "ER-Notation (auch Martin-Notation) mit Strich für eins, Gabel für viele und Kreis für optional an den Linienenden. (t04)"
   def_en: "ER notation (also Martin notation) using a bar for one, a fork for many and a circle for optional at the line ends. (t04)"
 - id: g-multiplizitaet
