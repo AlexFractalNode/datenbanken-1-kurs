@@ -133,6 +133,7 @@
     - `DELETE` in der Elterntabelle
     - `UPDATE` des referenzierten Schlüssels in der Elterntabelle
     Harmlos: `INSERT` in die Elterntabelle, `DELETE` in der Kindtabelle.
+    Ausnahme: Verweist ein Fremdschlüssel auf die eigene Tabelle, ist sie Kind und Eltern zugleich. Dann kann auch ein `DELETE` Verweise ins Leere erzeugen.
 - id: t05-c016
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -247,7 +248,7 @@
   front: "Gilt die Entitätsintegrität auch für Abfrageergebnisse und Sichten?"
   back: |-
     Nein. Sie gilt für die **gespeicherten** Relationen, also die Basistabellen.
-    Ein Abfrageergebnis oder eine Sicht (t12) braucht keinen Primärschlüssel und darf doppelte Zeilen enthalten, etwa nach einer Projektion, die den Schlüssel weglässt.
+    Ein Abfrageergebnis oder eine Sicht (t12) braucht keinen Primärschlüssel. In SQL darf es auch doppelte Zeilen enthalten, etwa nach einem `SELECT` ohne `DISTINCT`, das den Schlüssel weglässt. Im Modell entfernt die Projektion Duplikate dagegen (t08).
 - id: t05-c029
   status: draft
   reviews: []
