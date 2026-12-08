@@ -11,7 +11,7 @@
     Gib ein **eigenes** Beispiel (nicht aus dem Kurstext) als Relation mit Schlüssel und konkreten FDs an, in dem eine transitive Abhängigkeit vorkommt. Begründe, warum die Relation nicht in 3NF ist, und gib die Zerlegung in 3NF mit Primär- und Fremdschlüsseln an.
   solution: |-
     - **Funktionale Abhängigkeit X → Y:** Haben zwei Tupel denselben X-Wert, haben sie auch denselben Y-Wert. Zu jedem X-Wert gibt es also genau einen (gleichwertig: höchstens einen) Y-Wert. Das gilt für alle zulässigen Ausprägungen, nicht nur für die gerade gespeicherten Daten.
-    - **Transitive Abhängigkeit:** Z hängt transitiv von X ab, wenn X → Y und Y → Z gelten und das Zwischenglied Y kein Schlüssel(teil) ist, im einfachsten Fall ein Nichtschlüsselattribut. Die strengere Fassung verlangt zusätzlich ausdrücklich Y ↛ X und Z ∉ X ∪ Y. Beide Fassungen sind richtig.
+    - **Transitive Abhängigkeit:** Z hängt transitiv von X ab, wenn X → Y und Y → Z gelten und das Zwischenglied Y kein Schlüssel(teil) ist, im einfachsten Fall ein Nichtschlüsselattribut. Die strengere Fassung verlangt zusätzlich ausdrücklich Y ↛ X und Z ∉ X ∪ Y. Beide Fassungen sind richtig. Ebenfalls richtig ist die verbreitete Fassung mit X → Y, Y → Z, Y ↛ X und Z ∉ X ∪ Y, aber ohne die Bedingung „kein Schlüsselteil“. Dort zählt eine partielle Abhängigkeit als Sonderfall der transitiven, im Kurstext wird beides getrennt.
 
     Beispiel (Musterlösung, andere passende Beispiele gleichwertig): Ein Instrumentenverleih speichert Leihvertrag(<u>VertragNr</u>, Beginn, InstrumentNr, Instrumentart).
     - VertragNr → Beginn, InstrumentNr (jeder Vertrag betrifft genau ein Instrument)
@@ -30,7 +30,7 @@
   rubric:
     - criterion: "Funktionale Abhängigkeit korrekt erklärt (gleiche X-Werte erzwingen gleiche Y-Werte; „genau ein“ oder „höchstens ein“ Y-Wert je X-Wert gleichwertig)"
       points: 1
-    - criterion: "Transitive Abhängigkeit korrekt definiert: Kette X → Y → Z über ein Zwischenglied Y, das kein Schlüssel(teil) ist; die Fassung mit zusätzlicher Bedingung Y ↛ X ist ebenso voll richtig"
+    - criterion: "Transitive Abhängigkeit korrekt definiert: Kette X → Y → Z über ein Zwischenglied Y, das kein Schlüssel(teil) ist; die Fassung mit zusätzlicher Bedingung Y ↛ X ist ebenso voll richtig, ebenso die Fassung mit Y ↛ X statt „kein Schlüssel(teil)“"
       points: 1
     - criterion: "Eigenes Beispiel (nicht aus dem Kurstext) als Relation mit Schlüssel und konkreten, durch eine Geschäftsregel begründeten FDs"
       points: 1.5
