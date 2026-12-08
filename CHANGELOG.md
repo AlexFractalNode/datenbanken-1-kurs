@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-08
+
 ### Inhalt
 - Checkliste `reviews/stichproben-v1.1.md` für das Stichproben-Review: je Thema drei Elemente (in der Gegenprüfung geänderte zuerst, Rest per festem Zufallsstartwert); Status `verified` wird erst nach dem Gegenlesen gesetzt (#11).
 - Zusammenfassungen aller 13 Themen auf etwa 2600–2700 Wörter gestrafft; herausgelöste Detailaussagen stehen in 72 neuen Karteikarten (Entwurf), Varianten-Passagen sind vollständig erhalten (#15).
