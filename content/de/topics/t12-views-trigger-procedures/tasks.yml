@@ -141,7 +141,7 @@
     - (R2) Ein Instrument, das nicht verliehen wird, darf nicht ausgeliehen werden.
     - (R3) Ein Inventarstück, das noch nicht zurückgegeben ist, darf nicht ein zweites Mal ausgeliehen werden. Die Inventarnummer bezeichnet ein Stück **schulweit eindeutig**.
 
-    a) Lässt sich R2 deklarativ sichern, also ohne Trigger? Nenne die Möglichkeiten, die die SQL-Norm bzw. Firebird 3 dafür bieten, und begründe, warum sie R2 **in Firebird 3** nicht zuverlässig durchsetzen. (3 P)
+    a) Für diesen Teil soll R2 nicht nur beim Einfügen, sondern **dauerhaft** gelten: Es darf zu keinem Zeitpunkt eine Ausleihe eines Instruments mit `leihgebuehr IS NULL` geben. Lässt sich R2 so deklarativ sichern, also ohne Trigger? Nenne die Möglichkeiten, die die SQL-Norm bzw. Firebird 3 dafür bieten, und begründe, warum sie R2 **in Firebird 3** nicht zuverlässig durchsetzen. (3 P)
 
     b) Schreibe einen Trigger, der alle drei Regeln beim Einfügen umsetzt. Du darfst Firebird PSQL, die SQL:2003-Form von Firebird oder die Standardform (`… ON ausleihe FOR EACH ROW …`, `IF … END IF`) verwenden. In Firebird sind die Exceptions schon angelegt:
 
