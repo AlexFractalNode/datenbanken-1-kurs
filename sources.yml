@@ -93,6 +93,33 @@
     - "Prepared Statements (sqlite3_prepare, Parameterbindung): https://www.sqlite.org/c3ref/prepare.html"
     - "SQLite Copyright (Lizenznachweis): https://www.sqlite.org/copyright.html"
 
+- id: hsqldb-guide-schemas
+  title: "HyperSQL User Guide, Chapter 3: Schemas and Database Objects"
+  author: Fred Toussi / The HSQL Development Group
+  url: "https://hsqldb.org/doc/guide/databaseobjects-chapt.html"
+  license: "HSQLDB License (unveränderte Weitergabe erlaubt, laut Hinweis am Kapitelanfang); nur Verweis, keine Textübernahme"
+  accessed: "2026-12-08"
+  kind: docs
+  topics: [t05, t12]
+  refs:
+    - "Abschnitt „Assertions“ (ASSERTION als eigenständiges Schemaobjekt der obersten Ebene mit einer Suchbedingung, die nicht FALSE sein darf; von HyperSQL nicht unterstützt): https://hsqldb.org/doc/guide/databaseobjects-chapt.html#dbc_assertions"
+    - "Abschnitt „Statements for Schema Definition and Manipulation“ › CREATE ASSERTION (Syntax CREATE ASSERTION <constraint name> CHECK (<search condition>); als künftiges Feature gekennzeichnet)"
+    - "Zweitquelle neben postgresql-17-docs-sql (Appendix D.2 Unsupported Features) für CREATE ASSERTION und deren fehlende Umsetzung"
+
+- id: openjdk-java-sql-connection
+  title: "OpenJDK 21, Quelltext java.sql.Connection (Javadoc-Kommentare der Schnittstelle)"
+  author: Oracle and/or its affiliates (OpenJDK)
+  url: "https://github.com/openjdk/jdk/blob/jdk-21-ga/src/java.sql/share/classes/java/sql/Connection.java"
+  license: "GPL-2.0 mit Classpath Exception (laut Dateikopf); nur Verweis, keine Textübernahme"
+  accessed: "2026-12-08"
+  kind: docs
+  topics: [t13]
+  refs:
+    - "Klassenkommentar (Connection standardmäßig im Auto-Commit-Modus, jede Anweisung wird sofort festgeschrieben; nach Abschalten muss commit explizit aufgerufen werden)"
+    - "setAutoCommit (neue Verbindungen sind standardmäßig im Auto-Commit-Modus; sonst werden Anweisungen zu Transaktionen gruppiert, die commit oder rollback beendet)"
+    - "commit und rollback (nur bei abgeschaltetem Auto-Commit zu verwenden; SQLException, wenn die Verbindung im Auto-Commit-Modus ist)"
+    - "Zweitquelle neben wpen-java-database-connectivity (dort nur Codebeispiel mit setAutoCommit(false))"
+
 # ---------- Wikibooks / OER ----------
 - id: wikibooks-einfuehrung-in-sql
   title: "Einführung in SQL (Wikibooks)"
@@ -861,6 +888,60 @@
   kind: wiki
   topics: [t03]
   refs: ["Nur Teildeckung der Sichtenintegration: Abschnitt „Impediments“ (semantische und strukturelle Heterogenität, Synonyme/Homonyme, Einheiten und Genauigkeit), Abschnitt „Schema matching“ › Methodology (Conforming the Schemas). Die Konfliktarten Namens-, Typ-, Wertebereichs-, Bedingungs- und Strukturkonflikt werden dort nicht als solche benannt."]
+
+- id: wpen-semantic-heterogeneity
+  title: "Semantic heterogeneity (English Wikipedia)"
+  url: "https://en.wikipedia.org/wiki/Semantic_heterogeneity"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t03]
+  refs: ["Abschnitt „History“ (Konflikte unabhängig entworfener Schemata; Vergleich von Integrationsmethoden durch Batini, Lenzerini und Navathe 1986, Namens- und Strukturkonflikte)", "Abschnitt „Classification“: Naming (Synonyms, Homonyms) → Namenskonflikt; Scale or Units, Precision, Data Representation (Primitive Data Type, Data Format) → Typkonflikt im Sinne des Kurses; Constraint Mismatch (abweichende Kardinalitäten) → Bedingungskonflikt; Structural conflicts, Generalization/Specialization, Schematic Discrepancy (Wert vs. Bezeichner) → Strukturkonflikt; Content Discrepancy (abweichende Aufzählungen) nur als Näherung an den Wertebereichskonflikt. Die fünf Konfliktnamen des Kurses verwendet der Artikel nicht."]
+
+- id: wp-anforderungsmanagement
+  title: "Anforderungsmanagement (Wikipedia; Ziel der Weiterleitung Requirements Engineering)"
+  url: "https://de.wikipedia.org/wiki/Anforderungsmanagement"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t03]
+  refs: ["Abschnitt „Allgemeines“ (Requirements Engineering als Teilbereich des Anforderungsmanagements: Ermittlung, Analyse, Spezifikation; Verifikation und Validierung; Verwaltung von Lastenheft und Pflichtenheft; agile Vorgehensmodelle erfassen Anforderungen iterativ)", "Abschnitt „Sprache“ (Anforderungsspezifikation wie Lastenheft oder Pflichtenheft für ein gemeinsames Verständnis von Auftraggeber und Auftragnehmer)"]
+
+- id: wp-lastenheft
+  title: "Lastenheft (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/Lastenheft"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t03]
+  refs: ["Einleitung und Abschnitt „Gegenstand“ (Anforderungen des Auftraggebers nach DIN 69901-5; beschreibt, was und wofür)", "Abschnitt „Folgeschritte“ (Pflichtenheft des Auftragnehmers beschreibt, wie und womit)", "Abschnitt „Abgrenzung“ (Begriffe in der Praxis oft unscharf verwendet)"]
+
+- id: wp-user-story
+  title: "User Story (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/User_Story"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t03]
+  refs: ["Einleitung (in Alltagssprache formulierte, bewusst kurze Anforderung; Einsatz in der agilen Softwareentwicklung)", "Abschnitt „User Stories erstellen“ (Vorlage „Als <Rolle> möchte ich <Ziel/Wunsch>, um <Nutzen>“)"]
+
+- id: wp-stakeholder
+  title: "Stakeholder (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/Stakeholder"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t03]
+  refs: ["Abschnitt „Stakeholder in der Systementwicklung“ (alle, die von Entwicklung und Betrieb eines Systems betroffen sind, auch Nutzende; Informationslieferanten für Ziele, Anforderungen und Randbedingungen)", "Abschnitt „Stakeholder im Projektmanagement“ (nach ISO 10006 alle mit Interesse am Projekt oder davon betroffen)"]
+
+- id: wpen-transition-constraint
+  title: "Transition constraint (English Wikipedia, Kurzartikel)"
+  url: "https://en.wikipedia.org/wiki/Transition_constraint"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t05, t12]
+  refs: ["Gesamter Kurzartikel: Übergangsbedingung verhindert einen Zustand, der wegen des vorherigen Zustands unmöglich ist (Beispiel Familienstand „married“ nicht zurück zu „single, never married“); in formalen Modellen Bedingung an jeden Übergang, ergänzend zu Kriterien an einzelne Zustände. Belegt die Unterscheidung dynamisch (Übergang) gegenüber statisch (Zustand), nennt die Begriffe statisch/dynamisch aber nicht."]
 
 - id: firebird-30-release-notes
   title: "Firebird 3.0 Release Notes"

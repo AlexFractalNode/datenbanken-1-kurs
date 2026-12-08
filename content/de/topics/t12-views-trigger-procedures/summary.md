@@ -26,6 +26,10 @@ sources:
     ref: "logische und physische Datenunabhängigkeit; Schemaänderung per Sichtdefinition vor dem Anwendungsprogramm verbergen"
   - id: wp-ansi-sparc-architektur
     ref: "Drei-Ebenen-Architektur (externe, konzeptionelle, interne Ebene), Datenunabhängigkeit"
+  - id: wpen-transition-constraint
+    ref: "Kurzartikel: Übergangsbedingung prüft den Übergang vom vorherigen Zustand (Beispiel Familienstand); ergänzt Kriterien an einzelne Zustände (dynamisch gegenüber statisch, ohne diese Begriffe)"
+  - id: hsqldb-guide-schemas
+    ref: "Abschnitt „Assertions“ (ASSERTION als eigenständiges Schemaobjekt, nicht an eine Tabelle gebunden, in HyperSQL nicht unterstützt) und CREATE ASSERTION (Syntax mit CHECK): https://hsqldb.org/doc/guide/databaseobjects-chapt.html#dbc_assertions"
 ---
 
 # Views, Trigger, Stored Procedures, Index

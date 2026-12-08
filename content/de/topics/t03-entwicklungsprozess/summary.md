@@ -26,6 +26,16 @@ sources:
     ref: "Abschnitt „Impediments“ (semantische und strukturelle Heterogenität, Synonyme und Homonyme, abweichende Einheiten und Genauigkeit) und Abschnitt „Schema matching“, Methodology „Conforming the Schemas“ (Schemata vor dem Zusammenführen angleichen); nur Teildeckung, Wertebereichs- und Bedingungskonflikte fehlen"
   - id: wp-ansi-sparc-architektur
     ref: "Einleitung: externe Ebene (individuelle Sichten für Benutzer und Anwendungen), konzeptionelle Ebene (vollständige, redundanzfreie Darstellung; Normalisierung des relationalen Schemas), interne Ebene (physische Speicherung, effizienter Zugriff, Indizes als bewusste Redundanz)"
+  - id: wpen-semantic-heterogeneity
+    ref: "Abschnitt „Classification“: Naming mit Synonyms und Homonyms (Namenskonflikt), Scale or Units, Precision und Data Representation (Typkonflikt), Constraint Mismatch mit abweichenden Kardinalitäten (Bedingungskonflikt), Structural conflicts und Generalization/Specialization (Strukturkonflikt), Content Discrepancy nur als Näherung an den Wertebereichskonflikt; Abschnitt „History“ (Batini, Lenzerini, Navathe 1986 zur Schemaintegration). Die Konfliktnamen des Kurses verwendet der Artikel nicht"
+  - id: wp-anforderungsmanagement
+    ref: "Abschnitt „Allgemeines“ (Requirements Engineering als Teilbereich des Anforderungsmanagements mit Ermittlung, Analyse und Spezifikation; Verifikation und Validierung; Lastenheft und Pflichtenheft; agile Vorgehensmodelle erfassen Anforderungen iterativ) und Abschnitt „Sprache“ (Anforderungsspezifikation für ein gemeinsames Verständnis von Auftraggeber und Auftragnehmer)"
+  - id: wp-lastenheft
+    ref: "Abschnitt „Gegenstand“ (Lastenheft: Anforderungen des Auftraggebers, was und wofür) und Abschnitt „Folgeschritte“ (Pflichtenheft des Auftragnehmers: wie und womit)"
+  - id: wp-user-story
+    ref: "Einleitung (kurze, in Alltagssprache formulierte Anforderung, agile Softwareentwicklung) und Abschnitt „User Stories erstellen“ (Vorlage „Als <Rolle> möchte ich <Ziel/Wunsch>, um <Nutzen>“)"
+  - id: wp-stakeholder
+    ref: "Abschnitte „Stakeholder in der Systementwicklung“ (alle, die von Entwicklung und Betrieb eines Systems betroffen sind; Informationslieferanten für Anforderungen) und „Stakeholder im Projektmanagement“ (Interesse am Projekt oder davon betroffen)"
 ---
 
 # Entwicklungsprozess

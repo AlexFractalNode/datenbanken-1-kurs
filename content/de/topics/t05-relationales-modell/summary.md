@@ -34,6 +34,10 @@ sources:
     ref: "Foreign Key Support (Abschn. 1 NULL im Kindschlüssel, 2 Aktivierung per PRAGMA foreign_keys, 3 Elternschlüssel PK oder UNIQUE, 4.1 zusammengesetzte Fremdschlüssel, 4.3 ON DELETE/ON UPDATE): https://www.sqlite.org/foreignkeys.html"
   - id: wp-datenbanktrigger
     ref: "Abschnitt „Eigenschaften“ (Auslösung bei INSERT/UPDATE/DELETE, BEFORE/AFTER, Einsatz für Integritätsprüfungen)"
+  - id: wpen-transition-constraint
+    ref: "Kurzartikel: Übergangsbedingung verhindert einen Zustand, der wegen des vorherigen unmöglich ist; ergänzt Kriterien an einzelne Zustände (dynamisch gegenüber statisch, ohne diese Begriffe)"
+  - id: hsqldb-guide-schemas
+    ref: "Abschnitt „Assertions“ (ASSERTION als eigenständiges Schemaobjekt mit Suchbedingung, in HyperSQL nicht unterstützt) und CREATE ASSERTION (Syntax mit CHECK): https://hsqldb.org/doc/guide/databaseobjects-chapt.html#dbc_assertions"
 ---
 
 # Relationales Modell & Integrität

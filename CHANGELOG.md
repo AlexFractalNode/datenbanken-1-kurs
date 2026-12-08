@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Inhalt
+- Zweitquellen in `sources.yml` und in den Quellenangaben von t03, t05, t12 und t13: Konfliktarten der Sichtenintegration, Requirements-Engineering-Begriffe (Lastenheft, Pflichtenheft, User Story, Stakeholder), Übergangsbedingungen und `CREATE ASSERTION`, Auto-Commit als JDBC-Voreinstellung; für das Fünf-Schichten-Modell (t02) fand sich keine offene Quelle (#13).
+
 ### Web-App
 - Fortschritts-Export enthält die Tageszählung neuer Karten; ein Import übernimmt sie nur vom selben lokalen Tag, ältere Exportdateien bleiben importierbar (#19).
 - Playground: Der Auto-Check erkennt an der Transaktions-ID, ob eine Anweisung die Prüf-Transaktion beendet hat (auch bei `COMMIT; BEGIN; …` mit anschließendem Fehler oder nachgebauter Markierung), und baut die Prüfdatenbank dann neu auf; Browser ohne Modul-Web-Worker bekommen einen verständlichen Hinweis (#18).

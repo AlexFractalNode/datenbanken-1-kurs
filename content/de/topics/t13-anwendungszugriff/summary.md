@@ -42,6 +42,8 @@ sources:
     ref: "Type 1 driver (JDBC-ODBC bridge, mit Java 8 aus dem JDK entfernt); Treibertypen 2–4"
   - id: wpen-java-database-connectivity
     ref: "Section Examples (DriverManager.getConnection, executeUpdate, while (rs.next()), setAutoCommit(false), commit, rollback)"
+  - id: openjdk-java-sql-connection
+    ref: "Klassenkommentar und setAutoCommit (neue Verbindungen standardmäßig im Auto-Commit-Modus, jede Anweisung als eigene Transaktion); commit und rollback (nur bei abgeschaltetem Auto-Commit, sonst SQLException)"
 ---
 
 # Anwendungszugriff & Sicherheit
