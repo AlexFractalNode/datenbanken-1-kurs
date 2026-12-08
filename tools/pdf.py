@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import typst
-from content import Content, load_all, load_doc
+from content import Content, load_all, load_doc, rendered_diagram_candidates
 
 TEMPLATE_DIR = Path(__file__).parent / "typst"
 SPACE_RE = re.compile(r"^(lines|box):(\d+)$")
@@ -99,7 +99,7 @@ def _scan_images(md: str) -> tuple[str, list[ImageRef]]:
     return md, refs
 
 
-def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, bytes]) -> str:
+def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, bytes], lang: str = "de") -> str:
     """Local diagram images -> rendered SVG shipped into the work dir; remote ones -> text."""
     _, refs = _scan_images(md)
     for ref in reversed(refs):
@@ -110,7 +110,8 @@ def _rewrite_images(md: str, tid: str, diagrams: Path | None, assets: dict[str, 
             name = Path(ref.dest).stem
             if Path(ref.dest).suffix.lower() not in (".dot", ".svg"):
                 raise PdfError(f"unsupported image {ref.dest!r} (only diagrams/*.dot are supported)")
-            svg = (diagrams or Path("dist/diagrams")) / tid / f"{name}.svg"
+            candidates = rendered_diagram_candidates(diagrams or Path("dist/diagrams"), lang, tid, name)
+            svg = next((p for p in candidates if p.is_file()), candidates[0])
             if not svg.is_file():
                 raise PdfError(
                     f"{ref.dest}: rendered diagram {svg} not found "
@@ -128,7 +129,7 @@ def _task_tid(t: dict) -> str:
     return m.group(1) if m else t.get("topic", "")
 
 
-def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] | None = None) -> dict:
+def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] | None = None, lang: str = "de") -> dict:
     space = t.get("space", "")
     if space == "none":
         space = ""
@@ -140,8 +141,8 @@ def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] |
         "id": t["id"],
         "topic": t.get("topic", ""),
         "points": t["points"],
-        "prompt": _rewrite_images(t["prompt"], tid, diagrams, assets),
-        "solution": _rewrite_images(t.get("solution", ""), tid, diagrams, assets),
+        "prompt": _rewrite_images(t["prompt"], tid, diagrams, assets, lang),
+        "solution": _rewrite_images(t.get("solution", ""), tid, diagrams, assets, lang),
         "rubric": [{"criterion": r["criterion"], "points": r["points"]} for r in t.get("rubric", [])],
         "space": space,
     }
@@ -149,7 +150,7 @@ def _task_data(t: dict, diagrams: Path | None = None, assets: dict[str, bytes] |
 
 def _exam_data(c: Content, eid: str, diagrams: Path | None = None, assets: dict | None = None) -> dict:
     exam = c.exams[eid]
-    tasks = [_task_data(t, diagrams, assets) for t in exam.get("tasks", [])]
+    tasks = [_task_data(t, diagrams, assets, c.lang) for t in exam.get("tasks", [])]
     return {
         "title": exam["title"],
         "minutes": exam.get("minutes", 90),
@@ -177,7 +178,7 @@ def cheatsheet_data(c: Content, diagrams: Path | None = None, assets: dict[str, 
     return {
         "title": doc.heading,
         "status": doc.status,
-        "body": _rewrite_images(doc.body, "", diagrams, assets),
+        "body": _rewrite_images(doc.body, "", diagrams, assets, c.lang),
     }
 
 
@@ -200,7 +201,7 @@ def build_spickzettel(out: Path) -> Path:
 
 def build_topic_sheets(c: Content, tid: str, out: Path, diagrams: Path | None = None) -> list[Path]:
     assets: dict[str, bytes] = {}
-    tasks = [_task_data(t, diagrams, assets) for t in c.tasks.get(tid, [])]
+    tasks = [_task_data(t, diagrams, assets, c.lang) for t in c.tasks.get(tid, [])]
     if not tasks:
         return []
     title = next((t["title"] for t in c.topics if t["id"] == tid), tid)

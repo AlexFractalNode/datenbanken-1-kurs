@@ -9,6 +9,8 @@
  *   - `db1:progress:<area>`  learning progress (exported, imported and reset as a whole)
  *   - `db1:settings:<name>`  UI settings (not part of the progress export)
  */
+import { ui, type Dict, type Lang } from './i18n';
+import { de } from './i18n/de';
 
 export const PROGRESS_PREFIX = 'db1:progress:';
 export const THEME_KEY = 'db1:settings:theme';
@@ -22,9 +24,26 @@ export interface ProgressExport {
   data: Record<string, string>;
 }
 
-export type ImportResult = { ok: true; count: number } | { ok: false; error: string };
+/**
+ * `error` is the German message; `code` (and `detail`) let the UI show it in its own language
+ * (`ui(lang).storage.importErrors[code]`, see `importErrorText`).
+ */
+export type ImportResult = { ok: true; count: number } | { ok: false; error: string; code: ImportErrorCode; detail?: string };
 
-export const STORAGE_UNAVAILABLE = 'Speicher nicht verfügbar – Fortschritt wird nur in diesem Tab gehalten.';
+type ImportErrors = Dict['storage']['importErrors'];
+export type ImportErrorCode = keyof ImportErrors;
+
+/** Message of an import error in a language. */
+export function importErrorText(code: ImportErrorCode, detail: string | undefined, lang: Lang = 'de'): string {
+  const entry = ui(lang).storage.importErrors[code] as string | ((d: string) => string);
+  return typeof entry === 'function' ? entry(detail ?? '') : entry;
+}
+
+export function importError(code: ImportErrorCode, detail?: string): { ok: false; error: string; code: ImportErrorCode; detail?: string } {
+  return { ok: false, error: importErrorText(code, detail), code, ...(detail !== undefined ? { detail } : {}) };
+}
+
+export const STORAGE_UNAVAILABLE = de.storage.unavailable;
 
 function storage(): Storage | null {
   try {
@@ -124,21 +143,21 @@ export function importProgress(json: string): ImportResult {
   try {
     parsed = JSON.parse(json);
   } catch {
-    return { ok: false, error: 'Die Datei enthält kein JSON.' };
+    return importError('notJson');
   }
-  if (typeof parsed !== 'object' || parsed === null) return { ok: false, error: 'Unbekanntes Format.' };
+  if (typeof parsed !== 'object' || parsed === null) return importError('unknownFormat');
   const obj = parsed as Record<string, unknown>;
-  if (obj.format !== PROGRESS_FORMAT) return { ok: false, error: 'Unbekanntes Format – keine Fortschrittsdatei dieses Kurses.' };
-  if (obj.version !== PROGRESS_VERSION) return { ok: false, error: `Nicht unterstützte Version ${String(obj.version)}.` };
+  if (obj.format !== PROGRESS_FORMAT) return importError('notCourseFile');
+  if (obj.version !== PROGRESS_VERSION) return importError('version', String(obj.version));
   if (typeof obj.data !== 'object' || obj.data === null || Array.isArray(obj.data)) {
-    return { ok: false, error: 'Unbekanntes Format – Datenteil fehlt.' };
+    return importError('noData');
   }
   const entries = Object.entries(obj.data as Record<string, unknown>);
   for (const [key, value] of entries) {
-    if (!key.startsWith(PROGRESS_PREFIX)) return { ok: false, error: `Unerwarteter Schlüssel „${key}“.` };
-    if (typeof value !== 'string') return { ok: false, error: `Ungültiger Wert für „${key}“.` };
+    if (!key.startsWith(PROGRESS_PREFIX)) return importError('unexpectedKey', key);
+    if (typeof value !== 'string') return importError('invalidValue', key);
   }
-  if (!isStorageAvailable()) return { ok: false, error: STORAGE_UNAVAILABLE };
+  if (!isStorageAvailable()) return importError('unavailable');
 
   const backup = exportProgress().data;
   resetProgress();
@@ -147,7 +166,7 @@ export function importProgress(json: string): ImportResult {
       // Roll back to the previous state so a failed import never loses progress.
       resetProgress();
       for (const [k, v] of Object.entries(backup)) writeItem(k, v);
-      return { ok: false, error: 'Speichern fehlgeschlagen (Speicher voll?). Alter Stand wiederhergestellt.' };
+      return importError('saveFailed');
     }
   }
   return { ok: true, count: entries.length };

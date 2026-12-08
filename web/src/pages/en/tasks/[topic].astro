@@ -1,0 +1,19 @@
+---
+/** English task pages: one for every topic with German tasks, so the language switch always has a target. */
+import TopicTasksView from '../../../views/TopicTasksView.astro';
+import { getTopic, getTopics, type Topic } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return getTopics(undefined, 'en')
+    .filter((topic) => getTopic(topic.id).tasks.length > 0)
+    .map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}
+
+interface Props {
+  topic: Topic;
+}
+
+const { topic } = Astro.props;
+---
+
+<TopicTasksView topic={topic} lang="en" />

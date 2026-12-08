@@ -142,6 +142,17 @@ def _read_yaml(c: Content, path: Path, default: Any) -> Any:
     return default if data is None else data
 
 
+def rendered_diagram_candidates(diagrams: Path, lang: str, tid: str, name: str) -> list[Path]:
+    """Where ``tools/render_diagrams.mjs`` puts the SVG of ``diagrams/<name>.dot`` of topic ``tid``.
+
+    German diagrams are rendered to ``<diagrams>/<tNN>/<name>.svg``, other languages to
+    ``<diagrams>/<lang>/<tNN>/<name>.svg`` (so they never overwrite the German ones, #6). Like the web
+    pages, another language falls back to the German diagram of the same name.
+    """
+    german = diagrams / tid / f"{name}.svg"
+    return [german] if lang == "de" else [diagrams / lang / tid / f"{name}.svg", german]
+
+
 def load_all(root: Path, lang: str = "de") -> Content:
     root = Path(root)
     c = Content(root=root, lang=lang)

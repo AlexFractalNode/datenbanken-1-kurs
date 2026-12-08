@@ -8,7 +8,8 @@ Usage: anki_export.py [--out dist/anki] [--root .] [--lang de] [--per-topic]
   ``genanki.guid_for(card id)`` so re-imports update instead of duplicating.
 * Markdown is converted to HTML with the ``markdown`` package. A card's
   ``diagram`` value (a simple name) is looked up as ``<--diagrams>/<tNN>/<name>.svg``
-  (default ``dist/diagrams``), then ``<topic dir>/diagrams/<name>.svg``, and shipped
+  (default ``dist/diagrams``; other languages first ``<--diagrams>/<lang>/<tNN>/<name>.svg``),
+  then ``<topic dir>/diagrams/<name>.svg``, and shipped
   as media ``<tNN>-<name>.svg``; a missing file is a warning and skipped.
 * Raw HTML in the Markdown is escaped.
 """
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import genanki
 import markdown
-from content import Content, load_all
+from content import Content, load_all, rendered_diagram_candidates
 
 # Fixed IDs (never change: Anki identifies the note type and decks by them).
 MODEL_ID = 1607392319
@@ -82,7 +83,7 @@ def _source_text(c: Content, card: dict) -> str:
 def _find_svg(c: Content, tid: str, name: str, diagrams: Path | None) -> Path | None:
     candidates = []
     if diagrams is not None:
-        candidates.append(diagrams / tid / f"{name}.svg")
+        candidates.extend(rendered_diagram_candidates(diagrams, c.lang, tid, name))
     if tid in c.topic_dirs:
         candidates.append(c.topic_dirs[tid] / "diagrams" / f"{name}.svg")
     return next((p for p in candidates if p.is_file()), None)
@@ -151,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default=".")
     ap.add_argument("--lang", default="de")
     ap.add_argument("--per-topic", action="store_true")
-    ap.add_argument("--diagrams", default="dist/diagrams", help="rendered SVGs: <dir>/<tNN>/<name>.svg")
+    ap.add_argument("--diagrams", default="dist/diagrams", help="rendered SVGs: <dir>/<tNN>/<name>.svg (other languages: <dir>/<lang>/<tNN>/)")
     args = ap.parse_args(argv)
     c = load_all(Path(args.root), args.lang)
     if c.errors:

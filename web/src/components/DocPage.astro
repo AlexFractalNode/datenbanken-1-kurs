@@ -1,14 +1,17 @@
 ---
 /**
- * Course document from `content/de/<slug>.md` (cheatsheet, spickzettel, lernplan) as a page body.
+ * Course document from `content/<lang>/<slug>.md` (cheatsheet, spickzettel, lernplan) as a page body.
  * The Markdown goes through the sanitising pipeline (raw HTML escaped, unsafe links dropped); referenced
  * `diagrams/<name>.dot` files (next to the documents) are rendered by the same function as on the topic pages.
- * Without the file the page shows an empty state instead of failing.
+ * Without the file the page shows an empty state instead of failing; on English pages a document that only
+ * exists in German gets a translation notice with a link to the German page (#6).
  */
 import { getDoc, getDocDiagram, type DocSlug } from '../lib/content';
+import { routePath, ui, type Lang, type RouteKey } from '../lib/i18n';
 import { renderMarkdownWithDiagrams } from '../lib/markdown';
 import { withBase } from '../lib/nav';
-import { STATUS_CLASS, STATUS_LABEL } from '../lib/labels';
+import { STATUS_CLASS } from '../lib/labels';
+import TranslationNotice from './TranslationNotice.astro';
 
 interface Props {
   slug: DocSlug;
@@ -18,30 +21,37 @@ interface Props {
   fallbackTitle: string;
   /** Short note below the heading (what this page is for). */
   lead: string;
+  lang?: Lang;
 }
 
-const { slug, unit, fallbackTitle, lead } = Astro.props;
-const doc = getDoc(slug);
-const html = doc ? await renderMarkdownWithDiagrams(doc.body, (name) => getDocDiagram(name), 2) : '';
+const ROUTE_OF: Record<DocSlug, RouteKey> = { cheatsheet: 'cheatsheet', spickzettel: 'cribSheet', lernplan: 'studyPlan' };
+
+const { slug, unit, fallbackTitle, lead, lang = 'de' } = Astro.props;
+const t = ui(lang);
+const doc = getDoc(slug, undefined, lang);
+// Only the German original exists: the English page points there instead of showing it.
+const untranslated = !doc && lang !== 'de' && getDoc(slug, undefined, 'de') !== null;
+const html = doc ? await renderMarkdownWithDiagrams(doc.body, (name) => getDocDiagram(name, undefined, lang), 2) : '';
 const sections = doc ? (html.match(/<h2[ >]/g) ?? []).length : 0;
 ---
 
 <header class="page-head">
   <h1>{doc?.heading ?? fallbackTitle}</h1>
   <p class="lead">{lead}</p>
-  {doc && <p class="meta"><span class={STATUS_CLASS[doc.status]}>{STATUS_LABEL[doc.status]}</span></p>}
+  {doc && <p class="meta"><span class={STATUS_CLASS[doc.status]}>{t.labels.status[doc.status]}</span></p>}
 </header>
 
 {
   doc ? (
     <article class="prose doc" data-verify-unit={unit} data-verify-state="ready" data-verify-count={sections} set:html={html} />
+  ) : untranslated ? (
+    <div data-verify-unit={unit} data-verify-state="empty" data-verify-count="0">
+      <TranslationNotice html={t.translation.docHtml(withBase(routePath('de', ROUTE_OF[slug])))} count={0} lang={lang} />
+    </div>
   ) : (
     <section class="empty-state" data-verify-unit={unit} data-verify-state="empty" data-verify-count="0" aria-labelledby={`${unit}-missing`}>
-      <h2 id={`${unit}-missing`}>Dieses Dokument ist noch nicht veröffentlicht</h2>
-      <p>
-        Bis dahin helfen dir die <a href={withBase('themen/')}>Zusammenfassungen der Themen</a> und das{' '}
-        <a href={withBase('glossar/')}>Glossar</a>.
-      </p>
+      <h2 id={`${unit}-missing`}>{t.pages.doc.missingHeading}</h2>
+      <p set:html={t.pages.doc.missingHtml(withBase(routePath(lang, 'topics')), withBase(routePath(lang, 'glossary')))} />
     </section>
   )
 }

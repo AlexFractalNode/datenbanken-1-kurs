@@ -1,0 +1,32 @@
+---
+/** Quiz page in one language (#6). */
+import Quiz from '../components/Quiz';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getTopic, getTopics } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { quizProps } from '../lib/island-props';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.quiz;
+const { items, topics } = await quizProps(undefined, lang);
+const germanCount = lang === 'de' ? items.length : getTopics().reduce((n, topic) => n + getTopic(topic.id).quiz.length, 0);
+---
+
+<Base title={p.title} description={p.description} noindex lang={lang}>
+  <header class="page-head">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+  {germanCount > items.length && <TranslationNotice html={t.translation.listHtml(withBase(routePath('de', 'quiz')))} count={items.length} lang={lang} />}
+  <Quiz client:load items={items} topics={topics} lang={lang} />
+  <noscript>
+    <p class="notice notice--warn" set:html={p.noscriptHtml(withBase(routePath(lang, 'tasks')))} />
+  </noscript>
+</Base>

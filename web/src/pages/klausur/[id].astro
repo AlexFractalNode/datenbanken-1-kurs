@@ -1,9 +1,8 @@
 ---
 /** Timed exam simulation (ExamRunner island) for one exam. */
-import ExamRunner from '../../components/ExamRunner';
-import Base from '../../layouts/Base.astro';
+import ExamView from '../../views/ExamView.astro';
 import { getExams } from '../../lib/content';
-import { examProps } from '../../lib/island-props';
+import { routePath } from '../../lib/i18n';
 import { withBase } from '../../lib/nav';
 
 /** Canonical pages use the exam id (`e01`); the file name (`exam-01`) redirects to it. */
@@ -13,22 +12,7 @@ export function getStaticPaths() {
 
 const { id } = Astro.params;
 const slugged = getExams().find((e) => e.slug === id);
-if (slugged) return Astro.redirect(withBase(`klausur/${slugged.id}/`));
-const exam = (await examProps()).find((e) => e.id === id);
-if (!exam) throw new Error(`Unknown exam ${id}`);
+if (slugged) return Astro.redirect(withBase(routePath('de', 'exams', `${slugged.id}/`)));
 ---
 
-<Base title={exam.title} description={`Klausur-Simulation: ${exam.title} (${exam.minutes} Minuten).`} noindex>
-  <header class="page-head">
-    <p class="eyebrow">
-      <a href={withBase('klausur/')}>Klausur</a>
-      <span aria-hidden="true">/</span>
-      <span class="key">{exam.id}</span>
-    </p>
-    <h1>{exam.title}</h1>
-  </header>
-  <ExamRunner client:load exam={exam} />
-  <noscript>
-    <p class="notice notice--warn">Die Klausur-Simulation braucht JavaScript für Timer und Selbstbewertung.</p>
-  </noscript>
-</Base>
+<ExamView id={id} lang="de" />

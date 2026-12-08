@@ -10,22 +10,27 @@ import { join, resolve } from 'node:path';
 import type { PlaygroundDb, PlaygroundTask } from '../components/Playground';
 import { contentRoot, getDiagram, getTopic, getTopics } from './content';
 import { diagramFigureHtml, renderDot } from './diagram';
+import { de } from './i18n/de';
+import { ui, type Lang } from './i18n';
 import { renderInline, renderMarkdownWithDiagrams } from './markdown';
 import type { TopicOption } from './topic-filter';
 
-export const DATABASES: { name: PlaygroundDb['name']; title: string }[] = [
-  { name: 'musikschule', title: 'Musikschule' },
-  { name: 'firma', title: 'Firma' },
-];
+/** The sample databases with their German titles (`ui(lang).labels.databases` has them per language). */
+export const DATABASES: { name: PlaygroundDb['name']; title: string }[] = (['musikschule', 'firma'] as const).map((name) => ({
+  name,
+  title: de.labels.databases[name],
+}));
 
 export function dbRoot(): string {
   const fromEnv = process.env.DB_ROOT;
   return resolve(fromEnv && fromEnv.trim() !== '' ? fromEnv : '../db');
 }
 
-export async function playgroundDatabases(root: string = dbRoot()): Promise<PlaygroundDb[]> {
+export async function playgroundDatabases(root: string = dbRoot(), lang: Lang = 'de'): Promise<PlaygroundDb[]> {
   const out: PlaygroundDb[] = [];
-  for (const { name, title } of DATABASES) {
+  const labels = ui(lang).labels;
+  for (const { name } of DATABASES) {
+    const title = labels.databases[name];
     const dir = join(root, name);
     const schemaFile = join(dir, 'schema.pg.sql');
     const seedFile = join(dir, 'seed.sql');
@@ -37,7 +42,7 @@ export async function playgroundDatabases(root: string = dbRoot()): Promise<Play
       schema: readFileSync(schemaFile, 'utf8'),
       seed: readFileSync(seedFile, 'utf8'),
       diagramHtml: existsSync(erdFile)
-        ? diagramFigureHtml(await renderDot(readFileSync(erdFile, 'utf8')), `ER-Diagramm der Beispieldatenbank ${title} (Chen-Notation)`)
+        ? diagramFigureHtml(await renderDot(readFileSync(erdFile, 'utf8')), labels.erDiagram(title))
         : '',
     });
   }
@@ -47,15 +52,16 @@ export async function playgroundDatabases(root: string = dbRoot()): Promise<Play
 export async function playgroundProps(
   root: string = contentRoot(),
   dbDir: string = dbRoot(),
+  lang: Lang = 'de',
 ): Promise<{ tasks: PlaygroundTask[]; databases: PlaygroundDb[]; topics: TopicOption[] }> {
-  const databases = await playgroundDatabases(dbDir);
+  const databases = await playgroundDatabases(dbDir, lang);
   const tasks: PlaygroundTask[] = [];
   const topics: TopicOption[] = [];
-  for (const topic of getTopics(root)) {
-    const { sqlTasks } = getTopic(topic.id, root);
+  for (const topic of getTopics(root, lang)) {
+    const { sqlTasks } = getTopic(topic.id, root, lang);
     if (sqlTasks.length === 0) continue;
     topics.push({ id: topic.id, title: topic.title });
-    const loadDot = (name: string) => getDiagram(topic.id, name, root);
+    const loadDot = (name: string) => getDiagram(topic.id, name, root, lang);
     for (const t of sqlTasks) {
       tasks.push({
         id: t.id,

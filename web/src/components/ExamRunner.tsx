@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { RECOVERED_NOTICE, SAVE_FAILED_NOTICE, progress, recordActivity, storageNotice, type ExamAttempt } from '../lib/progress';
+import { ui, type Lang } from '../lib/i18n';
+import { progress, recordActivity, storageNotice, type ExamAttempt } from '../lib/progress';
 import type { TaskCardData } from './TaskCard';
 
 export interface ExamTaskData extends TaskCardData {
@@ -16,6 +17,7 @@ export interface ExamData {
 
 interface Props {
   exam: ExamData;
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready' | 'error';
@@ -44,7 +46,9 @@ function ticked(task: { rubric: { points: number }[] }, indices: number[] | unde
   return [...new Set(indices ?? [])].reduce((n, i) => n + (i >= 0 && i < task.rubric.length ? task.rubric[i].points : 0), 0);
 }
 
-export default function ExamRunner({ exam }: Props) {
+export default function ExamRunner({ exam, lang = 'de' }: Props) {
+  const t = ui(lang);
+  const x = t.exam;
   const [mounted, setMounted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -118,7 +122,7 @@ export default function ExamRunner({ exam }: Props) {
 
   useEffect(() => {
     const loaded = progress.loadDetailed();
-    noticeRef.current = storageNotice(loaded);
+    noticeRef.current = storageNotice(loaded, lang);
     setNotice(noticeRef.current);
     setRecovered(loaded.recovered.length > 0);
     let stored = loaded.progress.exams[exam.id] ?? null;
@@ -148,14 +152,14 @@ export default function ExamRunner({ exam }: Props) {
     if (remaining <= 0) {
       persist({ ...attempt, status: 'grading', endedAt: new Date(endOf(attempt)).toISOString() });
       setConfirm(null);
-      setAnnouncement('Die Zeit ist abgelaufen. Eingaben sind gesperrt.');
+      setAnnouncement(x.timeUp);
       focusTarget.current = 'grading';
       return;
     }
     const left = Math.ceil(remaining / MINUTE);
     if (ANNOUNCE_AT.includes(left) && lastAnnounced.current !== left && left < attempt.minutes) {
       lastAnnounced.current = left;
-      setAnnouncement(left === 1 ? 'Noch 1 Minute.' : `Noch ${left} Minuten.`);
+      setAnnouncement(x.minutesLeft(left));
     }
   }, [now, attempt]);
 
@@ -241,12 +245,12 @@ export default function ExamRunner({ exam }: Props) {
   const cancelControls =
     confirm === 'cancel' ? (
       <div class="confirm" role="group" aria-labelledby="exam-cancel-text">
-        <p id="exam-cancel-text">Diesen Versuch verwerfen? Notizen und Selbstbewertung gehen verloren.</p>
+        <p id="exam-cancel-text">{x.discardQuestion}</p>
         <button ref={confirmRef} type="button" class="button button--danger" onClick={onDiscard}>
-          Ja, Versuch verwerfen
+          {x.discard}
         </button>
         <button type="button" class="button button--ghost" onClick={dismissConfirm}>
-          Zurück
+          {x.back}
         </button>
       </div>
     ) : null;
@@ -254,18 +258,18 @@ export default function ExamRunner({ exam }: Props) {
   return (
     <section
       class="exam"
-      aria-label={`Klausur-Simulation ${exam.title}`}
+      aria-label={x.label(exam.title)}
       data-verify-unit="exam-runner"
       data-verify-state={state}
       data-verify-count={state === 'ready' ? exam.tasks.length : 0}
       data-exam-phase={phase}
     >
-      {!mounted && <p class="meta">Lade Klausur …</p>}
+      {!mounted && <p class="meta">{x.loading}</p>}
       {mounted && notice && <p class="notice notice--warn">{notice}</p>}
-      {recovered && <p class="notice notice--warn">{RECOVERED_NOTICE}</p>}
+      {recovered && <p class="notice notice--warn">{t.storage.recovered}</p>}
       {saveFailed && (
         <p role="alert" class="notice notice--warn">
-          {SAVE_FAILED_NOTICE}
+          {t.storage.saveFailed}
         </p>
       )}
       <p class="visually-hidden" aria-live="polite">
@@ -274,29 +278,23 @@ export default function ExamRunner({ exam }: Props) {
 
       {state === 'empty' && (
         <div class="empty-state">
-          <h2>Keine Aufgaben</h2>
-          <p>Diese Probeklausur enthält noch keine Aufgaben.</p>
+          <h2>{x.noneHeading}</h2>
+          <p>{x.noneText}</p>
         </div>
       )}
 
       {state === 'ready' && phase === 'intro' && (
         <div class="panel exam-intro">
-          <h2>So läuft die Simulation</h2>
+          <h2>{x.introHeading}</h2>
           <ul>
-            <li>
-              Du hast <strong>{exam.minutes} Minuten</strong> für {exam.tasks.length} Aufgaben mit zusammen {max} Punkten.
-            </li>
-            {available ? (
-              <li>Die Zeit läuft weiter, auch wenn du die Seite schließt oder neu lädst.</li>
-            ) : (
-              <li>Ohne Speicher gilt der Versuch nur, solange dieser Tab offen bleibt. Neuladen beendet ihn.</li>
-            )}
-            <li>Schreibe auf Papier, ohne Hilfsmittel. Die Notizfelder sind optional.</li>
-            <li>Nach Ablauf oder Abgabe bewertest du dich selbst nach dem Raster. Das Ergebnis siehst du in Prozent.</li>
+            <li dangerouslySetInnerHTML={{ __html: x.introTimeHtml(exam.minutes, exam.tasks.length, max) }} />
+            {available ? <li>{x.introPersist}</li> : <li>{x.introNoStorage}</li>}
+            <li>{x.introPaper}</li>
+            <li>{x.introGrading}</li>
           </ul>
           <div class="button-row">
             <button ref={startRef} type="button" class="button" onClick={onStart}>
-              Klausur starten
+              {x.start}
             </button>
           </div>
         </div>
@@ -306,7 +304,7 @@ export default function ExamRunner({ exam }: Props) {
         <div class={`exam-bar${remaining < 10 * MINUTE ? ' exam-bar--low' : ''}`}>
           <p class="exam-bar__clock">
             <span id="exam-timer-label" class="exam-bar__label">
-              Restzeit
+              {x.remaining}
             </span>{' '}
             <span role="timer" aria-labelledby="exam-timer-label" class="exam-bar__time">
               {formatClock(remaining)}
@@ -314,10 +312,10 @@ export default function ExamRunner({ exam }: Props) {
           </p>
           <div class="exam-bar__actions">
             <button type="button" class="button" onClick={(e) => askConfirm('submit', e)}>
-              Abgeben
+              {x.submit}
             </button>
             <button type="button" class="button button--ghost" onClick={(e) => askConfirm('cancel', e)}>
-              Versuch abbrechen
+              {x.cancel}
             </button>
           </div>
         </div>
@@ -325,12 +323,12 @@ export default function ExamRunner({ exam }: Props) {
 
       {state === 'ready' && phase === 'running' && confirm === 'submit' && (
         <div class="confirm" role="group" aria-labelledby="exam-submit-text">
-          <p id="exam-submit-text">Jetzt abgeben? Danach sind die Notizfelder gesperrt.</p>
+          <p id="exam-submit-text">{x.submitQuestion}</p>
           <button ref={confirmRef} type="button" class="button" onClick={onSubmit}>
-            Ja, jetzt abgeben
+            {x.submitConfirm}
           </button>
           <button type="button" class="button button--ghost" onClick={dismissConfirm}>
-            Weiter schreiben
+            {x.keepWriting}
           </button>
         </div>
       )}
@@ -339,11 +337,10 @@ export default function ExamRunner({ exam }: Props) {
       {state === 'ready' && attempt && phase === 'grading' && (
         <div class="exam-grading-head">
           <h2 ref={gradingRef} tabIndex={-1}>
-            Selbstbewertung
+            {x.grading}
           </h2>
           <p class="notice notice--info">
-            {timeUp ? 'Die Zeit ist abgelaufen. Eingaben sind gesperrt.' : 'Abgegeben. Eingaben sind gesperrt.'} Vergleiche
-            deine Lösung mit der Musterlösung und hake ab, was du erfüllt hast.
+            {timeUp ? x.timeUp : x.submitted} {x.gradingHint}
           </p>
         </div>
       )}
@@ -352,43 +349,43 @@ export default function ExamRunner({ exam }: Props) {
         <div class="exam-tasks">
           {phase === 'running' && (
             <h2 ref={tasksRef} tabIndex={-1}>
-              Aufgaben
+              {x.tasks}
             </h2>
           )}
-          {exam.tasks.map((t, n) => (
-            <article class="card exam-task" aria-labelledby={`${t.id}-title`}>
+          {exam.tasks.map((task, n) => (
+            <article class="card exam-task" aria-labelledby={`${task.id}-title`}>
               <div class="task__head">
-                <span class="key">{t.id}</span>
-                <h3 id={`${t.id}-title`} class="exam-task__title">
-                  Aufgabe {n + 1}
+                <span class="key">{task.id}</span>
+                <h3 id={`${task.id}-title`} class="exam-task__title">
+                  {x.task(n + 1)}
                 </h3>
                 <ul class="task__facts">
-                  <li>{t.typeLabel}</li>
-                  <li>{t.points} Punkte</li>
-                  <li>ca. {t.minutes} Min.</li>
+                  <li>{task.typeLabel}</li>
+                  <li>{t.labels.points(task.points)}</li>
+                  <li>{t.labels.minutes(task.minutes)}</li>
                 </ul>
               </div>
-              <div class="prose" dangerouslySetInnerHTML={{ __html: t.prompt }} />
+              <div class="prose" dangerouslySetInnerHTML={{ __html: task.prompt }} />
               <div class="field">
-                <label for={`${t.id}-notes`}>Notizen zu Aufgabe {t.id} (optional)</label>
+                <label for={`${task.id}-notes`}>{x.notes(task.id)}</label>
                 <textarea
-                  id={`${t.id}-notes`}
-                  value={attempt.answers[t.id] ?? ''}
+                  id={`${task.id}-notes`}
+                  value={attempt.answers[task.id] ?? ''}
                   disabled={phase !== 'running'}
-                  onInput={(e) => onNotes(t.id, (e.currentTarget as HTMLTextAreaElement).value)}
+                  onInput={(e) => onNotes(task.id, (e.currentTarget as HTMLTextAreaElement).value)}
                 />
               </div>
               {phase === 'grading' && (
                 <div class="task-card__solution">
-                  <h4 class="task-card__label">Musterlösung</h4>
-                  <div class="prose" dangerouslySetInnerHTML={{ __html: t.solution }} />
+                  <h4 class="task-card__label">{x.solution}</h4>
+                  <div class="prose" dangerouslySetInnerHTML={{ __html: task.solution }} />
                   <fieldset class="rubric-check">
-                    <legend>Raster für {t.id}</legend>
-                    {t.rubric.map((r, i) => (
+                    <legend>{x.rubric(task.id)}</legend>
+                    {task.rubric.map((r, i) => (
                       <label class="rubric-check__item" key={i}>
-                        <input type="checkbox" checked={(attempt.checked[t.id] ?? []).includes(i)} onChange={() => onTick(t.id, i)} />
+                        <input type="checkbox" checked={(attempt.checked[task.id] ?? []).includes(i)} onChange={() => onTick(task.id, i)} />
                         <span class="rubric-check__criterion" dangerouslySetInnerHTML={{ __html: r.criterion }} />
-                        <span class="rubric-check__points">({r.points} P.)</span>
+                        <span class="rubric-check__points">{t.labels.pointsShort(r.points)}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -402,14 +399,14 @@ export default function ExamRunner({ exam }: Props) {
       {state === 'ready' && attempt && phase === 'grading' && (
         <div class="panel exam-total">
           <p class="exam-total__line">
-            Summe: <output data-exam-total>{`${score} von ${max} Punkten (${percent} %)`}</output>
+            {x.sum} <output data-exam-total>{x.total(score, max, percent)}</output>
           </p>
           <div class="button-row">
             <button type="button" class="button" onClick={onFinish}>
-              Auswertung abschließen
+              {x.finish}
             </button>
             <button type="button" class="button button--ghost" onClick={(e) => askConfirm('cancel', e)}>
-              Versuch abbrechen
+              {x.cancel}
             </button>
           </div>
           {cancelControls}
@@ -419,28 +416,26 @@ export default function ExamRunner({ exam }: Props) {
       {state === 'ready' && attempt && phase === 'done' && (
         <div class="panel exam-result">
           <h2 ref={resultRef} tabIndex={-1}>
-            Ergebnis: {attempt.max ? Math.round(((attempt.score ?? 0) / attempt.max) * 100) : 0} %
+            {x.result(attempt.max ? Math.round(((attempt.score ?? 0) / attempt.max) * 100) : 0)}
           </h2>
-          <p>
-            {attempt.score ?? 0} von {attempt.max ?? max} Punkten nach deiner Selbstbewertung.
-          </p>
-          <div class="table-scroll" role="region" aria-label="Punkte je Aufgabe" tabIndex={0}>
+          <p>{x.resultText(attempt.score ?? 0, attempt.max ?? max)}</p>
+          <div class="table-scroll" role="region" aria-label={x.perTask} tabIndex={0}>
             <table>
-              <caption class="visually-hidden">Punkte je Aufgabe</caption>
+              <caption class="visually-hidden">{x.perTask}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Aufgabe</th>
-                  <th scope="col">Punkte</th>
+                  <th scope="col">{x.taskColumn}</th>
+                  <th scope="col">{x.pointsColumn}</th>
                 </tr>
               </thead>
               <tbody>
-                {exam.tasks.map((t) => (
+                {exam.tasks.map((task) => (
                   <tr>
                     <td>
-                      <span class="key">{t.id}</span> {t.typeLabel}
+                      <span class="key">{task.id}</span> {task.typeLabel}
                     </td>
                     <td>
-                      {taskScore(t)} / {t.rubric.reduce((m, r) => m + r.points, 0)}
+                      {taskScore(task)} / {task.rubric.reduce((m, r) => m + r.points, 0)}
                     </td>
                   </tr>
                 ))}
@@ -449,7 +444,7 @@ export default function ExamRunner({ exam }: Props) {
           </div>
           <div class="button-row">
             <button type="button" class="button" onClick={onDiscard}>
-              Neuer Versuch
+              {x.again}
             </button>
           </div>
         </div>

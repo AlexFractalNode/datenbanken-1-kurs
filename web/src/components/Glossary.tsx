@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { filterGlossary, type GlossaryItem } from '../lib/glossary';
+import { ui, type Lang } from '../lib/i18n';
 
 interface Props {
   items: GlossaryItem[];
   /** Topics for the filter (only those that occur in the glossary are offered). */
   topics: { id: string; title: string }[];
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready';
 
-const letterId = (letter: string) => `buchstabe-${letter === '#' ? 'sonstige' : letter.toLowerCase()}`;
 
 /** The live region speaks the hit count only after typing pauses, not after every key. */
 export const ANNOUNCE_DELAY_MS = 400;
@@ -28,7 +29,10 @@ function hashId(hash: string): string {
  * (only the filter needs it). Every entry keeps its anchor `#g-…`; following a link to an entry that
  * the current filter hides resets the filter.
  */
-export default function Glossary({ items, topics }: Props) {
+export default function Glossary({ items, topics, lang = 'de' }: Props) {
+  const t = ui(lang).glossary;
+  const other = lang === 'en' ? 'de' : 'en';
+  const letterId = (letter: string) => `${t.letterIdPrefix}-${letter === '#' ? t.otherLetters : letter.toLowerCase()}`;
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
   const [mounted, setMounted] = useState(false);
@@ -38,8 +42,8 @@ export default function Glossary({ items, topics }: Props) {
   const groups = useMemo(() => {
     const map = new Map<string, GlossaryItem[]>();
     for (const item of visible) map.set(item.letter, [...(map.get(item.letter) ?? []), item]);
-    return [...map.entries()].sort(([a], [b]) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b, 'de')));
-  }, [visible]);
+    return [...map.entries()].sort(([a], [b]) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b, lang)));
+  }, [visible, lang]);
   const topicsInUse = useMemo(() => topics.filter((t) => items.some((i) => i.topics.some((x) => x.id === t.id))), [items, topics]);
   const filtered = query.trim() !== '' || topic !== '';
   const [announced, setAnnounced] = useState(visible.length);
@@ -82,14 +86,14 @@ export default function Glossary({ items, topics }: Props) {
     <div data-verify-unit="glossary" data-verify-state={state} data-verify-count={visible.length}>
       {items.length === 0 ? (
         <section class="empty-state" aria-labelledby="no-glossary">
-          <h2 id="no-glossary">Das Glossar wird gerade aufgebaut</h2>
-          <p>Hier erscheinen bald die wichtigsten Begriffe aller Themen.</p>
+          <h2 id="no-glossary">{t.emptyHeading}</h2>
+          <p>{t.emptyText}</p>
         </section>
       ) : (
         <>
-          <form class="glossary-filter" role="search" aria-label="Glossar durchsuchen" onSubmit={(e) => e.preventDefault()}>
+          <form class="glossary-filter" role="search" aria-label={t.search} onSubmit={(e) => e.preventDefault()}>
             <div class="field">
-              <label for="gl-query">Begriff suchen</label>
+              <label for="gl-query">{t.query}</label>
               <input
                 id="gl-query"
                 type="search"
@@ -100,9 +104,9 @@ export default function Glossary({ items, topics }: Props) {
               />
             </div>
             <div class="field">
-              <label for="gl-topic">Thema</label>
+              <label for="gl-topic">{t.topic}</label>
               <select id="gl-topic" value={topic} disabled={!mounted} onChange={(e) => setTopic((e.currentTarget as HTMLSelectElement).value)}>
-                <option value="">Alle Themen</option>
+                <option value="">{t.allTopics}</option>
                 {topicsInUse.map((t) => (
                   <option value={t.id}>
                     {t.id} · {t.title}
@@ -112,22 +116,22 @@ export default function Glossary({ items, topics }: Props) {
             </div>
             {filtered && (
               <button type="button" class="button button--ghost" onClick={reset}>
-                Filter zurücksetzen
+                {t.reset}
               </button>
             )}
           </form>
           <p class="meta" role="status">
-            {mounted ? `${announced} von ${items.length} Einträgen` : `${items.length} Einträge`}
+            {mounted ? t.count(announced, items.length) : t.total(items.length)}
           </p>
 
           {visible.length === 0 ? (
             <section class="empty-state" aria-labelledby="no-hits">
-              <h2 id="no-hits">Keine Einträge gefunden</h2>
-              <p>Prüfe die Schreibweise oder suche nach einem Teil des Begriffs. Die englische Bezeichnung wird ebenfalls durchsucht.</p>
+              <h2 id="no-hits">{t.noHitsHeading}</h2>
+              <p>{t.noHitsText}</p>
             </section>
           ) : (
             <>
-              <nav aria-label="Buchstaben">
+              <nav aria-label={t.letters}>
                 <ul class="letter-nav">
                   {groups.map(([letter]) => (
                     <li>
@@ -143,20 +147,20 @@ export default function Glossary({ items, topics }: Props) {
                     {list.map((g) => (
                       <>
                         <dt id={g.id}>
-                          {g.de}
-                          {g.en.toLocaleLowerCase('de') !== g.de.toLocaleLowerCase('de') && (
-                            <span class="en" lang="en">
-                              {g.en}
+                          {g.termLang === lang ? g.term : <span lang={g.termLang}>{g.term}</span>}
+                          {g.termLang === lang && g[other].toLocaleLowerCase(other) !== g.term.toLocaleLowerCase(lang) && (
+                            <span class="en" lang={other}>
+                              {g[other]}
                             </span>
                           )}
-                          {g.keepEnglish && <span class="badge">Fachbegriff bleibt englisch</span>}
+                          {lang === 'de' && g.keepEnglish && <span class="badge">{t.keepEnglish}</span>}
                         </dt>
                         <dd>
                           <span dangerouslySetInnerHTML={{ __html: g.defHtml }} />
                           {g.topics.length > 0 && (
                             <span class="glossary__topics">
                               {' '}
-                              Mehr dazu:{' '}
+                              {t.more}{' '}
                               {g.topics.map((t, i) => (
                                 <>
                                   {i > 0 && ', '}

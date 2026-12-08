@@ -9,6 +9,7 @@ function overview(id: string, order: number, bonus = false): TopicOverview {
     hasSummary: false,
     counts: { cards: 0, quiz: 0, tasks: 0, sqlTasks: 0 },
     taskMinutes: 0,
+    pending: false,
   };
 }
 
@@ -37,5 +38,15 @@ describe('planPhases', () => {
     const { phases, bonus } = planPhases([overview('t04', 4)]);
     expect(phases.map((p) => p.title)).toEqual(['Modellieren']);
     expect(bonus).toEqual([]);
+  });
+});
+
+describe('planPhases in English (#6)', () => {
+  it('names the phases in English, with the same topics', () => {
+    const list = [overview('t01', 1), overview('t04', 4), overview('t07', 7), overview('t10', 10)];
+    const en = planPhases(list, 'en');
+    expect(en.phases.map((p) => p.title)).toEqual(['Concepts and models', 'Modeling', 'Theory of relations', 'SQL and applications']);
+    expect(en.phases.map((p) => ids(p.topics))).toEqual(planPhases(list).phases.map((p) => ids(p.topics)));
+    expect(planPhases(list).phases[0].title).toBe('Begriffe und Modelle');
   });
 });

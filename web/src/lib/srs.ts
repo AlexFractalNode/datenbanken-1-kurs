@@ -3,11 +3,18 @@
  * The scheduler is created asynchronously by ts-fsrs, so it is loaded once and cached.
  */
 import { DefaultScheduler, Rating, type Grade as FsrsGrade } from 'ts-fsrs';
+import { ui, type Lang } from './i18n';
+import { de } from './i18n/de';
 import type { FsrsCard } from './progress';
 
 export type Grade = 'again' | 'hard' | 'good' | 'easy';
 export const GRADES: Grade[] = ['again', 'hard', 'good', 'easy'];
-export const GRADE_LABEL: Record<Grade, string> = { again: 'Nochmal', hard: 'Schwer', good: 'Gut', easy: 'Einfach' };
+export const GRADE_LABEL: Record<Grade, string> = de.srs.grades;
+
+/** Labels of the rating buttons in a language. */
+export function gradeLabels(lang: Lang): Record<Grade, string> {
+  return ui(lang).srs.grades;
+}
 
 const RATING: Record<Grade, FsrsGrade> = {
   again: Rating.Again,
@@ -102,15 +109,13 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
-/** Short German interval label, e.g. "10 Min.", "3 Std.", "5 Tage", "2 Mon.", "1,1 J.". */
-export function formatInterval(ms: number): string {
+/** Short interval label, e.g. "10 Min.", "3 Std.", "5 Tage", "2 Mon.", "1,1 J." (English: "10 min.", "3 h", "5 days" …). */
+export function formatInterval(ms: number, lang: Lang = 'de'): string {
+  const t = ui(lang).srs;
   const value = Math.max(0, ms);
-  if (value < HOUR) return `${Math.max(1, Math.round(value / MIN))} Min.`;
-  if (value < DAY) return `${Math.round(value / HOUR)} Std.`;
-  if (value < 30 * DAY) {
-    const days = Math.round(value / DAY);
-    return days === 1 ? '1 Tag' : `${days} Tage`;
-  }
-  if (value < 365 * DAY) return `${Math.round(value / (30 * DAY))} Mon.`;
-  return `${(value / (365 * DAY)).toFixed(1).replace('.', ',')} J.`;
+  if (value < HOUR) return t.minutes(Math.max(1, Math.round(value / MIN)));
+  if (value < DAY) return t.hours(Math.round(value / HOUR));
+  if (value < 30 * DAY) return t.days(Math.round(value / DAY));
+  if (value < 365 * DAY) return t.months(Math.round(value / (30 * DAY)));
+  return t.years(value / (365 * DAY));
 }

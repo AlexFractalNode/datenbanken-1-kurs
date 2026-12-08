@@ -41,6 +41,11 @@ def test_web_content_ok_matches_schema(web_ok):
     c = load_all(web_ok)
     assert len(c.cards["t04"]) == 3 and len(c.quiz["t04"]) == 2 and len(c.sql_tasks["t04"]) == 2
     assert len(c.exams) == 1 and len(c.glossary) == 3 and len(c.sources) == 3
+    # The English counterpart (#6): t04 is partly translated (pending), the exam completely.
+    en = load_all(web_ok, "en")
+    assert len(en.cards["t04"]) == 2 and len(en.quiz["t04"]) == 1 and len(en.sql_tasks["t04"]) == 1
+    assert en.summaries["t04"].meta["translation"] == "pending"
+    assert len(en.exams) == 1 and "translation" not in en.exams["e01"]
 
 
 def test_web_content_empty_matches_schema(tmp_path):

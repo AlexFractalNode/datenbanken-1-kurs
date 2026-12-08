@@ -8,6 +8,8 @@
  * Calls run one after the other; a queued call only starts its timeout once it is sent. Unit tests
  * (no `Worker` in Node/happy-dom) pass `spawn` with the same host running in-process.
  */
+import { ui, type Lang } from './i18n';
+import { de } from './i18n/de';
 import type { CheckJob, CheckRun, Database, DbSource, RunResult } from './pg-core';
 import type { HostRequest, HostResponse } from './pg-host';
 
@@ -16,18 +18,39 @@ export type { CheckJob, CheckRun, Database, DbSource, RunResult } from './pg-cor
 
 export const QUERY_TIMEOUT_MS = 10_000;
 
-export const QUERY_TIMEOUT_ERROR =
-  `Abgebrochen: Die Anweisung lief länger als ${QUERY_TIMEOUT_MS / 1000} Sekunden (zum Beispiel eine rekursive Abfrage ohne Abbruchbedingung). ` +
-  'Die Datenbank wurde aus Schema und Beispieldaten neu aufgebaut; eigene Änderungen aus dem freien Üben sind dabei verloren gegangen.';
+export const QUERY_TIMEOUT_ERROR = de.engine.timeout(QUERY_TIMEOUT_MS / 1000);
 
-export const WORKER_CRASH_ERROR =
-  'Die Datenbank im Hintergrund ist abgestürzt (zum Beispiel, weil der Speicher nicht reichte). ' +
-  'Sie wurde aus Schema und Beispieldaten neu aufgebaut; eigene Änderungen aus dem freien Üben sind dabei verloren gegangen.';
+export const WORKER_CRASH_ERROR = de.engine.workerCrash;
 
-export const NO_WORKER_ERROR =
-  'Dein Browser kann die Übungsdatenbank nicht starten: Sie läuft im Hintergrund als Modul-Web-Worker, und das unterstützt dieser Browser nicht. ' +
-  'Öffne den Playground bitte in einer aktuellen Version von Firefox, Chrome, Edge oder Safari. ' +
-  'Aufgaben, Hinweise und Musterlösungen kannst du hier trotzdem lesen und auf Papier bearbeiten.';
+export const NO_WORKER_ERROR = de.engine.noWorker;
+
+/**
+ * The engine reports in German (the messages travel through the worker as plain text). This maps the
+ * engine's own messages to the page language; messages from PostgreSQL itself stay as they are.
+ */
+export function localizeEngineError(message: string, lang: Lang): string {
+  if (lang === 'de') return message;
+  const src = de.engine;
+  const t = ui(lang).engine;
+  const fixed: [string, string][] = [
+    [src.transactionBlocked, t.transactionBlocked],
+    [src.rebuiltAfterTransactionEnd, t.rebuiltAfterTransactionEnd],
+    [QUERY_TIMEOUT_ERROR, t.timeout(QUERY_TIMEOUT_MS / 1000)],
+    [src.workerCrash, t.workerCrash],
+    [src.noWorker, t.noWorker],
+    [src.notOpen, t.notOpen],
+  ];
+  for (const [from, to] of fixed) if (message === from) return to;
+  const [brokenBefore, brokenAfter] = src.checkDbBroken('\u0000').split('\u0000');
+  if (message.startsWith(brokenBefore) && message.endsWith(brokenAfter)) {
+    return t.checkDbBroken(message.slice(brokenBefore.length, message.length - brokenAfter.length));
+  }
+  for (const key of ['checkDb', 'buildFailed'] as const) {
+    const prefix = src[key]('');
+    if (message.startsWith(prefix)) return t[key](message.slice(prefix.length));
+  }
+  return message;
+}
 
 /** The part of the Web Worker API the client uses (tests pass a stand-in). */
 export interface WorkerLike {

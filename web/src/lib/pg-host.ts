@@ -3,6 +3,7 @@
  * time. It runs inside the Web Worker (`pg.worker.ts`); environments without workers (unit tests, SSR)
  * run it in-process, see `pg-engine.ts`. Requests and replies are plain, structured-cloneable data.
  */
+import { de } from './i18n/de';
 import { errorText, openCore, type CheckJob, type Database, type DbSource } from './pg-core';
 
 export type HostRequest =
@@ -24,7 +25,7 @@ export function createHost(post: (msg: HostResponse) => void): (msg: HostRequest
       await opened;
       return null;
     }
-    if (!db) throw new Error('Die Datenbank ist noch nicht geöffnet.');
+    if (!db) throw new Error(de.engine.notOpen);
     const database = await db;
     if (msg.op === 'run') return database.run(msg.sql);
     if (msg.op === 'check') return database.check(msg.job);

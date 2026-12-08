@@ -381,3 +381,32 @@ describe('Playground: "Ohne Rechner" mode', () => {
     expect(runButton().disabled).toBe(false);
   });
 });
+
+describe('Playground in English (#6)', () => {
+  it('speaks English, also for engine messages, checks and dialect hints', async () => {
+    const { container } = await mount({ lang: 'en', topics: [{ id: 't04', title: 'ER Modeling' }] });
+    expect(screen.getByRole('heading', { name: 'Exercise' })).toBeTruthy();
+    const field = screen.getByRole('textbox', { name: /SQL statement/ });
+    const run = () => screen.getByRole('button', { name: /^Run/ }) as HTMLButtonElement;
+    type(field, 'SELECT FIRST 1 bezeichnung FROM abteilung');
+    fireEvent.click(run());
+    await waitFor(() => expect(unit(container, 'sql-result').dataset.verifyState).toBe('error'), READY);
+    expect(screen.getByRole('note', { name: 'Hint on Firebird syntax' }).textContent).toMatch(/LIMIT/);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Task' }), { target: { value: 't04-s001' } });
+    await waitFor(() => expect(unit(container).dataset.verifyState).toBe('ready'), READY);
+    expect(screen.getByText('Row order matters')).toBeTruthy();
+    type(screen.getByRole('textbox', { name: /SQL statement/ }), 'SELECT bezeichnung FROM abteilung ORDER BY bezeichnung DESC LIMIT 3');
+    fireEvent.click(run());
+    await waitFor(() => expect(unit(container, 'sql-result').dataset.verifyState).toBe('ready'), READY);
+    expect(w(container).getByRole('status').textContent).toMatch(/^Not correct yet: Row 1 differs/);
+  });
+
+  it('explains a missing module worker in English; the contract keeps the original message', async () => {
+    const view = render(<Playground tasks={TASKS} databases={DATABASES} topics={[]} codeMirror={false} lang="en" engine={{ spawn: () => { throw new Error(NO_WORKER_ERROR); } }} />);
+    await waitFor(() => expect(unit(view.container).dataset.verifyState).toBe('error'), READY);
+    expect(unit(view.container).dataset.verifyError).toBe(NO_WORKER_ERROR);
+    const notice = view.container.querySelector('[data-verify-reason="no-module-worker"]') as HTMLElement;
+    expect(notice.textContent).toMatch(/^Playground not available in this browser\. /);
+    expect(notice.textContent).not.toContain(NO_WORKER_ERROR);
+  });
+});

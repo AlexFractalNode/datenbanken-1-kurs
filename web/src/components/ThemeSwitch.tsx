@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
+import { ui, type Lang } from '../lib/i18n';
 import {
   THEME_EVENT,
-  THEME_LABELS,
   THEME_OPTIONS,
   nextTheme,
   readTheme,
@@ -12,6 +12,7 @@ import {
 interface Props {
   /** `full`: radio group (settings page); `compact`: one cycling button (header). */
   variant?: 'full' | 'compact';
+  lang?: Lang;
 }
 
 const ICONS: Record<ThemePreference, string> = {
@@ -20,7 +21,9 @@ const ICONS: Record<ThemePreference, string> = {
   dark: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
 };
 
-export default function ThemeSwitch({ variant = 'full' }: Props) {
+export default function ThemeSwitch({ variant = 'full', lang = 'de' }: Props) {
+  const t = ui(lang).theme;
+  const THEME_LABELS = t.options;
   const [pref, setPref] = useState<ThemePreference>('system');
   const [mounted, setMounted] = useState(false);
 
@@ -48,8 +51,8 @@ export default function ThemeSwitch({ variant = 'full' }: Props) {
           class="icon-button"
           onClick={() => choose(next)}
           disabled={!mounted}
-          aria-label={`Farbschema: ${THEME_LABELS[pref]}. Wechseln zu ${THEME_LABELS[next]}`}
-          title={`Farbschema: ${THEME_LABELS[pref]}`}
+          aria-label={t.toggle(THEME_LABELS[pref], THEME_LABELS[next])}
+          title={t.title(THEME_LABELS[pref])}
         >
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
             <path d={ICONS[pref]} fill={pref === 'light' ? 'none' : 'currentColor'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -61,7 +64,7 @@ export default function ThemeSwitch({ variant = 'full' }: Props) {
 
   return (
     <fieldset class="segmented" data-verify-unit="theme-switch" data-verify-state={state} data-verify-count={THEME_OPTIONS.length}>
-      <legend>Farbschema</legend>
+      <legend>{t.legend}</legend>
       <div class="segmented__options">
         {THEME_OPTIONS.map((value) => (
           <label key={value} class="segmented__option">
@@ -77,7 +80,7 @@ export default function ThemeSwitch({ variant = 'full' }: Props) {
           </label>
         ))}
       </div>
-      <p class="hint">„System“ folgt der Einstellung deines Geräts.</p>
+      <p class="hint">{t.hint}</p>
     </fieldset>
   );
 }

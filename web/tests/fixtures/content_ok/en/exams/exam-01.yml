@@ -1,0 +1,20 @@
+title: Mock exam 1
+minutes: 90
+tasks:
+  - id: e01-p001
+    topic: t04
+    status: draft
+    reviews: []
+    type: erm-model
+    difficulty: 2
+    points: 90
+    minutes: 90
+    prompt: |-
+      Model a small library. Start from this draft:
+
+      ![Draft: entity type with attribute](diagrams/entitaet.dot)
+    solution: Entity types `Book`, `Reader`, relationship type `borrows`.
+    rubric:
+      - criterion: Model complete
+        points: 90
+    space: box:200

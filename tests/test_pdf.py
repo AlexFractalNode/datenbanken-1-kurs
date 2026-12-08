@@ -293,3 +293,17 @@ def test_remote_image_becomes_text(tmp_path):
 def test_image_scan_handles_parens_in_path():
     md, refs = pdf._scan_images("a ![x](diagrams/a(1).dot) b ![y](http://h/p_(q).png \"t\")")
     assert [r.dest for r in refs] == ["diagrams/a(1).dot", "http://h/p_(q).png"]
+
+
+def test_rendered_diagram_lookup_per_language(tmp_path):
+    """German PDFs read <dir>/<tNN>/, other languages <dir>/<lang>/<tNN>/ with the German one as fallback (#6)."""
+    dg = tmp_path / "diagrams"
+    for rel, body in {"t04/x.svg": b"<svg>de</svg>", "en/t04/x.svg": b"<svg>en</svg>", "t04/y.svg": b"<svg>de-y</svg>"}.items():
+        (dg / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dg / rel).write_bytes(body)
+    md = "![a](diagrams/x.dot) ![b](diagrams/y.dot)"
+    de, en = {}, {}
+    pdf._rewrite_images(md, "t04", dg, de)
+    pdf._rewrite_images(md, "t04", dg, en, lang="en")
+    assert de == {"img/t04-x.svg": b"<svg>de</svg>", "img/t04-y.svg": b"<svg>de-y</svg>"}
+    assert en == {"img/t04-x.svg": b"<svg>en</svg>", "img/t04-y.svg": b"<svg>de-y</svg>"}

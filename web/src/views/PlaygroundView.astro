@@ -1,0 +1,42 @@
+---
+/** SQL playground page in one language (#6). */
+import '../styles/playground.css';
+import Playground from '../components/Playground';
+import TranslationNotice from '../components/TranslationNotice.astro';
+import Base from '../layouts/Base.astro';
+import { getTopic, getTopics } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { withBase } from '../lib/nav';
+import { playgroundProps } from '../lib/playground-props';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.playground;
+const { tasks, databases, topics } = await playgroundProps(undefined, undefined, lang);
+const germanCount = lang === 'de' ? tasks.length : getTopics().reduce((n, topic) => n + getTopic(topic.id).sqlTasks.length, 0);
+---
+
+<Base title={p.title} description={p.description} noindex lang={lang}>
+  <header class="page-head">
+    <h1>{p.title}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+  {germanCount > tasks.length && <TranslationNotice html={t.translation.listHtml(withBase(routePath('de', 'playground')))} count={tasks.length} lang={lang} />}
+  {
+    databases.length === 0 ? (
+      <section class="empty-state" data-verify-unit="playground" data-verify-state="empty" data-verify-count="0" aria-labelledby="pg-none">
+        <h2 id="pg-none">{p.noDbHeading}</h2>
+        <p set:html={p.noDbHtml(withBase(routePath(lang, 'tasks')))} />
+      </section>
+    ) : (
+      <Playground client:load tasks={tasks} databases={databases} topics={topics} lang={lang} />
+    )
+  }
+  <noscript>
+    <p class="notice notice--warn" set:html={p.noscriptHtml(withBase(routePath(lang, 'tasks')))} />
+  </noscript>
+</Base>

@@ -1,0 +1,28 @@
+---
+/**
+ * Notice on English pages whose German original is not (fully) translated yet (#6).
+ * `html` is a sentence from the dictionary (`ui(lang).translation.*Html`) with a link to the German page.
+ * Contract: unit `translation-pending`, always `ready`; the count is the number of translated items shown.
+ */
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props {
+  html: string;
+  /** Translated items shown on the page (0 if nothing is translated yet). */
+  count: number;
+  lang?: Lang;
+}
+
+const { html, count, lang = 'en' } = Astro.props;
+const t = ui(lang).translation;
+---
+
+<aside
+  class="notice notice--info translation-notice"
+  aria-labelledby="translation-notice-heading"
+  data-verify-unit="translation-pending"
+  data-verify-state="ready"
+  data-verify-count={count}
+>
+  <p><strong id="translation-notice-heading">{t.heading}.</strong> <span set:html={html} /></p>
+</aside>

@@ -1,0 +1,49 @@
+---
+/** Topic register in one language (#6). */
+import Base from '../layouts/Base.astro';
+import { getOverview } from '../lib/content';
+import { routePath, ui, type Lang } from '../lib/i18n';
+import { BONUS_CLASS, STATUS_CLASS } from '../lib/labels';
+import { withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui(lang);
+const p = t.pages.topics;
+const overview = getOverview(undefined, lang);
+const germanDone = new Set(getOverview(undefined, 'de').filter((o) => o.hasSummary).map((o) => o.topic.id));
+---
+
+<Base title={p.title} description={p.description} lang={lang}>
+  <header class="page-head">
+    <h1>{p.title}</h1>
+    <p class="lead">{p.lead}</p>
+  </header>
+
+  <ol class="register" data-verify-unit="topic-list" data-verify-state={overview.length ? 'ready' : 'empty'} data-verify-count={overview.length}>
+    {
+      overview.map((o) => (
+        <li class="register__row" data-bonus={o.topic.bonus ? 'true' : undefined}>
+          <span class="key">{o.topic.id}</span>
+          <span class="register__title">
+            <a href={withBase(routePath(lang, 'topics', `${o.topic.id}/`))}>{o.topic.title}</a>
+          </span>
+          <span class="register__meta">
+            {o.topic.bonus && <span class={BONUS_CLASS}>{t.labels.bonus}</span>}
+            <span>{t.labels.subtopics(o.topic.subtopics.length)}</span>
+            {o.pending && germanDone.has(o.topic.id) ? (
+              <span class="badge badge--warn">{t.translation.badge}</span>
+            ) : o.status ? (
+              <span class={STATUS_CLASS[o.status]}>{t.labels.status[o.status]}</span>
+            ) : (
+              <span class="badge">{t.labels.inProgress}</span>
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</Base>

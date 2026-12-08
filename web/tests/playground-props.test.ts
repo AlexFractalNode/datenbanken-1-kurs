@@ -49,3 +49,17 @@ describe('playgroundProps', () => {
     expect((await playgroundProps(EMPTY)).tasks).toEqual([]);
   });
 });
+
+describe('playground props in English (#6)', () => {
+  it('names the sample databases in English', async () => {
+    const dbs = await playgroundDatabases(undefined, 'en');
+    expect(dbs.map((d) => d.title)).toEqual(['Music school', 'Company']);
+    expect(dbs[0].diagramHtml).toContain('ER diagram of the sample database Music school');
+  });
+
+  it('uses the translated SQL tasks and English topic titles', async () => {
+    const { tasks, topics } = await playgroundProps(ROOT, undefined, 'en');
+    expect(topics).toEqual([{ id: 't04', title: 'ER Modeling' }]);
+    expect(tasks.map((t) => t.id)).toEqual(['t04-s001']);
+  });
+});

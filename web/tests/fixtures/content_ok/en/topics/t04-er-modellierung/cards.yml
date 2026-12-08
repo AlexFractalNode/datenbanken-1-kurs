@@ -1,0 +1,12 @@
+- id: t04-c001
+  status: draft
+  reviews: []
+  front: What is an entity type?
+  back: A set of similar objects with the same attributes.
+  tags: [basics]
+- id: t04-c002
+  status: draft
+  reviews: []
+  front: How is a relationship type drawn in Chen notation?
+  back: As a **diamond** between the participating entity types.
+  diagram: beziehung

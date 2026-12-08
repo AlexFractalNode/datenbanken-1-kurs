@@ -260,6 +260,26 @@ th {
   padding: 0;
 }
 
+/* Language switch (#6): a link styled like the header buttons, always visible in the bar. */
+.lang-switch__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3);
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.lang-switch__link:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .icon-button:disabled {
   opacity: 0.6;
   cursor: default;
@@ -366,7 +386,11 @@ th {
     overflow-y: auto;
   }
 
+  /* Brand, theme toggle and language switch do not fit one line of the rail: the bar wraps and must
+     not shrink, or the second line would overlap the navigation. */
   .rail__bar {
+    flex-wrap: wrap;
+    flex-shrink: 0;
     padding: 0 var(--sp-4) var(--sp-4);
   }
 
@@ -1118,4 +1142,9 @@ details > summary + * {
   details {
     border: 0;
   }
+}
+
+/* Translation notice on English pages (#6): one paragraph, no extra space below it. */
+.translation-notice p {
+  margin: 0;
 }

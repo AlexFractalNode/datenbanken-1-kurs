@@ -22,6 +22,7 @@
  * their BEGIN … ROLLBACK would see each other's rows.
  */
 import type { PGlite } from '@electric-sql/pglite';
+import { de } from './i18n/de';
 import type { Cell } from './sqlcheck';
 import { scanSql } from './sql-scan';
 
@@ -62,13 +63,10 @@ export interface Database {
   close(): Promise<void>;
 }
 
-export const TRANSACTION_BLOCKED =
-  'Transaktionsbefehle (BEGIN, COMMIT, ROLLBACK, START TRANSACTION ...) sind im Playground gesperrt: Jede Ausführung läuft für sich. ' +
-  'ROLLBACK TO SAVEPOINT ist erlaubt.';
+/** Engine messages are German; the playground shows them in the page language (`localizeEngineError`). */
+export const TRANSACTION_BLOCKED = de.engine.transactionBlocked;
 
-export const REBUILT_AFTER_TRANSACTION_END =
-  'Die Anweisung hat die Prüf-Transaktion beendet, deshalb ist das Ergebnis nicht verwertbar. ' +
-  'Die Prüf-Datenbank wurde aus Schema und Beispieldaten neu aufgebaut.';
+export const REBUILT_AFTER_TRANSACTION_END = de.engine.rebuiltAfterTransactionEnd;
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
@@ -188,7 +186,7 @@ async function build(source: DbSource, PGliteClass: Pg['PGlite'], opts: Options)
     await pg.exec(source.seed);
   } catch (err) {
     await pg.close().catch(() => undefined);
-    throw new Error(`Beispieldatenbank konnte nicht aufgebaut werden: ${errorText(err)}`);
+    throw new Error(de.engine.buildFailed(errorText(err)));
   }
   return { pg, baseline: await sequences(pg, opts) };
 }
@@ -245,7 +243,7 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
       db = await build(source, PGliteClass, opts);
       broken = null;
     } catch (err) {
-      broken = `Die Prüf-Datenbank ist nicht mehr nutzbar (${errorText(err)}). Bitte lade die Seite neu.`;
+      broken = de.engine.checkDbBroken(errorText(err));
     }
   }
 
@@ -282,7 +280,7 @@ export async function openCore(source: DbSource, coreOptions: CoreOptions = {}):
       if (!escaped) await restoreSequences(pg, db.baseline, opts);
     } catch (err) {
       await rebuild();
-      return fail(`Prüf-Datenbank: ${errorText(err)}`);
+      return fail(de.engine.checkDb(errorText(err)));
     }
     if (escaped) {
       await rebuild();

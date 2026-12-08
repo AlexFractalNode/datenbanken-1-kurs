@@ -104,3 +104,18 @@ describe('download files', () => {
     }
   });
 });
+
+describe('listDownloads in English (#6)', () => {
+  const de = listDownloads(OK, FIXTURE_DIR);
+  const en = listDownloads(OK, FIXTURE_DIR, 'en');
+
+  it('offers the same (German) files with English titles and texts', () => {
+    expect(en.map((i) => [i.file, i.group, i.available])).toEqual(de.map((i) => [i.file, i.group, i.available]));
+    const byFile = (file: string) => en.find((i) => i.file === file)!;
+    expect(byFile('db1-de.apkg').title).toBe('Anki deck (all topics)');
+    expect(byFile('db1-de-t04.apkg')).toMatchObject({ title: 't04 ER Modeling', text: '3 cards of this topic.' });
+    expect(byFile('exam-01-loesung.pdf').title).toBe('Mock exam 1 – solution');
+    expect(byFile('aufgaben-t04.pdf').title).toBe('t04 ER Modeling – tasks');
+    expect(byFile('db1-uebungspaket.zip').title).toBe('Offline practice package');
+  });
+});

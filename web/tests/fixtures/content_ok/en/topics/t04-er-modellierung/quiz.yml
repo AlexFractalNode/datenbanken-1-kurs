@@ -1,0 +1,15 @@
+- id: t04-q001
+  status: draft
+  reviews: []
+  type: single
+  question: Which symbol stands for an entity type in Chen notation?
+  options:
+    - text: Rectangle
+      correct: true
+      explain: |-
+        Entity types are drawn as rectangles.
+
+        ![Entity type customer as a rectangle](diagrams/entitaet.dot)
+    - text: Diamond
+      correct: false
+      explain: The diamond stands for relationship types.

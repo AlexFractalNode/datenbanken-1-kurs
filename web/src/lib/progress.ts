@@ -20,6 +20,8 @@
  * overwritten; the app then works on an empty in-memory store and says so.
  */
 import { localDay, previousLocalDay } from './day';
+import { ui, type Lang } from './i18n';
+import { de } from './i18n/de';
 import { clearIntroducedToday, exportIntroducedToday, importIntroducedToday, parseIntroducedRecord, type IntroducedToday } from './settings';
 import {
   PROGRESS_FORMAT,
@@ -27,7 +29,7 @@ import {
   PROGRESS_VERSION,
   exportProgress as exportStorage,
   importProgress as importStorage,
-  STORAGE_UNAVAILABLE,
+  importError,
   isStorageAvailable,
   isStorageReadable,
   readItem,
@@ -125,16 +127,15 @@ export interface UpdateResult {
   persisted: boolean;
 }
 
-export const RECOVERED_NOTICE = 'Ein Teil des gespeicherten Fortschritts war beschädigt und wurde zurückgesetzt.';
-export const UNKNOWN_VERSION_NOTICE =
-  'Der gespeicherte Fortschritt stammt aus einer unbekannten Version und bleibt unverändert. Neuer Fortschritt gilt nur in diesem Tab.';
-export const SAVE_FAILED_NOTICE =
-  'Speichern fehlgeschlagen (Speicher voll oder gesperrt). Dein Fortschritt gilt nur in diesem Tab. Sichere ihn in den Einstellungen als Datei.';
+export const RECOVERED_NOTICE = de.storage.recovered;
+export const UNKNOWN_VERSION_NOTICE = de.storage.unknownVersion;
+export const SAVE_FAILED_NOTICE = de.storage.saveFailed;
 
 /** Storage notice shown by the islands after loading: unknown version, not writable, or none. */
-export function storageNotice(result: Pick<LoadResult, 'writable' | 'unknownVersion'>): string | null {
-  if (result.unknownVersion) return UNKNOWN_VERSION_NOTICE;
-  return result.writable ? null : STORAGE_UNAVAILABLE;
+export function storageNotice(result: Pick<LoadResult, 'writable' | 'unknownVersion'>, lang: Lang = 'de'): string | null {
+  const t = ui(lang).storage;
+  if (result.unknownVersion) return t.unknownVersion;
+  return result.writable ? null : t.unavailable;
 }
 
 export function emptyProgress(): ProgressV1 {
@@ -409,26 +410,26 @@ export function importJson(json: string, now: Date = new Date()): ImportResult {
   try {
     parsed = JSON.parse(json);
   } catch {
-    return { ok: false, error: 'Die Datei enthält kein JSON.' };
+    return importError('notJson');
   }
   let hasVersion = false;
   let newToday: IntroducedToday | null = null;
   if (isObject(parsed) && parsed.newToday !== undefined) {
     newToday = parseIntroducedRecord(parsed.newToday);
-    if (newToday === null) return { ok: false, error: 'Der Tageszähler neuer Karten ist beschädigt.' };
+    if (newToday === null) return importError('newTodayBroken');
   }
   if (isObject(parsed) && isObject(parsed.data)) {
     const data = parsed.data;
     const version = data[VERSION_KEY];
     hasVersion = version !== undefined;
     if (version !== undefined && version !== String(PROGRESS_VERSION)) {
-      return { ok: false, error: `Nicht unterstützte Fortschritts-Version ${String(version)}.` };
+      return importError('progressVersion', String(version));
     }
     for (const area of AREAS) {
       const value = data[PROGRESS_KEYS[area]];
       if (value === undefined) continue;
       if (typeof value !== 'string' || !parseArea(area, value).ok) {
-        return { ok: false, error: `Bereich „${area}“ ist beschädigt.` };
+        return importError('areaBroken', area);
       }
     }
   }

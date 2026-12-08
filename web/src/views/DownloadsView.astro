@@ -1,0 +1,117 @@
+---
+/** Downloads in one language (#6). The files themselves are German; the English page says so. */
+import Base from '../layouts/Base.astro';
+import { getFurtherReading, getSources } from '../lib/content';
+import { listDownloads, type DownloadGroup, type DownloadItem } from '../lib/downloads';
+import { ui, type Lang } from '../lib/i18n';
+import { REPO_URL, withBase } from '../lib/nav';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const p = ui(lang).pages.downloads;
+const downloads = listDownloads(undefined, undefined, lang);
+const available = downloads.filter((d) => d.available);
+const state = available.length > 0 ? 'ready' : 'empty';
+const releases = `${REPO_URL}/releases`;
+
+const GROUPS: { id: DownloadGroup; compact: boolean }[] = [
+  { id: 'anki', compact: false },
+  { id: 'exam', compact: false },
+  { id: 'material', compact: false },
+  { id: 'anki-topic', compact: true },
+  { id: 'sheets', compact: true },
+];
+const grouped = GROUPS.map((g) => ({ ...g, title: p.groups[g.id], items: downloads.filter((d) => d.group === g.id) })).filter((g) => g.items.length > 0);
+
+const furtherReading = getFurtherReading();
+const usedSources = Object.values(getSources())
+  .filter((s) => s.kind !== 'further-reading')
+  .sort((a, b) => a.title.localeCompare(b.title, 'de'));
+
+// The files are the same in both languages and live below the German path.
+const href = (d: DownloadItem) => withBase(`downloads/${d.file}`);
+---
+
+<Base title={p.title} description={p.description} lang={lang}>
+  <header class="page-head">
+    <h1>{p.title}</h1>
+    <p class="lead">{p.lead}</p>
+    {lang !== 'de' && <p class="notice notice--info" role="note">{p.languageNote}</p>}
+  </header>
+
+  <div data-verify-unit="downloads" data-verify-state={state} data-verify-count={available.length}>
+    {
+      state === 'empty' && (
+        <div class="notice notice--info" role="note">
+          <p set:html={p.emptyHtml(releases)} />
+        </div>
+      )
+    }
+    {
+      grouped.map((g) => (
+        <section aria-labelledby={`dl-${g.id}`} class="download-group">
+          <h2 id={`dl-${g.id}`}>{g.title}</h2>
+          <ul class={g.compact ? 'download-list download-list--compact' : 'download-list'}>
+            {g.items.map((d) => (
+              <li class="card" data-file={d.file} data-available={d.available ? 'true' : 'false'}>
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+                {d.available ? (
+                  <p>
+                    <a class="button button--ghost" href={href(d)} download hreflang={lang !== 'de' ? 'de' : undefined}>
+                      {p.download(d.file)}
+                    </a>
+                  </p>
+                ) : (
+                  <p class="meta">
+                    <span class="badge">{p.unavailableBadge}</span> <span set:html={p.unavailableHtml(releases)} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p class="meta" set:html={p.allVersionsHtml(releases)} />
+  </div>
+
+  {
+    usedSources.length > 0 && (
+      <section aria-labelledby="sources-heading">
+        <h2 id="sources-heading">{p.sourcesHeading}</h2>
+        <ul>
+          {usedSources.map((s) => (
+            <li>
+              <a href={s.url} rel="noopener">
+                {s.title}
+              </a>
+              {s.author && `, ${s.author}`} ({s.license}), {p.accessed(s.accessed)}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    furtherReading.length > 0 && (
+      <section aria-labelledby="reading-heading">
+        <h2 id="reading-heading">{p.furtherReading}</h2>
+        <ul>
+          {furtherReading.map((s) => (
+            <li>
+              <a href={s.url} rel="noopener">
+                {s.title}
+              </a>
+              {s.author && `, ${s.author}`}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

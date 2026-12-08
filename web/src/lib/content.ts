@@ -12,14 +12,22 @@
  *   de/topics/tNN-<slug>/summary.md   (+ cards.yml, quiz.yml, tasks.yml, sql-tasks.yml,
  *                                        optional pitfalls.md, diagrams/*.dot)
  *   de/exams/exam-NN.yml
+ *   en/...                            (English counterpart, same layout; see below)
  *
  * Missing files are not an error: a topic without content yields an empty bundle.
+ *
+ * Languages (#6): every accessor takes an optional `lang` (default `de`). English content mirrors the
+ * German tree with the same ids. An English topic or exam may be incomplete (`translation: pending`):
+ * it then holds only the items translated so far and is marked `pending`. Topic titles come from the
+ * English summaries (topics.yml is German), diagrams fall back to the German file of the same name.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
+import { ui, type Lang } from './i18n';
 
+/** Language of the generated downloads (PDFs, Anki decks); the web pages exist in every language. */
 export const LANG = 'de';
 
 // ---------------------------------------------------------------------------
@@ -136,6 +144,7 @@ const examSchema = z.looseObject({
   title: z.string(),
   minutes: z.number(),
   tasks: z.array(examTaskSchema),
+  translation: z.literal('pending').optional(),
 });
 
 const glossarySchema = z.looseObject({
@@ -179,6 +188,8 @@ export type SqlTask = z.infer<typeof sqlTaskSchema> & WithSources;
 export type ExamTask = z.infer<typeof examTaskSchema> & WithSources;
 
 export interface Exam {
+  /** English exam not (fully) translated yet, or no English file at all. */
+  pending: boolean;
   /** `e01` for `exam-01.yml`; prefix of the task ids. */
   id: string;
   /** File name without extension, e.g. `exam-01`. */
@@ -203,6 +214,8 @@ export interface TopicBundle {
   /** Markdown of the typical mistakes (pitfalls.md or the "Typische Fehler" section), or null. */
   pitfalls: string | null;
   diagrams: DiagramFile[];
+  /** English topic not (fully) translated yet: no summary or `translation: pending`. Always false for German. */
+  pending: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -267,11 +280,14 @@ function splitFrontmatter(text: string, path: string): { data: unknown; body: st
   return { data, body: match[2] ?? '' };
 }
 
-const PITFALLS_HEADING = /^##[ \t]+Typische Fehler[ \t]*$/im;
+const PITFALLS_HEADING: Record<Lang, RegExp> = {
+  de: /^##[ \t]+Typische Fehler[ \t]*$/im,
+  en: /^##[ \t]+(?:Common|Typical) (?:mistakes|errors|pitfalls)[ \t]*$/im,
+};
 
-/** Splits the "## Typische Fehler" section off a Markdown body. */
-export function extractPitfalls(body: string): { body: string; pitfalls: string | null } {
-  const heading = PITFALLS_HEADING.exec(body);
+/** Splits the "## Typische Fehler" section ("## Common mistakes" in English) off a Markdown body. */
+export function extractPitfalls(body: string, lang: Lang = 'de'): { body: string; pitfalls: string | null } {
+  const heading = PITFALLS_HEADING[lang].exec(body);
   if (!heading) return { body: body.trim(), pitfalls: null };
   const start = heading.index;
   const afterHeading = start + heading[0].length;
@@ -319,10 +335,10 @@ function resolveRefs(refs: SourceRef[], sources: Record<string, Source>, where: 
   });
 }
 
-/** Visible source note as required by spec §8: "Basiert auf: <Titel> (<Lizenz>), <ref>". */
-export function formatSourceNote(resolved: ResolvedSource): string {
+/** Visible source note as required by spec §8: "Basiert auf: <Titel> (<Lizenz>), <ref>" ("Based on: …" in English). */
+export function formatSourceNote(resolved: ResolvedSource, lang: Lang = 'de'): string {
   const ref = resolved.ref.trim();
-  return `Basiert auf: ${resolved.source.title} (${resolved.source.license})${ref ? `, ${ref}` : ''}`;
+  return `${ui(lang).labels.basedOn} ${resolved.source.title} (${resolved.source.license})${ref ? `, ${ref}` : ''}`;
 }
 
 /** Sources of kind `further-reading`, shown only in the "Weiterführende Literatur" list. */
@@ -342,8 +358,8 @@ function loadTopics(root: string): Topic[] {
   return readList(topicSchema, path).sort((a, b) => a.order - b.order);
 }
 
-function topicDir(topic: Topic, root: string): string | null {
-  const base = join(root, LANG, 'topics');
+function topicDir(topic: Topic, root: string, lang: Lang = 'de'): string | null {
+  const base = join(root, lang, 'topics');
   if (!isDir(base)) return null;
   const preferred = join(base, `${topic.id}-${topic.slug}`);
   if (isDir(preferred)) return preferred;
@@ -366,16 +382,32 @@ function listDiagrams(dir: string | null): DiagramFile[] {
     .map((name) => ({ name, path: join(diagramDir, name) }));
 }
 
-function findTopic(id: string, root: string): Topic {
-  const topic = getTopics(root).find((t) => t.id === id);
+function findTopic(id: string, root: string, lang: Lang = 'de'): Topic {
+  const topic = getTopics(root, lang).find((t) => t.id === id);
   if (!topic) throw new Error(`Unknown topic id "${id}"`);
   return topic;
 }
 
-function loadTopic(id: string, root: string): TopicBundle {
-  const topic = findTopic(id, root);
-  const dir = topicDir(topic, root);
-  const empty: TopicBundle = { topic, summary: null, cards: [], quiz: [], tasks: [], sqlTasks: [], pitfalls: null, diagrams: [] };
+function readSummary(path: string): { fm: z.output<typeof summaryFrontmatterSchema>; body: string } {
+  const { data, body } = splitFrontmatter(readFileSync(path, 'utf8'), path);
+  return { fm: parseWith(summaryFrontmatterSchema, data, path), body };
+}
+
+/** Topics of a language: the German list from topics.yml, titles from the summaries of that language. */
+function loadTopicsFor(root: string, lang: Lang): Topic[] {
+  const topics = getTopics(root);
+  if (lang === 'de') return topics;
+  return topics.map((topic) => {
+    const dir = topicDir(topic, root, lang);
+    const path = dir ? join(dir, 'summary.md') : null;
+    return path && isFile(path) ? { ...topic, title: readSummary(path).fm.title } : topic;
+  });
+}
+
+function loadTopic(id: string, root: string, lang: Lang): TopicBundle {
+  const topic = findTopic(id, root, lang);
+  const dir = topicDir(topic, root, lang);
+  const empty: TopicBundle = { topic, summary: null, cards: [], quiz: [], tasks: [], sqlTasks: [], pitfalls: null, diagrams: [], pending: lang !== 'de' };
   if (!dir) return empty;
 
   const sources = getSources(root);
@@ -384,9 +416,8 @@ function loadTopic(id: string, root: string): TopicBundle {
 
   const summaryPath = join(dir, 'summary.md');
   if (isFile(summaryPath)) {
-    const { data, body } = splitFrontmatter(readFileSync(summaryPath, 'utf8'), summaryPath);
-    const fm = parseWith(summaryFrontmatterSchema, data, summaryPath);
-    const split = extractPitfalls(stripTitleHeading(body.trim(), fm.title));
+    const { fm, body } = readSummary(summaryPath);
+    const split = extractPitfalls(stripTitleHeading(body.trim(), fm.title), lang);
     pitfalls = split.pitfalls;
     summary = { ...fm, body: split.body, resolvedSources: resolveRefs(fm.sources, sources, summaryPath) };
   }
@@ -414,32 +445,42 @@ function loadTopic(id: string, root: string): TopicBundle {
     sqlTasks: withSources(readList(sqlTaskSchema, file('sql-tasks.yml')), file('sql-tasks.yml')),
     pitfalls,
     diagrams: listDiagrams(dir),
+    pending: lang !== 'de' && (summary === null || summary.translation === 'pending'),
   };
 }
 
+/** Languages whose files are searched for a diagram, in order: the language itself, then German. */
+const diagramLangs = (lang: Lang): Lang[] => (lang === 'de' ? ['de'] : [lang, 'de']);
+
 /**
  * Returns the DOT source of `diagrams/<name>.dot` of a topic. `name` may be given with or without
- * the `.dot` extension (cards reference diagrams without it).
+ * the `.dot` extension (cards reference diagrams without it). An English diagram that is not
+ * translated yet falls back to the German file of the same name.
  */
-export function getDiagram(topicId: string, name: string, root: string = contentRoot()): string {
+export function getDiagram(topicId: string, name: string, root: string = contentRoot(), lang: Lang = 'de'): string {
   name = name.endsWith('.dot') ? name : `${name}.dot`;
   if (!DIAGRAM_NAME.test(name) || name.includes('..')) throw new Error(`Invalid diagram name "${name}"`);
-  const dir = topicDir(findTopic(topicId, root), root);
-  const path = dir ? join(dir, 'diagrams', name) : null;
-  if (!path || !isFile(path)) throw new Error(`Diagram "${name}" not found for topic ${topicId}`);
-  return readFileSync(path, 'utf8');
+  const topic = findTopic(topicId, root);
+  for (const l of diagramLangs(lang)) {
+    const dir = topicDir(topic, root, l);
+    const path = dir ? join(dir, 'diagrams', name) : null;
+    if (path && isFile(path)) return readFileSync(path, 'utf8');
+  }
+  throw new Error(`Diagram "${name}" not found for topic ${topicId}`);
 }
 
 /**
  * DOT source of `diagrams/<name>.dot` next to the course documents (`content/<lang>/diagrams/`), which a
- * document references like a topic summary does (`![Alt](diagrams/x.dot)`).
+ * document references like a topic summary does (`![Alt](diagrams/x.dot)`). Falls back to German like getDiagram.
  */
-export function getDocDiagram(name: string, root: string = contentRoot()): string {
+export function getDocDiagram(name: string, root: string = contentRoot(), lang: Lang = 'de'): string {
   name = name.endsWith('.dot') ? name : `${name}.dot`;
   if (!DIAGRAM_NAME.test(name) || name.includes('..')) throw new Error(`Invalid diagram name "${name}"`);
-  const path = join(root, LANG, 'diagrams', name);
-  if (!isFile(path)) throw new Error(`Diagram "${name}" not found in ${join(LANG, 'diagrams')}`);
-  return readFileSync(path, 'utf8');
+  for (const l of diagramLangs(lang)) {
+    const path = join(root, l, 'diagrams', name);
+    if (isFile(path)) return readFileSync(path, 'utf8');
+  }
+  throw new Error(`Diagram "${name}" not found in ${join(lang, 'diagrams')}`);
 }
 
 export interface TopicOverview {
@@ -449,16 +490,19 @@ export interface TopicOverview {
   counts: { cards: number; quiz: number; tasks: number; sqlTasks: number };
   /** Sum of the `minutes` of all paper tasks. */
   taskMinutes: number;
+  /** See TopicBundle.pending. */
+  pending: boolean;
 }
 
 /** Per-topic counts for dashboard, topic list and study plan. */
-export function getOverview(root: string = contentRoot()): TopicOverview[] {
-  return getTopics(root).map((topic) => {
-    const b = getTopic(topic.id, root);
+export function getOverview(root: string = contentRoot(), lang: Lang = 'de'): TopicOverview[] {
+  return getTopics(root, lang).map((topic) => {
+    const b = getTopic(topic.id, root, lang);
     return {
       topic,
       status: b.summary?.status ?? null,
       hasSummary: b.summary !== null,
+      pending: b.pending,
       counts: { cards: b.cards.length, quiz: b.quiz.length, tasks: b.tasks.length, sqlTasks: b.sqlTasks.length },
       taskMinutes: b.tasks.reduce((sum, t) => sum + t.minutes, 0),
     };
@@ -471,32 +515,41 @@ export function getOverview(root: string = contentRoot()): TopicOverview[] {
 
 const EXAM_FILE = /^exam-(\d{2})\.yml$/;
 
-function loadExams(root: string): Exam[] {
-  const dir = join(root, LANG, 'exams');
-  if (!isDir(dir)) return [];
+function readExam(path: string, name: string, root: string): Exam {
+  const exam = parseWith(examSchema, readYaml(path), path);
   const sources = getSources(root);
+  const nn = EXAM_FILE.exec(name)![1];
+  return {
+    id: `e${nn}`,
+    slug: name.replace(/\.yml$/, ''),
+    title: exam.title,
+    minutes: exam.minutes,
+    pending: exam.translation === 'pending',
+    tasks: exam.tasks.map((task) => ({
+      ...task,
+      resolvedSources: task.sources ? resolveRefs(task.sources, sources, `${path} (${task.id})`) : [],
+    })),
+  };
+}
+
+/** German exams from the files; other languages have one exam per German exam (a pending stub if the file is missing). */
+function loadExams(root: string, lang: Lang): Exam[] {
+  if (lang !== 'de') {
+    return getExams(root).map((de) => {
+      const path = join(root, lang, 'exams', `${de.slug}.yml`);
+      return isFile(path) ? readExam(path, `${de.slug}.yml`, root) : { ...de, tasks: [], pending: true };
+    });
+  }
+  const dir = join(root, 'de', 'exams');
+  if (!isDir(dir)) return [];
   return readdirSync(dir)
     .filter((name) => EXAM_FILE.test(name))
     .sort()
-    .map((name) => {
-      const path = join(dir, name);
-      const exam = parseWith(examSchema, readYaml(path), path);
-      const nn = EXAM_FILE.exec(name)![1];
-      return {
-        id: `e${nn}`,
-        slug: name.replace(/\.yml$/, ''),
-        title: exam.title,
-        minutes: exam.minutes,
-        tasks: exam.tasks.map((task) => ({
-          ...task,
-          resolvedSources: task.sources ? resolveRefs(task.sources, sources, `${path} (${task.id})`) : [],
-        })),
-      };
-    });
+    .map((name) => readExam(join(dir, name), name, root));
 }
 
 function loadGlossary(root: string): GlossaryEntry[] {
-  const path = [join(root, 'glossary.yml'), join(root, LANG, 'glossary.yml')].find(isFile);
+  const path = [join(root, 'glossary.yml'), join(root, 'de', 'glossary.yml')].find(isFile);
   if (!path) return [];
   return readList(glossarySchema, path).sort((a, b) => a.de.localeCompare(b.de, 'de'));
 }
@@ -522,8 +575,8 @@ export interface Doc {
   body: string;
 }
 
-function loadDoc(slug: DocSlug, root: string): Doc | null {
-  const path = join(root, LANG, `${slug}.md`);
+function loadDoc(slug: DocSlug, root: string, lang: Lang): Doc | null {
+  const path = join(root, lang, `${slug}.md`);
   if (!isFile(path)) return null;
   const { data, body } = splitFrontmatter(readFileSync(path, 'utf8'), path);
   const fm = parseWith(docFrontmatterSchema, data, path);
@@ -569,23 +622,23 @@ export function getSources(root: string = contentRoot()): Record<string, Source>
   return cached(root, 'sources', () => loadSources(root));
 }
 
-export function getTopics(root: string = contentRoot()): Topic[] {
-  return cached(root, 'topics', () => loadTopics(root));
+export function getTopics(root: string = contentRoot(), lang: Lang = 'de'): Topic[] {
+  return lang === 'de' ? cached(root, 'topics', () => loadTopics(root)) : cached(root, `topics:${lang}`, () => loadTopicsFor(root, lang));
 }
 
-export function getTopic(id: string, root: string = contentRoot()): TopicBundle {
-  return cached(root, `topic:${id}`, () => loadTopic(id, root));
+export function getTopic(id: string, root: string = contentRoot(), lang: Lang = 'de'): TopicBundle {
+  return cached(root, `topic:${lang}:${id}`, () => loadTopic(id, root, lang));
 }
 
-export function getExams(root: string = contentRoot()): Exam[] {
-  return cached(root, 'exams', () => loadExams(root));
+export function getExams(root: string = contentRoot(), lang: Lang = 'de'): Exam[] {
+  return cached(root, `exams:${lang}`, () => loadExams(root, lang));
 }
 
 export function getGlossary(root: string = contentRoot()): GlossaryEntry[] {
   return cached(root, 'glossary', () => loadGlossary(root));
 }
 
-/** A course document (`de/<slug>.md`), or null if the file does not exist. Invalid files fail the build. */
-export function getDoc(slug: DocSlug, root: string = contentRoot()): Doc | null {
-  return cached(root, `doc:${slug}`, () => loadDoc(slug, root));
+/** A course document (`<lang>/<slug>.md`), or null if the file does not exist. Invalid files fail the build. */
+export function getDoc(slug: DocSlug, root: string = contentRoot(), lang: Lang = 'de'): Doc | null {
+  return cached(root, `doc:${lang}:${slug}`, () => loadDoc(slug, root, lang));
 }

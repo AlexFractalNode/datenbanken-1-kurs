@@ -6,6 +6,7 @@
  */
 import { getDiagram } from '../lib/content';
 import { diagramFigureHtml, renderDot } from '../lib/diagram';
+import { ui, type Lang } from '../lib/i18n';
 
 interface Props {
   topic?: string;
@@ -14,22 +15,24 @@ interface Props {
   caption?: string;
   /** Content root override (tests). */
   root?: string;
+  /** English pages use `content/en/.../diagrams/<name>.dot` and fall back to the German file. */
+  lang?: Lang;
 }
 
-const { topic, name, dot: inlineDot, caption, root } = Astro.props;
+const { topic, name, dot: inlineDot, caption, root, lang = 'de' } = Astro.props;
 
 let dot: string;
 if (inlineDot !== undefined) {
   dot = inlineDot;
 } else if (topic && name) {
-  dot = root ? getDiagram(topic, name, root) : getDiagram(topic, name);
+  dot = getDiagram(topic, name, root, lang);
 } else {
   throw new Error('Diagram needs either `dot` or `topic` + `name`.');
 }
 
 /** Graph-level label (a `label="…"` statement on its own line) as fallback caption. */
 const graphLabel = /^\s*label\s*=\s*"([^"]+)"/m.exec(dot)?.[1];
-const label = caption ?? graphLabel ?? `Diagramm ${name ?? ''}`.trim();
+const label = caption ?? graphLabel ?? ui(lang).labels.diagram(name ?? '');
 // A graph label is drawn inside the SVG already; only show a caption when it adds something.
 const showCaption = caption !== undefined && caption !== graphLabel;
 const html = diagramFigureHtml(await renderDot(dot), label, showCaption ? caption : undefined);

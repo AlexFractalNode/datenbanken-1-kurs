@@ -1,0 +1,8 @@
+graph beziehung {
+  label="Customer places order";
+  Customer [shape=box];
+  Order [shape=box];
+  places [shape=diamond, label="places"];
+  Customer -- places [label="1"];
+  places -- Order [label="n"];
+}

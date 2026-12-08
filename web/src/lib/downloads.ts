@@ -9,6 +9,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LANG, contentRoot, getExams, getTopic, getTopics } from './content';
+import { ui, type Lang } from './i18n';
 
 export type DownloadGroup = 'anki' | 'anki-topic' | 'exam' | 'material' | 'sheets';
 
@@ -62,70 +63,40 @@ function isNonEmptyFile(path: string): boolean {
   }
 }
 
-export function listDownloads(root: string = contentRoot(), dir: string = downloadsDir()): DownloadItem[] {
+/**
+ * The downloads of the build. The files are generated from the German content; `lang` only changes
+ * titles and texts (the English page lists the same German files, see `languageNote`).
+ */
+export function listDownloads(root: string = contentRoot(), dir: string = downloadsDir(), lang: Lang = 'de'): DownloadItem[] {
+  const t = ui(lang).pages.downloads.items;
   const items: Omit<DownloadItem, 'available'>[] = [];
-  const topics = getTopics(root).map((t) => ({ topic: t, bundle: getTopic(t.id, root) }));
+  const titles = new Map(getTopics(root, lang).map((topic) => [topic.id, topic.title]));
+  const examTitles = new Map(getExams(root, lang).map((exam) => [exam.id, exam.title]));
+  const topics = getTopics(root).map((topic) => ({ topic, title: `${topic.id} ${titles.get(topic.id) ?? topic.title}`, bundle: getTopic(topic.id, root) }));
 
-  items.push({
-    file: `db1-${LANG}.apkg`,
-    group: 'anki',
-    title: 'Anki-Kartenstapel (alle Themen)',
-    text: 'Alle Lernkarten als Anki-Deck, ein Unterdeck pro Thema. Lässt sich mit dem Fortschritt in Anki weiterlernen.',
-  });
-  for (const { topic, bundle } of topics) {
+  items.push({ file: `db1-${LANG}.apkg`, group: 'anki', title: t.ankiAllTitle, text: t.ankiAllText });
+  for (const { topic, title, bundle } of topics) {
     if (bundle.cards.length === 0) continue;
-    items.push({
-      file: `db1-${LANG}-${topic.id}.apkg`,
-      group: 'anki-topic',
-      topic: topic.id,
-      title: `${topic.id} ${topic.title}`,
-      text: `${bundle.cards.length} Karten dieses Themas.`,
-    });
+    items.push({ file: `db1-${LANG}-${topic.id}.apkg`, group: 'anki-topic', topic: topic.id, title, text: t.ankiTopicText(bundle.cards.length) });
   }
   for (const exam of getExams(root)) {
     const n = exam.id.slice(1);
+    const title = examTitles.get(exam.id) ?? exam.title;
     items.push(
-      { file: `exam-${n}.pdf`, group: 'exam', title: exam.title, text: `Zum Ausdrucken, ${exam.minutes} Minuten Bearbeitungszeit.` },
-      { file: `exam-${n}-loesung.pdf`, group: 'exam', title: `${exam.title} – Lösung`, text: 'Musterlösung mit Bewertungsraster zur Selbstkontrolle.' },
+      { file: `exam-${n}.pdf`, group: 'exam', title, text: t.examText(exam.minutes) },
+      { file: `exam-${n}-loesung.pdf`, group: 'exam', title: t.examSolutionTitle(title), text: t.examSolutionText },
     );
   }
   items.push(
-    {
-      file: 'cheatsheet.pdf',
-      group: 'material',
-      title: 'Cheatsheet',
-      text: 'Die wichtigsten Begriffe, Notationen und SQL-Bausteine kompakt zum Ausdrucken.',
-    },
-    {
-      file: 'spickzettel-vorlage.pdf',
-      group: 'material',
-      title: 'Spickzettel-Vorlage',
-      text: 'Raster für den handschriftlichen Zettel; die Inhaltsliste steht auf der Seite Spickzettel.',
-    },
-    {
-      file: PACKAGE_FILE,
-      group: 'material',
-      title: 'Offline-Übungspaket',
-      text: 'ZIP zum Üben ohne Browser: beide Beispieldatenbanken für Firebird 3 und PostgreSQL, eine Docker-Compose-Datei, alle Aufgaben und Probeklausuren mit Lösungen als Markdown und eine Anleitung mit und ohne Docker.',
-    },
+    { file: 'cheatsheet.pdf', group: 'material', title: t.cheatsheetTitle, text: t.cheatsheetText },
+    { file: 'spickzettel-vorlage.pdf', group: 'material', title: t.cribTitle, text: t.cribText },
+    { file: PACKAGE_FILE, group: 'material', title: t.packageTitle, text: t.packageText },
   );
-  for (const { topic, bundle } of topics) {
+  for (const { topic, title, bundle } of topics) {
     if (bundle.tasks.length === 0) continue;
     items.push(
-      {
-        file: `aufgaben-${topic.id}.pdf`,
-        group: 'sheets',
-        topic: topic.id,
-        title: `${topic.id} ${topic.title} – Aufgaben`,
-        text: `${bundle.tasks.length} Aufgaben zum Ausdrucken.`,
-      },
-      {
-        file: `loesung-${topic.id}.pdf`,
-        group: 'sheets',
-        topic: topic.id,
-        title: `${topic.id} ${topic.title} – Lösungen`,
-        text: 'Lösungen mit Bewertungsraster.',
-      },
+      { file: `aufgaben-${topic.id}.pdf`, group: 'sheets', topic: topic.id, title: t.sheetTitle(title), text: t.sheetText(bundle.tasks.length) },
+      { file: `loesung-${topic.id}.pdf`, group: 'sheets', topic: topic.id, title: t.solutionTitle(title), text: t.solutionText },
     );
   }
   return items.map((item) => ({ ...item, available: resolveDownloadFile(item.file, dir) !== null }));

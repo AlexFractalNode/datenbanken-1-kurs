@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { ui, type Lang } from '../lib/i18n';
 import { progress, recordActivity, type TaskScore } from '../lib/progress';
 
 /** A paper task; prompt, solution and criteria are HTML rendered and sanitised at build time. */
@@ -20,11 +21,14 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Slotted static content, e.g. the source note. */
   children?: ComponentChildren;
+  lang?: Lang;
 }
 
 type UnitState = 'loading' | 'empty' | 'ready' | 'error';
 
-export default function TaskCard({ task, headingLevel = 2, children }: Props) {
+export default function TaskCard({ task, headingLevel = 2, children, lang = 'de' }: Props) {
+  const t = ui(lang);
+  const c = t.taskCard;
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [ticks, setTicks] = useState<boolean[]>(() => task.rubric.map(() => false));
@@ -62,11 +66,7 @@ export default function TaskCard({ task, headingLevel = 2, children }: Props) {
       recordActivity(p, now);
     });
     setSaved(next.tasks[task.id]);
-    setMessage(
-      persisted
-        ? `Gespeichert: ${score} von ${max} Punkten.`
-        : `Nicht gespeichert: Die Bewertung ${score} von ${max} Punkten gilt nur in diesem Tab (Speicher nicht verfügbar).`,
-    );
+    setMessage(persisted ? c.saved(score, max) : c.notSaved(score, max));
   };
 
   return (
@@ -82,20 +82,18 @@ export default function TaskCard({ task, headingLevel = 2, children }: Props) {
       <div class="task__head">
         <span class="key">{task.id}</span>
         <H id={`${task.id}-title`} class="visually-hidden">
-          Aufgabe {task.id}: {task.typeLabel}
+          {c.heading(task.id, task.typeLabel)}
         </H>
         <ul class="task__facts">
           <li>{task.typeLabel}</li>
           <li>{task.difficultyLabel}</li>
-          <li>{task.points} Punkte</li>
-          <li>ca. {task.minutes} Min.</li>
+          <li>{t.labels.points(task.points)}</li>
+          <li>{t.labels.minutes(task.minutes)}</li>
         </ul>
       </div>
       <div class="prose" dangerouslySetInnerHTML={{ __html: task.prompt }} />
       {saved && (
-        <p class="meta">
-          Zuletzt: {saved.score} von {saved.max} Punkten
-        </p>
+        <p class="meta">{c.last(saved.score, saved.max)}</p>
       )}
 
       <div class="button-row">
@@ -107,20 +105,20 @@ export default function TaskCard({ task, headingLevel = 2, children }: Props) {
           onClick={onToggle}
           disabled={!mounted}
         >
-          Lösung und Bewertungsraster aufdecken
+          {c.reveal}
         </button>
       </div>
 
       {open && (
         <div id={solutionId} class="task-card__solution" role="group" ref={solutionRef} tabIndex={-1} aria-labelledby={`${task.id}-solution-title`}>
           <Sub id={`${task.id}-solution-title`} class="task-card__label">
-            Lösung
+            {c.solution}
           </Sub>
           <div class="prose" dangerouslySetInnerHTML={{ __html: task.solution }} />
           {task.rubric.length > 0 && (
             <>
               <fieldset class="rubric-check">
-                <legend>Selbstbewertung nach Raster</legend>
+                <legend>{c.rubric}</legend>
                 {task.rubric.map((r, i) => (
                   <label class="rubric-check__item" key={i}>
                     <input
@@ -129,16 +127,16 @@ export default function TaskCard({ task, headingLevel = 2, children }: Props) {
                       onChange={() => setTicks((t) => t.map((v, j) => (j === i ? !v : v)))}
                     />
                     <span class="rubric-check__criterion" dangerouslySetInnerHTML={{ __html: r.criterion }} />
-                    <span class="rubric-check__points">({r.points} P.)</span>
+                    <span class="rubric-check__points">{t.labels.pointsShort(r.points)}</span>
                   </label>
                 ))}
                 <p class="rubric-check__sum">
-                  Summe: <output aria-live="polite">{`${score} von ${max} Punkten`}</output>
+                  {c.sum} <output aria-live="polite">{t.labels.scoreOf(score, max)}</output>
                 </p>
               </fieldset>
               <div class="button-row">
                 <button type="button" class="button" onClick={onSave}>
-                  Bewertung speichern
+                  {c.save}
                 </button>
               </div>
             </>
