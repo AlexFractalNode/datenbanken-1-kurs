@@ -126,7 +126,7 @@
   tags: [objektrelational]
   front: Was ist eine objektrelationale Datenbank, und wie verbreitet ist sie?
   back: |-
-    Ein **relationales** DBMS, erweitert um eigene (strukturierte) Datentypen, Methoden und Vererbung; Tabellen und SQL bleiben die Grundlage (SQL:1999, z. B. `INHERITS` in PostgreSQL). Entstanden in den 1990ern durch Erweiterung relationaler Systeme.
+    Ein **relationales** DBMS, erweitert um eigene (strukturierte) Datentypen, Methoden und Vererbung; Tabellen und SQL bleiben die Grundlage (Sprachmittel dafür in SQL:1999; die Tabellenvererbung mit `INHERITS` ist dagegen eine PostgreSQL-eigene Erweiterung). Entstanden in den 1990ern durch Erweiterung relationaler Systeme.
     Verbreitung: als Erweiterung großer relationaler Systeme (z. B. Oracle, Db2, PostgreSQL) breit verfügbar, anders als Objektdatenbanken; wie stark die Erweiterungen genutzt werden, wird unterschiedlich eingeschätzt.
 - id: t02-c017
   status: reviewed
@@ -175,7 +175,7 @@
   tags: [datenunabhaengigkeit]
   front: Wo endet die logische Datenunabhängigkeit?
   back: |-
-    Bei Änderungen, die **Information vernichten**. Löscht man die Spalte Geburtsdatum, kann keine Sicht der Theke das Alter zurückliefern. Logische Datenunabhängigkeit gilt nur für informationserhaltende Änderungen (Codd, Regel 9; siehe t01). Sie ist deshalb nur eingeschränkt erreichbar, physische dagegen weitgehend.
+    Bei Änderungen, die **Information vernichten**. Löscht man die Spalte Geburtsdatum, kann keine Sicht der Theke das Alter zurückliefern. Logische Datenunabhängigkeit gilt nur für informationserhaltende Änderungen (Codd, Regel 9; siehe t01). Außerdem braucht sie eine stabile Schnittstelle: Wer mit `SELECT *` direkt auf die Basistabelle zugreift, bekommt eine neue Spalte plötzlich mitgeliefert. Sie ist deshalb nur eingeschränkt erreichbar, physische dagegen weitgehend.
 - id: t02-c023
   status: reviewed
   reviews: [fach, aufgaben, leak]
