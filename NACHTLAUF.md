@@ -85,6 +85,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t13-c017 | C | Autorisierung: direkt, über eine wirksame Rolle (Firebird 3: nur die aktive) oder PUBLIC |
 | lernplan.md | D #8 | Regel 6: Bonusthema t14 außerhalb der vier Phasen |
 | g-nosql (Glossar) | D #8 | Definition ergänzt, Themen jetzt t02 und t14 |
+| t06 summary.md | D #6 | Gesamttabelle/`ck_boot_art`: „(oder gar keine Subtyp-Werte)“ gestrichen; solche Zeilen lehnt der CHECK ab (beide OR-Glieder FALSE). Beim Übersetzen gefunden |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
 ## Teil A: Gegenprüfung
