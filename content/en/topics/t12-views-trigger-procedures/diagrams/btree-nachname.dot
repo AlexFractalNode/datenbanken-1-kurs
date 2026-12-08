@@ -1,0 +1,22 @@
+// B-tree index (simplified, B+ tree variant) on kunde.nachname in the tea shop example.
+// Inner nodes: separator keys, leaves: all keys with a pointer to the row.
+digraph btree_nachname {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.6,
+         label="Index on nachname: a search for 'Mohr' reads only the root and one leaf", labelloc=b];
+  node  [shape=record, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  wurzel [label="<p0> | Lang | <p1> | Roth | <p2>"];
+
+  blatt1 [label="Abel → row 17 | Berg → row 3 | Fuchs → row 42"];
+  blatt2 [label="Lang → row 8 | Mohr → row 25 | Noll → row 11"];
+  blatt3 [label="Roth → row 5 | Voss → row 30 | Wolf → row 2"];
+
+  wurzel:p0 -> blatt1 [label="< Lang"];
+  wurzel:p1 -> blatt2 [label="Lang … < Roth", color="black", penwidth=2];
+  wurzel:p2 -> blatt3 [label="≥ Roth"];
+
+  { rank=same; blatt1; blatt2; blatt3; }
+  blatt1 -> blatt2 [style=dashed, arrowsize=0.6, label="next leaf"];
+  blatt2 -> blatt3 [style=dashed, arrowsize=0.6];
+}
