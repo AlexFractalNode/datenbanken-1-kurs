@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Inhalt
+- Checkliste `reviews/stichproben-v1.1.md` für das Stichproben-Review: je Thema drei Elemente (in der Gegenprüfung geänderte zuerst, Rest per festem Zufallsstartwert); Status `verified` wird erst nach dem Gegenlesen gesetzt (#11).
 - Zusammenfassungen aller 13 Themen auf etwa 2600–2700 Wörter gestrafft; herausgelöste Detailaussagen stehen in 72 neuen Karteikarten (Entwurf), Varianten-Passagen sind vollständig erhalten (#15).
 - Glossar: „Namenskonflikt“ hat jetzt die englische Entsprechung *naming conflict*, „Krähenfuß-Notation“ ist nicht mehr als „bleibt englisch“ markiert; die übrigen offenen Fälle (`en: "–"`, strittige `keep_english`) stehen als Vorschlag für die Maintainer an (#12).
 - Zweitquellen in `sources.yml` und in den Quellenangaben von t03, t05, t12 und t13: Konfliktarten der Sichtenintegration, Requirements-Engineering-Begriffe (Lastenheft, Pflichtenheft, User Story, Stakeholder), Übergangsbedingungen und `CREATE ASSERTION`, Auto-Commit als JDBC-Voreinstellung; für das Fünf-Schichten-Modell (t02) fand sich keine offene Quelle (#13).

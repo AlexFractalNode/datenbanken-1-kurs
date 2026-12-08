@@ -94,6 +94,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 
 - t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
 - Fünf-Schichten-Modell (t02): keine zweite offene Quelle gefunden, die Zusammenfassung hat dafür gar keine Quelle. Entscheiden, ob der Absatz bleibt (#13).
+- Firebird-Fragen aus #14 am System prüfen (hier kein Docker).
+- Stichprobe `reviews/stichproben-v1.1.md` gegenlesen und Bestätigtes auf `verified` setzen (#11).
 - Glossar: offene Fälle im Anhang „Glossar-Vorschläge“ (#12).
 - E2E `learn.spec.ts` „quiz › keyboard …“ ist schon vor diesem Lauf instabil: `.quiz-feedback` bekommt gelegentlich keinen Fokus (lokal 2 von 10 Wiederholungen auf dem Stand vor #10, 1 von 6 danach; CI fängt das mit 2 Wiederholungen ab). Nicht behoben, weil außerhalb der Issues.
 - Probeklausuren 4 und 5: nach Kürzung hochgerechnet noch 90–92 Minuten Löserzeit; ggf. je eine Teilaufgabe streichen (Teil B).
@@ -113,6 +115,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | #20 Web-Fixtures | teilweise | `test: align web test fixtures with the content schema` | Beide Web-Fixtures werden jetzt gegen `schema/` validiert (`content_empty` war nicht schemakonform). Nicht zusammengelegt mit `tests/fixtures/content_ok`: Python- und Web-Tests prüfen jeweils eigene Platzhaltertexte bzw. Sonderfälle. Offen: die zod-Schemas in `web/src/lib/content.ts` wiederholen Enums und Pflichtfelder aus `schema/*.json` und werden nicht dagegen geprüft (dritte Stelle bei Schemaänderungen) |
 | #10 Navigation | erledigt | `feat(web): group the main navigation into Lernen, Üben, Nachschlagen and Mehr` | – (vier beschriftete Listen statt ARIA-Menü; Lernplan rückt an Position 2; mobiles Menü scrollt jetzt innerhalb der Bildschirmhöhe; E2E desktop/mobil mit axe hell/dunkel) |
 | #15 Zusammenfassungen | erledigt | 13 × `content(tNN): tighten the summary …` | – (Richtwert 2500 nicht ganz erreicht: alle Themen 2565–2695 Wörter; weiter nur auf Kosten von Varianten-Passagen, Lernzielen oder Kernbeispielen. Wortzahlen und Verschiebungen siehe Abschnitt „#15: Wortzahlen“) |
+| #14 Firebird-Verhaltensfragen | offen | – | Kein Docker/Firebird in der Umgebung: die vier Fragen (Sicht mit `EXISTS` + `WITH CHECK OPTION`, eindeutiger `COMPUTED BY`-Index, änderbare Sicht mit nur AFTER-Trigger, kaskadierendes `REVOKE`) sind nicht am System geprüft; `db/DIALECT-NOTES.md`, t12 und t13 unverändert |
+| #11 Stichproben | teilweise | `content: add the spot-check list for version 1.1` | Checkliste `reviews/stichproben-v1.1.md` (39 Elemente, Seed 20261207); das Gegenlesen und Setzen von `verified` bleibt dem Maintainer |
 
 ### #15: Wortzahlen
 
