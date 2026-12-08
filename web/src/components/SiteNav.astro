@@ -1,0 +1,44 @@
+---
+/**
+ * Main navigation (#10): the sections in four groups, each a list named by its visible label.
+ * Plain links, no ARIA menu: Tab moves through the entries; on small screens the menu button in
+ * Base.astro shows and hides the whole navigation (disclosure pattern, Escape closes it).
+ */
+import { NAV, NAV_GROUPS, activeNavPath, withBase } from '../lib/nav';
+
+interface Props {
+  /** Current URL path including the base, e.g. `/datenbanken-1-kurs/themen/t04/`. */
+  pathname: string;
+  /** Site base; defaults to the configured `base` (tests pass it explicitly). */
+  base?: string;
+}
+
+const { pathname, base = import.meta.env.BASE_URL } = Astro.props;
+const active = activeNavPath(pathname, base);
+const isHome = pathname.replace(/index\.html$/, '') === withBase('', base);
+let index = 0;
+---
+
+<nav id="site-nav" class="rail__nav" aria-label="Hauptnavigation" data-verify-unit="site-nav" data-verify-state="ready" data-verify-count={NAV.length}>
+  {
+    NAV_GROUPS.map((group) => (
+      <div class="nav-group" data-verify-group={group.id} data-verify-count={group.items.length}>
+        <span class="nav-group__label" id={`nav-group-${group.id}`}>
+          {group.label}
+        </span>
+        <ul class="nav-list" aria-labelledby={`nav-group-${group.id}`}>
+          {group.items.map((item) => (
+            <li>
+              <a href={withBase(item.path, base)} aria-current={(item.path === '' ? isHome : active === item.path) ? 'page' : undefined}>
+                <span class="nav-list__index" aria-hidden="true">
+                  {String(++index).padStart(2, '0')}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

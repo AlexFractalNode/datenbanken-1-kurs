@@ -265,13 +265,32 @@ th {
   cursor: default;
 }
 
+/* Small screens: the groups sit side by side where they fit (two columns on a phone), and the open
+   menu never grows past the screen: it scrolls inside, so the sticky header keeps every entry reachable. */
 .rail__nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  align-items: start;
+  gap: var(--sp-3) var(--sp-4);
   padding: 0 var(--sp-3) var(--sp-3);
+  max-height: calc(100vh - 3.5rem);
+  max-height: calc(100dvh - 3.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Without JS the menu stays open; with JS it collapses on small screens. */
 .js .rail__nav:not(.is-open) {
   display: none;
+}
+
+.nav-group__label {
+  display: block;
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .nav-list {
@@ -359,6 +378,18 @@ th {
   .js .rail__nav:not(.is-open) {
     display: block;
     padding: 0 0 var(--sp-4) var(--sp-3);
+    max-height: none;
+    overflow: visible;
+  }
+
+  .nav-group + .nav-group {
+    margin-top: var(--sp-3);
+  }
+
+  /* Thirteen entries plus group labels: a little denser so they fit a laptop screen (targets stay above 24px). */
+  .nav-list a {
+    min-height: 2.25rem;
+    padding-block: var(--sp-1);
   }
 
   /* Active entry becomes an index-card tab that merges into the page. */
