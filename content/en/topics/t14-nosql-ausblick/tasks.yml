@@ -1,0 +1,85 @@
+- id: t14-p001
+  status: draft
+  reviews: []
+  tags: [auswahl, key-value, dokument, spaltenorientiert, graph]
+  type: explain
+  difficulty: 2
+  points: 10
+  minutes: 12
+  prompt: |-
+    A public library is planning a new platform. Assign **one** suitable database family (relational, key-value, document, wide column or graph) to each of the four data areas and justify each choice by the **access pattern** or the **data structure**.
+
+    1. **Loans and overdue fines:** Every booking has to be correct; outstanding fines are offset against payments.
+    2. **Media descriptions:** Books, audiobooks, board games and magazines have very different details (number of pages, playing time, recommended age, issue number …). Almost always, the whole description of one medium is read.
+    3. **Access log of the self-checkout terminals:** Every terminal writes events every second; the analysis is mostly “all events of terminal T on day D”.
+    4. **Reading recommendations:** “People who borrowed this book also borrowed …” as well as “books by authors who have worked together with author A”.
+
+    Finally, name the technical term for an application using several database systems side by side, and **one** drawback of this approach.
+  solution: |-
+    Model solution (other assignments are equally valid if the justification fits the access pattern):
+
+    1. **Relational** (with ACID transactions): bookings and offsetting have to be correct immediately and permanently; the DBMS secures integrity constraints (e.g. foreign key loan → medium, account). Equally valid: another system that demonstrably guarantees ACID for this case.
+    2. **Document:** Every medium is a document with its own fields; differently structured documents may be stored in the same collection (schema-flexible), and the description is read as a whole.
+    3. **Wide column:** row key e.g. `terminal-T#Tag-D`, one column per event in a column family; very many similar entries per key, retrieval via one row key. Equally valid with justification: key-value with the key `terminal#tag` and the list of events as the value.
+    4. **Graph:** readers, books and authors as nodes, “has borrowed” and “worked together with” as edges; the questions follow relationships across several levels (traversal instead of one join per level).
+
+    Technical term: **polyglot persistence**. Drawback (one is enough): more systems to operate, back up and monitor; data has to be kept in sync between the systems; more know-how needed.
+  rubric:
+    - criterion: "Suitable family per data area (0.5 points each; deviations count if the justification holds)"
+      points: 2
+    - criterion: "Justification per data area via access pattern or data structure (1 point each; only a keyword without reference to the case 0.5 points)"
+      points: 4
+    - criterion: "Area 1: need for immediate consistency or ACID explicitly mentioned"
+      points: 1
+    - criterion: "Area 4: multi-level relationships or traversal mentioned as the reason"
+      points: 1
+    - criterion: "Technical term polyglot persistence"
+      points: 1
+    - criterion: "One plausible drawback (operation, synchronization, know-how)"
+      points: 1
+  space: lines:18
+- id: t14-p002
+  status: draft
+  reviews: []
+  tags: [cap, base, acid, schema]
+  type: explain
+  difficulty: 2
+  points: 10
+  minutes: 12
+  prompt: |-
+    An association of sports clubs runs a club app on servers in two cities; the data is replicated between the two.
+
+    a) Explain the **CAP theorem** in your own words and name the three properties.
+    b) The connection between the cities fails for ten minutes. For **two** functions of the app, decide whether they should rather behave **CP** or rather **AP**, and justify your decision:
+       - display of next week's training times,
+       - debiting membership fees from the club account.
+    c) What does **BASE** stand for? Explain **eventual consistency** with your own example from the club app.
+    d) A developer says: “We've already covered the C in CAP with ACID.” What is wrong with this statement?
+  solution: |-
+    a) A distributed system cannot guarantee at the same time that all replicas return the same current state (**Consistency**), that every request is answered (**Availability**) and that it keeps working even when the network splits (**Partition Tolerance**). Because partitions can occur in distributed systems, in practice this means: during a partition you have to choose between consistency and availability.
+
+    b) Model solution (different decisions with a sound justification equally valid):
+    - Training times: **AP**. Better a display that may be a few minutes out of date than none at all; a time that was moved at short notice is annoying, but not damage that could not be corrected.
+    - Fee debit: **CP**. A double or incorrect debit weighs more heavily than a delay; the function should rather be unavailable during the failure.
+
+    c) **B**asically **A**vailable, **S**oft State, **E**ventual Consistency. Eventual consistency: if no new changes come in, after some time all replicas agree; until then, reads may return stale values. Example (other suitable ones equally valid): the coach enters a change of gym on the server in city 1; a member whose app queries the server in city 2 still sees the old gym for a short time, and the new one after synchronization.
+
+    d) The two Cs mean different things: in **ACID**, consistency means that a transaction satisfies all integrity constraints (valid state of a data set). In **CAP**, consistency means that all **replicas** have the same current state. ACID transactions on one server say nothing yet about whether the copy in the other city is already up to date.
+  rubric:
+    - criterion: "a) Three properties correctly named and explained (0.5 points each)"
+      points: 1.5
+    - criterion: "a) Core statement: during a partition, choice between C and A (or: not all three can be guaranteed at the same time)"
+      points: 1
+    - criterion: "b) For each function a plausible decision with a justification via the consequences of stale data or a missing answer (1 point each)"
+      points: 2
+    - criterion: "c) BASE fully spelled out"
+      points: 1
+    - criterion: "c) Eventual consistency explained correctly (replicas eventually agree, stale reads possible in between)"
+      points: 1
+    - criterion: "c) Own, suitable example from the club app"
+      points: 1
+    - criterion: "d) Difference between the two notions of consistency (integrity constraints vs. identical replicas) explained"
+      points: 1.5
+    - criterion: "d) Conclusion: ACID on one server does not guarantee that replicas are up to date"
+      points: 1
+  space: lines:22

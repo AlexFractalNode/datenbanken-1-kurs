@@ -1,0 +1,27 @@
+// Property graph of the bike rental Flussrad (own example, instances).
+// Nodes carry a label (rider, route, station) and properties; edges are directed,
+// have a type and can carry properties themselves (e.g. seit, anzahl).
+digraph graph_flussrad {
+  rankdir=LR;
+  node [shape=ellipse, fontsize=11];
+  edge [fontsize=10];
+  label="Property graph: nodes and edges with properties. “Which routes do people ride who ride with Mia?” follows the edges from Mia.";
+  labelloc=b;
+  fontsize=11;
+
+  mia    [label="Rider\nname: Mia", color=blue];
+  jonas  [label="Rider\nname: Jonas"];
+  ali    [label="Rider\nname: Ali"];
+  ufer   [label="Route\nname: Uferweg\nkm: 4.2", shape=box];
+  ring   [label="Route\nname: Altstadtring\nkm: 2.8", shape=box];
+  hafen  [label="Station\nname: Hafenbrücke", shape=box, style=rounded];
+  bahnhof [label="Station\nname: Bahnhof", shape=box, style=rounded];
+
+  mia -> jonas  [label="FAEHRT_MIT\nseit: 2025"];
+  ali -> mia    [label="FAEHRT_MIT\nseit: 2026"];
+  jonas -> ufer [label="FAEHRT\nanzahl: 31"];
+  mia -> ring   [label="FAEHRT\nanzahl: 12"];
+  ufer -> hafen [label="START"];
+  ufer -> bahnhof [label="ZIEL"];
+  ring -> bahnhof [label="START"];
+}

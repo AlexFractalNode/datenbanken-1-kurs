@@ -1,0 +1,154 @@
+- id: t14-q001
+  status: draft
+  reviews: []
+  tags: [auswahl]
+  type: single
+  question: |-
+    An online game stores which session ID belongs to which logged-in player account. Reads happen almost exclusively via the session ID, very often and very fast. Which family fits best?
+  options:
+    - text: "Key-value store"
+      correct: true
+      explain: "Every access is made via exactly one key (the session ID). That is exactly what PUT/GET/DELETE via a key are made for, and the pairs are easy to distribute."
+    - text: "Graph database"
+      correct: false
+      explain: "Graph databases play to their strength with relationships across many levels. Here there are no relationships to follow."
+    - text: "Column-oriented storage (column store)"
+      correct: false
+      explain: "Column-oriented storage helps with analyses over many rows and few columns, not with a single access via a key."
+    - text: "Wide-column store with one column per session"
+      correct: false
+      explain: "That would be possible, but it is unnecessarily complicated. For pure key accesses, the simplest structure, key → value, is the suitable one."
+- id: t14-q002
+  status: draft
+  reviews: []
+  tags: [dokument, key-value]
+  type: single
+  question: |-
+    Which statement correctly describes the difference between a document database and a key-value store?
+  options:
+    - text: "The document database knows the structure of the stored documents and can search by their content; for the key-value store the value is opaque."
+      correct: true
+      explain: "Both access data via a key, but only the document database evaluates the content (e.g. fields of a JSON document)."
+    - text: "Only the key-value store is schema-free; document databases require a fixed schema like tables."
+      correct: false
+      explain: "Documents in the same collection may have different fields. Document databases are considered schema-free or schema-flexible in particular."
+    - text: "Document databases have no keys; documents are found only via their content."
+      correct: false
+      explain: "Every document has a unique identifier. In addition, you can search by content."
+    - text: "Key-value stores store only numbers, document databases only texts."
+      correct: false
+      explain: "The value of a key-value pair can be anything. The difference lies in whether the database evaluates the content."
+- id: t14-q003
+  status: draft
+  reviews: []
+  tags: [spaltenorientiert]
+  type: multi
+  question: |-
+    Which statements about “column-oriented” databases are true?
+  options:
+    - text: "With column-oriented storage, a table can stay relational; only the physical storage is different."
+      correct: true
+      explain: "Column stores change the internal level: the values of a column are stored one after another. The logical model can still consist of relations."
+    - text: "In a wide-column store, different rows may have different columns."
+      correct: true
+      explain: "Column names and format can vary from row to row; columns are grouped into column families."
+    - text: "Column-oriented storage mainly speeds up inserting complete new rows."
+      correct: false
+      explain: "The other way around: a complete row affects all columns. Row-wise storage writes it in one go; column-oriented storage shines in analyses over few columns."
+    - text: "Column store and wide column are two names for the same concept."
+      correct: false
+      explain: "One is a storage technique (column-oriented storage), the other a NoSQL data model with column families."
+- id: t14-q004
+  status: draft
+  reviews: []
+  tags: [cap]
+  type: single
+  question: |-
+    In a distributed system with two data centers, the connection between them breaks. One data center receives a read request. What does the CAP theorem say about this situation?
+  options:
+    - text: "The system has to decide: either answer, even if the state may be stale (availability), or refuse to answer until the replicas have been reconciled (consistency)."
+      correct: true
+      explain: "During a partition, C and A cannot be guaranteed at the same time. That is the usual reading of the CAP theorem."
+    - text: "The system can guarantee consistency and availability if it does without partition tolerance."
+      correct: false
+      explain: "The partition has already occurred here. “Doing without” partition tolerance would mean that the system does not keep working correctly at all when there is a network failure."
+    - text: "The CAP theorem only concerns transactions within a single server."
+      correct: false
+      explain: "CAP is precisely about distributed systems with several nodes and replicas."
+    - text: "The system has to abort the request with ROLLBACK according to the ACID rules."
+      correct: false
+      explain: "ACID describes transaction properties. CAP describes the trade-off between replica consistency and availability during a partition."
+- id: t14-q005
+  status: draft
+  reviews: []
+  tags: [cap, acid]
+  type: truefalse
+  question: |-
+    The “C” in the CAP theorem means the same as the “C” in ACID.
+  options:
+    - text: "True"
+      correct: false
+      explain: "In the CAP theorem, consistency means that all replicas have the same state. In ACID, consistency means that a transaction satisfies all integrity constraints."
+    - text: "False"
+      correct: true
+      explain: "Correct. These are two different notions of consistency: identical replicas (CAP) versus satisfied integrity constraints (ACID)."
+- id: t14-q006
+  status: draft
+  reviews: []
+  tags: [base]
+  type: single
+  question: |-
+    An application works with eventual consistency. A user changes their display name and immediately afterwards loads the page from another server. What can happen?
+  options:
+    - text: "For a short time they still see the old name; after some time without new changes, all replicas show the new one."
+      correct: true
+      explain: "Eventual consistency only guarantees that the replicas eventually agree. Until then, stale reads are possible."
+    - text: "The change is lost because eventual consistency has no notion of durability."
+      correct: false
+      explain: "Eventual consistency describes when all replicas have the same state. A single change without a concurrent conflicting change is gradually propagated to all replicas; it is not lost."
+    - text: "The second server blocks until all replicas have been updated."
+      correct: false
+      explain: "That would be behavior that puts consistency before availability. BASE systems basically always answer (Basically Available)."
+    - text: "They are guaranteed to see the new name immediately, because every read request returns the last written value."
+      correct: false
+      explain: "That guarantee would be strict consistency. Eventual consistency is weaker."
+- id: t14-q007
+  status: draft
+  reviews: []
+  tags: [schema]
+  type: multi
+  question: |-
+    A team stores product data schema-free (schema-on-read). Which consequences are typical?
+  options:
+    - text: "New fields can simply be stored along with the rest without a prior schema change."
+      correct: true
+      explain: "The structure is not defined in advance in the DBMS, so no ALTER TABLE is needed."
+    - text: "The application itself has to check whether mandatory data is present and values are valid."
+      correct: true
+      explain: "What the DBMS checks on writing in the relational world moves into the application code with schema-on-read."
+    - text: "The DBMS automatically rejects documents with missing fields."
+      correct: false
+      explain: "Without a given schema, the DBMS knows no mandatory fields. That is exactly the difference from schema-on-write."
+    - text: "The data no longer has any structure at all."
+      correct: false
+      explain: "The structure lives in the data itself (e.g. JSON fields) and is interpreted when reading."
+- id: t14-q008
+  status: draft
+  reviews: []
+  tags: [graph]
+  type: single
+  question: |-
+    For which question does a graph database play to its strength most clearly?
+  options:
+    - text: "Which persons are connected to person X via at most four levels of acquaintance?"
+      correct: true
+      explain: "Following relationships across several levels is traversal along stored edges, exactly the strength of a graph database."
+    - text: "What is the average of all invoice amounts of the last year?"
+      correct: false
+      explain: "That is an analysis over many rows of one column, a typical case for SQL or column-oriented storage."
+    - text: "Which value belongs to the key `config:theme`?"
+      correct: false
+      explain: "A single access via a key is the typical case for a key-value store."
+    - text: "Which fields does the document with ID 17 have?"
+      correct: false
+      explain: "That is an access to a single document, typical for a document database."
