@@ -471,3 +471,115 @@
     - **Weit** (manche Lehrbücher): Zur DCL gehören dann auch Integritätsregeln, Speicher- und Zugriffsstrukturen, Transaktionen (`COMMIT`, `ROLLBACK`) und Datensicherung.
 
     In der Klausur gibst du an, welche Einteilung du verwendest.
+- id: t09-c051
+  status: draft
+  reviews: []
+  tags: [grundlagen, norm, dialekt]
+  front: "Seit wann ist SQL genormt, und was bedeutet die Norm für die einzelnen DBMS?"
+  back: |-
+    Den Sprachkern normte zuerst 1986 ANSI, 1987 dann ISO. Es folgten Stufen wie SQL-92, SQL:1999 und SQL:2003, seitdem regelmäßige Fortschreibungen (z. B. SQL:2011, SQL:2016).
+    Trotzdem spricht jedes DBMS einen eigenen **Dialekt** mit Erweiterungen und Lücken. Ein Beispiel: Bezeichner ohne Anführungszeichen speichert Firebird so, wie es die Norm vorsieht, in Großbuchstaben, PostgreSQL dagegen in Kleinbuchstaben.
+- id: t09-c052
+  status: draft
+  reviews: []
+  tags: [sprachklassen, dialekt]
+  front: "Gehört `TRUNCATE TABLE` zur DDL oder zur DML, und gibt es den Befehl in Firebird 3?"
+  back: |-
+    Ein Grenzfall. In PostgreSQL leert `TRUNCATE TABLE kunde` die Tabelle auf einen Schlag, statt Zeilen einzeln zu löschen, und wird deshalb oft zur DDL gezählt.
+    Firebird 3 kennt `TRUNCATE` nicht. Dort schreibt man `DELETE FROM kunde` (DML).
+- id: t09-c053
+  status: draft
+  reviews: []
+  tags: [grundlagen, ddl, dialekt]
+  front: "Auf welche Schemaobjekte wirkt DDL, und wo unterscheiden sich Firebird 3 und PostgreSQL dabei?"
+  back: |-
+    Für die meisten Objekte gibt es je ein `CREATE`, `ALTER` und `DROP`.
+    - **Datenbank:** `CREATE DATABASE`. Firebird nennt in der Referenz `CREATE SCHEMA` als zweite Form, das Werkzeug isql erkennt aber nur `CREATE DATABASE`.
+    - **Schema** als Namensraum innerhalb einer Datenbank: nur PostgreSQL (`CREATE SCHEMA`).
+    - **Tabelle, Domäne, Sequenz** (Thema t09) sowie **Sicht, Index, Trigger, Prozedur** (Thema t12): in beiden vorhanden.
+    - **Synonyme** (Zweitnamen für ein Objekt), wie manche anderen DBMS sie anbieten, gibt es weder in Firebird 3 noch in PostgreSQL.
+- id: t09-c054
+  status: draft
+  reviews: []
+  tags: [datentypen, zeichenketten, dialekt]
+  front: "Wofür stehen `NCHAR(n)` und `CHAR(n) CHARACTER SET OCTETS` in Firebird 3, und was entspricht ihnen in PostgreSQL?"
+  back: |-
+    - `NCHAR(n)` bzw. `NCHAR VARYING(n)` (*national character*): `CHAR(n)` bzw. `VARCHAR(n)` mit fest eingestelltem Zeichensatz, in Firebird ISO8859_1. PostgreSQL hat dafür keinen eigenen Typ, dort gilt der Zeichensatz der Datenbank für alle Texttypen.
+    - `CHAR(n) CHARACTER SET OCTETS`: n Bytes, die kein Text sind, etwa eine Prüfsumme. PostgreSQL nimmt dafür `BYTEA` oder Bitketten wie `BIT(n)`.
+- id: t09-c055
+  status: draft
+  reviews: []
+  tags: [datentypen, datum, dialekt]
+  front: "Wie genau speichern `TIME` und `TIMESTAMP` Sekundenbruchteile in Firebird 3 und in PostgreSQL?"
+  back: |-
+    - Firebird 3: bis auf 1/10 000 Sekunde.
+    - PostgreSQL: bis auf die Mikrosekunde.
+- id: t09-c056
+  status: draft
+  reviews: []
+  tags: [constraints, check, dialekt]
+  front: "Darf die Bedingung eines CHECK-Constraints eine Unterabfrage enthalten, und was ist `CREATE ASSERTION`?"
+  back: |-
+    - Firebird 3 erlaubt im CHECK Unterabfragen, z. B. `CHECK (EXISTS (SELECT …))`. PostgreSQL erlaubt das nicht.
+    - `CREATE ASSERTION` ist eine freistehende Zusicherung aus der SQL-Norm, die auch über mehrere Tabellen gelten kann. Weder Firebird 3 noch PostgreSQL setzen sie um.
+- id: t09-c057
+  status: draft
+  reviews: []
+  tags: [constraints, namen, dialekt]
+  front: "Wo müssen Constraint-Namen eindeutig sein (Firebird 3, PostgreSQL), und wie benennst du einen Constraint direkt an der Spalte?"
+  back: |-
+    - **Firebird:** in der ganzen Datenbank. Deshalb gehört der Tabellenname in den Constraint-Namen. Bezeichner dürfen höchstens 31 Bytes lang sein.
+    - **PostgreSQL:** nur je Tabelle. PRIMARY KEY- und UNIQUE-Constraints erzeugen aber einen gleichnamigen Index, und dessen Name muss im ganzen Schema eindeutig sein.
+    - **An der Spalte:** `lizenz_nr VARCHAR(12) NOT NULL CONSTRAINT uq_fahrlehrer_lizenz UNIQUE`.
+
+    Statt der Kurspräfixe (`pk_`, `fk_`, `uq_`, `ck_` plus Tabellenname) sind andere Schemata gleichwertig, etwa Großbuchstaben (`PK_FAHRSTUNDE`) oder der Tabellenname vorn. Wichtig ist, dass das Schema einheitlich bleibt.
+- id: t09-c058
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen]
+  front: "Welche referenzielle Aktion passt zu welcher Art von Beziehung (Faustregeln)?"
+  back: |-
+    - `CASCADE`: abhängige Teile, z. B. Positionen einer Bestellung.
+    - `SET NULL`: optionale Zuordnungen.
+    - `SET DEFAULT`: Pflichtzuordnungen mit Auffangwert (Platzhalter-Elternzeile). Die FK-Spalte darf `NOT NULL` bleiben, und Abfragen müssen keinen NULL-Fall behandeln.
+    - `NO ACTION`: eigenständige Geschäftsdaten, die nie still verschwinden dürfen.
+- id: t09-c059
+  status: draft
+  reviews: []
+  tags: [identity, dialekt]
+  front: "Welche Einschränkungen gelten für Identity-Spalten, und was kann PostgreSQL, das Firebird 3 nicht kann?"
+  back: |-
+    - Eine Identity-Spalte ist automatisch NOT NULL. Eindeutig wird sie erst durch PRIMARY KEY oder UNIQUE.
+    - Sie hat keinen zusätzlichen `DEFAULT` (beide Systeme lehnen das ab) und in Firebird auch kein `COMPUTED BY`.
+    - Firebird 3 fügt keine Identity-Spalte zu einer Tabelle hinzu, die schon Zeilen hat.
+    - Firebird 3 wandelt keine vorhandene Spalte in eine Identity-Spalte um und auch nicht umgekehrt. PostgreSQL kann das mit `ALTER COLUMN … ADD IDENTITY` bzw. `DROP IDENTITY`.
+- id: t09-c060
+  status: draft
+  reviews: []
+  tags: [sequenz, generator, firebird, dialekt]
+  front: "Welchen ersten Wert liefert eine neue Sequenz in Firebird 3, mit und ohne `START WITH n`?"
+  back: |-
+    - Ohne `START WITH` steht sie auf 0, der erste Wert ist also 1.
+    - Mit `START WITH n` liefert Firebird 3 als ersten Wert n + Schrittweite. Die Doku führt das als Fehler.
+
+    Abfragen lässt sich der Wert in Firebird z. B. mit `SELECT NEXT VALUE FOR seq_beleg FROM RDB$DATABASE;`.
+- id: t09-c061
+  status: draft
+  reviews: []
+  tags: [alter-table, dialekt]
+  front: "Wie änderst du die Position einer Spalte, und wie benennst du eine Tabelle um (Firebird 3, PostgreSQL)?"
+  back: |-
+    | Zweck | Firebird 3 | PostgreSQL |
+    | --- | --- | --- |
+    | Spaltenposition | `ALTER TABLE t ALTER COLUMN sp POSITION n` | gibt es nicht |
+    | Tabelle umbenennen | gibt es nicht (neu anlegen und Daten umkopieren) | `ALTER TABLE t RENAME TO neu` |
+- id: t09-c062
+  status: draft
+  reviews: []
+  tags: [grundlagen, notation]
+  front: "Wie liest man ein Syntaxdiagramm?"
+  back: |-
+    Es zeigt dieselbe Grammatik wie eine Syntaxschablone, nur grafisch. Du folgst den Pfeilen von links nach rechts:
+    - Eine Verzweigung ist eine Alternative.
+    - Ein Bogen zurück ist eine Wiederholung.
+    - Ein Bogen um ein Element herum macht es optional.
