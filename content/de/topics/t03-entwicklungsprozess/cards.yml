@@ -361,3 +361,30 @@
   back: |-
     - **Use Case:** ein beschriebener Ablauf mit Akteur, Auslöser, Schritten und Ergebnis, z. B. „Ausfahrt eintragen“.
     - **User Story:** ein kurzer Satz aus Nutzersicht nach dem Muster „Als … möchte ich …, damit …“, z. B. „Als Bootswart:in möchte ich offene Schäden je Boot sehen, damit ich Reparaturen planen kann.“
+- id: t03-c037
+  status: draft
+  reviews: []
+  tags: [anforderungsanalyse, glossar, data-dictionary]
+  front: "Was unterscheidet das Glossar der Anforderungsanalyse von einem Data Dictionary?"
+  back: |-
+    - **Glossar:** In der Anforderungsanalyse werden mehrdeutige Begriffe mit der Fachseite geklärt und einheitlich festgehalten. Das erleichtert später die Sichtenintegration.
+    - **Data Dictionary** (Datenkatalog): ein Metadatenkatalog im bzw. zum DBMS. Er kann die vereinbarten Begriffe später übernehmen und dann ebenfalls als Glossar dienen.
+- id: t03-c038
+  status: draft
+  reviews: []
+  tags: [verarbeitungsanforderung, requirements-engineering]
+  front: "Sind Verarbeitungsanforderungen dasselbe wie funktionale Anforderungen?"
+  back: |-
+    Nicht ganz. Welche Vorgänge es gibt (Abfragen, Auswertungen, Änderungen), ist funktional. Antwortzeit, Datenvolumen und Zugriffsschutz zählen im Requirements Engineering dagegen zu den **nicht-funktionalen** Anforderungen (Qualitätsanforderungen).
+    Im Datenbankentwurf fasst man beide Anteile unter den Verarbeitungsanforderungen zusammen.
+- id: t03-c039
+  status: draft
+  reviews: []
+  tags: [konzeptioneller-entwurf, vorgehen]
+  front: "Welche drei Strategien gibt es für die Richtung des konzeptionellen Entwurfs?"
+  back: |-
+    - **Top-down:** bei zentralen Oberbegriffen beginnen und sie durch Spezialisierung verfeinern
+    - **Bottom-up:** gefundene Entitätstypen und Attribute sammeln und durch Generalisierung zu Oberbegriffen zusammenfassen
+    - **Inside-out:** ein vorhandenes Modell übernehmen und erweitern
+
+    Generalisierung und Spezialisierung: t04.
