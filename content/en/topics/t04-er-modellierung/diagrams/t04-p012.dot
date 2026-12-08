@@ -1,0 +1,56 @@
+// Solution diagram for t04-p012 (public observatory):
+// is-a hierarchy (triangle, disjoint and total) combined with two part-whole relationships (is-part-of).
+// Mount = role aggregation (exactly one per telescope), eyepieces = set aggregation (any number).
+// Edge labels: Chen cardinality (look-across), below it (min,max) of the entity type at this edge.
+graph t04_p012 {
+  rankdir=TB;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  teleskop [shape=box, label="Telescope"];
+  t_inv    [shape=ellipse, label=<<u>Inventory no.</u>>];
+  t_bez    [shape=ellipse, label="Name"];
+
+  isa      [shape=triangle, label="is-a\n(disjoint, total)"];
+  linse    [shape=box, label="Refractor"];
+  spiegel  [shape=box, label="Reflector"];
+  l_obj    [shape=ellipse, label="Objective diameter"];
+  s_dm     [shape=ellipse, label="Mirror diameter"];
+  s_bau    [shape=ellipse, label="Design"];
+
+  teil_mont [shape=diamond, label="is-part-of\n(mount)"];
+  teil_oku  [shape=diamond, label="is-part-of\n(eyepieces)"];
+
+  montierung [shape=box, label="Mount"];
+  m_nr       [shape=ellipse, label=<<u>Mount no.</u>>];
+  m_typ      [shape=ellipse, label="Type"];
+  m_last     [shape=ellipse, label="Payload capacity"];
+
+  okular   [shape=box, label="Eyepiece"];
+  o_nr     [shape=ellipse, label=<<u>Eyepiece no.</u>>];
+  o_bw     [shape=ellipse, label="Focal length"];
+
+  teleskop -- t_inv;
+  teleskop -- t_bez;
+
+  teleskop -- isa;
+  isa -- linse;
+  isa -- spiegel;
+  linse -- l_obj;
+  spiegel -- s_dm;
+  spiegel -- s_bau;
+
+  // Telescope (1,1) – Mount (0,1); Chen 1:1
+  teleskop -- teil_mont   [label="1\n(1,1)", color="black:invis:black"];
+  teil_mont -- montierung [label="1\n(0,1)"];
+
+  // Telescope (0,n) – Eyepiece (0,1); Chen 1 at Telescope, n at Eyepiece
+  teleskop -- teil_oku [label="1\n(0,n)"];
+  teil_oku -- okular   [label="n\n(0,1)"];
+
+  montierung -- m_nr;
+  montierung -- m_typ;
+  montierung -- m_last;
+  okular -- o_nr;
+  okular -- o_bw;
+}

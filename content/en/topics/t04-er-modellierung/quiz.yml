@@ -1,0 +1,604 @@
+- id: t04-q001
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, chen]
+  type: single
+  question: |-
+    Given in plain Chen notation: `Beekeeper —1— tends —n— Colony`. Which statement is correct?
+  options:
+    - text: "A colony is tended by at most one beekeeper; a beekeeper can tend many colonies."
+      correct: true
+      explain: "Chen is read across: the 1 at Beekeeper applies to one colony, the n at Colony applies to one beekeeper."
+    - text: "A beekeeper tends exactly one colony; a colony can be tended by many beekeepers."
+      correct: false
+      explain: "This is the typical mix-up: here the number is assigned to its own type instead of to the opposite one."
+    - text: "Every beekeeper must tend at least one colony."
+      correct: false
+      explain: "The Chen value itself contains no lower bound. According to the course standard, the master side of a 1:n relationship gets (0,*) without further information, so no obligation for the beekeeper follows."
+    - text: "A colony may be without a beekeeper, because a 1 in plain Chen notation is only an upper bound."
+      correct: false
+      explain: "The 1 is indeed only an upper bound. According to the course standard, however, the detail side of a 1:n relationship belongs to exactly one master without further information: Colony (1,1). That a colony may be without a beekeeper would have to be stated explicitly (text or MC symbol c)."
+- id: t04-q002
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  type: single
+  question: |-
+    Chen: `Climbing wall —1— has —n— Route`. In addition: every route is on exactly one wall; a wall can be without routes (for now). Which (min,max) values are correct?
+  options:
+    - text: "Climbing wall (0,n), Route (1,1)"
+      correct: true
+      explain: "A wall participates in 0 to n has relationships, a route in exactly one. The max at Wall (n) is the Chen value at Route, the max at Route (1) is the Chen value at Wall."
+    - text: "Climbing wall (1,1), Route (0,n)"
+      correct: false
+      explain: "Here the Chen values were taken over without swapping. But (min,max) is placed at its own type."
+    - text: "Climbing wall (1,n), Route (1,1)"
+      correct: false
+      explain: "The upper bounds are right, but according to the text a wall may be without routes, so min = 0."
+    - text: "Climbing wall (0,1), Route (0,n)"
+      correct: false
+      explain: "Swapped and with wrong lower bounds: every route has exactly one wall."
+- id: t04-q003
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  type: single
+  question: |-
+    In a plant nursery, the following holds in (min,max) notation: `Plant (1,1) — stands in — (1,n) Greenhouse`. What is the relationship in Chen notation?
+  options:
+    - text: "Greenhouse 1 : n Plant (the 1 is at Greenhouse, the n at Plant)"
+      correct: true
+      explain: "The max at Plant (1) moves to Greenhouse, the max at Greenhouse (n) moves to Plant."
+    - text: "Plant 1 : n Greenhouse (the 1 is at Plant, the n at Greenhouse)"
+      correct: false
+      explain: "The upper bounds were left on their own side. In Chen they must go to the opposite side."
+    - text: "Plant n : m Greenhouse"
+      correct: false
+      explain: "A plant stands in at most one greenhouse (max 1), so it is not an m:n relationship."
+    - text: "Plant 1 : 1 Greenhouse, because both lower bounds are 1"
+      correct: false
+      explain: "The Chen cardinality is determined by the upper bounds, not the lower bounds."
+- id: t04-q004
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  type: multi
+  question: |-
+    Entity type `Route` with the attributes route ID, wall no., route no., name, difficulty. Unique are: route ID alone and the combination (wall no., route no.). Names can repeat, even on the same wall. Which attribute sets are **superkeys**?
+  options:
+    - text: "{route ID}"
+      correct: true
+      explain: "Route ID is unique, so it is a superkey (and even minimal). Because of this ID of its own, Route is a strong entity type here. Without it, Route would be a weak type with the partial key route no."
+    - text: "{route ID, name}"
+      correct: true
+      explain: "Contains a unique part. A superkey may contain superfluous attributes."
+    - text: "{wall no., route no., difficulty}"
+      correct: true
+      explain: "Contains the unique combination (wall no., route no.), so it is a superkey, but not minimal."
+    - text: "{wall no., name}"
+      correct: false
+      explain: "Names can repeat on the same wall, so the combination is not unique."
+- id: t04-q005
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  type: single
+  question: |-
+    Entity type `Route` with the attributes route ID, wall no., route no., name, difficulty. Unique are route ID alone and the combination (wall no., route no.), but neither wall no. nor route no. alone. Names and difficulties can repeat. Which attribute set is a **candidate key**?
+  options:
+    - text: "{wall no., route no.}"
+      correct: true
+      explain: "Unique and minimal: neither wall no. nor route no. alone is unique."
+    - text: "{route ID, wall no.}"
+      correct: false
+      explain: "Unique, but not minimal, because route ID alone is already enough."
+    - text: "{route no.}"
+      correct: false
+      explain: "Route numbers repeat on different walls, so not unique."
+    - text: "{name, difficulty}"
+      correct: false
+      explain: "Not unique, because two routes can have the same name and the same difficulty."
+- id: t04-q006
+  status: draft
+  reviews: []
+  tags: [schluessel, ausblick]
+  type: truefalse
+  question: |-
+    “Even without an explicit request, for a 1:n relationship the foreign key is entered in the ER diagram as an attribute of the entity type on the n side.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "According to common convention, foreign keys belong in the relational model. In the ER model, the relationship type expresses the connection. Without a request, it would be modeled twice."
+    - text: "False"
+      correct: true
+      explain: "Correct: Without a request, the foreign key only arises during mapping, on the n side. Only if a task requires it do you mark it in the ERD (e.g. “FK”)."
+- id: t04-q007
+  status: draft
+  reviews: []
+  tags: [attribute]
+  type: single
+  question: |-
+    For a beekeeper, the “number of colonies tended” is to be displayed. How do you best model this attribute?
+  options:
+    - text: "As a derived attribute (dashed ellipse)"
+      correct: true
+      explain: "The value can be counted from the relationship “tends”. If stored, it would be redundant and could become outdated."
+    - text: "As a multivalued attribute (double ellipse)"
+      correct: false
+      explain: "The number is a single value, not several values of the same kind."
+    - text: "As a composite attribute"
+      correct: false
+      explain: "A number does not consist of component attributes."
+    - text: "As a key attribute"
+      correct: false
+      explain: "Many beekeepers can tend the same number of colonies, so the number is not unique."
+- id: t04-q008
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  type: single
+  question: |-
+    Which entity type is typically **weak**?
+  options:
+    - text: "Plot of an allotment garden site, numbered from 1 within each site"
+      correct: true
+      explain: "A plot exists only within a site (existence-dependent). Plot 12 exists in every site; it only becomes unique together with the site's number. Both features of the weak type are satisfied."
+    - text: "Allotment garden site with a unique association register number"
+      correct: false
+      explain: "The site has a complete key of its own and depends on no other type; it is strong."
+    - text: "Tenant with a unique member number"
+      correct: false
+      explain: "A unique key of its own, so not a weak entity type."
+    - text: "Garden tool with an inventory number that is borrowed by many tenants"
+      correct: false
+      explain: "Many relationships do not make a type weak. The tool exists independently of any loan and has a key of its own, the inventory number. So both existence dependency and borrowed identification are missing."
+- id: t04-q009
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet, notation]
+  type: multi
+  question: |-
+    Which symbols are part of representing a weak entity type in Chen notation?
+  options:
+    - text: "Double frame around the weak entity type"
+      correct: true
+      explain: "Standard symbol for the weak entity type."
+    - text: "Double diamond for the identifying relationship"
+      correct: true
+      explain: "The identifying relationship is drawn double."
+    - text: "Partial key underlined with a dashed line"
+      correct: true
+      explain: "This is how textbooks mark the partial key that is unique only within the owner."
+    - text: "Dashed ellipse for the key"
+      correct: false
+      explain: "The dashed ellipse stands for a derived attribute, not for a key."
+- id: t04-q010
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  type: single
+  question: |-
+    A volunteer fire department association records all members. A member can be a breathing apparatus wearer, an engine operator or both. Supporting members have none of these functions but are also stored as members. Which properties does the specialization of `Member` into `Breathing apparatus wearer` and `Engine operator` have?
+  options:
+    - text: "overlapping and partial"
+      correct: true
+      explain: "Both at once is possible (overlapping), and there are members without a subtype (partial). Total/partial of the specialization is meant here, not participation in a relationship."
+    - text: "disjoint and total"
+      correct: false
+      explain: "Disjoint would forbid “both”, total would forbid supporting members without a subtype."
+    - text: "overlapping and total"
+      correct: false
+      explain: "Total does not fit, because supporting members belong to no subtype."
+    - text: "disjoint and partial"
+      correct: false
+      explain: "Disjoint does not fit, because a member may have both functions at the same time."
+- id: t04-q011
+  status: draft
+  reviews: []
+  tags: [generalisierung]
+  type: truefalse
+  question: |-
+    “Every subtype of a specialization needs a primary key of its own that differs from the key of the supertype.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "The subtype entities are a subset of the supertype entities. A cat is the same entity as the animal it is, so the subtype inherits the key."
+    - text: "False"
+      correct: true
+      explain: "Correct: The key is inherited. In addition, the subtype is one-sidedly existence-dependent on the supertype; a key of its own is not needed."
+- id: t04-q012
+  status: draft
+  reviews: []
+  tags: [rekursion, minmax]
+  type: single
+  question: |-
+    A plant nursery records which plant was grown as a cutting from which parent plant: recursive relationship `Plant descends from Plant` with the roles Parent plant and Cutting. Every plant descends from at most one parent plant, purchased plants from none. A parent plant can have any number of cuttings. Which (min,max) value belongs to the role **Cutting**?
+  options:
+    - text: "(0,1)"
+      correct: true
+      explain: "In the role Cutting, a plant participates in at most one relationship, purchased plants in none."
+    - text: "(0,n)"
+      correct: false
+      explain: "That is the value for the role Parent plant."
+    - text: "(1,1)"
+      correct: false
+      explain: "Then every plant would have to have a recorded parent plant. There would be no first plant, only endless chains or cycles. That the role Parent plant already has min = 0 does not change this: with hierarchical recursions, both roles need min = 0."
+    - text: "(1,n)"
+      correct: false
+      explain: "Neither mandatory nor multiple: no plant descends from several parent plants."
+- id: t04-q013
+  status: draft
+  reviews: []
+  tags: [n-aer]
+  type: single
+  question: |-
+    A publishing house commissions translators to translate books into various target languages. A fee is agreed for each commission. Why is a ternary relationship `translates` (Translator, Book, Language, attribute fee) better than three binary relationships?
+  options:
+    - text: "Only the ternary relationship records who translated which book into which language and for which fee."
+      correct: true
+      explain: "The fee depends on the three-way combination. The combination cannot be recovered from three pairwise relationships; the decomposition is not lossless."
+    - text: "Ternary relationships take up less space in the diagram."
+      correct: false
+      explain: "Space is not a criterion of content. What matters is expressive power."
+    - text: "Binary relationships must not have attributes."
+      correct: false
+      explain: "Binary relationships can have attributes too. The problem is that the fee does not belong to any two-way combination alone."
+    - text: "In Chen notation, only ternary relationships are allowed when more than two entity types occur."
+      correct: false
+      explain: "Chen allows both. The choice depends on the meaning of the fact."
+- id: t04-q014
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  type: single
+  question: |-
+    A sports federation has so far modeled `Player —n— plays for —1— Club`. In future, it should be traceable when someone played for which club, even if someone moves back to an earlier club. Which change is correct in terms of content?
+  options:
+    - text: "An entity type of its own, Club membership, with from and to, with one relationship each to Player and to Club"
+      correct: true
+      explain: "Every membership is a record of its own with a validity period, even when returning to the same club."
+    - text: "Add an attribute joining date to Player"
+      correct: false
+      explain: "Stores only one date for the current club. Earlier clubs are still lost."
+    - text: "Change the relationship to m:n, nothing else"
+      correct: false
+      explain: "Without time information, you do not know when someone played where. And because the same pair (player, club) occurs only once, a return cannot be represented."
+    - text: "In addition to the old relationship, a multivalued attribute previous clubs on Player"
+      correct: false
+      explain: "Without periods and without a link to the entity type Club. In addition, it creates redundancy with the current relationship."
+- id: t04-q015
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  type: multi
+  question: |-
+    Which statements about valid time and transaction time are correct?
+  options:
+    - text: "Valid time describes when a fact held in the real world."
+      correct: true
+      explain: "Valid time refers to the mini-world."
+    - text: "Transaction time describes when an entry was stored or changed in the database."
+      correct: true
+      explain: "Transaction time refers to the database, not to the real world."
+    - text: "Valid time and transaction time are always identical."
+      correct: false
+      explain: "Animals moved to another stall on Monday may only be recorded on Wednesday; then the two times differ."
+    - text: "Data with both kinds of time is called bitemporal."
+      correct: true
+      explain: "This is the term for data for which both valid time and transaction time are kept."
+- id: t04-q016
+  status: draft
+  reviews: []
+  tags: [aggregation]
+  type: single
+  question: |-
+    Which fact is an **aggregation** in the sense of a part-whole relationship (is-part-of)?
+  options:
+    - text: "An accordion consists of bellows, a treble section and a bass section."
+      correct: true
+      explain: "Bellows, treble section and bass section are components of the aggregate accordion. Because they are different kinds of parts, each occurring once, it is a role aggregation."
+    - text: "A button accordion is an accordion."
+      correct: false
+      explain: "That is an is-a relationship (specialization): every button accordion is itself an accordion, not a part of one."
+    - text: "A musician plays an accordion."
+      correct: false
+      explain: "That is an ordinary relationship between two independent entity types, not part-whole."
+    - text: "An accordion has several colors."
+      correct: false
+      explain: "That is a multivalued attribute."
+- id: t04-q017
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  type: single
+  question: |-
+    A public observatory assigns observation slots. (min,max): `Guest (0,n) — reserves — (0,6) Observation slot`. Which Chen values belong on the edges?
+  options:
+    - text: "At Guest 6 (or generally m), at Observation slot n"
+      correct: true
+      explain: "The max of Observation slot (6) goes opposite to Guest, the max of Guest (n) goes opposite to Observation slot."
+    - text: "At Guest n, at Observation slot 6"
+      correct: false
+      explain: "The upper bounds were not swapped."
+    - text: "At Guest 0, at Observation slot 0"
+      correct: false
+      explain: "Chen states upper bounds; the lower bounds are lost in the conversion."
+    - text: "At Guest 1, at Observation slot n, because a slot is reserved by one guest"
+      correct: false
+      explain: "A slot can be reserved by up to 6 guests. It is an m:n relationship."
+- id: t04-q018
+  status: draft
+  reviews: []
+  tags: [notation, alternativen]
+  type: truefalse
+  question: |-
+    “Like the (min,max) notation, UML multiplicities are written at the entity type's (class's) own side.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "Like Chen, UML writes them opposite (look-across). The value at the end at class B states how many B belong to one A."
+    - text: "False"
+      correct: true
+      explain: "Correct: UML multiplicities do have a lower and an upper bound, but they are placed on the opposite side."
+- id: t04-q019
+  status: draft
+  reviews: []
+  tags: [notation, alternativen]
+  type: single
+  question: |-
+    Which statement about crow's foot notation (Martin notation) is correct?
+  options:
+    - text: "A fork at the end of a line stands for many, a circle or a 0 for optional."
+      correct: true
+      explain: "Bar = 1, fork = many, circle/0 = optional."
+    - text: "Relationship types are drawn as a diamond with attributes of their own."
+      correct: false
+      explain: "Crow's foot has no diamond. Relationships are lines without attributes of their own."
+    - text: "Weak entity types are represented with a double frame."
+      correct: false
+      explain: "The double frame belongs to Chen notation. In the basic form of Martin notation there is no symbol of its own for it. Widespread variants, however, distinguish identifying from non-identifying relationships by the line style."
+    - text: "Attributes are drawn as ellipses around the rectangle."
+      correct: false
+      explain: "In crow's foot notation, attributes are listed inside the rectangle."
+- id: t04-q020
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung, konvention]
+  type: single
+  question: |-
+    Only the plain Chen cardinality `Club —1— registers —n— Team` is given, without text, without a double line, without MC symbols. Which (min,max) values result according to the course's standard convention (if lower bounds are missing, the detail side of a 1:n relationship gets (1,1), otherwise min = 0)?
+  options:
+    - text: "Club (0,*), Team (1,1)"
+      correct: true
+      explain: "Upper bounds swapped (n or * to Club, 1 to Team). According to the course standard, the detail side (Team) belongs to exactly one master, so (1,1). The master (Club) gets min = 0."
+    - text: "Club (0,*), Team (0,1)"
+      correct: false
+      explain: "That is the reading “min = 0 everywhere” that some sources use. In the course it is not the standard: a team without a club would have to be allowed explicitly."
+    - text: "Club (1,*), Team (1,1)"
+      correct: false
+      explain: "That is how the symbols would be read in MC notation (n = at least one). For the master side of a plain Chen value, min = 0 applies according to the course standard."
+    - text: "Club (0,1), Team (0,*)"
+      correct: false
+      explain: "The upper bounds were not swapped. (min,max) is placed at its own type."
+- id: t04-q021
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung, mc-notation]
+  type: single
+  question: |-
+    Given in **MC notation**: `District —1— comprises —m— Municipality`. Which (min,max) values correspond to this?
+  options:
+    - text: "District (1,n), Municipality (1,1)"
+      correct: true
+      explain: "In MC, m means “at least one”: every district comprises at least one municipality, so (1,n) at District. The 1 means exactly one: every municipality lies in exactly one district, so (1,1)."
+    - text: "District (0,*), Municipality (0,1)"
+      correct: false
+      explain: "That would be some sources' reading “min = 0 everywhere” for plain Chen values. Here, MC notation is explicitly given, whose symbols carry lower bounds."
+    - text: "District (1,1), Municipality (1,*)"
+      correct: false
+      explain: "The values were not swapped to the opposite side."
+    - text: "District (0,*), Municipality (1,1)"
+      correct: false
+      explain: "That is how a plain Chen value 1:n would be read according to the course standard. In MC notation, however, an unmarked m means at least one; for “also no municipality”, mc would have to be written."
+- id: t04-q022
+  status: draft
+  reviews: []
+  tags: [teilnahme, notation]
+  type: truefalse
+  question: |-
+    “A double line between the rectangle `Hut` and the diamond `lies in` means: every hut is in the relationship `lies in` with at least one mountain range.”
+  options:
+    - text: "True"
+      correct: true
+      explain: "The double line shows total participation: every entity of the type participates in at least one relationship, i.e. min ≥ 1."
+    - text: "False"
+      correct: false
+      explain: "It does: the double line is exactly the symbol of total participation. A single line would stand for partial participation (min = 0)."
+- id: t04-q023
+  status: draft
+  reviews: []
+  tags: [teilnahme, generalisierung]
+  type: multi
+  question: |-
+    A model states: “The specialization of `Equipment` into `Measuring instrument` and `Tool` is total.” and “The participation of `Equipment` in `is issued to` is partial.” Which statements are correct?
+  options:
+    - text: "Every piece of equipment is a measuring instrument or a tool (or both)."
+      correct: true
+      explain: "Total for a specialization means: every entity of the supertype belongs to at least one subtype."
+    - text: "There may be pieces of equipment that are not issued to anyone."
+      correct: true
+      explain: "Partial participation in a relationship means min = 0."
+    - text: "The two statements contradict each other, because a model cannot be total and partial at the same time."
+      correct: false
+      explain: "The words refer to two different constructs: once to the is-a hierarchy, once to a relationship. No contradiction."
+    - text: "“Specialization total” means that every piece of equipment participates in at least one relationship."
+      correct: false
+      explain: "That would be total participation. Specialization is about membership in subtypes."
+- id: t04-q024
+  status: draft
+  reviews: []
+  tags: [beziehungen, schluessel]
+  type: single
+  question: |-
+    `Student` (key student no.) and `Club` (key club no.) are connected via `takes` (m:n), attribute on the relationship: semester grade. Which attribute set identifies a single `takes` relationship?
+  options:
+    - text: "(student no., club no.)"
+      correct: true
+      explain: "With m:n, only the keys of both partners together determine a relationship uniquely."
+    - text: "student no. alone"
+      correct: false
+      explain: "A student can take several clubs, so the student no. occurs in several relationships."
+    - text: "club no. alone"
+      correct: false
+      explain: "A club has many participants; the club no. is not unique in the relationship."
+    - text: "(club no., semester grade)"
+      correct: false
+      explain: "Several students in the same club can have the same grade. In addition, the grade is a descriptive attribute, not part of the identifying key."
+- id: t04-q025
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  type: multi
+  question: |-
+    Entity type `Mountain hut` with hut no., name, altitude, number of beds, Alpine Club section. Both the hut no. and the name are unique; the other attributes repeat. Which attributes are **non-key attributes**?
+  options:
+    - text: "altitude"
+      correct: true
+      explain: "Does not occur in any candidate key."
+    - text: "number of beds"
+      correct: true
+      explain: "Does not occur in any candidate key."
+    - text: "Alpine Club section"
+      correct: true
+      explain: "Does not occur in any candidate key."
+    - text: "name"
+      correct: false
+      explain: "Name is itself a candidate key (alternate key), so it is a key attribute, even though it is not the primary key."
+- id: t04-q026
+  status: draft
+  reviews: []
+  tags: [existenzabhaengigkeit]
+  type: single
+  question: |-
+    (min,max): `House (0,n) — has — (1,1) Water meter`. Which statement describes the existence dependency correctly?
+  options:
+    - text: "One-sided: a water meter exists only together with a house, a house also without a meter."
+      correct: true
+      explain: "Only the water meter has min ≥ 1; the house has min = 0."
+    - text: "Mutual: both can only exist together."
+      correct: false
+      explain: "For that, the house would also have to have min ≥ 1."
+    - text: "One-sided: a house exists only together with a water meter."
+      correct: false
+      explain: "The dependency was reversed. What counts is the min at the own type, and the house has 0."
+    - text: "No existence dependency, because the upper bound at House is n."
+      correct: false
+      explain: "Existence dependency depends on the lower bound, not on the upper bound."
+- id: t04-q027
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet, existenzabhaengigkeit]
+  type: truefalse
+  question: |-
+    “A water meter with its own, globally unique meter number, which must always be assigned to exactly one house, is a weak entity type.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "It is existence-dependent, but identifies itself via the meter number. Borrowed identification is missing, so it is a strong type."
+    - text: "False"
+      correct: true
+      explain: "Correct: Existence dependency alone does not make a type weak as long as it has a complete key of its own."
+- id: t04-q028
+  status: draft
+  reviews: []
+  tags: [pruefen, redundanz]
+  type: single
+  question: |-
+    An ERD contains `Teacher —1— leads —n— Class`, `Class —1— has —n— Student` and additionally `Teacher —1— is homeroom teacher of —n— Student`. The last relationship is only meant to express who leads the student's class. How is it to be assessed?
+  options:
+    - text: "Redundant, because it can be derived completely via Class; it should be dropped."
+      correct: true
+      explain: "With the intended meaning, it follows from the cycle. If stored, it would have to be maintained along with every change of class and could contradict it."
+    - text: "Necessary, because otherwise you do not know who looks after a student."
+      correct: false
+      explain: "You know that via the path Student, Class, Teacher."
+    - text: "Allowed, because cycles in ER diagrams are generally forbidden and this relationship resolves a cycle."
+      correct: false
+      explain: "Cycles are not generally forbidden. Only a relationship that expresses nothing new is problematic. Here it is the relationship that creates the cycle in the first place."
+    - text: "It would only be redundant if it had a different cardinality."
+      correct: false
+      explain: "Redundancy depends on the meaning, not on the cardinality. If it had a meaning of its own (e.g. mentor), it would not be redundant."
+- id: t04-q029
+  status: draft
+  reviews: []
+  tags: [pruefen, notation]
+  type: multi
+  question: |-
+    Which of the following diagram details violate the structural rules of a Chen diagram?
+  options:
+    - text: "The rectangles `Hut` and `Mountain range` are connected directly with a line."
+      correct: true
+      explain: "Elements of the same kind must not be connected directly; a diamond belongs in between."
+    - text: "The ellipse `Altitude` is connected to `Hut` and to `Mountain range`."
+      correct: true
+      explain: "An attribute has exactly one connection. If both types need an altitude, each gets an ellipse of its own."
+    - text: "The diamond `lies next to` has only a single edge to `Hut`, without a role name."
+      correct: true
+      explain: "A relationship type needs at least two edges. With recursion, two labeled edges lead to the same rectangle."
+    - text: "`Hut` and `Mountain range` both have an attribute `Name`."
+      correct: false
+      explain: "Identical attribute names on different types are allowed; only two attributes with the same name on the same element are forbidden. What must be unique are the names of the entity types, and a relationship type via name plus connected entity types."
+- id: t04-q030
+  status: draft
+  reviews: []
+  tags: [attribute]
+  type: truefalse
+  question: |-
+    “An optional attribute is drawn with a double ellipse in Chen notation.”
+  options:
+    - text: "True"
+      correct: false
+      explain: "The double ellipse stands for a multivalued attribute. There is no uniform Chen symbol for optional attributes; an addition such as (0,1) or “opt.” is common."
+    - text: "False"
+      correct: true
+      explain: "Correct: Optional (may be missing, later NULL) and multivalued (several values) are different properties."
+- id: t04-q031
+  status: draft
+  reviews: []
+  tags: [aggregation, generalisierung]
+  type: multi
+  question: |-
+    An orchestra records instruments. Which facts are to be modeled as **is-a** (specialization)?
+  options:
+    - text: "A violin is a string instrument."
+      correct: true
+      explain: "Every violin is also a string instrument; the violins are a subset of the string instruments."
+    - text: "A string instrument is an instrument."
+      correct: true
+      explain: "Also a subset relationship; is-a hierarchies may have several levels."
+    - text: "A fingerboard is a component of a violin."
+      correct: false
+      explain: "The fingerboard is a component of the violin and not itself a violin, so is-part-of instead of is-a."
+    - text: "A drum kit consists of several drums."
+      correct: false
+      explain: "Many parts of the same kind of a whole: set aggregation (is-part-of), not specialization."
+- id: t04-q032
+  status: draft
+  reviews: []
+  tags: [grad, n-aer]
+  type: single
+  question: |-
+    Which statement about the **degree** of a relationship type is correct?
+  options:
+    - text: "It states how many entity types are involved in the relationship type."
+      correct: true
+      explain: "Binary = 2, ternary = 3. By this count, a recursive relationship has degree 1; if you count the roles, you arrive at 2."
+    - text: "It is the same as the cardinality, e.g. 1:n."
+      correct: false
+      explain: "The cardinality describes upper bounds per partner. Some sources call it “degree” or “complexity”, so you have to pay attention. But it means something other than the number of partners."
+    - text: "It states the number of attributes on the diamond."
+      correct: false
+      explain: "The number of relationship attributes plays no role for the degree."
+    - text: "A relationship type of degree 3 can always be decomposed losslessly into three binary ones."
+      correct: false
+      explain: "Quite the opposite: the three-way combinations are generally lost in the decomposition."

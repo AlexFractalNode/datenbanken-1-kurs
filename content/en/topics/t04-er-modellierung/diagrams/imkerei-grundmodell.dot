@@ -1,0 +1,44 @@
+// Chen notation: basic model of the beekeeping operation with all kinds of attributes
+// rectangle = entity type, diamond = relationship type, ellipse = attribute,
+// underlined = key attribute, double ellipse = multivalued,
+// dashed ellipse = derived, ellipse with sub-ellipses = composite
+graph imkerei_grundmodell {
+  rankdir=LR;
+  node [fontsize=11];
+  edge [fontsize=11];
+
+  imker   [shape=box, label="Beekeeper"];
+  volk    [shape=box, label="Colony"];
+  betreut [shape=diamond, label="tends"];
+
+  i_nr       [shape=ellipse, label=<<u>Beekeeper no.</u>>];
+  i_name     [shape=ellipse, label="Name"];
+  i_vorname  [shape=ellipse, label="First name"];
+  i_nachname [shape=ellipse, label="Last name"];
+  i_tel      [shape=ellipse, peripheries=2, label="Phone"];
+  i_geb      [shape=ellipse, label="Date of birth"];
+  i_alter    [shape=ellipse, style=dashed, label="Age"];
+
+  v_nr      [shape=ellipse, label=<<u>Colony no.</u>>];
+  v_rasse   [shape=ellipse, label="Bee breed"];
+  v_koenig  [shape=ellipse, label="Queen year"];
+
+  b_seit    [shape=ellipse, label="tends since"];
+
+  imker -- betreut [label="1"];
+  betreut -- volk  [label="n"];
+
+  imker -- i_nr;
+  imker -- i_name;
+  i_name -- i_vorname;
+  i_name -- i_nachname;
+  imker -- i_tel;
+  imker -- i_geb;
+  imker -- i_alter;
+
+  volk -- v_nr;
+  volk -- v_rasse;
+  volk -- v_koenig;
+
+  betreut -- b_seit;
+}

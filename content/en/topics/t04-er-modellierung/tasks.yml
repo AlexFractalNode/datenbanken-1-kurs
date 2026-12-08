@@ -1,0 +1,622 @@
+- id: t04-p001
+  status: draft
+  reviews: []
+  tags: [schwache-entitaet]
+  type: define-example
+  difficulty: 1
+  points: 7
+  minutes: 7
+  prompt: |-
+    Explain the terms **weak entity type**, **identifying relationship** and **partial key**.
+    Give an example **of your own**. It must not come from the course materials (summary, flashcards, quiz, list of common mistakes), so e.g. not Inspection/Colony, Route/Climbing wall or Plot/Allotment garden site. Sketch it in Chen notation with keys, cardinality and participation.
+  solution: |-
+    - **Weak entity type:** Its entities are **existence-dependent** on another, strong entity type (owner). They cannot be identified uniquely by their own attributes alone, but only together with the owner's key. They have no complete primary key of their own.
+    - **Identifying relationship:** the relationship type between the weak entity type and the owner, via which the missing part of the key is “borrowed”. Every weak entity has exactly one owner.
+    - **Partial key:** attribute(s) of the weak entity type that are unique only **within one owner**. Complete key = owner key + partial key.
+
+    Example (model solution, other suitable examples are equally valid): A podcast directory lists podcasts with a podcast ID. The episodes are numbered from 1 **per podcast**; so episode 7 exists for many podcasts. Without its podcast, there is no episode.
+
+    Sketch (Chen):
+    `Podcast` (rectangle, key <u>podcast ID</u>, attribute title) —1— ⟨contains⟩ (double diamond) —n— `Episode` (double frame) with partial key episode no. (underlined with a dashed line) and the attributes title and duration. The line between Episode and ⟨contains⟩ is double (total participation), (min,max) at Episode (1,1).
+    Complete key of an episode: (podcast ID, episode no.).
+  rubric:
+    - criterion: "Weak entity type explained: existence dependency (0.5) and identification only with the owner's key (0.5)"
+      points: 1
+    - criterion: "Identifying relationship explained correctly"
+      points: 1
+    - criterion: "Partial key explained correctly (unique only within the owner)"
+      points: 1
+    - criterion: "Own example, not taken from the course materials, suitable in content, with the complete key stated correctly"
+      points: 1
+    - criterion: "Sketch: double frame (0.5) and double diamond (0.5)"
+      points: 1
+    - criterion: "Sketch: partial key underlined with a dashed line (0.5) and total participation of the weak type as a double line or (1,1) (0.5)"
+      points: 1
+    - criterion: "Sketch: cardinality 1:n placed correctly (1 at the owner, n at the weak type)"
+      points: 1
+  space: box:110
+- id: t04-p002
+  status: draft
+  reviews: []
+  tags: [schluessel]
+  type: define-example
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    Explain the terms **superkey**, **candidate key**, **primary key**, **artificial key** and **non-key attribute**.
+    Choose an entity type **of your own** with at least five attributes and give a concrete example from it for each term. Justify your choice of primary key.
+  solution: |-
+    - **Superkey:** a set of attributes that identifies every entity uniquely. It may contain superfluous attributes.
+    - **Candidate key:** a **minimal** superkey. If you remove an attribute, it is no longer unique. There can be several.
+    - **Primary key:** the key chosen from the candidates that is used for identification in the model. The other candidates are alternate keys.
+    - **Artificial key (surrogate key):** an additionally introduced attribute without business meaning, e.g. a sequential number.
+    - **Non-key attribute:** an attribute that does not occur in any candidate key.
+
+    Example (model solution): entity type `Game` of an escape room provider with game ID, room no., start (date and time), team name, price. In one room, at most one game starts at any given time; team names and prices repeat.
+    - Superkey: {room no., start, price} (unique, but price is superfluous)
+    - Candidate keys: {room no., start} and {game ID}
+    - Artificial key: game ID
+    - Non-key attributes: team name, price
+    - Primary key: game ID. Justification: short, single-part and above all stable when a game is moved to a different room or a different time. (room no., start) remains unique as an alternate key.
+  rubric:
+    - criterion: "Superkey: definition (1) and suitable example (0.5)"
+      points: 1.5
+    - criterion: "Candidate key: definition with minimality (1) and suitable example (0.5)"
+      points: 1.5
+    - criterion: "Primary key: explained as the chosen candidate (1) and named in the example (0.5)"
+      points: 1.5
+    - criterion: "Artificial key: definition without business meaning (1) and used in the example (0.5)"
+      points: 1.5
+    - criterion: "Non-key attribute: definition (contained in no candidate) (0.5) and correct example, not an attribute of an alternate key (0.5)"
+      points: 1
+    - criterion: "Choice of primary key justified comprehensibly (e.g. stability, shortness)"
+      points: 1
+  space: lines:20
+- id: t04-p003
+  status: draft
+  reviews: []
+  tags: [erm-modellierung, generalisierung, rekursion]
+  type: erm-model
+  difficulty: 3
+  points: 18
+  minutes: 18
+  prompt: |-
+    Create an ER diagram in **Chen notation** for the following text, with all attributes and keys. On every relationship, give the Chen cardinality **and** the (min,max) values. For the specialization, mark whether it is total or partial and whether it is disjoint or overlapping. This refers to the properties of the is-a hierarchy, not to participation in a relationship.
+
+    > The climbing center “Griffig” records persons with person no., name (first and last name) and date of birth. The age is to be displayed but not stored. Persons can be members (additionally: joining date, plan) and/or coaches (additionally: license level). Day guests who are neither members nor coaches are also recorded as persons.
+    > Coaches lead courses (course no., title, difficulty level). Every course is led by exactly one coach. A coach can lead any number of courses, including none.
+    > Members can book courses; the booking date is recorded. A course has at most 8 participants and may also be created without bookings.
+    > A member may have been referred by another member (by at most one). A member can refer any number of others.
+  solution: |-
+    **Entity types and attributes**
+    - `Person`: <u>person no.</u>, name (composite of first name, last name), date of birth, age (derived, dashed ellipse)
+    - `Member` (subtype of Person): joining date, plan. No key of its own, inherits person no.
+    - `Coach` (subtype of Person): license level. No key of its own.
+    - `Course`: <u>course no.</u>, title, difficulty level
+
+    **Specialization** Person → Member, Coach (is-a, triangle or equivalent symbol): **overlapping** (a person can be both) and **partial** (day guests belong to no subtype).
+
+    **Relationship types**
+    | Relationship | Chen | (min,max) |
+    |---|---|---|
+    | Coach ⟨leads⟩ Course | 1 at Coach, n at Course | Coach (0,n), Course (1,1) |
+    | Member ⟨books⟩ Course, attribute booking date on the diamond | 8 (or m) at Member, n at Course | Member (0,n), Course (0,8) |
+    | Member ⟨refers⟩ Member (recursive), roles Referrer / Referred member | 1 at role Referrer, n at role Referred member | Referrer (0,n), Referred member (0,1) |
+
+    Notes: `books` and `refers` are attached to the subtype `Member`, `leads` to the subtype `Coach`, not to `Person`. The booking date belongs to the relationship because it only arises from the combination member–course. The upper bound 8 is visible in (min,max) at Course; in Chen it is placed opposite, at Member. With ⟨refers⟩, both roles have the lower bound 0; otherwise the first member could never be created.
+  rubric:
+    - criterion: "Person: underlined person no. (1), name as a composite attribute (1), date of birth (0.5), age as a derived attribute (0.5)"
+      points: 3
+    - criterion: "Subtypes with their additional attributes joining date, plan, license level (0.5 each) and without a key of their own (0.5); merely repeating the inherited key on the subtype is not penalized"
+      points: 2
+    - criterion: "is-a symbol correctly connects Person with both subtypes"
+      points: 1
+    - criterion: "Specialization marked as overlapping (0.5) and partial (0.5)"
+      points: 1
+    - criterion: "Course with underlined course no. (0.5) as well as title and difficulty level (0.5)"
+      points: 1
+    - criterion: "leads between Coach (not Person) and Course (0.5); Chen 1 at Coach, n at Course (1); (min,max) Coach (0,n), Course (1,1) (1). n, m and * are equivalent"
+      points: 2.5
+    - criterion: "books between Member (not Person) and Course (0.5); booking date on the diamond (1); Chen 8 or m at Member, n at Course (1)"
+      points: 2.5
+    - criterion: "books with (min,max) Member (0,n) (0.5) and Course (0,8) (0.5)"
+      points: 1
+    - criterion: "refers as a recursive relationship on Member (1) with both role names on the edges (1)"
+      points: 2
+    - criterion: "refers: Chen 1 at Referrer, n at Referred member (1); (min,max) Referrer (0,n), Referred member (0,1) (1)"
+      points: 2
+  space: box:200
+- id: t04-p004
+  status: draft
+  reviews: []
+  tags: [erm-modellierung, attribute]
+  type: erm-model
+  difficulty: 2
+  points: 15
+  minutes: 15
+  prompt: |-
+    Create an ER diagram in **Chen notation** for the following text, with all attributes and keys. On every relationship, give the Chen cardinality **and** the (min,max) values.
+
+    > The chamber choir “Vielstimmig” manages its concerts. For every singer, the member no., name, voice part and one or more phone numbers are stored. Every concert has a concert no., a date and a title. The total duration of the program is to be displayed but not stored; it results from the works performed.
+    > Works in the repertoire have a work no., a title, a composer and a duration in minutes. A concert includes at least one work; the position in the program is recorded. A work can be performed in many concerts; works newly added to the repertoire have never been performed.
+    > At least 12 singers perform in a concert. A singer can perform in any number of concerts; new members have not yet taken part in any.
+    > Every concert takes place at exactly one venue (venue no., name, seats). Venues are also recorded before a concert takes place there. Every concert is conducted by exactly one conductor (staff no., name). Conductors are only recorded when they take on their first concert.
+  solution: |-
+    **Entity types and attributes**
+    - `Singer`: <u>member no.</u>, name, voice part, phone (multivalued, double ellipse)
+    - `Concert`: <u>concert no.</u>, date, title, program duration (derived, dashed ellipse)
+    - `Work`: <u>work no.</u>, title, composer, duration
+    - `Venue`: <u>venue no.</u>, name, seats
+    - `Conductor`: <u>staff no.</u>, name
+
+    **Relationship types**
+    | Relationship | Chen | (min,max) |
+    |---|---|---|
+    | Concert ⟨includes⟩ Work, attribute position on the diamond | m at Concert, n at Work | Concert (1,n), Work (0,n) |
+    | Singer ⟨performs in⟩ Concert | m at Singer, n at Concert | Singer (0,n), Concert (12,n) |
+    | Venue ⟨is venue of⟩ Concert | 1 at Venue, n at Concert | Venue (0,n), Concert (1,1) |
+    | Conductor ⟨conducts⟩ Concert | 1 at Conductor, n at Concert | Conductor (1,n), Concert (1,1) |
+
+    Notes: The position belongs to the relationship ⟨includes⟩, because the same work appears at different places in different concerts. The lower bound 12 is placed in (min,max) at Concert, because every concert participates in at least 12 ⟨performs in⟩ relationships. Conductor has min 1 because a conductor is only recorded with the first concert (mutual existence dependency). No foreign keys in the ER diagram. Composer is an attribute because only the name is known. As an entity type of its own with a correctly attached relationship, it is not penalized.
+  rubric:
+    - criterion: "Five entity types, each with a correctly underlined key (0.5 each)"
+      points: 2.5
+    - criterion: "Remaining attributes complete and on the correct type: name, voice part; date, title; title, composer, duration; name, seats; name (−0.5 per missing or misassigned attribute, minimum 0)"
+      points: 2
+    - criterion: "Phone as a multivalued (0.5) and program duration as a derived attribute (0.5)"
+      points: 1
+    - criterion: "includes as m:n (0.5), position on the diamond (1), (min,max) Concert (1,n) and Work (0,n) (1). n, m and * are equivalent"
+      points: 2.5
+    - criterion: "performs in as m:n (0.5), (min,max) Singer (0,n) (0.5) and Concert (12,n) (1)"
+      points: 2
+    - criterion: "is venue of: Chen 1 at Venue, n at Concert (1); (min,max) Venue (0,n), Concert (1,1) (1)"
+      points: 2
+    - criterion: "conducts: Chen 1 at Conductor, n at Concert (1); (min,max) Conductor (1,n), Concert (1,1) (1)"
+      points: 2
+    - criterion: "No foreign keys as attributes and no superfluous or redundant relationships"
+      points: 1
+  space: box:180
+- id: t04-p005
+  status: draft
+  reviews: []
+  tags: [erm-lesen, umrechnung]
+  type: erm-read
+  difficulty: 2
+  points: 11
+  minutes: 11
+  prompt: |-
+    The following ER diagram of a photo competition is given (attributes omitted). The first three relationships are given in **plain Chen notation**, the fourth in **(min,max) notation**:
+
+    ```
+    Photographer      —1—    ⟨submits⟩        —n—    Photo
+    Photo             —n—    ⟨rates⟩          —m—    Jury member      (attribute on ⟨rates⟩: points)
+    Competition year  —1—    ⟨names⟩          —1—    Photo            (winning photo)
+    Photo             (1,1)  ⟨belongs to⟩     (0,n)  Category
+    ```
+
+    In addition, the following is known: Every photo is submitted by exactly one photographer; there are no anonymous submissions. Every photographer on record has submitted at least one photo. Photos that break the rules are not rated by anyone; every jury member rates at least one photo. In every competition year, exactly one winning photo is named. A photo becomes the winning photo at most once; most never do.
+
+    a) For ⟨submits⟩ and ⟨rates⟩, formulate two sentences each, one per reading direction, with lower and upper bound. (2 pts)
+    b) For ⟨submits⟩, ⟨rates⟩ and ⟨names⟩, give the (min,max) values at both entity types. (3 pts)
+    c) Convert ⟨belongs to⟩ into Chen notation and name the information that is lost in the process. (2 pts)
+    d) Explain why for binary relationships the upper bounds appear “swapped” in Chen and (min,max). (1 pt)
+    e) New rule: A photo is rated by **at most 5** jury members. At which edge, and how, does the value change in Chen and in (min,max)? (2 pts)
+    f) Suppose the additional information on ⟨names⟩ is missing. Which (min,max) values then result according to the standard convention for plain Chen cardinalities, and why? (1 pt)
+  solution: |-
+    a)
+    - ⟨submits⟩: Every photo is submitted by **exactly one** photographer. A photographer submits **at least one, any number of** photos.
+    - ⟨rates⟩: A photo is rated by **zero to any number of** jury members. A jury member rates **at least one, any number of** photos.
+
+    b)
+    - ⟨submits⟩: Photographer (1,n), Photo (1,1)
+    - ⟨rates⟩: Photo (0,n), Jury member (1,n)
+    - ⟨names⟩: Competition year (1,1), Photo (0,1)
+
+    c) The max at Photo (1) goes to Category, the max at Category (n) goes to Photo: `Category —1— ⟨belongs to⟩ —n— Photo`, i.e. 1:n. The lower bounds are lost: the diagram no longer shows that every photo **must** belong to a category (min 1) and that a category **may** be empty (min 0). Here both happen to match the course standard for 1:n (detail (1,1), master (0,*)). If a photo were allowed to be without a category, this deviation could no longer be recognized in plain Chen notation.
+
+    d) At the edge at A, Chen answers the question “How many A belong to one B?” (look-across). At A, (min,max) answers the question “In how many relationships does one A participate?” In a binary relationship, exactly one partner belongs to each relationship. “How many B does one A have” is therefore placed at A in (min,max) and at B in Chen.
+
+    e) The upper bound concerns the number of jury members per photo.
+    - (min,max): at **Photo**, (0,n) becomes (0,5).
+    - Chen: at the edge at **Jury member**, m becomes 5.
+
+    f) Competition year (0,1), Photo (0,1). The upper bounds follow from 1:1. With 1:1 no side is marked as the detail, so without text or a double line the course standard assumes min = 0 on both sides. (Only with 1:n does the detail side get (1,1) by default.)
+  rubric:
+    - criterion: "a) Four correct sentences with lower and upper bound (0.5 each)"
+      points: 2
+    - criterion: "b) Six (min,max) values correct (0.5 each). n, m and * are equivalent"
+      points: 3
+    - criterion: "c) Chen conversion correct (1 at Category, n at Photo)"
+      points: 1
+    - criterion: "c) Loss of the lower bounds named (mandatory at Photo 0.5; optional at Category 0.5)"
+      points: 1
+    - criterion: "d) Difference in the question asked (look-across vs. participation at the own type) explained"
+      points: 1
+    - criterion: "e) (min,max) at Photo changed to (0,5)"
+      points: 1
+    - criterion: "e) Chen value at Jury member changed to 5"
+      points: 1
+    - criterion: "f) (0,1) on both sides (0.5) with justification via the course standard for 1:1 (no detail side, hence min = 0) (0.5)"
+      points: 1
+  space: lines:24
+- id: t04-p006
+  status: draft
+  reviews: []
+  tags: [n-aer, umrechnung]
+  type: erm-model
+  difficulty: 3
+  points: 11
+  minutes: 11
+  prompt: |-
+    > At a dance competition, adjudicators (license no., name) score the couples (start no., club) in several dances (code, name). Each adjudicator awards **at most one** score per couple and dance. In every dance it dances, a couple is scored by **exactly 5** adjudicators. Every adjudicator on duty gives at least one score. Couples that withdraw at short notice remain without a score. A dance can be on the program without having been scored yet.
+
+    a) Model the situation in Chen notation with a **ternary** relationship (keys, attributes, Chen cardinalities). Justify each Chen value with the question it answers. (6 pts)
+    b) In addition, give the (min,max) values. Using the number 5 as an example, explain why the (min,max) values for this ternary relationship do not result from the Chen values by swapping. (3 pts)
+    c) Justify why three binary relationships (adjudicator–couple, couple–dance, adjudicator–dance) do not represent the situation correctly. (2 pts)
+  solution: |-
+    a)
+    - `Adjudicator`: <u>license no.</u>, name
+    - `Couple`: <u>start no.</u>, club
+    - `Dance`: <u>code</u>, name
+    - Ternary diamond ⟨scores⟩, connected to all three entity types, attribute **points** on the diamond.
+    - Chen (per fixed combination of the two other partners):
+      - at Adjudicator **5**: at most 5 adjudicators belong to a fixed couple in a fixed dance,
+      - at Couple **n**: a fixed adjudicator scores many couples in a fixed dance,
+      - at Dance **p**: a fixed adjudicator scores a fixed couple in many dances.
+      So 5:n:p.
+
+    b) (min,max): Adjudicator (1,n), Couple (0,n), Dance (0,n).
+    The 5 counts adjudicators **per combination** of couple and dance. (min,max), by contrast, counts in how many scores **one** entity participates. A couple that dances four dances is part of 4 · 5 = 20 scores; the 5 does not appear as an upper bound at any entity type. An adjudicator can likewise give many scores, so (1,n) instead of 5. Swapping the Chen values would not yield a meaningful (min,max) value here.
+
+    c) The points belong to the three-way combination (adjudicator, couple, dance) and not to any two-way combination alone. In addition, it cannot be reconstructed from the three pairwise relationships which three-way combinations actually occurred. Example: adjudicator R has scored couple P, P has danced the tango, and R has scored the tango. It does not follow that R scored couple P in the tango. The decomposition is not lossless.
+  rubric:
+    - criterion: "a) Three entity types with correctly underlined key and attributes"
+      points: 2
+    - criterion: "a) One ternary diamond to all three entity types, points as an attribute of the diamond"
+      points: 2
+    - criterion: "a) Chen values 5 at Adjudicator, n at Couple, p at Dance (0.5 each) and at least one value justified with “per fixed combination of the others” (0.5)"
+      points: 2
+    - criterion: "b) (min,max) correct: Adjudicator (1,n), Couple (0,n), Dance (0,n) (0.5 each). n, m and * are equivalent"
+      points: 1.5
+    - criterion: "b) Explanation: 5 counts per combination (0.5), (min,max) counts the participations of one entity (0.5), so the 5 appears in no (min,max) max (0.5)"
+      points: 1.5
+    - criterion: "c) Justification: points depend on the three-way combination (1), combinations cannot be reconstructed from pairwise relationships (1)"
+      points: 2
+  space: box:140
+- id: t04-p007
+  status: draft
+  reviews: []
+  tags: [zeitbezug]
+  type: erm-model
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    The ER model of an animal shelter has so far been:
+
+    ```
+    Animal (animal no., name)  —n—  ⟨is housed in⟩  —1—  Enclosure (enclosure no., size)
+    ```
+
+    In future, it should be traceable **when** which animal was in which enclosure. An animal can also return to the same enclosure several times. Every animal is assigned to an enclosure immediately on intake. Enclosures can also stand empty.
+
+    a) Explain why the previous model is not sufficient for this. (1.5 pts)
+    b) Model the history in Chen notation with keys, Chen cardinalities and (min,max) values. (4.5 pts)
+    c) How do you recognize an animal's current placement in your model? (1 pt)
+    d) Name one business rule about the history that the diagram cannot express. (1 pt)
+  solution: |-
+    a) The n:1 relationship stores only **one** enclosure per animal, i.e. only the current state. When the animal moves, the assignment is overwritten; earlier enclosures and the periods are lost.
+
+    b) Model solution (variant A):
+    - New entity type `Placement`: <u>placement no.</u> (artificial key), from, to.
+    - `Animal` —1— ⟨has⟩ —n— `Placement`: (min,max) Animal (1,n), Placement (1,1)
+    - `Enclosure` —1— ⟨houses⟩ —n— `Placement`: (min,max) Enclosure (0,n), Placement (1,1)
+    - The old direct relationship Animal–Enclosure is dropped.
+    The pair (animal no., enclosure no.) is not sufficient as a key, because an animal can return to the same enclosure several times.
+
+    Equivalent variants:
+    - **B:** `Placement` as a weak entity type of Animal (double frame, identifying double diamond ⟨has⟩) with partial key *from*. The animal no. does **not** appear as an attribute on Placement; it is added via the identifying relationship. Cardinalities as in A.
+    - **D:** time as an entity type of its own in a ternary relationship:
+      - `Period`: <u>period no.</u> (artificial key, because *to* is empty for the current placement), from, to
+      - ternary diamond ⟨is housed in⟩ between `Animal`, `Enclosure` and `Period`; the old binary relationship is dropped
+      - Chen (per fixed combination of the two others): **1 at Enclosure** (an animal is in exactly one enclosure in a period), **n at Animal** (several animals can be in one enclosure in the same period), **m at Period** (the same animal can have been in the same enclosure in several periods)
+      - (min,max): Animal (1,n) (assigned immediately, further placements later), Enclosure (0,n) (can stand empty), Period (1,n) (a period is only recorded if it is used, and can apply to several animals)
+      - A return yields a new tuple (animal, enclosure, different period). A placement is identified by (animal no., period no.).
+
+    Not equivalent (**variant C**): an m:n relationship ⟨is housed in⟩ with from and to as attributes on the diamond. In the set view, a relationship is determined by the pair (animal, enclosure); an attribute cannot distinguish a return to the same enclosure as a second relationship. Partial credit is given only if it is explicitly agreed, as a simplifying notation extension, that *from* belongs to the relationship key.
+
+    c) By the placement whose **to is empty** (open validity period).
+
+    d) Examples: The periods of an animal must not overlap. *from* must be before *to*. Per animal there is at most one placement with an empty *to*.
+  rubric:
+    - criterion: "a) Explained that only the current state is stored and is overwritten on a change"
+      points: 1.5
+    - criterion: "b) Time reference with from and to modeled via an entity type of its own: Placement (variant A/B) or Period in a ternary relationship (D). Variant C (only attributes on an m:n diamond) at most 0.5, and only with an explicitly agreed notation extension"
+      points: 1.5
+    - criterion: "b) Identification distinguishes a return to the same enclosure: artificial key, weak type with partial key from, or with D a Period entity type with a key of its own as the third partner. Not sufficient: only (animal, enclosure). No attribute animal no. on Placement (would be a foreign key)"
+      points: 1
+    - criterion: "b) Cardinalities matching the chosen variant. A/B: Animal–Placement with Chen 1 at Animal, n at Placement (0.5) and (min,max) Animal (1,n), Placement (1,1) (0.5); Enclosure–Placement with Chen 1 at Enclosure, n at Placement (0.5) and (min,max) Enclosure (0,n), Placement (1,1) (0.5). D: Chen 1 at Enclosure (0.5); n at Animal and m at Period (0.5); (min,max) Animal (1,n) (0.5); Enclosure (0,n) and Period (1,n) (0.5). n, m and * are equivalent"
+      points: 2
+    - criterion: "c) Current placement recognized via an empty to"
+      points: 1
+    - criterion: "d) One applicable rule named that cannot be represented in the diagram"
+      points: 1
+  space: box:110
+- id: t04-p008
+  status: draft
+  reviews: []
+  tags: [kardinalitaet, umrechnung]
+  type: define-example
+  difficulty: 1
+  points: 9
+  minutes: 9
+  prompt: |-
+    For each of the cardinality types **1:1**, **1:n** and **m:n**, give an example **of your own** that does not come from the course materials.
+    Draw each example as a small Chen sketch (entity types, diamond, cardinalities on the edges). For each example, formulate one sentence per reading direction with lower and upper bound and give the (min,max) values.
+  solution: |-
+    Model solution (other suitable examples are equally valid):
+
+    **1:1:** `Country —1— ⟨has as capital⟩ —1— City`
+    - Every country has exactly one capital. A city is the capital of at most one country, most of none.
+    - (min,max): Country (1,1), City (0,1)
+
+    **1:n:** `Weather station —1— ⟨delivers⟩ —n— Measurement`
+    - Every measurement comes from exactly one weather station. A station delivers zero to any number of measurements (new stations none yet).
+    - (min,max): Weather station (0,n), Measurement (1,1)
+
+    **m:n:** `Hiker —m— ⟨climbs⟩ —n— Summit`
+    - A hiker climbs zero to any number of summits. A summit is climbed by zero to any number of hikers.
+    - (min,max): Hiker (0,n), Summit (0,m)
+  rubric:
+    - criterion: "For each cardinality type, an example of your own that is suitable in content and whose upper bounds really are 1:1, 1:n or m:n (1 each)"
+      points: 3
+    - criterion: "For each Chen sketch, the cardinalities on the correct side (look-across) (1 each)"
+      points: 3
+    - criterion: "For each example, two sentences with lower and upper bound (0.5) and matching (min,max) values on the own side (0.5). n, m and * are equivalent"
+      points: 3
+  space: box:120
+- id: t04-p009
+  status: draft
+  reviews: []
+  tags: [generalisierung, rekursion, n-aer]
+  type: define-example
+  difficulty: 2
+  points: 12
+  minutes: 12
+  prompt: |-
+    Explain the following terms and give an example **of your own** for each with a small Chen sketch (not from the course materials):
+    a) **generalization/specialization**: sketch with key and one additional attribute per subtype; state whether your example is total or partial and disjoint or overlapping (4 pts)
+    b) **recursive relationship**: sketch with role names, Chen cardinalities and (min,max) values (4 pts)
+    c) **n-ary (here ternary) relationship**: sketch with an attribute on the diamond and Chen cardinalities; justify why it should not be decomposed into binary relationships (4 pts)
+  solution: |-
+    Model solution (other suitable examples are equally valid):
+
+    a) **Generalization** combines common properties of several entity types in a supertype (bottom-up), **specialization** derives subtypes with additional properties (top-down). Subtypes are subsets of the supertype and inherit its key.
+    Example: `Body of water` (<u>water body ID</u>, name) is-a `River` (length) and `Lake` (area). The key is only on the supertype; the subtypes carry only their additional attributes. **Disjoint** (nothing is both a river and a lake) and **partial** (ponds are kept only as bodies of water).
+
+    b) A **recursive relationship** connects an entity type with itself; the two edges are distinguished by roles.
+    Example: `Peak` ⟨is subsidiary peak of⟩ `Peak` with the roles Main peak (Chen 1) and Subsidiary peak (Chen n). (min,max): Main peak (0,n), Subsidiary peak (0,1). Both lower bounds are 0. If the role Subsidiary peak had min = 1, every peak would have to be subordinate to another; there would be no topmost peak, only endless chains or cycles. If the role Main peak had min = 1, every peak would need a subsidiary peak, and there would be no lowest one.
+
+    c) An **n-ary relationship** connects three or more entity types via one diamond; the fact only arises from the combination of all partners.
+    Example: a ternary diamond ⟨prepares⟩ between `Cook` (<u>staff no.</u>), `Dish` (<u>dish no.</u>) and `Event` (<u>event no.</u>), attribute servings on the diamond. Chen per fixed combination of the two others: n at Cook (a dish for an event can be cooked by several cooks), m at Dish (a cook cooks several dishes for an event), p at Event (a cook cooks the same dish for several events). Justification: the servings belong to the three-way combination. From the pairs cook–dish, dish–event and cook–event, you cannot tell who cooked which dish for which event. The decomposition is not lossless.
+  rubric:
+    - criterion: "a) Terms explained correctly incl. inheritance or subset (1), own suitable example with is-a sketch (1), underlined key only on the supertype (0.5) and one additional attribute on each subtype (0.5), properties total/partial (0.5) and disjoint/overlapping (0.5) stated correctly"
+      points: 4
+    - criterion: "b) Term explained correctly (1), sketch with both role names on the same rectangle (1), Chen cardinality per role placed correctly (1), (min,max) values per role suitable (0.5) with min = 0 on both roles for a hierarchical recursion (0.5); for a symmetric recursion, min ≥ 1 counts only with a justification in terms of content"
+      points: 4
+    - criterion: "c) Term explained correctly (1), sketch with one diamond to three entity types and an attribute on the diamond (1), Chen values on all three edges with “per fixed combination of the others” matching the example (1), justification against the decomposition (combination or not lossless) (1)"
+      points: 4
+  space: box:220
+- id: t04-p010
+  status: draft
+  reviews: []
+  tags: [notation, chen]
+  type: explain
+  difficulty: 1
+  points: 7
+  minutes: 7
+  prompt: |-
+    A Chen diagram contains the following graphical elements. For each one, state what it represents.
+
+    1. Rectangle with a single frame
+    2. Rectangle with a double frame
+    3. Diamond with a single frame
+    4. Diamond with a double frame
+    5. Ellipse with a name underlined with a solid line
+    6. Ellipse with a name underlined with a dashed line
+    7. Ellipse with a double border
+    8. Ellipse with a dashed border
+    9. Ellipse to which further ellipses are attached
+    10. Double line between a rectangle and a diamond
+    11. Triangle labeled “is-a”, connected to one rectangle above and two rectangles below
+    12. Two labeled edges from the same diamond to the same rectangle
+
+    In addition, state which (min,max) lower bound element 10 means for the attached entity type. (1 pt)
+  solution: |-
+    1. entity type (strong)
+    2. weak entity type
+    3. relationship type
+    4. identifying relationship (to a weak entity type)
+    5. key attribute (part of the primary key)
+    6. partial key of a weak entity type
+    7. multivalued attribute
+    8. derived attribute
+    9. composite attribute with component attributes
+    10. total participation (mandatory participation) of the entity type in the relationship
+    11. generalization/specialization: supertype above, subtypes below
+    12. recursive relationship; the labels are role names
+
+    Addition: element 10 means min ≥ 1 (e.g. (1,1) or (1,n)) for the entity type at the double line.
+  rubric:
+    - criterion: "Twelve elements named correctly (0.5 each)"
+      points: 6
+    - criterion: "Addition: double line means a lower bound of at least 1"
+      points: 1
+  space: lines:14
+- id: t04-p011
+  status: draft
+  reviews: []
+  tags: [erm-modellierung, generalisierung, beispieldaten]
+  type: erm-model
+  difficulty: 3
+  points: 12
+  minutes: 13
+  prompt: |-
+    The mountain rescue team Bergwacht Hochtal has so far kept three lists. The following excerpts are representative. “–” means “not applicable”.
+
+    RESCUER
+    | Pers-No | Name | Joined | Dog name | Dog test valid until | Medical qualification |
+    |---|---|---|---|---|---|
+    | 11 | Berger | 2015 | Asta | 03/2027 | – |
+    | 12 | Kofler | 2019 | – | – | EMT |
+    | 13 | Huber | 2010 | Bruno | 11/2026 | Paramedic |
+    | 14 | Moser | 2022 | – | – | – |
+
+    MISSION
+    | Mission-No | Date | Location | Mission lead (Pers-No) |
+    |---|---|---|---|
+    | 501 | 12.01. | Nordkar | 13 |
+    | 502 | 12.01. | Talstation | 12 |
+    | 503 | 03.02. | Nordkar | 13 |
+
+    PARTICIPATION
+    | Mission-No | Pers-No | Hours |
+    |---|---|---|
+    | 501 | 11 | 4 |
+    | 501 | 13 | 5 |
+    | 502 | 12 | 2 |
+    | 503 | 11 | 3 |
+    | 503 | 14 | 3 |
+
+    Additional information: Rescuers with a dog are dog handlers, rescuers with a medical qualification are medics. Every mission has exactly one mission lead, who is a rescuer. At least one rescuer takes part in every mission. New rescuers have not yet taken part in any mission and have not yet led one. Only the name of the dogs is known.
+
+    a) Derive an ER diagram in **Chen notation**: entity types with keys and attributes, a specialization with its properties, and all relationships with Chen cardinality and (min,max) values. Do not enter any foreign keys. (10 pts)
+    b) Support each of the two properties of your specialization with a concrete row from the tables. (1 pt)
+    c) Justify whether the dog is an attribute or an entity type of its own. (1 pt)
+  solution: |-
+    a)
+    - `Rescuer`: <u>Pers-No</u>, name, joined
+    - Specialization (is-a) into `Dog handler` (dog name, dog test valid until) and `Medic` (medical qualification), without keys of their own. Properties: **overlapping** and **partial** (properties of the specialization, not of participation).
+    - `Mission`: <u>Mission-No</u>, date, location. The column “Mission lead (Pers-No)” is a foreign key and becomes a relationship, not an attribute.
+    - `Rescuer` ⟨leads⟩ `Mission`: Chen 1 at Rescuer, n at Mission; (min,max) Rescuer (0,n), Mission (1,1).
+    - `Rescuer` ⟨takes part in⟩ `Mission` (from the PARTICIPATION table): Chen m at Rescuer, n at Mission, attribute **hours** on the diamond; (min,max) Rescuer (0,n), Mission (1,n).
+
+    b) Overlapping: row 13 (Huber) has a dog **and** a medical qualification. Partial: row 14 (Moser) has neither.
+
+    c) An attribute of the subtype Dog handler, because only the dog's name is known and it takes part in no relationship of its own. An entity type of its own, `Dog`, would be justifiable as soon as further dog data (e.g. breed, microchip number) or changes of dog are to be recorded.
+  rubric:
+    - criterion: "a) Rescuer with underlined Pers-No as well as name and joined"
+      points: 1
+    - criterion: "a) Two subtypes with the correct additional attributes (0.5 per subtype) and without a key of their own (1)"
+      points: 2
+    - criterion: "a) is-a symbol connects Rescuer with both subtypes"
+      points: 0.5
+    - criterion: "a) Specialization marked as overlapping (0.5) and partial (0.5)"
+      points: 1
+    - criterion: "a) Mission with underlined Mission-No, date and location; mission lead not as an attribute"
+      points: 1
+    - criterion: "a) leads as a relationship: Chen 1 at Rescuer, n at Mission (1); (min,max) Rescuer (0,n), Mission (1,1) (1)"
+      points: 2
+    - criterion: "a) takes part in as an m:n diamond (0.5) with hours on the diamond (1); (min,max) Rescuer (0,n), Mission (1,n) (1). n, m and * are equivalent"
+      points: 2.5
+    - criterion: "b) For each property, a suitable row as evidence (0.5 each)"
+      points: 1
+    - criterion: "c) Comprehensible decision with justification (only the name known, or further data)"
+      points: 1
+  space: box:170
+- id: t04-p012
+  status: draft
+  reviews: []
+  tags: [erm-modellierung, aggregation, generalisierung]
+  type: erm-model
+  difficulty: 2
+  points: 9
+  minutes: 9
+  prompt: |-
+    > A public observatory records its telescopes with inventory no. and name. Every telescope is either a refractor (additionally: objective diameter) or a reflector (additionally: mirror diameter, design); there are no other kinds.
+    > A telescope consists of exactly one mount (mount no., type, payload capacity). Every mount belongs to at most one telescope; spare mounts are kept in storage.
+    > A telescope also comes with a set of eyepieces (eyepiece no., focal length), which may also be empty. Every eyepiece belongs to at most one telescope.
+
+    a) Create an ER diagram in **Chen notation** with the is-a hierarchy and its properties as well as the part-whole relationships (is-part-of) with Chen cardinality and (min,max) values. (6 pts)
+    b) Classify the two part-whole relationships as role or set aggregation and justify your answer. (2 pts)
+    c) Why would “Eyepiece is-a Telescope” be wrong? (1 pt)
+  solution: |-
+    a)
+    - `Telescope`: <u>inventory no.</u>, name
+    - is-a (disjoint, total) to `Refractor` (objective diameter) and `Reflector` (mirror diameter, design), without keys of their own.
+    - `Mount`: <u>mount no.</u>, type, payload capacity
+    - `Eyepiece`: <u>eyepiece no.</u>, focal length
+    - Telescope ⟨is-part-of: mount⟩ Mount: Chen 1 at Telescope, 1 at Mount (1:1); (min,max) Telescope (1,1), Mount (0,1).
+    - Telescope ⟨is-part-of: eyepieces⟩ Eyepiece: Chen 1 at Telescope, n at Eyepiece; (min,max) Telescope (0,n), Eyepiece (0,1).
+    A solution diagram is available in `diagrams/t04-p012.dot`.
+
+    b) The mount is a **role aggregation**: a component with a role of its own, exactly one per telescope. The eyepieces are a **set aggregation**: any number of parts of the same kind of a whole.
+
+    c) is-a would mean that every eyepiece is itself a telescope (subset) and inherits inventory no., name and the subtypes. But an eyepiece is only a **part** of a telescope.
+  rubric:
+    - criterion: "a) Telescope with key (0.5); both subtypes with additional attributes and without a key of their own (1)"
+      points: 1.5
+    - criterion: "a) is-a marked as disjoint (0.5) and total (0.5)"
+      points: 1
+    - criterion: "a) Mount and Eyepiece with key and attributes (0.5 each)"
+      points: 1
+    - criterion: "a) Part-whole Telescope–Mount: Chen 1:1 (0.5); (min,max) Telescope (1,1), Mount (0,1) (1)"
+      points: 1.5
+    - criterion: "a) Part-whole Telescope–Eyepiece: Chen 1 at Telescope, n at Eyepiece (0.5); (min,max) Telescope (0,n), Eyepiece (0,1) (0.5). n, m and * are equivalent"
+      points: 1
+    - criterion: "b) Mount as role aggregation (1) and eyepieces as set aggregation (1), each justified"
+      points: 2
+    - criterion: "c) A part is not a subset and does not inherit the properties of the whole"
+      points: 1
+  space: box:150
+- id: t04-p013
+  status: draft
+  reviews: []
+  tags: [erm-lesen, fehler-finden, redundanz]
+  type: erm-read
+  difficulty: 2
+  points: 8
+  minutes: 9
+  prompt: |-
+    The following applies to a community garden: Every gardener belongs to exactly one group. Every bed is cultivated by exactly one group; exactly the members of this group are responsible for a bed. Several varieties grow on one bed; for every planting, the planting date is recorded. Gardeners swap seeds with each other. Groups manage garden tools.
+
+    A design in Chen notation contains (attributes of Tool omitted):
+
+    ```
+    [Gardener]  ellipses: member no. (underlined), name, group no.
+    [Gardener] —n— <belongs to> —1— [Group]
+    [Group]     ellipses: group no. (underlined), name
+    [Group] —1— <has> —n— [Bed]
+    [Bed] —n— <has> —1— [Group]            (second diamond, attribute on the diamond: since)
+    [Bed]       ellipses: bed no. (underlined), area
+    [Gardener] —m— <is responsible for> —n— [Bed]
+    [Bed] ———————— [Variety]               (direct line, no diamond)
+    [Variety]   ellipses: variety no. (underlined), name
+    ellipse planting date: connected to [Bed] and to [Variety]
+    <swaps seeds>: exactly one edge to [Gardener], without a label
+    [Group] —1— <has> —n— [Tool]
+    ```
+
+    a) Find six modeling errors. Justify each briefly and give the correction. What is only a style recommendation does not count as an error. (6 pts)
+    b) Under which condition would a relationship between Gardener and Bed **not** be redundant? Give an example. (2 pts)
+  solution: |-
+    a)
+    1. **Group no. on Gardener:** a foreign key without a request; the relationship ⟨belongs to⟩ already expresses this. → Remove the attribute.
+    2. **⟨is responsible for⟩ is redundant:** According to the text, exactly the group members are responsible. This follows from ⟨belongs to⟩ and ⟨has⟩ (cycle). → Remove the relationship.
+    3. **Bed and Variety connected directly:** Two entity types must not be connected directly. → Insert a diamond ⟨is planted with⟩ (m:n, because a variety also grows on several beds).
+    4. **Planting date has two connections:** An attribute has exactly one connection, and the date belongs to the combination bed–variety. → Attach it to the new diamond ⟨is planted with⟩.
+    5. **⟨swaps seeds⟩ has only one edge:** A relationship type needs at least two edges. → Recursive relationship with two edges to Gardener and role names (e.g. gives / receives), m:n.
+    6. **Two diamonds ⟨has⟩ between the same entity types Group and Bed:** A relationship type is unique via name plus connected entity types. Two diamonds with the same name between the same partners violate this and model the same fact twice. → Remove the second diamond, attach the attribute since to the remaining diamond (preferably renamed to ⟨cultivates⟩).
+
+    Not an error: ⟨has⟩ between Group and Tool. Diamonds with the same name between different entity types are allowed; a meaningful name such as ⟨manages⟩ is only a recommendation. Anyone who names this as an error gets no point for it, but no deduction either.
+
+    b) A relationship Gardener–Bed is not redundant if it means something **different** from group membership or captures cases that the detour does not cover. Example: ⟨has watering duty for⟩, if each week individual persons (also from other groups) are assigned to particular beds.
+  rubric:
+    - criterion: "a) Six errors recognized and justified (0.5 each); the diamond with the same name between Group and Tool does not count as an error"
+      points: 3
+    - criterion: "a) A suitable correction for each error (0.5 each)"
+      points: 3
+    - criterion: "b) Condition named: a meaning of its own or cases that cannot be derived (1) and a suitable example (1)"
+      points: 2
+  space: lines:18
