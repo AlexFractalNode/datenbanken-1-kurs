@@ -1,4 +1,975 @@
 title: 'Mock exam 2: concert promoter “Klangwerk”'
 minutes: 90
-translation: pending
-tasks: []
+tasks:
+- id: e02-p001
+  topic: t01
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Ch. 3 Characteristics and Benefits of a Database (redundancy, consistency)"
+  tags: [redundanz, konsistenz, zeitbezug]
+  type: define-example
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    The concert promoter “Klangwerk” stores its ticket sales relationally (excerpt):
+
+    - kategorie(va_id, kat_code, preis, kontingent): current price of a ticket category
+    - bestellung(best_id, kd_id, best_datum, status)
+    - ticket(ticket_id, best_id, va_id, kat_code, preis_bezahlt)
+
+    `preis_bezahlt` is copied from `kategorie.preis` at the time of purchase. A developer proposes additionally storing the column `gesamtbetrag` in `bestellung`, the sum of `preis_bezahlt` of all tickets of the order.
+
+    a) Explain the terms **redundancy** and **inconsistency** and how they are related. (2 pts)
+
+    b) Apply the terms to the example: is `gesamtbetrag` redundant? Is `preis_bezahlt` redundant? Justify each answer. For a redundant column, describe how an inconsistency can arise and how to avoid it. (3 pts)
+  solution: |-
+    **a)**
+    - **Redundancy:** The same information is stored more than once or can be derived from other stored data. It could be omitted without any information being lost.
+    - **Inconsistency:** Stored data contradict each other or the mini-world, e.g. two copies of the same fact with different values.
+    - **Relationship:** Redundancy is the most common cause of inconsistency. If only one copy is adjusted during a change, the data contradict each other. Redundancy, however, is not already inconsistency: with controlled redundancy, the system keeps the copies in sync.
+
+    **b)**
+    - **`gesamtbetrag` is redundant**, because the value can be computed at any time as the `SUM(preis_bezahlt)` of the order's tickets.
+      Inconsistency: A ticket is subsequently deleted (partial cancellation) or added, but `gesamtbetrag` is not adjusted. After that, the amount no longer matches the tickets.
+      Avoidance: Omit the column and compute the amount when needed, e.g. in a query or view. Alternatively, store it deliberately as controlled redundancy and keep it up to date with a trigger on every change to `ticket`.
+    - **`preis_bezahlt` is not redundant**, even though at the time of purchase the value matches `kategorie.preis`. The category price can change later, e.g. when an early-bird price ends. The price paid must precisely not change along with it. The column records a piece of information of its own with a time reference, namely the price at the time of purchase. Without it, this information would be lost.
+  rubric:
+    - criterion: "a) redundancy explained correctly (stored more than once or derivable from other data)"
+      points: 0.75
+    - criterion: "a) inconsistency explained correctly (contradiction between data or with the mini-world)"
+      points: 0.75
+    - criterion: "a) relationship: redundancy as the cause in case of an incomplete change; redundancy is not automatically inconsistency"
+      points: 0.5
+    - criterion: "b) gesamtbetrag recognized as redundant and justified by its derivability from the tickets"
+      points: 0.5
+    - criterion: "b) concrete scenario of how gesamtbetrag becomes inconsistent (ticket changed, amount not)"
+      points: 0.75
+    - criterion: "b) avoidance named: compute instead of store (query/view) or a trigger as controlled redundancy"
+      points: 0.75
+    - criterion: "b) preis_bezahlt recognized as not redundant, justified with a later price change or the price at the time of purchase"
+      points: 1
+  space: lines:14
+- id: e02-p002
+  topic: t02
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-hierarchisches-datenbankmodell
+      ref: "Aufbau (tree, root, parent-child relationship)"
+  tags: [hierarchisches-modell, anomalien, navigierender-zugriff, zugriffspfad]
+  type: explain
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    An earlier **hierarchical** system of “Klangwerk” stored the sales in a single tree: the root is the record type Event (no., title, date); below it hangs Ticket (barcode, category), and below each ticket hangs a Buyer record (name, email). If a person buys several tickets, their Buyer record appears under each of these tickets. There are no further trees or references.
+
+    a) Describe what happens in this tree in each case, and name the anomaly: (1) A person signs up for the newsletter but does not have a ticket yet. (2) Event V3 is canceled; its record is deleted together with all subordinate records. (3) Anna Roth has tickets for five events and changes her email address. (1.5 pts)
+
+    b) Marketing needs all events for which Anna Roth has tickets. Describe how a program determines this list in the given tree and why this is more costly than the list of all buyers of V3. (1.5 pts)
+
+    c) Suppose the tree is turned around: root Buyer, below it Ticket, and below each ticket a record with the event data. Which of the two lists from b) becomes cheap as a result, and which expensive? Which anomaly now occurs in the event data? (1.5 pts)
+
+    d) How costly are both lists in the relational model? One sentence is enough. (0.5 pts)
+  solution: |-
+    **a)**
+    1. **Insertion anomaly:** A Buyer record can only exist under a ticket. A person without a ticket cannot be stored.
+    2. **Deletion anomaly:** Together with V3, all tickets and the Buyer records hanging below them disappear. If a person only had tickets for V3, their name and email address are lost entirely.
+    3. **Update anomaly:** Anna's data appear at least five times in the tree. All copies must be changed; otherwise they contradict each other.
+
+    **b)** Entry is only possible via the root; there is no access path of its own for buyers. The program therefore traverses **all** events, below each one all tickets, and reads the Buyer record each time. If the email matches, it notes the event and removes duplicates. Practically the entire data set is read.
+    For “all buyers of V3”, on the other hand, the program jumps directly to V3 and reads only its subtree.
+
+    **c)** Now the Anna list is cheap: entry at Anna's record, then only her subtree. The list of buyers of V3 becomes expensive, because for it all buyers and their tickets have to be traversed.
+    The anomalies move to the event data (one is enough):
+    - Update anomaly: If V3 is rescheduled, the date must be changed in every copy under every ticket.
+    - Insertion anomaly: An event without a sold ticket cannot be stored.
+    - Deletion anomaly: With the last buyer of an event, its data are lost.
+
+    Persons without a ticket, on the other hand, can now be stored.
+
+    **d)** Relationally, both lists are equally simple declarative queries via the foreign keys. There is no preferred direction.
+  rubric:
+    - criterion: "a1) insertion anomaly: person without a ticket cannot be stored"
+      points: 0.5
+    - criterion: "a2) deletion anomaly: buyer data are lost together with the event"
+      points: 0.5
+    - criterion: "a3) update anomaly: several copies must be changed, otherwise contradiction"
+      points: 0.5
+    - criterion: "b) entry only via the root, no access path for buyers, hence traversal of all events and tickets with comparison"
+      points: 1
+    - criterion: "b) comparison: buyers of V3 require only one subtree"
+      points: 0.5
+    - criterion: "c) Anna list cheap, V3 list expensive, justified via the entry point"
+      points: 0.75
+    - criterion: "c) a suitable anomaly in the event data (update, insertion or deletion) described concretely"
+      points: 0.75
+    - criterion: "d) relationally both equally simple or declarative, without a preferred direction"
+      points: 0.5
+  space: lines:18
+- id: e02-p003
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Ch. 13 Database Development Process"
+    - id: wpen-database-design
+      ref: "Conceptual, logical and physical design"
+  tags: [anforderungsanalyse, phasenmodell, physischer-entwurf]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    During the requirements analysis for the ticket system, the following was noted:
+
+    (1) “An order comprises at least one and at most eight tickets. Every ticket belongs to exactly one order.”
+
+    (2) “At the box office, an order is looked up by the customer's last name. The result must appear in under 2 seconds. About 60,000 orders are added per season.”
+
+    a) Classify (1) and (2) as an information requirement or a processing requirement. (1 pt)
+
+    b) Trace the requirements through the design phases (keywords or one statement are enough):
+    - For the **conceptual design**, the **logical design** and the **data definition**, give one concrete result from (1) each, and in each case how the bounds 1 and 8 are recorded or enforced there.
+    - For the **physical design**, give one concrete result from (2).
+
+    (4 pts)
+  solution: |-
+    **a)** (1) is an **information requirement**: it describes the data and a cardinality (integrity constraint). (2) is a **processing requirement** (synonymous: data processing requirement). It describes a search operation with response time and data volume.
+
+    **b)**
+    - **Conceptual design:** Relationship Order ⟨comprises⟩ Ticket, Chen 1:n. The bounds appear as (min,max): Order (1,8), Ticket (1,1).
+    - **Logical design:** ticket(<u>ticket_id</u>, …, best_id → bestellung) with `best_id` NOT NULL. The bounds “at least 1” and “at most 8” tickets per order are noted as an additional (user-defined) integrity constraint, because the foreign key does not express them.
+    - **Data definition:** `CREATE TABLE ticket (…, best_id INTEGER NOT NULL, …, CONSTRAINT fk_ticket_bestellung FOREIGN KEY (best_id) REFERENCES bestellung (best_id))`. The bounds 1 and 8 cannot be enforced with a simple CHECK. This requires a trigger (procedural) or a check in the application. Firebird also allows a CHECK with a counting subquery on `ticket`. However, this enforces the upper bound only partially: it only checks the inserted or changed row, and the lower bound 1 cannot be enforced this way at all.
+    - **Physical design:** Index on the last name, e.g. `CREATE INDEX ix_kunde_nachname ON kunde (nachname);`, justified by the required response time with a growing amount of data.
+  rubric:
+    - criterion: "a) (1) classified as an information requirement"
+      points: 0.5
+    - criterion: "a) (2) classified as a processing requirement (data processing requirement equally valid)"
+      points: 0.5
+    - criterion: "b) conceptual: 1:n relationship Order–Ticket"
+      points: 0.5
+    - criterion: "b) conceptual: bounds as (min,max) Order (1,8) and Ticket (1,1)"
+      points: 0.5
+    - criterion: "b) logical: foreign key best_id in ticket, NOT NULL"
+      points: 0.5
+    - criterion: "b) logical: bounds 1 to 8 noted as an additional integrity constraint"
+      points: 0.5
+    - criterion: "b) data definition: DDL with FK and NOT NULL"
+      points: 0.5
+    - criterion: "b) data definition: bounds via trigger or application; a Firebird CHECK with a subquery only counts if its incompleteness is mentioned"
+      points: 0.5
+    - criterion: "b) physical: index on the last name, justified by response time or data volume"
+      points: 1
+  space: lines:16
+- id: e02-p004
+  topic: t04
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-entity-relationship-modell
+      ref: "Entitätstyp, Attribute, Beziehungstypen; Notationen (Chen, Min-Max)"
+    - id: oer-informatik-erm
+      ref: "Erweiterte Notationsmittel (multivalued attributes, weak entity types)"
+  tags: [erm-modellierung, spezialisierung, schwache-entitaet, abgeleitetes-attribut, min-max]
+  type: erm-model
+  difficulty: 2
+  points: 11
+  minutes: 12
+  prompt: |-
+    Create an ER diagram in **Chen notation** for the following text, with all attributes and keys. On every relationship, give the Chen cardinality **and** the (min,max) values. For the specialization, mark whether it is disjoint or overlapping and whether it is total or partial.
+
+    > The booking department of “Klangwerk” manages artists with an artist number and a name. Every artist is either a solo artist or a band; there is nothing else. For solo artists, the year of birth is stored; their age is to be displayed but not stored. For bands, the year of founding is stored.
+    > An event has an event number and a date. At every event, at least one artist performs; the fee is recorded for each performance. Artists are already recorded before a performance has been agreed.
+    > “Klangwerk” rents halls, which are identified by a hall number. Every hall is divided into at least one block. A block has a designation that is unique only within its hall (e.g. “Block C”), and a number of seats.
+    > For every event, it is specified which blocks are open (at least one) and how many tickets go on sale per open block (allocation). A block can be open at many events. Newly recorded blocks have not yet been open at any.
+  solution: |-
+    **Entity types and attributes**
+    - `Artist`: <u>artist number</u>, name
+    - `Solo artist` (subtype): year of birth, age (derived, dashed ellipse)
+    - `Band` (subtype): year of founding
+    - `Event`: <u>event number</u>, date
+    - `Hall`: <u>hall number</u>
+    - `Block` (weak entity type, double frame): designation (partial key, underlined with a dashed line), number of seats
+
+    **Specialization:** Artist —is-a (triangle)— Solo artist, Band; **disjoint and total**. The subtypes inherit the key artist number and have none of their own.
+
+    **Relationship types**
+    | Relationship | Chen | (min,max) |
+    |---|---|---|
+    | Artist ⟨performs at⟩ Event, attribute fee on the diamond | m:n | Artist (0,n), Event (1,n) |
+    | Hall ⟨is divided into⟩ Block, identifying (double diamond) | 1 at Hall, n at Block | Hall (1,n), Block (1,1) |
+    | Event ⟨opens⟩ Block, attribute allocation on the diamond | m:n | Event (1,n), Block (0,n) |
+
+    Notes:
+    - ⟨performs at⟩ is attached to the supertype Artist, because solo artists and bands perform alike.
+    - ⟨opens⟩ connects Event with **Block**, not with Hall, because individual blocks are opened. The allocation depends on the combination and belongs on the diamond.
+    - The age belongs, as a derived attribute, to the subtype Solo artist, because it is computed from its year of birth.
+    - Subtypes with a double frame (existence-dependent in one direction) are not penalized, provided that is-a, the inherited key and the subtype attributes are correct. The criteria for the weak type apply only to Block.
+    - Foreign keys do not belong in the ER diagram.
+  rubric:
+    - criterion: "Artist, Event, Hall with underlined key and their remaining attributes, no foreign keys as attributes (0.5 each)"
+      points: 1.5
+    - criterion: "Age as a derived attribute (dashed ellipse) on the subtype Solo artist"
+      points: 0.5
+    - criterion: "is-a with subtypes Solo artist (year of birth) and Band (year of founding), subtypes without a key of their own; double frame on the subtypes not penalized"
+      points: 1
+    - criterion: "Specialization marked as disjoint and total"
+      points: 1
+    - criterion: "Block as a weak entity type (double frame) with partial key designation, number of seats, identifying relationship (double diamond)"
+      points: 1.5
+    - criterion: "is divided into: Chen 1 at Hall, n at Block (0.5); (min,max) Hall (1,n), Block (1,1) (0.5)"
+      points: 1
+    - criterion: "performs at: m:n on the supertype Artist (0.5), fee on the diamond (0.5)"
+      points: 1
+    - criterion: "performs at: (min,max) Artist (0,n), Event (1,n)"
+      points: 1
+    - criterion: "opens: relationship between Event and Block (not Hall) as m:n (1), allocation on the diamond (0.5)"
+      points: 1.5
+    - criterion: "opens: (min,max) Event (1,n), Block (0,n)"
+      points: 1
+  space: box:240
+- id: e02-p005
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-referentielle-integritaet
+      ref: "Section “Begriffe und ihre Bedeutung” (foreign key constraint)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 4 Common Language Elements (Domains, Constraints); Ch. 5 DDL (CREATE TABLE)"
+  tags: [integritaet, check, fremdschluessel, domaene]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    An excerpt of the ticket schema in Firebird 3 is given (PK underlined):
+
+    - kategorie(<u>va_id → veranstaltung, kat_code</u>, preis, kontingent) with `CHECK (preis > 0)`
+    - bestellung(<u>best_id</u>, kd_id → kunde, status, versandgebuehr)
+    - ticket(<u>ticket_id</u>, best_id → bestellung, va_id, kat_code, preis_bezahlt) with (va_id, kat_code) → kategorie
+
+    For each statement, decide whether it is **true** or **false**, justify your answer in one sentence, and name the kind of integrity concerned (entity, referential, domain or user-defined integrity). Not every kind has to occur.
+
+    1. For the foreign key from `ticket` to `kategorie`, the column `kat_code` alone would be enough, because it identifies the category.
+    2. The `CHECK (preis > 0)` ensures that every category has a price.
+    3. The foreign key columns in `ticket` must have exactly the same names as the target columns in `kategorie`; otherwise the foreign key cannot be created.
+    4. In Firebird 3, a foreign key can only reference the `PRIMARY KEY` of the target table, not a column or column combination with `UNIQUE`.
+    5. If “amount with cents, never negative” is to apply equally to `ticket.preis_bezahlt` and `bestellung.versandgebuehr`, each of the two tables must have its own CHECK.
+  solution: |-
+    1. **False.** A foreign key references the entire key of the target table, here (va_id, kat_code). The code 'A' exists for every event, so `kat_code` alone is not unique. *Referential integrity.*
+    2. **False.** For NULL, `preis > 0` yields UNKNOWN, and a CHECK only rejects FALSE. Making the value mandatory additionally requires `NOT NULL`. *Domain integrity.*
+    3. **False.** The names can be chosen freely; the mapping is in the clause `FOREIGN KEY (…) REFERENCES kategorie (…)`. What is necessary are matching data types or the same domain. *Referential integrity.*
+    4. **False.** In SQL, including Firebird 3, a foreign key may reference the primary key or a `UNIQUE` column or column combination. *Referential integrity.* (In the model, a foreign key references a candidate key. This can be the primary key, but a declared alternate key is equally permissible.)
+    5. **False.** With a domain, the rule is in one place, e.g. `CREATE DOMAIN d_betrag AS NUMERIC(7,2) CHECK (VALUE >= 0);`. Both columns use `d_betrag` as their type. Two individual CHECKs would be possible, but are not necessary. *Domain integrity.*
+  rubric:
+    - criterion: "1: false, FK must cover the entire key (va_id, kat_code), kat_code alone not unique (0.75); referential integrity (0.25)"
+      points: 1
+    - criterion: "2: false, NULL leads to UNKNOWN and passes the CHECK, NOT NULL necessary (0.75); domain integrity (0.25)"
+      points: 1
+    - criterion: "3: false, names free, what is necessary are matching types or domains (0.75); referential integrity (0.25)"
+      points: 1
+    - criterion: "4: false, in SQL or Firebird 3, PK and UNIQUE are allowed as targets (0.75; anyone who argues with the model reading “FK references the primary key” and adds that SQL also allows UNIQUE targets receives the full 0.75; a pure model reading without reference to SQL receives 0.25); referential integrity (0.25)"
+      points: 1
+    - criterion: "5: false, one domain with a CHECK applies to both columns (0.75); domain integrity (0.25)"
+      points: 1
+  space: lines:14
+- id: e02-p006
+  topic: t06
+  status: draft
+  reviews: []
+  sources:
+    - id: oer-informatik-relationenmodell
+      ref: "Transformationsschritte: transforming cardinalities into foreign keys"
+    - id: wp-objektrelationale-abbildung
+      ref: "Abbildung von Vererbungshierarchien (table per inheritance hierarchy, per subclass, per concrete class)"
+  tags: [erm-nach-relationen, generalisierung, ternaer, alternativschluessel, rekursiv]
+  type: erm-to-sql
+  difficulty: 3
+  points: 11
+  minutes: 9
+  prompt: |-
+    For staff planning on event nights, the following ER model is given. For every relationship, next to each entity type, first the Chen cardinality, then its (min,max) value. The table veranstaltung(<u>va_id</u>, titel, datum) already exists.
+
+    ```
+    Entity types (key first in each case)
+      Staff member      (pers. no., name, phone)
+        specialization, disjoint and total, into
+        Permanent employee (monthly salary, vacation days)
+        Temp worker        (hourly wage)
+      Work area         (area no., designation)   e.g. box office, cloakroom, admission
+      Event             (va_id, title, date)       table exists
+
+    Relationship types
+      is team leader of (recursive on Staff member):
+        role Team leader 1 (0,n), role Team member n (0,1)
+      leads area at (ternary):
+        Staff member 1 (0,n), Event n (1,n), Work area 1 (0,n)
+        attribute: hours
+    ```
+
+    a) Translate the model into a relation schema in shorthand notation (PK underlined, FK with an arrow to the target table). Map the specialization with a variant that is **suitable** for this model, i.e. not with the horizontal one. Name the variant. For each foreign key outside the primary key, state whether it must be `NOT NULL`, and state which `UNIQUE` constraints (also across several columns) are necessary. (10 pts)
+
+    b) Name one reason why the horizontal variant is unsuitable for this model. (1 pt)
+  solution: |-
+    **a)** Model solution with **vertical fragmentation** (Class Table Inheritance, one table per supertype and subtype):
+    - mitarbeiter(<u>pers_nr</u>, name, telefon, teamleitung_nr → mitarbeiter), `teamleitung_nr` nullable, not UNIQUE
+    - festangestellte(<u>pers_nr → mitarbeiter</u>, monatsgehalt, urlaubstage)
+    - aushilfe(<u>pers_nr → mitarbeiter</u>, stundenlohn)
+    - einsatzbereich(<u>bereich_nr</u>, bezeichnung)
+    - bereichsleitung(<u>va_id → veranstaltung, bereich_nr → einsatzbereich</u>, pers_nr → mitarbeiter, stunden), `pers_nr` NOT NULL, additionally `UNIQUE (pers_nr, va_id)`
+
+    Justifications:
+    - ⟨is team leader of⟩ is recursive 1:n. The FK is on the n side, i.e. in each team member's row, and the column name names the role. It is nullable because of Team member (0,1) and not UNIQUE, because a team leader has several members.
+    - ⟨leads area at⟩ is ternary and becomes a table of its own with one FK per entity type. There are two ones:
+      - The 1 at Staff member means: a combination of event and area has at most one leader. So (va_id, bereich_nr) is unique.
+      - The 1 at Work area means: a combination of staff member and event has at most one area. So (pers_nr, va_id) is unique as well.
+      - There are therefore **two candidate keys**. One becomes the PK, the other `UNIQUE`, and its column outside the PK `NOT NULL`. Equally valid: PK (pers_nr, va_id), plus `UNIQUE (va_id, bereich_nr)` and `bereich_nr` NOT NULL.
+    - FKs that are part of the PK are thereby already NOT NULL. A subtype PK is unique at the same time.
+
+    Equally valid with **virtual fragmentation** (Single Table Inheritance, one combined table for the whole hierarchy): mitarbeiter(<u>pers_nr</u>, name, telefon, art, monatsgehalt, urlaubstage, stundenlohn, teamleitung_nr → mitarbeiter). Here `art` is NOT NULL with `CHECK (art IN ('F', 'A'))`, because the specialization is total and disjoint. The subtype attributes are nullable, sensibly with a CHECK per kind.
+    For the name, the fragmentation term, the ORM pattern name and an unambiguous description (“one table per supertype and subtype”, “one combined table”) count equally.
+
+    **b)** One of these:
+    - `bereichsleitung.pers_nr` and `teamleitung_nr` would have to point to two tables (festangestellte and aushilfe). A simple foreign key is not possible this way.
+    - That a personnel number does not occur in both subtype tables is not enforced declaratively.
+    - Queries over all staff members need `UNION`.
+  rubric:
+    - criterion: "a) mitarbeiter with attributes and teamleitung_nr → mitarbeiter (0.5), nullable (0.5), not UNIQUE (0.5)"
+      points: 1.5
+    - criterion: "a) variant (vertical or Class Table Inheritance, or virtual or Single Table Inheritance or combined table) named (0.5) and implemented consistently (1.5)"
+      points: 2
+    - criterion: "a) einsatzbereich as a table of its own"
+      points: 0.5
+    - criterion: "a) leads area at as a table of its own with FKs to mitarbeiter, veranstaltung and einsatzbereich"
+      points: 1
+    - criterion: "a) both candidate keys (va_id, bereich_nr) and (pers_nr, va_id) derived from the two Chen ones (1.25 each)"
+      points: 2.5
+    - criterion: "a) one as PK, the other as UNIQUE"
+      points: 1
+    - criterion: "a) third FK column outside the PK NOT NULL (0.5), stunden as an attribute of the relationship table (0.5)"
+      points: 1
+    - criterion: "a) notation: PK underlined, every FK with its target"
+      points: 0.5
+    - criterion: "b) one applicable reason against the horizontal variant"
+      points: 1
+  space: lines:24
+- id: e02-p007
+  topic: t07
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-normalisierung-datenbank
+      ref: "Normal forms: 1NF, 2NF, 3NF; anomalies"
+    - id: wp-funktionale-abhaengigkeit
+      ref: "Formale Definition (full functional dependency)"
+  tags: [1nf, wiederholungsgruppe, funktionale-abhaengigkeit, 2nf, 3nf, anomalien]
+  type: normalize
+  difficulty: 2
+  points: 11
+  minutes: 10
+  prompt: |-
+    A small additional scenario: an adult education center has so far kept its courses in this list.
+
+    | KursNr | Titel | Gebuehr | LeitungNr | LeitungName | Termine (Datum: Raum) |
+    |---|---|---|---|---|---|
+    | K1 | Spanisch A1 | 90 | L2 | Ortiz | 03.03.: R11; 10.03.: R14 |
+    | K2 | Töpfern | 120 | L5 | Lange | 04.03.: R12 |
+    | K3 | Spanisch A2 | 90 | L2 | Ortiz | 05.03.: R11; 12.03.: R11 |
+
+    (Kurs = course, Gebuehr = fee, Leitung = instructor, Termine = sessions, Datum = date, Raum = room.)
+
+    Business rules:
+    - A course has a title, a fee and exactly one instructor.
+    - An instructor has a number and a name and can lead several courses.
+    - A course has one or more sessions, at most one per day. At each session, it takes place in exactly one room. All sessions are in the same year.
+
+    a) Why is the list not in 1NF? Give the relation in 1NF with a primary key. (2.5 pts)
+
+    b) Give the functional dependencies that follow from the rules. The left-hand sides should be minimal. You may omit dependencies that follow only by transitivity. (2 pts)
+
+    c) Transform the relation into 2NF and justify this with a partial dependency. (2.5 pts)
+
+    d) Transform the result into 3NF and justify. Give all relations with primary and foreign keys. (3 pts)
+
+    e) Describe an anomaly in the 1NF relation using the sample data. (1 pt)
+  solution: |-
+    **a)** The column Termine contains a **repeating group**, namely several sessions in one cell. Each entry is also **not atomic**, because it consists of date and room. Resolve: one row per session, date and room as separate attributes.
+
+    Kurstermin(<u>KursNr, Datum</u>, Titel, Gebuehr, LeitungNr, LeitungName, Raum)
+
+    The key is (KursNr, Datum), because a course has at most one session per day.
+
+    **b)**
+    - FD 1: KursNr → Titel, Gebuehr, LeitungNr
+    - FD 2: LeitungNr → LeitungName
+    - FD 3: KursNr, Datum → Raum
+
+    KursNr → LeitungName follows transitively and may be omitted.
+
+    **c)** Titel, Gebuehr, LeitungNr and LeitungName depend only on KursNr, a proper part of the key (KursNr, Datum). So they are not fully functionally dependent.
+    - Kurs(<u>KursNr</u>, Titel, Gebuehr, LeitungNr, LeitungName)
+    - Termin(<u>KursNr → Kurs, Datum</u>, Raum)
+
+    **d)** In Kurs, KursNr → LeitungNr → LeitungName holds. LeitungName is **transitively** dependent, because it depends on the key via the non-key attribute LeitungNr.
+    - Leitung(<u>LeitungNr</u>, LeitungName)
+    - Kurs(<u>KursNr</u>, Titel, Gebuehr, LeitungNr → Leitung)
+    - Termin(<u>KursNr → Kurs, Datum</u>, Raum)
+
+    **e)** One of these:
+    - **Update anomaly:** The name of L2 (Ortiz) appears in four rows. If it is changed in only one, the data contradict each other.
+    - **Insertion anomaly:** A new instructor without a course cannot be recorded, because KursNr and Datum belong to the key.
+    - **Deletion anomaly:** If the only session of K2 is dropped, the course K2 and the instructor Lange are lost together with the row.
+
+    **Follow-up errors:** c) to e) are graded on the basis of the student's own 1NF relation and FDs, provided they are carried forward consistently.
+  rubric:
+    - criterion: "a) justification: repeating group or several values in one cell, entry made of date and room not atomic"
+      points: 1
+    - criterion: "a) 1NF relation with one row per session and all attributes, date and room separated"
+      points: 0.75
+    - criterion: "a) primary key (KursNr, Datum). Anyone who splits the repeating group off into a relation of its own right away receives the points for justification and key, but not the criterion “one row per session”; c) is then graded against the student's own decomposition"
+      points: 0.75
+    - criterion: "b) FD 1 KursNr → Titel, Gebuehr, LeitungNr (0.75); FD 2 LeitungNr → LeitungName (0.5); FD 3 KursNr, Datum → Raum (0.75)"
+      points: 2
+    - criterion: "c) partial dependency on KursNr as part of the key named"
+      points: 1
+    - criterion: "c) decomposition into Kurs and Termin with correct attributes and keys"
+      points: 1.5
+    - criterion: "d) transitive dependency via LeitungNr named"
+      points: 1
+    - criterion: "d) Leitung split off as a relation of its own"
+      points: 1
+    - criterion: "d) all three relations with PK and the FKs LeitungNr → Leitung and KursNr → Kurs"
+      points: 1
+    - criterion: "e) one anomaly shown concretely on the sample data"
+      points: 1
+  space: lines:30
+- id: e02-p008
+  topic: t08
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-relationale-algebra
+      ref: "Mengenoperationen; Produkt und Verbund"
+    - id: wpen-join-relational-algebra
+      ref: "Natural join; Division"
+  tags: [differenz, durchschnitt, division-ausblick, natuerlicher-verbund]
+  type: relalg
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    The following relations of the ticket system are given (keys underlined). There are no NULL values in this task.
+
+    - Kunde(<u>kd_id</u>, vorname, nachname, stadt)
+    - Bestellung(<u>best_id</u>, kd_id, best_datum, status)
+    - Ticket(<u>ticket_id</u>, best_id, va_id, kat_code)
+    - Veranstaltung(<u>va_id</u>, titel, datum, st_id, k_id), where k_id is the headliner
+
+    Formulate in relational algebra (σ, π, ρ, ×, ⋈, ∪, ∩, −). The natural join ⋈ joins via all attributes with the same name. The order status only matters in a).
+
+    a) First and last name of all customers who have **not a single** order with status 'bezahlt' (paid). Customers with no order at all are included. (2 pts)
+
+    b) kd_id of all customers who have at least one ticket **both** for event 7 **and** for event 8. (1.5 pts)
+
+    c) Going further: kd_id of all customers who have at least one ticket for **every** event with the headliner k_id = 7. You may use division ÷ or the substitute formula R ÷ S = π_X(R) − π_X((π_X(R) × S) − R), where X are the attributes of R that do not occur in S. (1.5 pts)
+  solution: |-
+    **a)** The difference is formed via the key; only after that are the names added:
+
+    `π_{vorname, nachname}(Kunde ⋈ (π_{kd_id}(Kunde) − π_{kd_id}(σ_{status='bezahlt'}(Bestellung))))`
+
+    Equally valid: the difference via π_{kd_id, vorname, nachname}, with `Kunde ⋈ σ_{status='bezahlt'}(Bestellung)` in the subtrahend, followed by the projection onto the names. It would be wrong to subtract only π_{vorname, nachname} from each other. If a paying customer has the same name as a non-paying one, the latter would also disappear.
+
+    **b)**
+    `π_{kd_id}(σ_{va_id=7}(Bestellung ⋈ Ticket)) ∩ π_{kd_id}(σ_{va_id=8}(Bestellung ⋈ Ticket))`
+
+    The join is via best_id. `σ_{va_id=7 ∧ va_id=8}` would be wrong: this condition checks each tuple individually and is never satisfied.
+
+    **c)**
+    `π_{kd_id, va_id}(Bestellung ⋈ Ticket) ÷ π_{va_id}(σ_{k_id=7}(Veranstaltung))`
+
+    The dividend R contains which customer has tickets for which event. The divisor S contains the events of headliner 7. Equally valid with the substitute formula and X = {kd_id}: `π_{kd_id}(R) − π_{kd_id}((π_{kd_id}(R) × S) − R)`.
+  rubric:
+    - criterion: "a) difference via kd_id (or via a set of attributes that contains kd_id)"
+      points: 1
+    - criterion: "a) selection status = 'bezahlt' on Bestellung in the subtrahend"
+      points: 0.5
+    - criterion: "a) names determined only after the difference, via join and projection"
+      points: 0.5
+    - criterion: "b) one selection each on va_id = 7 and on va_id = 8 after the join Bestellung ⋈ Ticket, projected onto kd_id"
+      points: 0.75
+    - criterion: "b) intersection ∩ of the two results (equally valid: join via kd_id); σ with va_id=7 ∧ va_id=8 gives 0 for this criterion"
+      points: 0.75
+    - criterion: "c) dividend π_{kd_id, va_id}(Bestellung ⋈ Ticket)"
+      points: 0.5
+    - criterion: "c) divisor π_{va_id}(σ_{k_id=7}(Veranstaltung))"
+      points: 0.5
+    - criterion: "c) division or substitute formula with suitable attribute sets, result only kd_id"
+      points: 0.5
+  space: lines:14
+- id: e02-p009
+  topic: t09
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 Data Definition (DDL) Statements (CREATE TABLE, ALTER TABLE)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (CHECK, NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY)"
+  tags: [create-table, zusammengesetzter-schluessel, identity, set-null, cascade, alter-table]
+  type: sql-write
+  difficulty: 2
+  points: 11
+  minutes: 7
+  prompt: |-
+    The following already exist in the Firebird 3 database of “Klangwerk”:
+
+    ```sql
+    CREATE TABLE veranstaltung (
+      va_id INTEGER GENERATED BY DEFAULT AS IDENTITY,
+      titel VARCHAR(80) NOT NULL,
+      datum DATE        NOT NULL,
+      -- further columns are irrelevant here
+      CONSTRAINT pk_veranstaltung PRIMARY KEY (va_id)
+    );
+    CREATE TABLE kunde (
+      kd_id    INTEGER GENERATED BY DEFAULT AS IDENTITY,
+      vorname  VARCHAR(30) NOT NULL,
+      nachname VARCHAR(40) NOT NULL,
+      email    VARCHAR(80) NOT NULL,
+      stadt    VARCHAR(40),
+      CONSTRAINT pk_kunde PRIMARY KEY (kd_id)
+    );
+    ```
+
+    Write the statements in Firebird 3 syntax. Constraint names (`CONSTRAINT …`) are desirable but not mandatory.
+
+    a) Complete the table `kategorie`: add what is missing to the columns and write the constraints. (5 pts)
+    - `va_id` and `kat_code` jointly identify a category.
+    - `bezeichnung` is mandatory. Within an event, each designation occurs only once.
+    - `preis` and `kontingent` are mandatory and each greater than 0.
+    - If an event is deleted, its categories disappear with it.
+
+    ```sql
+    CREATE TABLE kategorie (
+      va_id       INTEGER,
+      kat_code    CHAR(1),
+      bezeichnung VARCHAR(30),
+      preis       NUMERIC(7,2),
+      kontingent  INTEGER,
+      -- add constraints
+    );
+    ```
+
+    b) Complete the table `bestellung` in the same way (4.5 pts):
+    - `best_id` is assigned automatically by the database.
+    - `kd_id` is optional (cash sale at the box office without a customer account). If a customer deletes their account, their orders are kept for accounting, then without a customer.
+    - `best_datum` is mandatory. If no value is given, the current date applies.
+    - `status` is mandatory and only 'offen', 'bezahlt' or 'storniert' (open, paid, canceled). The default is 'offen'.
+
+    ```sql
+    CREATE TABLE bestellung (
+      best_id    INTEGER,
+      kd_id      INTEGER,
+      best_datum DATE,
+      status     VARCHAR(10),
+      -- add constraints
+    );
+    ```
+
+    c) Subsequently, every email address is to occur only once in `kunde`. Write the statement. What happens if `kunde` already contains two rows with the same address? (1.5 pts)
+  solution: |-
+    **a)**
+    ```sql
+    CREATE TABLE kategorie (
+      va_id       INTEGER,
+      kat_code    CHAR(1),
+      bezeichnung VARCHAR(30)  NOT NULL,
+      preis       NUMERIC(7,2) NOT NULL,
+      kontingent  INTEGER      NOT NULL,
+      CONSTRAINT pk_kategorie PRIMARY KEY (va_id, kat_code),
+      CONSTRAINT fk_kategorie_veranstaltung FOREIGN KEY (va_id)
+        REFERENCES veranstaltung (va_id) ON DELETE CASCADE,
+      CONSTRAINT uq_kategorie_bezeichnung UNIQUE (va_id, bezeichnung),
+      CONSTRAINT ck_kategorie_preis CHECK (preis > 0),
+      CONSTRAINT ck_kategorie_kontingent CHECK (kontingent > 0)
+    );
+    ```
+    In `CREATE TABLE`, Firebird 3 automatically sets the PK columns to NOT NULL. An explicit `NOT NULL` on `va_id` and `kat_code` is allowed but not necessary. Only a subsequent `ALTER TABLE … ADD PRIMARY KEY` requires columns already declared as NOT NULL.
+
+    **b)**
+    ```sql
+    CREATE TABLE bestellung (
+      best_id    INTEGER GENERATED BY DEFAULT AS IDENTITY,
+      kd_id      INTEGER,
+      best_datum DATE        DEFAULT CURRENT_DATE NOT NULL,
+      status     VARCHAR(10) DEFAULT 'offen' NOT NULL,
+      CONSTRAINT pk_bestellung PRIMARY KEY (best_id),
+      CONSTRAINT fk_bestellung_kunde FOREIGN KEY (kd_id)
+        REFERENCES kunde (kd_id) ON DELETE SET NULL,
+      CONSTRAINT ck_bestellung_status
+        CHECK (status IN ('offen', 'bezahlt', 'storniert'))
+    );
+    ```
+    `kd_id` must be nullable: because of the cash sale, and because `ON DELETE SET NULL` would otherwise fail. In Firebird, `DEFAULT` comes before `NOT NULL`.
+
+    **c)**
+    ```sql
+    ALTER TABLE kunde ADD CONSTRAINT uq_kunde_email UNIQUE (email);
+    ```
+    If duplicate addresses are already in the table, the DBMS rejects the statement with an error, and the constraint is not created. The duplicates must be cleaned up first.
+
+    Data types, lengths and constraint names may differ, e.g. `VARCHAR(10)` or longer for `status`. Unnamed constraints and column constraints instead of table constraints for single-column conditions are equally valid; there is no deduction for them.
+  rubric:
+    - criterion: "a) NOT NULL on bezeichnung, preis and kontingent (not required for the PK columns)"
+      points: 1
+    - criterion: "a) PRIMARY KEY (va_id, kat_code) as a table constraint"
+      points: 1
+    - criterion: "a) FK va_id → veranstaltung with ON DELETE CASCADE"
+      points: 1
+    - criterion: "a) UNIQUE (va_id, bezeichnung), not UNIQUE on bezeichnung alone"
+      points: 1
+    - criterion: "a) CHECK preis > 0 and CHECK kontingent > 0"
+      points: 1
+    - criterion: "b) best_id as an identity column and PRIMARY KEY (a NOT NULL there is not required)"
+      points: 1
+    - criterion: "b) kd_id nullable, FK to kunde with ON DELETE SET NULL"
+      points: 1.5
+    - criterion: "b) best_datum DEFAULT CURRENT_DATE NOT NULL (0.75) and status DEFAULT 'offen' NOT NULL (0.75), each with DEFAULT before NOT NULL"
+      points: 1.5
+    - criterion: "b) CHECK status IN ('offen', 'bezahlt', 'storniert')"
+      points: 0.5
+    - criterion: "c) ALTER TABLE kunde ADD [CONSTRAINT …] UNIQUE (email)"
+      points: 1
+    - criterion: "c) with existing duplicates, the statement is rejected and the constraint is not created"
+      points: 0.5
+  space: lines:30
+- id: e02-p010
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 Data Manipulation (DML) Statements (SELECT); Ch. 9 Aggregate Functions"
+    - id: postgresql-17-docs-sql
+      ref: "9.24 Subquery Expressions (IN, ANY, ALL, EXISTS)"
+  tags: [left-join, coalesce, not-exists, korrelierte-unterabfrage, having]
+  type: sql-write
+  difficulty: 3
+  points: 10
+  minutes: 9
+  prompt: |-
+    The (simplified) ticket schema of “Klangwerk” in Firebird 3 is given. Only the headliner is recorded for each event.
+
+    ```
+    spielstaette  (st_id PK, name, stadt, kapazitaet)
+    kuenstler     (k_id PK, name, genre)
+    veranstaltung (va_id PK, titel, datum DATE, st_id → spielstaette, k_id → kuenstler)
+    kategorie     (va_id → veranstaltung, kat_code, bezeichnung, preis, kontingent)
+                  PK (va_id, kat_code)
+    kunde         (kd_id PK, vorname, nachname, email, stadt)
+    bestellung    (best_id PK, kd_id → kunde, best_datum DATE, status)
+    ticket        (ticket_id PK, best_id → bestellung, va_id, kat_code, barcode,
+                   preis_bezahlt, eingelassen BOOLEAN)
+                  (va_id, kat_code) → kategorie
+    ```
+    `bestellung.kd_id` is NULL for cash sales without a customer account. `status` is never NULL and has one of the values 'offen', 'bezahlt', 'storniert'. `preis_bezahlt` is never NULL.
+
+    Write the queries by hand in Firebird 3 syntax.
+
+    a) For each event in December 2025: title, date and revenue (`umsatz`, the sum of `preis_bezahlt` of all tickets of the event, regardless of the order status). Events without tickets appear with revenue 0. Highest revenue first. (3 pts)
+
+    b) First and last name of all customers who have **never** had a ticket for an event at a venue in the city 'Leipzig', regardless of the order status. Customers with no order at all are included. Complete the skeleton. (3 pts)
+
+    ```sql
+    SELECT k.vorname, k.nachname
+    FROM kunde k
+    WHERE NOT EXISTS (SELECT *
+                      FROM bestellung b
+                      JOIN ticket t ON t.best_id = b.best_id
+                      -- add here
+                     );
+    ```
+
+    c) We are looking for the **sold-out** events with title, date and `verkauft`, the number of tickets from orders that are **not canceled**. Sold out means: `verkauft` is at least as large as the sum of the allocations of all categories of the event. Complete the skeleton with `WHERE`, `GROUP BY` and `HAVING`. (4 pts)
+
+    ```sql
+    SELECT v.titel, v.datum, COUNT(*) AS verkauft
+    FROM veranstaltung v
+    JOIN ticket t     ON t.va_id = v.va_id
+    JOIN bestellung b ON b.best_id = t.best_id
+    -- add here
+    ```
+  solution: |-
+    **a)**
+    ```sql
+    SELECT v.titel, v.datum,
+           COALESCE(SUM(t.preis_bezahlt), 0) AS umsatz
+    FROM veranstaltung v
+    LEFT JOIN ticket t ON t.va_id = v.va_id
+    WHERE v.datum BETWEEN DATE '2025-12-01' AND DATE '2025-12-31'
+    GROUP BY v.va_id, v.titel, v.datum
+    ORDER BY umsatz DESC;
+    ```
+    The `LEFT JOIN` keeps events without tickets. For them, `SUM` yields NULL, and `COALESCE` turns this into 0. Equally valid: `EXTRACT(YEAR …) = 2025 AND EXTRACT(MONTH …) = 12`, `ORDER BY 3 DESC` or a correlated subquery `COALESCE((SELECT SUM(…) FROM ticket t WHERE t.va_id = v.va_id), 0)` in the SELECT list.
+
+    **b)** Addition to the skeleton:
+    ```sql
+                      JOIN veranstaltung v ON v.va_id = t.va_id
+                      JOIN spielstaette s  ON s.st_id = v.st_id
+                      WHERE b.kd_id = k.kd_id
+                        AND s.stadt = 'Leipzig'
+    ```
+    The condition on Leipzig must be **inside** the subquery. Customers without an order produce no row there and therefore appear in the result.
+
+    **c)** Addition to the skeleton:
+    ```sql
+    WHERE b.status <> 'storniert'
+    GROUP BY v.va_id, v.titel, v.datum
+    HAVING COUNT(*) >= (SELECT SUM(k.kontingent)
+                        FROM kategorie k
+                        WHERE k.va_id = v.va_id);
+    ```
+    The sum of the allocations comes from a correlated subquery. An additional join with `kategorie` in the main query would combine every ticket with every category of its event and falsify both numbers.
+  rubric:
+    - criterion: "a) LEFT JOIN veranstaltung–ticket (events without tickets are kept)"
+      points: 1
+    - criterion: "a) COALESCE(SUM(preis_bezahlt), 0) or equivalent"
+      points: 1
+    - criterion: "a) WHERE on December 2025 and GROUP BY over the event including titel and datum"
+      points: 0.5
+    - criterion: "a) ORDER BY umsatz descending"
+      points: 0.5
+    - criterion: "b) joins to veranstaltung and spielstaette correctly added in the subquery (or equivalent, e.g. an IN or EXISTS subquery on veranstaltung/spielstaette)"
+      points: 1
+    - criterion: "b) correlation b.kd_id = k.kd_id"
+      points: 1
+    - criterion: "b) condition stadt = 'Leipzig' inside the subquery"
+      points: 1
+    - criterion: "c) WHERE b.status <> 'storniert'"
+      points: 0.5
+    - criterion: "c) GROUP BY over the event including titel and datum"
+      points: 1
+    - criterion: "c) HAVING COUNT(*) >= subquery"
+      points: 0.5
+    - criterion: "c) subquery with SUM(kontingent) from kategorie"
+      points: 1
+    - criterion: "c) subquery correlated via k.va_id = v.va_id (equally valid: join with a derived table per va_id)"
+      points: 1
+  space: lines:30
+- id: e02-p011
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-dreiwertige-logik
+      ref: "Kleene-Logik (SQL: TRUE/FALSE/UNKNOWN)"
+  tags: [dreiwertige-logik, "null", where-auswertung, is-distinct-from]
+  type: 3vl
+  difficulty: 2
+  points: 2
+  minutes: 2
+  prompt: |-
+    The table `bestellung` is given (excerpt):
+
+    | best_id | kd_id | status |
+    |---|---|---|
+    | 1 | 5 | bezahlt |
+    | 2 | NULL | storniert |
+    | 3 | NULL | offen |
+    | 4 | 7 | offen |
+
+    ```sql
+    SELECT best_id FROM bestellung
+    WHERE NOT (kd_id = 7) OR status = 'storniert';
+    ```
+
+    a) For each row, give the truth value of the WHERE condition (TRUE, FALSE or UNKNOWN) and state which rows the query returns. (1.5 pts)
+
+    b) What was intended were all orders that do not come from customer 7, plus all canceled ones. Change the condition so that order 3 is also returned. (0.5 pts)
+  solution: |-
+    **a)**
+    | best_id | NOT (kd_id = 7) | status = 'storniert' | Condition |
+    |---|---|---|---|
+    | 1 | NOT FALSE = TRUE | FALSE | **TRUE** |
+    | 2 | NOT UNKNOWN = UNKNOWN | TRUE | **TRUE** |
+    | 3 | NOT UNKNOWN = UNKNOWN | FALSE | **UNKNOWN** |
+    | 4 | NOT TRUE = FALSE | FALSE | **FALSE** |
+
+    `WHERE` keeps only TRUE. Result: orders **1 and 2**.
+
+    **b)** One of these; other correct formulations are equally valid:
+    - `WHERE kd_id IS DISTINCT FROM 7 OR status = 'storniert'`
+    - `WHERE NOT (kd_id = 7) OR kd_id IS NULL OR status = 'storniert'`
+    - `WHERE COALESCE(kd_id, 0) <> 7 OR status = 'storniert'` (provided that 0 is not a customer number)
+  rubric:
+    - criterion: "a) truth values TRUE, TRUE, UNKNOWN, FALSE (0.25 each)"
+      points: 1
+    - criterion: "a) result orders 1 and 2"
+      points: 0.5
+    - criterion: "b) corrected condition with IS DISTINCT FROM, IS NULL or an equivalent correct form"
+      points: 0.5
+  space: lines:8
+- id: e02-p012
+  topic: t11
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 Data Manipulation (DML) Statements (INSERT, UPDATE, DELETE)"
+    - id: postgresql-17-docs-sql
+      ref: "Ch. 6 Data Manipulation (INSERT, UPDATE, DELETE)"
+  tags: [insert, update, unterabfrage, delete, referenzielle-aktionen, kaskade]
+  type: sql-write
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    The ticket schema from task e02-p010 applies (excerpt):
+
+    ```
+    spielstaette  (st_id PK, name, stadt, kapazitaet)
+    veranstaltung (va_id PK, titel, datum DATE, st_id → spielstaette, k_id)
+    kategorie     (va_id → veranstaltung, kat_code, bezeichnung, preis, kontingent)
+                  PK (va_id, kat_code)
+    bestellung    (best_id PK, kd_id → kunde, best_datum DATE, status)
+    ticket        (ticket_id PK, best_id → bestellung, va_id, kat_code, barcode,
+                   preis_bezahlt, eingelassen)
+    ```
+    For `kategorie` and `bestellung`, the requirements from task e02-p009 apply. Foreign keys of `ticket`: `best_id → bestellung` with `ON DELETE CASCADE`, `(va_id, kat_code) → kategorie` without an action. Only `kategorie` references `veranstaltung` via a foreign key.
+
+    a) Create a new order for the existing customer 42. Number, date and status are to be filled in automatically or with their default values. (1 pt)
+
+    b) For all events of the year 2026 at venues in the city 'Dresden', the price of category 'A' is to rise by €5.00. (2 pts)
+
+    c) For each statement, state whether it succeeds and what is then missing in `veranstaltung`, `kategorie`, `bestellung` and `ticket`. (2 pts)
+    1. `DELETE FROM veranstaltung WHERE va_id = 12;` (Event 12 has the categories A and B. Sold tickets exist for category B.)
+    2. `DELETE FROM bestellung WHERE best_id = 900;` (Order 900 has three tickets.)
+  solution: |-
+    **a)**
+    ```sql
+    INSERT INTO bestellung (kd_id) VALUES (42);
+    ```
+    Columns that are not named receive the identity value or their default value. `best_id` is not specified by hand.
+
+    **b)**
+    ```sql
+    UPDATE kategorie
+    SET preis = preis + 5.00
+    WHERE kat_code = 'A'
+      AND va_id IN (SELECT v.va_id
+                    FROM veranstaltung v
+                    JOIN spielstaette s ON s.st_id = v.st_id
+                    WHERE s.stadt = 'Dresden'
+                      AND v.datum BETWEEN DATE '2026-01-01' AND DATE '2026-12-31');
+    ```
+    Equally valid with `EXISTS` instead of `IN`.
+
+    **c)**
+    1. **Is rejected.** According to e02-p009 a), the categories are to disappear with their event (CASCADE). The cascade, however, would delete category B, which tickets still reference. NO ACTION applies to this foreign key, so the entire statement fails. Nothing is missing; category A and event 12 are also kept.
+    2. **Succeeds.** Order 900 is deleted and, because of `ON DELETE CASCADE`, so are its three tickets.
+
+    Grading follows the requirements from e02-p009, regardless of the student's own solution there.
+  rubric:
+    - criterion: "a) INSERT with kd_id only, without best_id, best_datum and status"
+      points: 1
+    - criterion: "b) UPDATE kategorie SET preis = preis + 5 with the condition kat_code = 'A'"
+      points: 1
+    - criterion: "b) restriction to 2026 events in Dresden via a subquery (IN or EXISTS)"
+      points: 1
+    - criterion: "c1) rejected, because the cascade to kategorie fails due to NO ACTION from ticket (0.5); nothing deleted, not even category A (0.5)"
+      points: 1
+    - criterion: "c2) succeeds, order 900 and its three tickets deleted (CASCADE)"
+      points: 1
+  space: lines:18
+- id: e02-p013
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-sicht-datenbank
+      ref: "Sichten"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 (CREATE VIEW); Ch. 13 Security (GRANT)"
+  tags: [view, externes-schema, grant]
+  type: sql-write
+  difficulty: 1
+  points: 2
+  minutes: 2
+  prompt: |-
+    From the ticket schema (task e02-p010), the tables veranstaltung(va_id PK, titel, datum, st_id, k_id) and ticket(ticket_id PK, best_id, va_id, kat_code, barcode, preis_bezahlt, eingelassen) apply. The role `r_abendkasse` exists.
+
+    For the events of the current day, the box office staff should only see the title, barcode, category code and admission status of the tickets, no prices and no other days.
+
+    a) Create the view `v_einlass` for this purpose. (1.5 pts)
+
+    b) Give the role read access to the view. (0.5 pts)
+  solution: |-
+    **a)**
+    ```sql
+    CREATE VIEW v_einlass AS
+    SELECT v.titel, t.barcode, t.kat_code, t.eingelassen
+    FROM ticket t
+    JOIN veranstaltung v ON v.va_id = t.va_id
+    WHERE v.datum = CURRENT_DATE;
+    ```
+
+    **b)**
+    ```sql
+    GRANT SELECT ON v_einlass TO r_abendkasse;
+    ```
+    Equally valid: `GRANT SELECT ON v_einlass TO ROLE r_abendkasse;`. The role does not need privileges on the base tables, provided that the owner of the view has these privileges.
+  rubric:
+    - criterion: "a) join ticket–veranstaltung via va_id"
+      points: 0.5
+    - criterion: "a) only titel, barcode, kat_code, eingelassen, without preis_bezahlt"
+      points: 0.5
+    - criterion: "a) restriction to the current day (datum = CURRENT_DATE)"
+      points: 0.5
+    - criterion: "b) GRANT SELECT ON v_einlass TO [ROLE] r_abendkasse"
+      points: 0.5
+  space: lines:10
+- id: e02-p014
+  topic: t13
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-java-database-connectivity
+      ref: "Einleitung (uniform Java API, one driver per DBMS)"
+    - id: wp-open-database-connectivity
+      ref: "Einleitung (standardized interface, one driver per DBMS)"
+  tags: [jdbc, treiber, schnittstelle, dbms-wechsel]
+  type: explain
+  difficulty: 1
+  points: 2
+  minutes: 2
+  prompt: |-
+    The admission app of “Klangwerk” is written in Java and accesses the Firebird database via JDBC (`Connection`, `PreparedStatement`, `ResultSet`). Later, the database is to move to PostgreSQL.
+
+    a) What is the task of the JDBC driver? (0.5 pts)
+
+    b) Name two things in the app that must be changed for the move, and one that can stay. (1.5 pts)
+  solution: |-
+    **a)** The driver translates the uniform JDBC calls into communication with one particular DBMS. Every DBMS has its own driver; the application is programmed only against the common API.
+
+    **b)**
+    - **Change** (two of these):
+      - the driver, i.e. replace the Firebird JDBC driver with the PostgreSQL JDBC driver,
+      - the connection details (URL, possibly user and password),
+      - dialect-specific SQL in the program code, e.g. replace `SELECT FIRST 10 …` with `… FETCH FIRST 10 ROWS ONLY` or `LIMIT 10`.
+    - **Stay** (one of these):
+      - the program code against the JDBC API (establishing the connection, `PreparedStatement` with `?` placeholders, reading the result via `ResultSet`),
+      - statements in standard SQL that both systems understand.
+  rubric:
+    - criterion: "a) driver translates the uniform API for one particular DBMS, one driver per DBMS"
+      points: 0.5
+    - criterion: "b) two applicable changes, e.g. driver, connection URL, dialect-specific SQL (0.5 each)"
+      points: 1
+    - criterion: "b) something that stays: code against the JDBC API or standard SQL"
+      points: 0.5
+  space: lines:8

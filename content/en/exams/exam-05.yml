@@ -1,4 +1,1092 @@
 title: 'Mock exam 5: campsite “Seeblick”'
 minutes: 90
-translation: pending
-tasks: []
+tasks:
+- id: e05-p001
+  topic: t01
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-schema-informatik
+      ref: "Einleitung (schema as a formal description of structure); Datenbankschema (schema in the data dictionary)"
+    - id: wp-data-dictionary
+      ref: "Einleitung (metadata catalog); Inhalte (tables, fields, integrity constraints, access privileges)"
+    - id: watt-database-design-2e
+      ref: "Ch. 14 Database Users"
+    - id: wp-datenbankadministrator
+      ref: "Aufgaben des DBA (installation, privileges, backup)"
+  tags: [schema, auspraegung, metadaten, data-dictionary, benutzerrollen, dba]
+  type: define-example
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    The campsite “Seeblick” manages pitches, guests, bookings and its staff in a Firebird 3 database. Guests book via an online booking portal; the staff work at the reception desk with a program of their own.
+
+    a) Explain the terms **schema** and **instance** of a database. Where does the DBMS record the schema? (1 pt)
+
+    b) Does the information belong to the **metadata** in the data dictionary or to the **instance** (the stored application data)? (1.5 pts)
+    1. Pitch 31 costs €18.00 per night.
+    2. The column `preis_nacht` has the data type `NUMERIC(6,2)`.
+    3. In the table `buchung`, `abreise` (departure) must be after `anreise` (arrival).
+    4. `buchung` currently contains 214 rows with arrival in July 2026. (This number is not stored anywhere as a value of its own.)
+    5. The role `r_rezeption` may change rows in `buchung`.
+    6. Guest 4711 has booked pitch 12 from July 3 to July 10.
+
+    c) Which user role (end user, application developer, database administrator, …) does each person take on? Justify briefly. (1.5 pts)
+    - The owner has the occupancy per zone displayed via a menu item in the reception program.
+    - During the semester break, a student programs the booking portal and writes the SQL statements for it.
+    - An IT service provider installs Firebird updates, creates user accounts and sets up the nightly backup.
+  solution: |-
+    a)
+    - **Schema:** the description of the structure, i.e. which tables, columns, data types and constraints exist. It specifies what valid data look like, is created with DDL and changes rarely.
+    - **Instance** (database state): the totality of the data stored at a point in time. It changes continuously through DML and must always match the schema.
+    - The schema belongs to the metadata and is kept in the **data dictionary** (system catalog), in Firebird in system tables such as `RDB$RELATIONS` and `RDB$RELATION_FIELDS`.
+
+    b)
+    1. Instance
+    2. Metadata (data type of a column)
+    3. Metadata (integrity constraint, a `CHECK`)
+    4. Instance (a property of the current data: the number results from the stored rows and changes with every booking without anything changing in the schema; it is not in the catalog)
+    5. Metadata (access privilege; the DBMS also keeps privileges in the catalog)
+    6. Instance
+
+    c)
+    - Owner: **end user** (application user; in finer classifications also a “naive” or parametric user). She works through a ready-made form and does not write any SQL herself.
+    - Student: **application developer** (application programmer). He writes the program that accesses the database, including the SQL statements.
+    - IT service provider: **database administrator** (DBA). Installing updates (setup), creating accounts (security) and setting up backups (emergencies) are typical DBA tasks.
+  rubric:
+    - criterion: "a) schema as a description of structure (tables, columns, types, constraints) and instance as the data at a point in time"
+      points: 0.75
+    - criterion: "a) schema in the data dictionary or system catalog"
+      points: 0.25
+    - criterion: "b) 0.25 per correct assignment"
+      points: 1.5
+    - criterion: "c) 0.5 per person for the correct role with a suitable justification"
+      points: 1.5
+  space: lines:12
+- id: e05-p002
+  topic: t03
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Ch. 13 Database Development Process (Requirements Gathering: data and functional requirements)"
+    - id: wpen-database-design
+      ref: "Conceptual data modeling (Determining data to be stored); Physical design"
+    - id: wp-datenmodellierung
+      ref: "Verfahren; Methoden (analysis of existing lists, outputs and reports)"
+  tags: [anforderungsanalyse, informationsanforderung, verarbeitungsanforderung, entwurfsphasen, abgeleiteter-wert]
+  type: explain
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    For the campsite's new database, the developer holds conversations with the owner and the staff. The following sentences come from them:
+
+    1. Every pitch has a number, a zone (A to D) and an area in m².
+    2. In the high season, up to 300 availability requests per hour arrive via the portal; each should be answered in under one second.
+    3. Two non-canceled bookings of the same pitch must not overlap in time.
+    4. Only accounting may record and change payments.
+    5. For each staff member, it is stored which duties (reception, site warden, accounting) they take on; a person can have several.
+    6. At the end of the season, the occupancy in percent is determined per zone.
+
+    a) Classify each sentence as an **information requirement** or a **processing requirement**. (1.5 pts)
+
+    b) For sentences 2 and 4, name one database means each with which the requirement is implemented, and the phase in which it is specified. Use the course's phase model: requirements analysis, conceptual design, logical design, data definition, physical design, implementation and maintenance. (1.5 pts)
+
+    c) Sentence 3 sounds like a rule for the booking process. Justify why it nevertheless belongs to the information requirements. (1 pt)
+
+    d) In the object description of the zone, the occupancy from sentence 6 is **not** to appear as an attribute. Justify. (1 pt)
+  solution: |-
+    a)
+    - **Information requirements:** 1, 3, 5. They describe the data: properties, relationships with cardinality and integrity constraints.
+    - **Processing requirements:** 2, 4, 6. They describe operations with frequency, time requirement or authorization (“only … may”).
+
+    b)
+    - **2:** an **index**, e.g. on `buchung (platz_nr, anreise)`, so that the availability query does not read the entire table. Phase: **physical design** (access paths of the internal level).
+    - **4:** **privileges** with `GRANT`: only the role `r_buchhaltung` receives `INSERT` and `UPDATE` on `zahlung`. Phase: **data definition** (privileges and views belong to the DDL script); users and role assignments are set up during implementation.
+
+    Other suitable means are equally valid, e.g. for 4 a view together with privileges. Anyone who uses a different, named phase model is correct if the assignment is right there (e.g. in a model without a separate data definition: privileges during implementation, index in the physical design).
+
+    c) The sentence specifies which states of the data are permissible. It applies to every stored state, regardless of the operation (portal or reception) through which the data were created. It is therefore an integrity constraint, and integrity constraints belong to the information requirements. Frequency, time requirement or authorization, which make up a processing requirement, are missing.
+
+    d) The occupancy is a **derived value**: it can be computed at any time from the bookings (nights per pitch) and the number of pitches per zone. Stored, it would be redundant and wrong after every new or canceled booking as long as nobody updates it. It belongs to processing, i.e. in a query or view.
+  rubric:
+    - criterion: "a) 0.25 per correct assignment"
+      points: 1.5
+    - criterion: "b) per sentence, suitable means (0.5) with suitable phase (0.25); with a different, named phase model, the phase that is correct there counts"
+      points: 1.5
+    - criterion: "c) constraint on every permissible state, or integrity constraint of the data (0.5); no frequency, time or authorization (0.5)"
+      points: 1
+    - criterion: "d) derived value computable from the bookings (0.5); redundancy or risk of inconsistency (0.5)"
+      points: 1
+  space: lines:14
+- id: e05-p003
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-integritaetsbedingung
+      ref: "Section “Definition” (checking by the system, reaction by preventing, reference to triggers)"
+    - id: watt-database-design-2e
+      ref: "Ch. 9 Integrity Rules and Constraints (Domain, Entity, Referential Integrity, Business Rules)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (CHECK constraints); Ch. 7.6 Triggers (OLD and NEW)"
+    - id: wp-datenbanktrigger
+      ref: "Section “Eigenschaften” (use for integrity checks)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (CHECK without reference to other rows or tables; Exclusion Constraints)"
+  tags: [integritaetsarten, deklarativ, prozedural, trigger, check, dynamische-integritaet, ueberschneidung]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 6
+  prompt: |-
+    Excerpt from the campsite's schema (shorthand notation, primary keys underlined):
+
+    - stellplatz(<u>platz_nr</u>, zone, art, max_personen, preis_nacht, buchbar)
+    - gast(<u>gast_nr</u>, vorname, nachname, email)
+    - buchung(<u>buchung_nr</u>, platz_nr → stellplatz, gast_nr → gast, anreise, abreise, personen, status)
+
+    `anreise` is the day of arrival, `abreise` the day of departure; a booking from July 3 to July 10 thus comprises seven nights. On a guest's day of departure, the next guest may arrive on the same pitch.
+
+    a) For each rule, state which kind of integrity it is according to the course's classification (entity, referential, domain or user-defined integrity), whether it can be enforced **declaratively** in Firebird 3 or only **procedurally**, and with which concrete means. Declaratively here means: a constraint in the schema that the DBMS itself checks on **every** change that could violate it. (7 pts)
+
+    - R1: `status` always has one of the values 'angefragt', 'bestaetigt' or 'storniert' (requested, confirmed, canceled).
+    - R2: The departure is after the arrival.
+    - R3: The number of persons in a booking is at most as large as `max_personen` of the booked pitch.
+    - R4: A canceled booking may not later receive any other status.
+
+    b) For the rule “Two non-canceled bookings of the same pitch do not overlap in time”, a colleague proposes the constraint `UNIQUE (platz_nr, anreise)`. Show with one example each that this constraint allows an overlap and that it rejects a permissible booking. (1 pt)
+  solution: |-
+    a)
+
+    | Rule | Kind of integrity | Enforcement | Means |
+    |---|---|---|---|
+    | R1 | domain integrity | declarative | `CHECK (status IN (…))` or a domain with this CHECK, plus `NOT NULL` |
+    | R2 | user-defined (several columns of one row) | declarative | table CHECK `CHECK (abreise > anreise)` |
+    | R3 | user-defined (across tables) | procedural | trigger on `buchung` (INSERT, UPDATE of `personen` or `platz_nr`) **and** on `stellplatz` (UPDATE of `max_personen`) |
+    | R4 | user-defined, dynamic (transition constraint) | procedural | BEFORE UPDATE trigger on `buchung` that compares `OLD.status` with `NEW.status` |
+
+    Notes:
+    - **R2:** In the course, a constraint across several columns of one row counts as user-defined integrity (table CHECK). Anyone who assigns it to domain integrity with the justification “value restriction” is following a different classification (see the grading scheme).
+    - **R3:** A CHECK refers to its own row. Firebird 3 does allow `CHECK (personen <= (SELECT max_personen FROM stellplatz WHERE …))`, but only checks it when the booking row changes. If someone later lowers `max_personen`, the violation goes unnoticed; according to the definition in a), this is therefore not declarative enforcement. PostgreSQL prohibits subqueries in a CHECK altogether. Neither system implements `CREATE ASSERTION` from the SQL standard.
+    - **R4:** A constraint only sees the new state. Whether the status was previously 'storniert' is known only to a trigger via `OLD`.
+
+    b)
+    - **Overlap allowed:** Booking A for pitch 12 from July 3 to 10, booking B for pitch 12 from July 5 to 8. The arrival days are different; the constraint is satisfied even though the periods overlap.
+    - **Permissible booking rejected:** Booking A (pitch 12, arrival July 3) is canceled. Another guest books pitch 12 from July 3. The canceled row remains stored and blocks the new booking via `UNIQUE`.
+
+    `UNIQUE` and `FOREIGN KEY` cannot compare periods; in Firebird 3, the rule is therefore enforced with a trigger (task e05-p009). PostgreSQL additionally offers *exclusion constraints* (`EXCLUDE`), with which it can be formulated declaratively there.
+  rubric:
+    - criterion: "a) per rule: kind of integrity (0.75); declarative or procedural with a suitable means (1). R2 as domain integrity with a reference to a classification that groups all value restrictions there, 0.5 instead of 0.75. For R3, a CHECK with a subquery only counts with a reference to the gap (then 0.5)"
+      points: 7
+    - criterion: "b) example of an allowed overlap (0.5); example of a rejected permissible booking, e.g. after a cancellation (0.5)"
+      points: 1
+  space: lines:18
+- id: e05-p004
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-schluessel-datenbank
+      ref: "Section “Fremdschlüssel” (compatible domains, reference to a candidate key)"
+    - id: oer-informatik-relationenmodell
+      ref: "Grundbegriffe (PK unique and never NULL); Referentielle Integrität with delete rules"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE (FOREIGN KEY to PRIMARY KEY or UNIQUE, ON DELETE SET NULL)"
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (Primary Keys, Foreign Keys, referential actions)"
+  tags: [fehler-finden, entitaetsintegritaet, fremdschluessel, set-null, schluesselkandidat, domaene]
+  type: explain
+  difficulty: 2
+  points: 7
+  minutes: 7
+  prompt: |-
+    The following draft exists for accounting and the staff's duties. The table `buchung` with the primary key `buchung_nr INTEGER` already exists.
+
+    ```sql
+    CREATE TABLE mitarbeiter (
+      ma_nr    INTEGER     NOT NULL,
+      vorname  VARCHAR(30) NOT NULL,
+      nachname VARCHAR(30) NOT NULL,
+      CONSTRAINT pk_mitarbeiter PRIMARY KEY (ma_nr)
+    );
+
+    CREATE TABLE ma_aufgabe (
+      nachname VARCHAR(30) NOT NULL,
+      aufgabe  VARCHAR(12) NOT NULL,
+      CONSTRAINT pk_ma_aufgabe PRIMARY KEY (nachname, aufgabe),
+      CONSTRAINT fk_ma_aufgabe_ma FOREIGN KEY (nachname)
+        REFERENCES mitarbeiter (nachname),
+      CONSTRAINT ck_ma_aufgabe
+        CHECK (aufgabe IN ('Rezeption', 'Platzwart', 'Buchhaltung'))
+    );
+
+    CREATE TABLE zahlung (
+      zahlung_nr  INTEGER      NOT NULL,
+      buchung_nr  VARCHAR(10)  NOT NULL,
+      betrag      NUMERIC(8,2) NOT NULL,
+      bezahlt_am  DATE,
+      erfasst_von INTEGER      NOT NULL,
+      CONSTRAINT fk_zahlung_buchung FOREIGN KEY (buchung_nr)
+        REFERENCES buchung,
+      CONSTRAINT fk_zahlung_ma FOREIGN KEY (erfasst_von)
+        REFERENCES mitarbeiter (ma_nr) ON DELETE SET NULL,
+      CONSTRAINT ck_zahlung_betrag CHECK (betrag > 0)
+    );
+    ```
+
+    `bezahlt_am` remains NULL as long as a payment has only been announced. Staff members who leave are deleted from `mitarbeiter`; the payments are to be kept in the process.
+
+    The draft contains **four** errors against the integrity rules of the relational model or against the rules for keys and foreign keys. Name each error with the violated rule and give a correction. Not every unusual spot is an error.
+  solution: |-
+    1. **`ma_aufgabe`: foreign key to `mitarbeiter.nachname`.** A foreign key must reference a candidate key, in SQL a `PRIMARY KEY` or `UNIQUE`. `nachname` is neither; two persons with the same last name could not be distinguished. Firebird and PostgreSQL reject the `CREATE TABLE`.
+       Correction: `ma_nr INTEGER NOT NULL` instead of `nachname`, `FOREIGN KEY (ma_nr) REFERENCES mitarbeiter (ma_nr)` and `PRIMARY KEY (ma_nr, aufgabe)`.
+    2. **`zahlung` has no primary key.** This violates entity integrity: a payment cannot be reliably identified, and payments recorded twice cannot be detected. SQL does not enforce this; the model requires it.
+       Correction: `CONSTRAINT pk_zahlung PRIMARY KEY (zahlung_nr)`.
+    3. **`zahlung.buchung_nr` is `VARCHAR(10)`, but the primary key of `buchung` is `INTEGER`.** Foreign key and target need the same or a compatible domain. PostgreSQL rejects the foreign key.
+       Correction: `buchung_nr INTEGER NOT NULL`.
+    4. **`erfasst_von` is `NOT NULL`, but the foreign key has `ON DELETE SET NULL`.** The action requires a nullable column. PostgreSQL creates the table nevertheless; the contradiction only shows when a person with payments is to be deleted: the `DELETE` then fails as a whole statement.
+       Correction in line with the specification: delete `NOT NULL` on `erfasst_von`. Equally valid with justification: keep `NO ACTION` and do not delete staff, but mark them as having left, so that it remains traceable who recorded a payment.
+
+    **Not errors:** `REFERENCES buchung` without a column list (the primary key then applies), the nullable column `bezahlt_am`, the two CHECKs and `NUMERIC(8,2)` for amounts.
+  rubric:
+    - criterion: "per error: error recognized with the violated rule (1) and correction given (0.75); for error 4, either of the two corrections counts with justification. −0.5 for each correct spot given as an error, the task not below 0"
+      points: 7
+  space: lines:16
+- id: e05-p005
+  topic: t05
+  status: draft
+  reviews: []
+  sources:
+    - id: postgresql-17-docs-sql
+      ref: "5.5 Constraints (CHECK is satisfied if TRUE or NULL)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 DDL: CREATE TABLE, CHECK constraints"
+    - id: wp-dreiwertige-logik
+      ref: "Kleene-Logik (SQL: TRUE/FALSE/UNKNOWN)"
+  tags: [check, dreiwertige-logik, "null", unknown, domaenenintegritaet]
+  type: 3vl
+  difficulty: 2
+  points: 4
+  minutes: 5
+  prompt: |-
+    Long-term campers conclude a season contract. A contract can be fixed-term (`ende` set) or open-ended (`ende` is NULL). The planners wanted open-ended contracts to receive no discount.
+
+    ```sql
+    CREATE TABLE dauervertrag (
+      vertrag_nr     INTEGER  NOT NULL PRIMARY KEY,
+      platz_nr       SMALLINT NOT NULL,
+      beginn         DATE     NOT NULL,
+      ende           DATE,
+      rabatt_prozent SMALLINT,
+      CONSTRAINT ck_dv_zeitraum    CHECK (ende > beginn),
+      CONSTRAINT ck_dv_rabatt      CHECK (rabatt_prozent BETWEEN 0 AND 25),
+      CONSTRAINT ck_dv_unbefristet CHECK (ende IS NOT NULL OR rabatt_prozent = 0)
+    );
+    ```
+
+    The table is empty. Each statement is executed on its own.
+
+    ```sql
+    INSERT INTO dauervertrag VALUES (1, 14, DATE '2026-04-01', NULL, 0);                -- I1
+    INSERT INTO dauervertrag VALUES (2, 15, DATE '2026-04-01', NULL, NULL);             -- I2
+    INSERT INTO dauervertrag VALUES (3, 16, DATE '2026-04-01', NULL, 15);               -- I3
+    INSERT INTO dauervertrag VALUES (4, 17, DATE '2026-10-31', DATE '2026-04-01', NULL); -- I4
+    ```
+
+    a) For each statement, give the truth value (TRUE, FALSE or UNKNOWN) of the three CHECK conditions and whether the row is accepted. (2 pts)
+
+    b) One of the accepted rows contradicts the planners' intention. Which one? Change the schema so that it is rejected. (1 pt)
+
+    c) `ck_dv_zeitraum` does not reject I1, even though `ende` is missing. Explain why, and whether this is intended here. (1 pt)
+  solution: |-
+    a)
+
+    | | ck_dv_zeitraum | ck_dv_rabatt | ck_dv_unbefristet | Result |
+    |---|---|---|---|---|
+    | I1 | UNKNOWN | TRUE | FALSE OR TRUE = TRUE | accepted |
+    | I2 | UNKNOWN | UNKNOWN | FALSE OR UNKNOWN = UNKNOWN | accepted |
+    | I3 | UNKNOWN | TRUE | FALSE OR FALSE = FALSE | rejected (ck_dv_unbefristet) |
+    | I4 | FALSE | UNKNOWN | TRUE OR UNKNOWN = TRUE | rejected (ck_dv_zeitraum) |
+
+    A CHECK only rejects a row on FALSE; TRUE and UNKNOWN count as satisfied.
+
+    b) **I2:** an open-ended contract with an unknown discount. A discount of 0 was intended. Correction, one of these:
+    - `rabatt_prozent SMALLINT DEFAULT 0 NOT NULL` (in Firebird, `DEFAULT` before `NOT NULL`). Then there is no NULL anymore, and all three conditions yield only TRUE or FALSE for the discount.
+    - Tighten the condition: `CHECK (ende IS NOT NULL OR (rabatt_prozent IS NOT NULL AND rabatt_prozent = 0))`. For I2, this yields FALSE OR (FALSE AND UNKNOWN) = FALSE.
+
+    c) `NULL > DATE '2026-04-01'` yields UNKNOWN, and UNKNOWN counts as satisfied. This is **intended** here: an open-ended contract has no end; only an end that is specified is to be checked. The condition acts like `ende IS NULL OR ende > beginn`.
+  rubric:
+    - criterion: "a) per statement: three truth values correct (0.25) and result correct (0.25)"
+      points: 2
+    - criterion: "b) I2 recognized (0.5); effective correction, e.g. NOT NULL with DEFAULT 0 or a tightened CHECK (0.5)"
+      points: 1
+    - criterion: "c) UNKNOWN counts as satisfied (0.5); intended, because open-ended contracts have no end (0.5)"
+      points: 1
+  space: lines:12
+- id: e05-p006
+  topic: t09
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 5 Data Definition (DDL) Statements: CREATE DOMAIN, CREATE TABLE (identity, DEFAULT, CHECK, FOREIGN KEY with ON DELETE/ON UPDATE)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "CREATE DOMAIN; CREATE TABLE"
+    - id: wp-referentielle-integritaet
+      ref: "Löschweitergabe"
+  tags: [ddl, create-domain, create-table, identity, check, default, fremdschluessel, referenzielle-aktionen, set-null]
+  type: sql-write
+  difficulty: 2
+  points: 10
+  minutes: 8
+  prompt: |-
+    These tables already exist (excerpt):
+
+    ```
+    stellplatz  (platz_nr SMALLINT PK, zone, art, max_personen, preis_nacht, buchbar)
+    gast        (gast_nr INTEGER PK, vorname, nachname, email)
+    mitarbeiter (ma_nr INTEGER PK, vorname, nachname)
+    ```
+
+    Write the statements for **Firebird 3**.
+
+    a) Create the domain `d_buchungsstatus`: text with one of the values 'angefragt', 'bestaetigt', 'storniert'; default value 'angefragt'. Decide whether `NOT NULL` belongs in the domain or on the columns that use it, and justify in one sentence. (2 pts)
+
+    b) Create the table `buchung` with exactly these columns (further columns such as `personen` will be added later and are not part of the task). (5 pts)
+    - `buchung_nr`: integer, primary key, assigned sequentially by the DBMS
+    - `platz_nr`, `gast_nr`: mandatory, reference the pitch and the guest
+    - `anreise`, `abreise`: date, mandatory; the departure is after the arrival
+    - `status`: mandatory, domain `d_buchungsstatus`; if no value is given, the domain's default value applies
+    - `erfasst_von`: optional, references the person from `mitarbeiter` who recorded the booking at the reception desk. NULL means: booked via the portal, or the recording person is no longer on the staff.
+
+    c) For each of the three foreign keys from b), choose an action on deleting the referenced row and justify it in one sentence. The following applies: bookings are business records and must not disappear unnoticed. Pitches are given up only rarely. Staff members who leave are deleted from `mitarbeiter`. (3 pts)
+  solution: |-
+    a)
+    ```sql
+    CREATE DOMAIN d_buchungsstatus AS VARCHAR(10)
+      DEFAULT 'angefragt'
+      CHECK (VALUE IN ('angefragt', 'bestaetigt', 'storniert'));
+    ```
+    `NOT NULL` belongs **on the column**: a domain with `NOT NULL` makes every column of this type a mandatory column, and in Firebird 3 this can no longer be relaxed for an individual column. The Firebird reference and the PostgreSQL documentation therefore recommend nullable domains with `NOT NULL` on the column. Any text length from 10 characters up is correct; PostgreSQL understands the same statement.
+
+    b)
+    ```sql
+    CREATE TABLE buchung (
+      buchung_nr  INTEGER GENERATED BY DEFAULT AS IDENTITY,
+      platz_nr    SMALLINT         NOT NULL,
+      gast_nr     INTEGER          NOT NULL,
+      anreise     DATE             NOT NULL,
+      abreise     DATE             NOT NULL,
+      status      d_buchungsstatus NOT NULL,
+      erfasst_von INTEGER,
+      CONSTRAINT pk_buchung PRIMARY KEY (buchung_nr),
+      CONSTRAINT fk_buchung_platz FOREIGN KEY (platz_nr)
+        REFERENCES stellplatz (platz_nr),
+      CONSTRAINT fk_buchung_gast FOREIGN KEY (gast_nr)
+        REFERENCES gast (gast_nr),
+      CONSTRAINT fk_buchung_ma FOREIGN KEY (erfasst_von)
+        REFERENCES mitarbeiter (ma_nr) ON DELETE SET NULL,
+      CONSTRAINT ck_buchung_zeitraum CHECK (abreise > anreise)
+    );
+    ```
+    - `status` gets no `DEFAULT` of its own; if an INSERT omits the column, 'angefragt' from the domain applies.
+    - In Firebird 3, an identity column is implicitly `NOT NULL`; an additional `NOT NULL` does no harm. `GENERATED ALWAYS AS IDENTITY` does not exist in Firebird 3. The statement also runs unchanged in PostgreSQL.
+    - `platz_nr` has the same type as `stellplatz.platz_nr` (`SMALLINT`); `INTEGER` is also permissible in PostgreSQL. Constraints without names are equally valid.
+
+    c)
+    - **`fk_buchung_platz`: `NO ACTION`** (the default, write nothing). It should not be possible to delete a pitch with bookings, otherwise bookings would be lost; a pitch that is given up is set to `buchbar = FALSE`.
+    - **`fk_buchung_gast`: `NO ACTION`.** `CASCADE` would delete the guest's bookings along with the guest; `SET NULL` fails because of `NOT NULL`. If a guest is to be “forgotten”, their personal data are overwritten instead of deleting the row.
+    - **`fk_buchung_ma`: `ON DELETE SET NULL`.** The column is optional; if someone leaves, the booking is kept and `erfasst_von` becomes NULL, as provided for in b). `NO ACTION` would prevent the specified deletion of staff, `CASCADE` would delete bookings.
+
+    Firebird 3 does not support `RESTRICT` in the foreign key definition (only `NO ACTION`, `CASCADE`, `SET DEFAULT`, `SET NULL`); in PostgreSQL, it is an equally valid answer.
+  rubric:
+    - criterion: "a) d_buchungsstatus with a text type, DEFAULT 'angefragt' and CHECK (VALUE IN (…)) with the three values (0.5 each)"
+      points: 1.5
+    - criterion: "a) NOT NULL on the column with justification (domain cannot be relaxed per column, or recommendation of the documentation); NOT NULL in the domain with the justification that every column of this type is mandatory, 0.25"
+      points: 0.5
+    - criterion: "b) buchung_nr as an identity column and PRIMARY KEY (generator with BEFORE INSERT trigger equally valid; GENERATED ALWAYS 0.5)"
+      points: 1
+    - criterion: "b) suitable types (integers matching the target columns, DATE), NOT NULL on all mandatory columns, erfasst_von nullable; status with the domain without a different DEFAULT of its own"
+      points: 1.5
+    - criterion: "b) CHECK (abreise > anreise); >= counts only 0.5"
+      points: 1
+    - criterion: "b) three FOREIGN KEY … REFERENCES correct (0.5 each)"
+      points: 1.5
+    - criterion: "c) per foreign key, suitable action with justification (1 each); for platz_nr and gast_nr, CASCADE does not count; for erfasst_von, NO ACTION only counts with the note that staff then cannot be deleted (0.5)"
+      points: 3
+  space: lines:26
+- id: e05-p007
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-sicht-datenbank
+      ref: "Sections Funktion, Arten (join view)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5.6 VIEW (CREATE VIEW)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "CREATE VIEW (not materialized: the query is run on every access)"
+  tags: [view, join, virtuelle-sicht, current-date]
+  type: sql-write
+  difficulty: 1
+  points: 4
+  minutes: 3
+  prompt: |-
+    Schema (excerpt):
+
+    ```
+    stellplatz (platz_nr PK, zone, art, max_personen, preis_nacht, buchbar)
+    gast       (gast_nr PK, vorname, nachname, email, telefon)
+    buchung    (buchung_nr PK, platz_nr → stellplatz, gast_nr → gast,
+                anreise DATE, abreise DATE, personen, status, gebucht_am, erfasst_von)
+    ```
+
+    a) Every morning, the reception desk needs a list of the day's arrivals. Write the view `v_anreise_heute` with the booking number, pitch number, zone, the guest's last name and the number of persons for all **confirmed** bookings whose arrival falls on the current day. (2.5 pts)
+
+    b) Tomorrow the view returns different rows than today, even though nobody has changed it. Explain what the DBMS stores for a view and when it determines its rows. (1.5 pts)
+  solution: |-
+    a)
+    ```sql
+    CREATE VIEW v_anreise_heute AS
+    SELECT b.buchung_nr, b.platz_nr, s.zone, g.nachname, b.personen
+    FROM buchung b
+    JOIN stellplatz s ON s.platz_nr = b.platz_nr
+    JOIN gast g       ON g.gast_nr = b.gast_nr
+    WHERE b.anreise = CURRENT_DATE
+      AND b.status = 'bestaetigt';
+    ```
+    Equally valid with a column list after the view name or with a `WHERE` join. Runs as is in Firebird 3 and PostgreSQL.
+
+    b) Only the **definition**, i.e. the query, is stored, not any rows. On every access, the DBMS evaluates the query on the current data of the base tables. `CURRENT_DATE` then stands for the date at the time of the query, which is why the same view returns each day's arrivals on that day.
+  rubric:
+    - criterion: "a) CREATE VIEW v_anreise_heute AS SELECT … with a join buchung–stellplatz–gast via the foreign keys"
+      points: 1
+    - criterion: "a) the required columns, no others"
+      points: 0.5
+    - criterion: "a) anreise = CURRENT_DATE and status = 'bestaetigt'"
+      points: 1
+    - criterion: "b) only the definition or query is stored in the data dictionary, no rows (0.5); evaluation on every access on the current data (0.5); CURRENT_DATE stands for the date at the time of the query (0.5)"
+      points: 1.5
+  space: lines:12
+- id: e05-p008
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-sicht-datenbank
+      ref: "Section Updates (WITH CHECK OPTION)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5.6 VIEW (automatically updatable views, WITH CHECK OPTION)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "CREATE VIEW (Updatable Views, WITH CHECK OPTION)"
+  tags: [view, with-check-option, aenderbare-sicht, update, delete, vorhersage]
+  type: sql-predict
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    The table `stellplatz` contains exactly these rows (excerpt of the columns; all other columns allow NULL):
+
+    | platz_nr | zone | art | preis_nacht | buchbar |
+    |---|---|---|---|---|
+    | 12 | A | Wohnmobil | 32.00 | TRUE |
+    | 31 | C | Zelt | 18.00 | TRUE |
+    | 33 | C | Zelt | 18.00 | FALSE |
+    | 40 | D | Wohnwagen | 27.50 | FALSE |
+
+    (`art`: Wohnmobil = motorhome, Zelt = tent, Wohnwagen = caravan.)
+
+    The site warden for zone C works through this view:
+
+    ```sql
+    CREATE VIEW v_zone_c AS
+    SELECT platz_nr, zone, art, preis_nacht, buchbar
+    FROM stellplatz
+    WHERE zone = 'C'
+    WITH CHECK OPTION;
+    ```
+
+    Each statement is executed on its own on the state above:
+
+    ```sql
+    -- A1
+    UPDATE v_zone_c SET preis_nacht = 19.50 WHERE platz_nr = 31;
+    -- A2
+    UPDATE v_zone_c SET zone = 'D' WHERE platz_nr = 33;
+    -- A3
+    UPDATE v_zone_c SET buchbar = TRUE WHERE zone = 'C' OR platz_nr = 40;
+    -- A4
+    INSERT INTO v_zone_c (platz_nr, zone, art, preis_nacht, buchbar)
+    VALUES (34, 'B', 'Zelt', 18.00, TRUE);
+    -- A5
+    DELETE FROM v_zone_c WHERE preis_nacht > 25;
+    ```
+
+    a) Is the statement executed or rejected? Which rows of `stellplatz` change, and how? (4 pts)
+
+    b) Which of the statements would behave differently without `WITH CHECK OPTION`, and how? (1 pt)
+  solution: |-
+    a)
+    - **A1:** executed. Pitch 31 then costs 19.50.
+    - **A2:** rejected. Pitch 33 would get zone D and would thus drop out of the view. Nothing changes.
+    - **A3:** executed. An UPDATE through the view only affects rows that the view shows, i.e. 31 and 33. Both then have `buchbar = TRUE` (for 31 the value was already TRUE, 33 changes). Pitch 40 is not in the view and stays `FALSE`, even though the condition names it. 2 changed rows are reported.
+    - **A4:** rejected. A row with zone B would not be visible in the view.
+    - **A5:** executed, but **0 rows** deleted. In the view, 31 and 33 cost 18.00 each. The more expensive pitches 12 and 40 lie outside the view and are not deleted.
+
+    b)
+    - **A2** would be executed: pitch 33 would go to zone D and disappear from the view.
+    - **A4** would be executed: pitch 34 would be created in zone B but would not be visible in the view.
+
+    A1, A3 and A5 behave the same. The check option only checks new or changed rows against the view's condition; which rows a statement affects at all is determined by the view in both cases.
+  rubric:
+    - criterion: "A1 executed, price of 31 changed"
+      points: 0.5
+    - criterion: "A2 rejected (0.5), because the row would drop out of the view (check option) (0.25)"
+      points: 0.75
+    - criterion: "A3 executed, only 31 and 33 affected, 33 becomes TRUE (0.5); pitch 40 stays FALSE (0.5)"
+      points: 1
+    - criterion: "A4 rejected (0.5), because zone B does not match the view (0.25)"
+      points: 0.75
+    - criterion: "A5 executed with 0 rows (0.5); 12 and 40 not deleted, because outside the view (0.5)"
+      points: 1
+    - criterion: "b) A2 and A4 with their effect without the check option (0.5 each); −0.25 for each additional statement named, not below 0"
+      points: 1
+  space: lines:12
+- id: e05-p009
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbanktrigger
+      ref: "Section Eigenschaften (firing on INSERT/UPDATE/DELETE, before or after the change, integrity checking)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5.7 TRIGGER (BEFORE/AFTER, events with OR); Ch. 7.6 Triggers (OLD and NEW: OLD invalid in INSERT triggers); Ch. 7.8.3 EXCEPTION; Ch. 11 INSERTING/UPDATING"
+    - id: postgresql-17-docs-sql
+      ref: "Ch. 37.1 Overview of Trigger Behavior (row-level triggers, NEW/OLD, return value of BEFORE triggers)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "CREATE TRIGGER (FOR EACH ROW, EXECUTE FUNCTION)"
+  tags: [trigger, psql, plpgsql, prozedurale-integritaet, ueberschneidung, zeitraum]
+  type: sql-write
+  difficulty: 3
+  points: 10
+  minutes: 9
+  prompt: |-
+    Table `buchung` (excerpt):
+
+    ```
+    buchung (buchung_nr INTEGER PK (Identity), platz_nr SMALLINT NOT NULL,
+             gast_nr INTEGER NOT NULL, anreise DATE NOT NULL, abreise DATE NOT NULL,
+             status VARCHAR(10) NOT NULL, …)
+    -- status: 'angefragt', 'bestaetigt' or 'storniert'
+    ```
+
+    The following rule applies: two non-canceled bookings of the same pitch must not overlap in time. On a guest's day of departure, the next guest may arrive on the same pitch.
+
+    a) Two bookings have the arrival days a₁, a₂ and the departure days b₁, b₂. Give the condition under which the two bookings overlap. (1 pt)
+
+    b) Write a trigger that enforces the rule on INSERT and UPDATE on `buchung`. A violating change is rejected with an error message; a fixed message text is sufficient. The trigger may fire on every UPDATE; a restriction to certain columns is not required. You do not have to take concurrent transactions into account. Choose **Firebird 3 (PSQL)** or **PostgreSQL (PL/pgSQL)**. (7 pts)
+
+    c) Name an UPDATE statement on `buchung` that can violate the rule. Why is no trigger needed for DELETE? (2 pts)
+  solution: |-
+    a) `a₁ < b₂ AND a₂ < b₁`. Both comparisons are strict, because the day of departure and the day of arrival may coincide. Equivalent: `NOT (b₁ <= a₂ OR b₂ <= a₁)`.
+
+    b) **Firebird 3:**
+    ```sql
+    CREATE EXCEPTION ex_platz_belegt 'Der Stellplatz ist in diesem Zeitraum schon belegt.';
+
+    SET TERM ^ ;
+
+    CREATE TRIGGER trg_buchung_belegung FOR buchung
+    ACTIVE BEFORE INSERT OR UPDATE POSITION 0
+    AS
+    BEGIN
+      IF (NEW.status <> 'storniert' AND EXISTS (
+            SELECT 1 FROM buchung b
+            WHERE b.platz_nr = NEW.platz_nr
+              AND b.buchung_nr IS DISTINCT FROM NEW.buchung_nr
+              AND b.status <> 'storniert'
+              AND b.anreise < NEW.abreise
+              AND NEW.anreise < b.abreise)) THEN
+        EXCEPTION ex_platz_belegt;
+    END^
+
+    SET TERM ; ^
+    ```
+
+    **PostgreSQL:**
+    ```sql
+    CREATE FUNCTION f_buchung_belegung() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.status <> 'storniert' AND EXISTS (
+           SELECT 1 FROM buchung b
+           WHERE b.platz_nr = NEW.platz_nr
+             AND b.buchung_nr IS DISTINCT FROM NEW.buchung_nr
+             AND b.status <> 'storniert'
+             AND b.anreise < NEW.abreise
+             AND NEW.anreise < b.abreise) THEN
+        RAISE EXCEPTION 'Stellplatz % ist in diesem Zeitraum schon belegt.', NEW.platz_nr;
+      END IF;
+      RETURN NEW;
+    END $$;
+
+    CREATE TRIGGER trg_buchung_belegung
+    BEFORE INSERT OR UPDATE ON buchung
+    FOR EACH ROW EXECUTE FUNCTION f_buchung_belegung();
+    ```
+    (The message texts mean: “The pitch is already occupied in this period.”)
+    - A canceled booking occupies nothing and is not checked. If it is later set back to 'bestaetigt', the check runs on the UPDATE.
+    - The condition on `buchung_nr` excludes the old version of the row itself on UPDATE; otherwise every change to a booking would fail because of the booking itself. On INSERT, the new row is not yet in the table in the BEFORE trigger.
+    - `IS DISTINCT FROM NEW.buchung_nr` is correct in any case, even if `NEW.buchung_nr` were still NULL on INSERT. Whether Firebird 3 already enters the identity value into `NEW` before the BEFORE INSERT trigger is not explicitly specified by the reference; with `<> NEW.buchung_nr`, the check on INSERT would depend on it. In PostgreSQL, the identity value is already fixed in the BEFORE trigger, so `<>` is also correct there.
+    - Equivalent in PostgreSQL: `(TG_OP = 'INSERT' OR b.buchung_nr <> OLD.buchung_nr)`; there, `OLD` is NULL on INSERT. In Firebird, the corresponding form `(INSERTING OR b.buchung_nr <> OLD.buchung_nr)` is risky, because the reference describes references to `OLD` in INSERT triggers as invalid; a case distinction with `IF (UPDATING) THEN …` or simply `IS DISTINCT FROM NEW.buchung_nr` is safe.
+    - Also equivalent: an AFTER trigger with the same check (the exception undoes the statement), in PostgreSQL `BEFORE INSERT OR UPDATE OF platz_nr, anreise, abreise, status`, in Firebird a message text of your own after `EXCEPTION ex_platz_belegt '…'`. In PostgreSQL, `FOR EACH ROW` is mandatory; without it, a statement-level trigger without `NEW` is created.
+    - Not required: despite the trigger, two concurrent transactions can enter overlapping bookings, because neither sees the other's not yet committed row. A remedy would be, e.g., to lock the pitch's row before the check.
+
+    c) One of these:
+    - `UPDATE buchung SET abreise = DATE '2026-07-20' WHERE buchung_nr = 17;` (extension into a subsequent booking)
+    - `UPDATE buchung SET platz_nr = 12 WHERE buchung_nr = 17;` (move to an occupied pitch)
+    - `UPDATE buchung SET status = 'bestaetigt' WHERE buchung_nr = 18;` (a canceled booking becomes active again, but its pitch has been given to someone else in the meantime)
+
+    A DELETE removes a booking. Afterwards there are at most fewer overlaps, never new ones; the rule only prohibits two overlapping rows existing at the same time.
+  rubric:
+    - criterion: "a) both partial conditions a₁ < b₂ and a₂ < b₁ (0.5 each); with <= instead of <, at most 0.5 in total"
+      points: 1
+    - criterion: "b) trigger on buchung for INSERT and UPDATE, BEFORE or AFTER, per row (PostgreSQL: FOR EACH ROW)"
+      points: 1
+    - criterion: "b) check only if the new or changed booking is not canceled"
+      points: 1
+    - criterion: "b) search for another, non-canceled booking of the same pitch"
+      points: 1
+    - criterion: "b) own row excluded on UPDATE without undermining the check on INSERT: IS DISTINCT FROM NEW.buchung_nr, IF (UPDATING) or in PostgreSQL TG_OP = 'INSERT' OR … <> OLD.buchung_nr full points; <> NEW.buchung_nr full points in PostgreSQL, 0.5 in Firebird; INSERTING OR … <> OLD.buchung_nr 0.5 in Firebird"
+      points: 1
+    - criterion: "b) overlap condition with NEW correct (strict comparisons)"
+      points: 1
+    - criterion: "b) abort with an error message (CREATE EXCEPTION/EXCEPTION or RAISE EXCEPTION)"
+      points: 1
+    - criterion: "b) formally suitable syntax (Firebird: SET TERM or a reference to it, FOR buchung … AS BEGIN … END; PostgreSQL: function RETURNS trigger with RETURN NEW, CREATE TRIGGER … EXECUTE FUNCTION)"
+      points: 1
+    - criterion: "c) violating UPDATE with a short justification (1); DELETE cannot create an overlap (1)"
+      points: 2
+  space: lines:28
+- id: e05-p010
+  topic: t12
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-datenbankindex
+      ref: "Definition, B+-Baum (B+ tree), composite indexes, automatic index on the primary key"
+    - id: postgresql-17-docs-sql
+      ref: "Ch. 11 Indexes (11.1 benefit and maintenance cost, 11.3 multicolumn indexes); 5.5 Constraints (no automatic index for FOREIGN KEY)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 5.4 TABLE (automatic index for PRIMARY KEY, UNIQUE and FOREIGN KEY); Ch. 5.5 INDEX"
+  tags: [index, physischer-entwurf, selektivitaet, zusammengesetzter-index, fremdschluessel-index]
+  type: explain
+  difficulty: 2
+  points: 5
+  minutes: 4
+  prompt: |-
+    After a few years, `buchung` contains about 40,000 rows and `gast` about 25,000. The following indexes are proposed for performance. Assess each proposal and justify.
+
+    1. Up to 300 times per hour, the portal checks with `… WHERE platz_nr = ? AND anreise < ? AND abreise > ?` whether a pitch is available. Proposal A: `CREATE INDEX ix_buchung_a ON buchung (anreise, platz_nr);`, proposal B: `CREATE INDEX ix_buchung_b ON buchung (platz_nr, anreise);`. Which one is better? (2 pts)
+    2. `CREATE INDEX ix_buchung_status ON buchung (status);`, so that the reception desk finds all non-canceled bookings faster. About 90% of the bookings are not canceled. (1 pt)
+    3. `CREATE INDEX ix_buchung_gast ON buchung (gast_nr);` for displaying all bookings of a guest. `gast_nr` is a foreign key. Assess separately for Firebird 3 and PostgreSQL. (2 pts)
+  solution: |-
+    1. **B is better.** In a composite index, the entries are ordered by the first column first. With B, the DBMS jumps to `platz_nr = ?` and, within this pitch, reads only the entries with `anreise < ?`; it checks `abreise > ?` on the few rows found. With A, a range condition comes first: `anreise < ?` matches almost all earlier bookings, and `platz_nr` can hardly narrow down the search within this large range. Rule of thumb: columns with `=` first, the range condition after them.
+    2. **Not useful.** The condition matches about 90% of the rows (low selectivity); reading the table in one go is cheaper than jumping to almost every row individually via the index. In addition, the index has to be updated on every status change.
+    3. **Firebird 3:** superfluous. According to the Language Reference, Firebird automatically creates an index for every `FOREIGN KEY` constraint (name `RDB$FOREIGNn`). A second index on the same column only costs maintenance. **PostgreSQL:** useful, because there no automatic index is created for the foreign key column (only for `PRIMARY KEY` and `UNIQUE`). It speeds up the search per guest and the check when a guest is deleted or changed.
+
+    That the index takes effect without any change to the portal program is physical data independence: whether it is used is decided by the optimizer.
+  rubric:
+    - criterion: "1) B chosen (0.5); justification with the equality column first (0.75) and the range condition on the leading column in A (0.75)"
+      points: 2
+    - criterion: "2) not useful because of low selectivity (0.5); maintenance cost on changes or full scan cheaper (0.5)"
+      points: 1
+    - criterion: "3) Firebird: automatic index for the foreign key (0.5), therefore superfluous or duplicate (0.5); PostgreSQL: no automatic FK index (0.5), therefore useful for the search per guest or the FK check (0.5)"
+      points: 2
+  space: lines:12
+- id: e05-p011
+  topic: t11
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 Data Manipulation (DML) Statements (INSERT … SELECT, UPDATE with a subquery)"
+    - id: postgresql-17-docs-sql
+      ref: "Ch. 6 Data Manipulation (INSERT, UPDATE); 9.24 Subquery Expressions"
+    - id: oer-informatik-datenbanken
+      ref: "SQL INSERT/UPDATE/DELETE; Unterabfragen (subqueries)"
+  tags: [dml, insert-select, distinct, update, unterabfrage, korreliert, coalesce]
+  type: sql-write
+  difficulty: 2
+  points: 5
+  minutes: 5
+  prompt: |-
+    Schema (excerpt):
+
+    ```
+    stellplatz (platz_nr PK, zone, art, preis_nacht, buchbar BOOLEAN NOT NULL,
+                naechte_vorjahr INTEGER DEFAULT 0 NOT NULL)
+    buchung    (buchung_nr PK, platz_nr → stellplatz, gast_nr → gast,
+                anreise DATE NOT NULL, abreise DATE NOT NULL, personen, status, …)
+    vormerkung (gast_nr → gast, platz_nr → stellplatz, saison SMALLINT)
+                PK (gast_nr, platz_nr, saison)
+    ```
+
+    (`naechte_vorjahr`: nights in the previous year; `vormerkung`: reservation, `saison`: season.)
+
+    The number of nights of a booking is `abreise - anreise`; Firebird 3 and PostgreSQL return the number of days for the difference of two dates. The year of a booking is always determined by the year of arrival.
+
+    a) For the 2027 season, every guest who had a confirmed booking with arrival in 2026 and at least 14 nights receives a reservation for the same pitch. `vormerkung` does not yet contain any rows for 2027. Write **one** statement for this. (2.5 pts)
+
+    b) Enter in `naechte_vorjahr`, for every pitch, the sum of the nights of all confirmed bookings with arrival in 2026. Pitches without such a booking get 0. (2.5 pts)
+  solution: |-
+    a)
+    ```sql
+    INSERT INTO vormerkung (gast_nr, platz_nr, saison)
+    SELECT DISTINCT gast_nr, platz_nr, 2027
+    FROM buchung
+    WHERE status = 'bestaetigt'
+      AND anreise >= DATE '2026-01-01' AND anreise < DATE '2027-01-01'
+      AND abreise - anreise >= 14;
+    ```
+    `DISTINCT` is necessary: if a guest stayed on the same pitch for a long time twice in 2026, the same reservation would be created twice. The primary key would then reject the **entire** statement. Equivalent for the year: `EXTRACT(YEAR FROM anreise) = 2026`. An additional `NOT EXISTS` against existing reservations does no harm, but is not necessary here.
+
+    b)
+    ```sql
+    UPDATE stellplatz
+    SET naechte_vorjahr = (SELECT COALESCE(SUM(b.abreise - b.anreise), 0)
+                           FROM buchung b
+                           WHERE b.platz_nr = stellplatz.platz_nr
+                             AND b.status = 'bestaetigt'
+                             AND b.anreise >= DATE '2026-01-01'
+                             AND b.anreise < DATE '2027-01-01');
+    ```
+    An outer `WHERE` is deliberately missing, because all pitches get a value. Without `COALESCE`, `SUM` over no rows returns NULL; this violates `NOT NULL`, and the DBMS rejects the **entire** UPDATE. Equivalent: `COALESCE((SELECT SUM(…) …), 0)` around the subquery. Instead of the table name, an alias for `stellplatz` is equally valid, provided the system allows it in the UPDATE.
+  rubric:
+    - criterion: "a) INSERT INTO vormerkung (…) SELECT … without VALUES, with the constant 2027"
+      points: 1
+    - criterion: "a) conditions: confirmed, arrival in 2026, abreise - anreise >= 14"
+      points: 0.75
+    - criterion: "a) DISTINCT or an equivalent way of avoiding duplicate reservations"
+      points: 0.75
+    - criterion: "b) correlated subquery in SET with SUM(abreise - anreise) and the correct conditions (confirmed, arrival in 2026, same pitch)"
+      points: 1.5
+    - criterion: "b) COALESCE(…, 0) inside or outside the subquery or equivalent handling of pitches without bookings"
+      points: 1
+  space: lines:18
+- id: e05-p012
+  topic: t10
+  status: draft
+  reviews: []
+  sources:
+    - id: postgresql-17-docs-sql
+      ref: "9.24 Subquery Expressions (EXISTS)"
+    - id: oer-informatik-datenbanken
+      ref: "Unterabfragen (subqueries)"
+    - id: firebird-30-language-reference
+      ref: "Ch. 6 DML: SELECT (EXISTS predicate)"
+  tags: [select, not-exists, korrelierte-unterabfrage, zeitraum, grenzfall]
+  type: sql-predict
+  difficulty: 1
+  points: 3
+  minutes: 3
+  prompt: |-
+    `stellplatz` contains the pitches 11, 12, 13 and 14. `buchung` (excerpt):
+
+    | buchung_nr | platz_nr | anreise | abreise | status |
+    |---|---|---|---|---|
+    | 501 | 11 | 2026-07-01 | 2026-07-05 | bestaetigt |
+    | 502 | 12 | 2026-07-08 | 2026-07-15 | bestaetigt |
+    | 503 | 12 | 2026-07-03 | 2026-07-06 | storniert |
+    | 504 | 13 | 2026-07-04 | 2026-07-06 | angefragt |
+    | 505 | 14 | 2026-07-10 | 2026-07-12 | bestaetigt |
+
+    The portal searches for available pitches for an arrival on July 5 and a departure on July 10:
+
+    ```sql
+    SELECT s.platz_nr
+    FROM stellplatz s
+    WHERE NOT EXISTS (SELECT 1
+                      FROM buchung b
+                      WHERE b.platz_nr = s.platz_nr
+                        AND b.status <> 'storniert'
+                        AND b.anreise < DATE '2026-07-10'
+                        AND b.abreise > DATE '2026-07-05')
+    ORDER BY s.platz_nr;
+    ```
+
+    a) Give the result and briefly justify it for each pitch. (1.5 pts)
+
+    b) What does the query return if `<` is replaced by `<=` and `>` by `>=`? Which version matches the rule that the next guest may arrive on the day of departure? (1.5 pts)
+  solution: |-
+    a) Result: **11 and 14**.
+    - 11: Booking 501 ends on July 5; `2026-07-05 > 2026-07-05` is false. No overlap, available.
+    - 12: Booking 502 (July 8 to 15) overlaps; the canceled 503 does not count. Occupied.
+    - 13: Booking 504 is only requested, but not canceled, and overlaps (July 4 to 6). Occupied.
+    - 14: Booking 505 begins on July 10; `2026-07-10 < 2026-07-10` is false. Available.
+
+    b) Result: **no rows**. Now 501 (departure July 5 `>=` July 5) and 505 (arrival July 10 `<=` July 10) also block, even though they only touch the edge of the requested period. The **original** version with strict comparisons matches the rule: whoever departs on July 5 frees the pitch for an arrival on July 5.
+  rubric:
+    - criterion: "a) result 11 and 14"
+      points: 1
+    - criterion: "a) justification: 13 occupied by the requested booking, 503 does not count as it is canceled, 501 and 505 only touch the boundary"
+      points: 0.5
+    - criterion: "b) empty result (0.5); 11 and 14 now blocked by touching the boundary (0.5); original version matches the rule (0.5)"
+      points: 1.5
+  space: lines:8
+- id: e05-p013
+  topic: t13
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-schichtenarchitektur
+      ref: "Schichtenarchitekturen nach Anzahl der Schichten (two tiers as client-server, three tiers; thin and fat client)"
+    - id: wp-java-database-connectivity
+      ref: "Einleitung (uniform Java API, one driver per DBMS)"
+    - id: wpen-java-database-connectivity
+      ref: "Examples (DriverManager.getConnection, executeUpdate, setAutoCommit, commit, rollback)"
+  tags: [schichtenarchitektur, drei-schichten, fat-client, jdbc, auto-commit, transaktion]
+  type: explain
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    Guests book in the browser. A Java application server at the hosting provider accepts their requests and accesses the Firebird server via JDBC. The reception desk, on the other hand, uses a desktop program that connects directly to the Firebird server from each reception PC.
+
+    a) Assign each element to the presentation, logic or data storage layer. (1.5 pts)
+    1. Calendar in which the guest clicks on arrival and departure
+    2. Check in the Java program that the arrival is not in the past, and calculation of the total price
+    3. Trigger that rejects overlapping bookings
+    4. Java code in the application server that prepares the availability query as a `PreparedStatement` and sends it
+    5. Checking of the foreign keys when a booking is inserted
+    6. Page with the booking confirmation and the pitch number
+
+    b) Which architecture does the reception program have? Name one disadvantage compared with the portal, relating to security or maintenance. (1.5 pts)
+
+    c) When booking, a guest can redeem a voucher (`gutschein (code PK, wert, eingeloest BOOLEAN NOT NULL)`; `wert` = value, `eingeloest` = redeemed). The booking and the redemption are to be stored completely or not at all. Add the calls at positions (1) to (4). (2 pts)
+
+    ```java
+    Connection con = DriverManager.getConnection(url, "portal_app", passwort);
+    // (1)
+    try {
+        PreparedStatement ins = con.prepareStatement(
+            "INSERT INTO buchung (platz_nr, gast_nr, anreise, abreise, personen) "
+          + "VALUES (?, ?, ?, ?, ?)");
+        ins.setInt(1, platzNr);
+        ins.setInt(2, gastNr);
+        ins.setDate(3, anreise);
+        ins.setDate(4, abreise);
+        ins.setInt(5, personen);
+        ins.executeUpdate();
+
+        PreparedStatement upd = con.prepareStatement(
+            "UPDATE gutschein SET eingeloest = TRUE "
+          + "WHERE code = ? AND eingeloest = FALSE");
+        upd.setString(1, code);
+        if (upd.executeUpdate() != 1) {   // voucher unknown or already redeemed
+            // (2)
+            return false;
+        }
+        // (3)
+        return true;
+    } catch (SQLException e) {            // e.g. the trigger rejects the booking
+        // (4)
+        throw e;
+    } finally {
+        con.close();
+    }
+    ```
+
+    d) What would go wrong without the call at position (1)? (1 pt)
+  solution: |-
+    a)
+    - Presentation: 1, 6
+    - Logic: 2, 4 (the data access code runs in the application server; only the execution of the query takes place in data storage)
+    - Data storage: 3, 5
+
+    b) **Two-tier architecture** (classic client-server, *fat client*): user interface and logic run on each PC, which connects to the database itself. Disadvantage, one of these:
+    - Credentials and driver are on every reception PC, and the database server must be reachable from all these PCs.
+    - If a rule of the logic changes, the program must be updated on every PC.
+
+    c)
+    - (1) `con.setAutoCommit(false);`
+    - (2) `con.rollback();`
+    - (3) `con.commit();`
+    - (4) `con.rollback();`
+
+    d) In JDBC, auto-commit is initially switched on. The INSERT would be committed immediately, and with an invalid voucher the booking would remain stored nevertheless. In addition, `commit()` and `rollback()` throw an `SQLException` in auto-commit mode.
+  rubric:
+    - criterion: "a) 0.25 per correct assignment"
+      points: 1.5
+    - criterion: "b) two-tier or client-server with a fat client (0.5); suitable disadvantage with justification (1)"
+      points: 1.5
+    - criterion: "c) (1) setAutoCommit(false), (2) rollback, (3) commit, (4) rollback, 0.5 each"
+      points: 2
+    - criterion: "d) auto-commit commits the INSERT immediately (0.5); the booking would remain with an invalid voucher, or booking and redemption would not be atomic (0.5)"
+      points: 1
+  space: lines:14
+- id: e05-p014
+  topic: t13
+  status: draft
+  reviews: []
+  sources:
+    - id: wp-sql-injection
+      ref: "Vorgang (comments, overriding the condition); Gegenmaßnahmen (prepared statements); Java (JDBC): Statement, PreparedStatement, setString"
+    - id: wpen-sql-injection
+      ref: "Root cause (concatenation); Mitigation (parameterized statements)"
+    - id: wp-prepared-statement
+      ref: "Funktionsweise (placeholders, parameter binding), Java example"
+  tags: [sql-injection, java, jdbc, prepared-statement, zahlenparameter, operatorrangfolge]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 7
+  prompt: |-
+    In the portal, a guest can retrieve their booking by entering their email address and the booking number. The portal is connected to the database as `portal_app` (`con`). The code:
+
+    ```java
+    String email = request.getParameter("email");
+    String nr    = request.getParameter("nr");
+    String sql = "SELECT b.buchung_nr, b.platz_nr, b.anreise, b.abreise, g.nachname "
+               + "FROM buchung b JOIN gast g ON g.gast_nr = b.gast_nr "
+               + "WHERE g.email = '" + email + "' AND b.buchung_nr = " + nr;
+    Statement st = con.createStatement();
+    ResultSet rs = st.executeQuery(sql);
+    while (rs.next()) {
+        // display row
+    }
+    ```
+
+    a) An attacker enters `' OR 1=1 --` as the email address and `7` as the number. Write down the WHERE clause that arrives at the DBMS and describe the effect. (2 pts)
+
+    b) The developer then rejects every email address that contains an apostrophe. Show with an input in the field `nr` that the attack still succeeds; the email address is harmless, e.g. `kaya@example.org`. Explain why. (2 pts)
+
+    c) Rewrite the code from the line `String sql` onward with a `PreparedStatement`. The first two lines stay; you may bind `nr` as text or convert it beforehand with `Integer.parseInt`. Error handling is not required. (3 pts)
+
+    d) Why does the prepared statement protect against these attacks? (1 pt)
+  solution: |-
+    a)
+    ```sql
+    WHERE g.email = '' OR 1=1 --' AND b.buchung_nr = 7
+    ```
+    The apostrophe in the input closes the literal (empty string), `OR 1=1` is true for every row, and `--` turns the rest of the line into a comment. The condition on the booking number is dropped. The portal shows **all bookings of all guests** with last names, pitches and periods.
+
+    b) Input `0 OR 1=1` in the field `nr` (equally valid, e.g., `7 OR 1=1`):
+    ```sql
+    WHERE g.email = 'kaya@example.org' AND b.buchung_nr = 0 OR 1=1
+    ```
+    `AND` binds more strongly than `OR`; the condition is therefore `(… AND …) OR 1=1` and is true for every row. The number is inserted **without** quotation marks, so the attack does not have to end a literal and therefore needs no apostrophe. The apostrophe filter on the email address is of no use here.
+
+    c)
+    ```java
+    String sql = "SELECT b.buchung_nr, b.platz_nr, b.anreise, b.abreise, g.nachname "
+               + "FROM buchung b JOIN gast g ON g.gast_nr = b.gast_nr "
+               + "WHERE g.email = ? AND b.buchung_nr = ?";
+    PreparedStatement ps = con.prepareStatement(sql);
+    ps.setString(1, email);
+    ps.setInt(2, Integer.parseInt(nr));   // not a number: NumberFormatException, reject the request
+    ResultSet rs = ps.executeQuery();
+    while (rs.next()) {
+        // display row
+    }
+    ```
+    The placeholders are without quotation marks. `executeQuery()` is called without SQL text. Equally valid: `ps.setString(2, nr)` (the DBMS then converts the text itself or rejects it) and try-with-resources.
+
+    d) The structure of the statement is fixed before the inputs arrive. The values are passed separately from the SQL text and are only used as values, never read as SQL. `' OR 1=1 --` is then an email address that does not exist, and `0 OR 1=1` is not a valid number.
+
+    Not required: minimal privileges for `portal_app` limit the damage of any remaining vulnerability (see task e05-p015).
+  rubric:
+    - criterion: "a) WHERE clause correct with an empty literal, OR 1=1 and the rest commented out"
+      points: 1
+    - criterion: "a) effect: condition always true, number check dropped, all bookings of all guests visible"
+      points: 1
+    - criterion: "b) input without an apostrophe such as 0 OR 1=1 (0.5) with the resulting WHERE clause (0.5)"
+      points: 1
+    - criterion: "b) AND before OR, hence all rows (0.5); number without quotation marks, apostrophe filter ineffective (0.5)"
+      points: 1
+    - criterion: "c) SQL text with two placeholders without quotation marks and prepareStatement(sql)"
+      points: 1
+    - criterion: "c) setString(1, email)"
+      points: 0.75
+    - criterion: "c) number bound with setInt after conversion or with setString"
+      points: 0.75
+    - criterion: "c) executeQuery() on the PreparedStatement without an SQL argument"
+      points: 0.5
+    - criterion: "d) structure fixed in advance (0.5); values passed separately, never read as SQL (0.5)"
+      points: 1
+  space: lines:22
+- id: e05-p015
+  topic: t13
+  status: draft
+  reviews: []
+  sources:
+    - id: firebird-30-language-reference
+      ref: "Ch. 13 Security: CREATE ROLE, GRANT (column list for UPDATE, ALL = SELECT, INSERT, UPDATE, DELETE, REFERENCES; not several roles at the same time), REVOKE; Ch. 14.1.1 SET ROLE; Ch. 11 CURRENT_ROLE (NONE without a role); Ch. 5.6 VIEW (privileges on views)"
+    - id: postgresql-17-docs-sql-commands
+      ref: "GRANT (role membership, INHERIT); REVOKE"
+    - id: oer-informatik-datenbanken
+      ref: "Benutzer und Rechte (DCL): roles as bundles of privileges, principle of least privilege"
+  tags: [grant, revoke, rollen, spaltenrechte, set-role, minimale-rechte, dcl]
+  type: sql-write
+  difficulty: 2
+  points: 6
+  minutes: 6
+  prompt: |-
+    Firebird 3. The owner of all tables and views is the developer; she executes all statements. There are the tables `stellplatz`, `gast`, `buchung`, `zahlung`, `gutschein`, the view `v_anreise_heute`, the users `lena`, `jonas` and `portal_app` and the roles `r_rezeption` and `r_buchhaltung`.
+
+    a) Create the role `r_platzwart`. It may read `stellplatz` and change only the column `buchbar` there. (1.5 pts)
+
+    b) `r_rezeption` receives these privileges: read `v_anreise_heute`; read, insert and change `gast`; read, insert and change `buchung`. The reception desk may not delete anything. No further privileges are required. (1.5 pts)
+
+    c) Lena works at the reception desk. Jonas is the site warden and helps out at the reception desk in the off-season. Assign the roles. (0.5 pts)
+
+    d) Jonas has no table privileges granted directly to him, and `PUBLIC` has no privileges on `stellplatz`. He logs in without specifying a role and executes `UPDATE stellplatz SET buchbar = FALSE WHERE platz_nr = 33;`. What happens? What must he do in order to then create a booking at the reception desk? (1 pt)
+
+    e) An audit shows that the developer previously gave `portal_app` `ALL` on `buchung` and `gast`. The portal is only to read and insert there. In addition, Lena moves to accounting. Write the necessary statements. (1.5 pts)
+  solution: |-
+    a)
+    ```sql
+    CREATE ROLE r_platzwart;
+    GRANT SELECT ON stellplatz TO r_platzwart;
+    GRANT UPDATE (buchbar) ON stellplatz TO r_platzwart;
+    ```
+
+    b)
+    ```sql
+    GRANT SELECT ON v_anreise_heute TO r_rezeption;
+    GRANT SELECT, INSERT, UPDATE ON gast TO r_rezeption;
+    GRANT SELECT, INSERT, UPDATE ON buchung TO r_rezeption;
+    ```
+    For the view, the role needs no privileges of its own on the base tables: the developer owns the view and the tables and may therefore grant privileges on the view. The form `TO ROLE r_rezeption` makes the type of recipient unambiguous; without the keyword it is also correct.
+
+    c)
+    ```sql
+    GRANT r_rezeption TO lena;
+    GRANT r_platzwart TO jonas;
+    GRANT r_rezeption TO jonas;
+    ```
+
+    d) The UPDATE is **rejected** with a privilege error; pitch 33 remains unchanged. Without a role specified, no role is active in Firebird 3 (`CURRENT_ROLE` is `NONE`); only Jonas's direct privileges and those of `PUBLIC` count, i.e. none here. He must connect with the role `r_platzwart` or execute `SET ROLE r_platzwart;` in the session (both exist in Firebird 3). Firebird does not support several roles at the same time; `SET ROLE` replaces the privileges of the previous role. For the booking, he therefore switches with `SET ROLE r_rezeption;` or reconnects with this role. Both ways are equally valid. In PostgreSQL, Jonas usually inherits the privileges of both roles automatically (`INHERIT`).
+
+    e)
+    ```sql
+    REVOKE UPDATE, DELETE, REFERENCES ON buchung FROM portal_app;
+    REVOKE UPDATE, DELETE, REFERENCES ON gast FROM portal_app;
+    REVOKE r_rezeption FROM lena;
+    GRANT r_buchhaltung TO lena;
+    ```
+    In Firebird, `ALL` comprises `SELECT`, `INSERT`, `UPDATE`, `DELETE` and `REFERENCES`. Equivalent: `REVOKE ALL ON buchung FROM portal_app;` followed by `GRANT SELECT, INSERT ON buchung TO portal_app;` (likewise for `gast`). The REVOKE takes effect because the developer granted the privileges herself.
+  rubric:
+    - criterion: "a) CREATE ROLE (0.5); GRANT SELECT ON stellplatz (0.5); GRANT UPDATE (buchbar) ON stellplatz (0.5)"
+      points: 1.5
+    - criterion: "b) SELECT on the view (0.5); SELECT, INSERT, UPDATE on gast (0.5) and on buchung (0.5), each without DELETE"
+      points: 1.5
+    - criterion: "c) three correct role assignments"
+      points: 0.5
+    - criterion: "d) rejected, because no role is active (0.5); switch to r_rezeption by logging in again with the role or with SET ROLE, because only one role is active (0.5; either way full points)"
+      points: 1
+    - criterion: "e) UPDATE and DELETE on buchung and gast revoked, or REVOKE ALL with a new GRANT SELECT, INSERT (1; REFERENCES not required); REVOKE r_rezeption FROM lena and GRANT r_buchhaltung TO lena (0.5)"
+      points: 1.5
+  space: lines:18
