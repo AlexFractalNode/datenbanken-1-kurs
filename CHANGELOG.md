@@ -8,6 +8,7 @@
 ### Technik und CI
 - GitHub Actions auf Node-24-Versionen aktualisiert und weiter per SHA gepinnt (#16).
 - CI lädt bei fehlgeschlagenen Playwright-Tests Traces, Screenshots und den HTML-Report als Artefakt hoch (7 Tage) (#17).
+- Das Cheatsheet-PDF zeigt jetzt den Inhalt von `content/de/cheatsheet.md` wie die Seite /cheatsheet/ (Tabellen, SQL-Blöcke, Hervorhebungen) statt Themenliste und Glossar (#9).
 
 ## [1.0.0] – 2026-11-08
 

@@ -21,13 +21,11 @@ from pathlib import Path
 from typing import Any
 
 import typst
-from content import Content, load_all
+from content import Content, load_all, load_doc
 
 TEMPLATE_DIR = Path(__file__).parent / "typst"
 SPACE_RE = re.compile(r"^(lines|box):(\d+)$")
 SPACE_LIMITS = {"lines": (1, 40), "box": (10, 250)}  # lines: count, box: mm
-GLOSSARY_CHAR_BUDGET = 2200  # keeps the cheatsheet at two pages
-GLOSSARY_TRUNCATED_NOTE = "… weitere Begriffe: vollständig im Web-Glossar"
 
 
 class PdfError(Exception):
@@ -170,21 +168,27 @@ def build_exam(c: Content, eid: str, out: Path, diagrams: Path | None = None) ->
     return [a, b]
 
 
-def build_cheatsheet(c: Content, out: Path) -> Path:
-    topics = [
-        {"id": t["id"], "title": t["title"], "subtopics": list(t.get("subtopics", []))}
-        for t in c.topics
-    ]
-    glossary, used = [], 0
-    for g in c.glossary:
-        term, definition = g.get("de", g["id"]), g.get("def_de", "")
-        used += len(term) + len(definition) + 2
-        if used > GLOSSARY_CHAR_BUDGET:
-            glossary.append({"term": GLOSSARY_TRUNCATED_NOTE, "definition": ""})
-            break
-        glossary.append({"term": term, "definition": definition})
+def cheatsheet_data(c: Content, diagrams: Path | None = None, assets: dict[str, bytes] | None = None) -> dict | None:
+    """``content/<lang>/cheatsheet.md`` as the web page /cheatsheet/ shows it: H1 as title, rest as Markdown body."""
+    doc = load_doc(c.root, c.lang, "cheatsheet")
+    if doc is None:
+        return None
+    assets = assets if assets is not None else {}
+    return {
+        "title": doc.heading,
+        "status": doc.status,
+        "body": _rewrite_images(doc.body, "", diagrams, assets),
+    }
+
+
+def build_cheatsheet(c: Content, out: Path, diagrams: Path | None = None) -> Path | None:
+    """Render the cheatsheet document; None (no PDF) if ``cheatsheet.md`` does not exist."""
+    assets: dict[str, bytes] = {}
+    data = cheatsheet_data(c, diagrams, assets)
+    if data is None:
+        return None
     target = out / "cheatsheet.pdf"
-    _compile("cheatsheet.typ", {"topics": topics, "glossary": glossary}, target)
+    _compile("cheatsheet.typ", data, target, assets)
     return target
 
 
@@ -223,7 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for eid in sorted(c.exams):
             build_exam(c, eid, out, diagrams)
-        build_cheatsheet(c, out)
+        if build_cheatsheet(c, out, diagrams) is None:
+            print(f"note: content/{args.lang}/cheatsheet.md not found, cheatsheet.pdf skipped", file=sys.stderr)
         build_spickzettel(out)
         for tid in sorted(c.tasks):
             build_topic_sheets(c, tid, out, diagrams)

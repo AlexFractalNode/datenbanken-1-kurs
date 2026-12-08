@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pdf
 import pytest
-from content import load_all
+from content import Content, load_all
 from pypdf import PdfReader
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content_ok"
@@ -48,8 +48,81 @@ def test_spickzettel_frame_100mm(out):
     assert len(PdfReader(out / "spickzettel-vorlage.pdf").pages) == 1
 
 
-def test_cheatsheet_two_pages(out):
-    assert len(PdfReader(out / "cheatsheet.pdf").pages) == 2
+def _fonts(path: Path) -> set[str]:
+    names = set()
+    for page in PdfReader(path).pages:
+        for f in page.get("/Resources", {}).get("/Font", {}).values():
+            names.add(str(f.get_object().get("/BaseFont", "")))
+    return names
+
+
+def test_cheatsheet_from_markdown_doc(out):
+    """cheatsheet.pdf renders content/de/cheatsheet.md (like /cheatsheet/), not topics.yml and glossary.yml."""
+    text = _text(out / "cheatsheet.pdf")
+    for s in [
+        "Platzhalter-Cheatsheet",  # H1 becomes the document title
+        "Einleitung zum Platzhalter-Cheatsheet.",
+        "1. Platzhalter-Abschnitt Tabelle",
+        "2. Platzhalter-Abschnitt Code",
+        "Zelle-A1", "Zelle-B1",
+        "Platzhalter-Fett:", "inline_code_x",
+        "SELECT platzhalter_spalte FROM platzhalter_tabelle;",
+        "Listenpunkt-Platzhalter",
+    ]:
+        assert s in text, s
+    # Markdown is rendered, not printed as source
+    for raw in ["**", "|---|", "```", "## "]:
+        assert raw not in text, raw
+    # no longer built from the topic list or the glossary
+    for s in ["Platzhalter-Thema 4", "Platzhalter-Unterpunkt", "Platzhalterbegriff", "Begriffe"]:
+        assert s not in text, s
+    fonts = " ".join(_fonts(out / "cheatsheet.pdf"))
+    assert "Bold" in fonts  # strong text and headings
+    assert "Mono" in fonts  # code blocks and inline code
+
+
+def test_cheatsheet_data_uses_doc_body():
+    data = pdf.cheatsheet_data(load_all(FIXTURE))
+    assert data["title"] == "Platzhalter-Cheatsheet"
+    assert data["status"] == "draft"
+    assert "## 1. Platzhalter-Abschnitt Tabelle" in data["body"]
+    assert "# Platzhalter-Cheatsheet" not in data["body"]  # H1 is the title, not repeated in the body
+    assert set(data) == {"title", "status", "body"}  # no topics, no glossary
+
+
+def test_cheatsheet_typst_renders_markdown():
+    src = (Path(pdf.__file__).parent / "typst" / "cheatsheet.typ").read_text(encoding="utf-8")
+    assert "md(data.body)" in src
+    assert "data.topics" not in src and "data.glossary" not in src
+
+
+def test_cheatsheet_without_doc_is_skipped(tmp_path, capsys):
+    import shutil
+
+    root = tmp_path / "root"
+    shutil.copytree(FIXTURE, root)
+    (root / "content" / "de" / "cheatsheet.md").unlink()
+    out_dir = tmp_path / "o"
+    assert pdf.main(["--root", str(root), "--out", str(out_dir)]) == 0
+    assert not (out_dir / "cheatsheet.pdf").exists()
+    assert "cheatsheet.md" in capsys.readouterr().err
+
+
+def test_cheatsheet_real_content(tmp_path):
+    """The course cheatsheet: every section heading, the tables and the SQL templates arrive in the PDF."""
+    root = Path(__file__).resolve().parents[1]
+    md = (root / "content" / "de" / "cheatsheet.md").read_text(encoding="utf-8")
+    path = pdf.build_cheatsheet(Content(root=root, lang="de"), tmp_path)
+    text = _text(path)
+    headings = re.findall(r"^##\s+(.+?)\s*$", md, re.M)
+    assert len(headings) >= 5
+    for h in headings:
+        assert h in text, h
+    for s in ["PRIMARY KEY (eindeutig, nie NULL)", "CREATE TABLE kurs (", "OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;",
+              "Auswertungsreihenfolge:", "UPDATE OR INSERT … MATCHING"]:
+        assert s in text, s
+    for raw in ["**", "|---|", "```"]:
+        assert raw not in text, raw
 
 
 def test_topic_sheets(out):
@@ -162,17 +235,6 @@ def test_main_reports_pdf_error(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(pdf.typst, "compile_with_warnings", boom)
     assert pdf.main(["--root", str(FIXTURE), "--out", str(tmp_path)]) == 1
     assert "kaputt" in capsys.readouterr().err
-
-
-def test_cheatsheet_truncates_long_glossary(tmp_path):
-    content = load_all(FIXTURE)
-    content.glossary = [
-        {"id": f"g-x{i}", "de": f"Begriff{i}", "def_de": "Eine recht lange Definition. " * 6}
-        for i in range(400)
-    ]
-    path = pdf.build_cheatsheet(content, tmp_path)
-    assert len(PdfReader(path).pages) == 2
-    assert "vollständig im Web-Glossar" in _text(path)
 
 
 SVG = (
