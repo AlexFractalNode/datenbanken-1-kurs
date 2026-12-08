@@ -171,3 +171,21 @@ def test_workflow_validate_commands_parse_with_real_parser():
     # the release gate must run the full mode (no --no-min)
     release = " ".join(s.get("run", "") for s in load("deploy.yml")["jobs"]["release"]["steps"])
     assert "--no-min" not in release
+
+
+def test_smoke_uploads_playwright_report_on_failure():
+    """#17: traces and screenshots of failed E2E runs end up in a short-lived artifact."""
+    steps = load("ci.yml")["jobs"]["smoke"]["steps"]
+    uploads = [s for s in steps if "actions/upload-artifact@" in s.get("uses", "")]
+    assert len(uploads) == 1, "smoke job needs exactly one report upload step"
+    step = uploads[0]
+    assert step["if"] == "failure()"
+    with_ = step["with"]
+    paths = with_["path"].split()
+    for p in ("web/playwright-report", "web/playwright-report-real", "web/test-results", "web/test-results-real"):
+        assert p in paths
+    assert 1 <= int(with_["retention-days"]) <= 7
+    assert with_.get("if-no-files-found") == "ignore"
+    # the upload comes after both Playwright runs
+    names = [s.get("name", "") for s in steps]
+    assert steps.index(step) > max(i for i, n in enumerate(names) if n.startswith("Playwright smoke tests"))

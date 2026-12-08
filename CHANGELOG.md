@@ -4,6 +4,7 @@
 
 ### Technik und CI
 - GitHub Actions auf Node-24-Versionen aktualisiert und weiter per SHA gepinnt (#16).
+- CI lädt bei fehlgeschlagenen Playwright-Tests Traces, Screenshots und den HTML-Report als Artefakt hoch (7 Tage) (#17).
 
 ## [1.0.0] – 2026-11-08
 
