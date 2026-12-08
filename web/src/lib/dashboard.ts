@@ -12,6 +12,8 @@ import type { ProgressV1, Streak } from './progress';
 export interface DashboardTopic {
   id: string;
   title: string;
+  /** Bonus topic (#8): shown with its progress, but not part of the mandatory coverage. */
+  bonus?: boolean;
   cardIds: string[];
   quizIds: string[];
   tasks: { id: string; points: number }[];
@@ -20,6 +22,7 @@ export interface DashboardTopic {
 export interface TopicStats {
   id: string;
   title: string;
+  bonus: boolean;
   /** `learned`: cards that reached the FSRS review state; `seen`: cards rated at least once. */
   cards: { total: number; seen: number; learned: number; percent: number };
   /** Answers over all quiz questions of the topic; `percent` is null until something was answered. */
@@ -33,8 +36,10 @@ export interface TopicStats {
 export interface DashboardStats {
   topics: TopicStats[];
   due: { reviews: number; fresh: number; total: number };
-  /** Share of all cards that were rated at least once, in percent. */
+  /** Share of the cards of the mandatory (non-bonus) topics that were rated at least once, in percent. */
   coverage: number;
+  /** Whether any bonus topic is listed (its cards are left out of `coverage`). */
+  hasBonus: boolean;
   streak: number;
   hasProgress: boolean;
 }
@@ -84,14 +89,17 @@ export function computeDashboard(topics: DashboardTopic[], p: ProgressV1, now: D
       }
     }
 
-    totalCards += topic.cardIds.length;
-    seenCards += stored.length;
+    if (!topic.bonus) {
+      totalCards += topic.cardIds.length;
+      seenCards += stored.length;
+    }
     reviews += topicReviews;
     fresh += topicFresh;
 
     return {
       id: topic.id,
       title: topic.title,
+      bonus: topic.bonus === true,
       cards: { total: topic.cardIds.length, seen: stored.length, learned, percent: percentOf(learned, topic.cardIds.length) },
       quiz: { seen: quizSeen, correct: quizCorrect, percent: quizSeen === 0 ? null : percentOf(quizCorrect, quizSeen) },
       tasks: { score, max, total, percent: max === 0 ? null : percentOf(score, max) },
@@ -106,6 +114,7 @@ export function computeDashboard(topics: DashboardTopic[], p: ProgressV1, now: D
     topics: stats,
     due: { reviews, fresh, total: reviews + fresh },
     coverage: percentOf(seenCards, totalCards),
+    hasBonus: topics.some((t) => t.bonus === true),
     streak: currentStreak(p.streak, now),
     hasProgress,
   };

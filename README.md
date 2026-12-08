@@ -6,7 +6,7 @@ Ein frei nutzbarer, deutschsprachiger Lernkurs zu den Grundlagen relationaler Da
 
 ## Inhalt
 
-13 Themen, von den Grundlagen über ER-Modellierung, das relationale Modell, Normalisierung und relationale Algebra bis zu SQL (DDL, DQL, DML), Views, Triggern, Indexen und Anwendungszugriff. Zu jedem Thema gibt es:
+13 Themen, von den Grundlagen über ER-Modellierung, das relationale Modell, Normalisierung und relationale Algebra bis zu SQL (DDL, DQL, DML), Views, Triggern, Indexen und Anwendungszugriff, dazu das freiwillige Bonusthema „NoSQL-Ausblick“ (t14), das in den Probeklausuren nicht vorkommt. Zu jedem Thema gibt es:
 
 - eine Zusammenfassung mit Quellenangaben und eine Liste typischer Fehler,
 - Karteikarten mit Wiederholungsplanung (FSRS),

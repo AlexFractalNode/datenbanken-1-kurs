@@ -459,6 +459,13 @@ th {
   border-color: transparent;
 }
 
+/* Bonus topic (#8); the pair c-accent on c-accent-soft is checked for AA in tests/tokens.test.ts. */
+.badge--bonus {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+  border-color: transparent;
+}
+
 .panel {
   background: var(--c-surface);
   border: 1px solid var(--c-line);

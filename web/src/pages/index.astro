@@ -3,7 +3,7 @@ import Dashboard from '../components/Dashboard';
 import Base from '../layouts/Base.astro';
 import { getExams, getOverview } from '../lib/content';
 import { dashboardTopics } from '../lib/island-props';
-import { STATUS_CLASS, STATUS_LABEL } from '../lib/labels';
+import { BONUS_CLASS, BONUS_LABEL, STATUS_CLASS, STATUS_LABEL } from '../lib/labels';
 import { withBase } from '../lib/nav';
 
 const overview = getOverview();
@@ -20,6 +20,9 @@ const totals = overview.reduce(
 const withContent = overview.filter((o) => o.hasSummary).length;
 const coverage = overview.length === 0 ? 0 : Math.round((withContent / overview.length) * 100);
 const state = overview.length === 0 ? 'empty' : 'ready';
+const bonusCount = overview.filter((o) => o.topic.bonus).length;
+const mandatoryCount = overview.length - bonusCount;
+const topicCount = bonusCount === 0 ? `${overview.length} Themen` : `${mandatoryCount} Themen und ${bonusCount === 1 ? 'ein Bonusthema' : `${bonusCount} Bonusthemen`}`;
 ---
 
 <Base title="Dashboard">
@@ -28,7 +31,7 @@ const state = overview.length === 0 ? 'empty' : 'ready';
       <p class="eyebrow"><span class="key">DB1</span> Offener Lernkurs</p>
       <h1>Datenbanken verstehen – von ER-Modell bis SQL</h1>
       <p class="lead">
-        {overview.length} Themen mit Zusammenfassungen, Lernkarten, Quizfragen, Papier-Aufgaben und SQL-Übungen. Dein
+        {topicCount} mit Zusammenfassungen, Lernkarten, Quizfragen, Papier-Aufgaben und SQL-Übungen. Dein
         Fortschritt bleibt in deinem Browser.
       </p>
     </header>
@@ -54,12 +57,13 @@ const state = overview.length === 0 ? 'empty' : 'ready';
       <ol class="register">
         {
           overview.map((o) => (
-            <li class="register__row">
+            <li class="register__row" data-bonus={o.topic.bonus ? 'true' : undefined}>
               <span class="key">{o.topic.id}</span>
               <span class="register__title">
                 <a href={withBase(`themen/${o.topic.id}/`)}>{o.topic.title}</a>
               </span>
               <span class="register__meta">
+                {o.topic.bonus && <span class={BONUS_CLASS}>{BONUS_LABEL}</span>}
                 {o.hasSummary ? (
                   <>
                     <span>{o.counts.cards} Karten</span>

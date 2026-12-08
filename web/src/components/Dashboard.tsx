@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { computeDashboard, type DashboardStats, type DashboardTopic } from '../lib/dashboard';
 import { onLocalMidnight } from '../lib/day';
+import { BONUS_CLASS, BONUS_LABEL } from '../lib/labels';
 import { withBase } from '../lib/nav';
 import { RECOVERED_NOTICE, progress, storageNotice } from '../lib/progress';
 import { readIntroducedToday, readNewCardLimit } from '../lib/settings';
@@ -88,7 +89,7 @@ export default function Dashboard({ topics }: Props) {
               <dt>Abdeckung</dt>
               <dd>
                 <strong>{stats.coverage} %</strong>
-                <span>der Karten schon einmal bewertet</span>
+                <span>der Karten schon einmal bewertet{stats.hasBonus ? ' (ohne Bonusthemen)' : ''}</span>
               </dd>
             </div>
             <div data-stat="streak">
@@ -114,9 +115,15 @@ export default function Dashboard({ topics }: Props) {
           ) : (
             <ol class="dash__topics" aria-label="Fortschritt pro Thema">
               {stats.topics.map((t) => (
-                <li class="dash__topic" data-topic={t.id}>
+                <li class="dash__topic" data-topic={t.id} data-bonus={t.bonus ? 'true' : undefined}>
                   <h3 class="dash__title">
                     <span class="key">{t.id}</span> <a href={withBase(`themen/${t.id}/`)}>{t.title}</a>
+                    {t.bonus && (
+                      <>
+                        {' '}
+                        <span class={BONUS_CLASS}>{BONUS_LABEL}</span>
+                      </>
+                    )}
                   </h3>
                   <dl class="dash__facts">
                     <div>

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getOverview } from '../../lib/content';
-import { STATUS_CLASS, STATUS_LABEL, plural } from '../../lib/labels';
+import { BONUS_CLASS, BONUS_LABEL, STATUS_CLASS, STATUS_LABEL, plural } from '../../lib/labels';
 import { withBase } from '../../lib/nav';
 
 const overview = getOverview();
@@ -16,12 +16,13 @@ const overview = getOverview();
   <ol class="register" data-verify-unit="topic-list" data-verify-state={overview.length ? 'ready' : 'empty'} data-verify-count={overview.length}>
     {
       overview.map((o) => (
-        <li class="register__row">
+        <li class="register__row" data-bonus={o.topic.bonus ? 'true' : undefined}>
           <span class="key">{o.topic.id}</span>
           <span class="register__title">
             <a href={withBase(`themen/${o.topic.id}/`)}>{o.topic.title}</a>
           </span>
           <span class="register__meta">
+            {o.topic.bonus && <span class={BONUS_CLASS}>{BONUS_LABEL}</span>}
             <span>{plural(o.topic.subtopics.length, 'Unterpunkt', 'Unterpunkte')}</span>
             {o.status ? <span class={STATUS_CLASS[o.status]}>{STATUS_LABEL[o.status]}</span> : <span class="badge">in Arbeit</span>}
           </span>

@@ -40,6 +40,8 @@ const topicSchema = z.looseObject({
   order: z.number(),
   title: z.string(),
   subtopics: z.array(z.string()).default([]),
+  /** Bonus topic (outlook, not part of the mandatory material, not covered by the mock exams). */
+  bonus: z.boolean().default(false),
 });
 
 const sourceSchema = z.looseObject({

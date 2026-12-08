@@ -29,7 +29,7 @@ from content import Content, load_all
 
 # Fixed IDs (never change: Anki identifies the note type and decks by them).
 MODEL_ID = 1607392319
-DECK_ID_BASE = 1607392400  # + topic number (1..13)
+DECK_ID_BASE = 1607392400  # + topic number (1..14)
 
 MODEL = genanki.Model(
     MODEL_ID,

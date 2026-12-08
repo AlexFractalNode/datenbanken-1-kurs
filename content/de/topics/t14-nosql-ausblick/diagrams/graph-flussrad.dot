@@ -1,0 +1,27 @@
+// Property-Graph des Radverleihs Flussrad (eigenes Beispiel, Ausprägungen).
+// Knoten tragen ein Label (Fahrerin, Strecke, Station) und Eigenschaften; Kanten sind gerichtet,
+// haben einen Typ und können selbst Eigenschaften tragen (z. B. seit, anzahl).
+digraph graph_flussrad {
+  rankdir=LR;
+  node [shape=ellipse, fontsize=11];
+  edge [fontsize=10];
+  label="Property-Graph: Knoten und Kanten mit Eigenschaften. „Welche Strecken fahren Leute, die mit Mia fahren?“ folgt den Kanten ab Mia.";
+  labelloc=b;
+  fontsize=11;
+
+  mia    [label="Fahrerin\nname: Mia", color=blue];
+  jonas  [label="Fahrer\nname: Jonas"];
+  ali    [label="Fahrer\nname: Ali"];
+  ufer   [label="Strecke\nname: Uferweg\nkm: 4,2", shape=box];
+  ring   [label="Strecke\nname: Altstadtring\nkm: 2,8", shape=box];
+  hafen  [label="Station\nname: Hafenbrücke", shape=box, style=rounded];
+  bahnhof [label="Station\nname: Bahnhof", shape=box, style=rounded];
+
+  mia -> jonas  [label="FAEHRT_MIT\nseit: 2025"];
+  ali -> mia    [label="FAEHRT_MIT\nseit: 2026"];
+  jonas -> ufer [label="FAEHRT\nanzahl: 31"];
+  mia -> ring   [label="FAEHRT\nanzahl: 12"];
+  ufer -> hafen [label="START"];
+  ufer -> bahnhof [label="ZIEL"];
+  ring -> bahnhof [label="START"];
+}

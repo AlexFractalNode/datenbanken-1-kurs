@@ -213,8 +213,8 @@
   de: "NoSQL"
   en: "NoSQL"
   keep_english: true
-  def_de: "Sammelbegriff für nicht-relationale Systeme: Key-Value, dokumentenorientiert, Graph, spaltenorientiert. Nur als Ausblick behandelt. (t02)"
-  def_en: "Umbrella term for non-relational systems: key-value, document, graph, column-oriented. Covered only as an outlook. (t02)"
+  def_de: "Sammelbegriff für nicht-relationale Systeme, heute meist als „Not only SQL“ gelesen: Key-Value, dokumentenorientiert, Graph, Wide Column. Typisch: kein festes Schema, horizontale Skalierung. Ausblick in t02, vertieft im Bonusthema t14. (t02, t14)"
+  def_en: "Umbrella term for non-relational systems, today mostly read as “not only SQL”: key-value, document, graph, wide-column. Typical: no fixed schema, horizontal scaling. Outlook in t02, covered in more depth in the bonus topic t14. (t02, t14)"
 - id: g-ansi-sparc
   de: "ANSI-SPARC-Drei-Ebenen-Architektur"
   en: "ANSI/SPARC three-level architecture"
@@ -1275,6 +1275,74 @@
   keep_english: true
   def_de: "Ändern, falls die Zeile existiert, sonst Einfügen. Firebird: UPDATE OR INSERT … MATCHING; SQL-Standard: MERGE. (t11)"
   def_en: "Update if the row exists, otherwise insert. Firebird: UPDATE OR INSERT … MATCHING; SQL standard: MERGE. (t11)"
+
+# ---------- t14 NoSQL-Ausblick (Bonusthema) ----------
+- id: g-key-value-datenbank
+  de: "Key-Value-Datenbank (Schlüssel-Werte-Datenbank)"
+  en: "key-value store"
+  keep_english: true
+  def_de: "NoSQL-Datenbank, die Paare aus eindeutigem Schlüssel und Wert speichert, meist nur mit PUT, GET und DELETE. Der Wert ist für die Datenbank undurchsichtig; Zugriff nur über den Schlüssel. Typisch für Caches und Sitzungen. (t14)"
+  def_en: "NoSQL database that stores pairs of a unique key and a value, usually with only PUT, GET and DELETE. The value is opaque to the database; access is by key only. Typical for caches and sessions. (t14)"
+- id: g-dokumentdatenbank
+  de: "dokumentenorientierte Datenbank (Dokumentdatenbank)"
+  en: "document database (document store)"
+  keep_english: false
+  def_de: "NoSQL-Datenbank, die Dokumente (z. B. JSON) mit eindeutigem Identifikator speichert und nach deren Inhalt abfragen kann. Dokumente einer Collection dürfen verschiedene Felder haben; Beziehungen oft durch Einbetten statt Fremdschlüssel. (t14)"
+  def_en: "NoSQL database that stores documents (e.g. JSON) with a unique identifier and can query them by content. Documents in a collection may have different fields; relationships are often embedded instead of using foreign keys. (t14)"
+- id: g-wide-column
+  de: "Wide-Column-Datenbank (Spaltenfamilien)"
+  en: "wide-column store"
+  keep_english: true
+  def_de: "NoSQL-Datenmodell mit Zeilenschlüssel und Spalten, die zu Spaltenfamilien gruppiert sind; jede Zeile darf andere Spalten haben. Deutbar als zweidimensionaler Key-Value-Speicher. Nicht verwechseln mit spaltenweiser Ablage (siehe g-column-store). (t14)"
+  def_en: "NoSQL data model with a row key and columns grouped into column families; each row may have different columns. Can be read as a two-dimensional key-value store. Not to be confused with column-wise storage (see g-column-store). (t14)"
+- id: g-column-store
+  de: "spaltenweise Ablage (Column Store)"
+  en: "column-oriented storage (column store)"
+  keep_english: true
+  def_de: "Physische Speicherung einer Tabelle Spalte für Spalte statt Zeile für Zeile. Günstig für Auswertungen über viele Zeilen und wenige Spalten, gut komprimierbar; das Modell kann relational bleiben. (t02, t14)"
+  def_en: "Physical storage of a table column by column instead of row by row. Good for analyses over many rows and few columns and compresses well; the model can remain relational. (t02, t14)"
+- id: g-graphdatenbank
+  de: "Graphdatenbank"
+  en: "graph database"
+  keep_english: false
+  def_de: "NoSQL-Datenbank, die Daten als Knoten und Kanten speichert; im Property-Graph tragen beide Eigenschaften. Beziehungen sind gespeichert und werden traversiert statt per Join berechnet. Geeignet für stark vernetzte Daten. (t14)"
+  def_en: "NoSQL database that stores data as nodes and edges; in a property graph both carry properties. Relationships are stored and traversed instead of being computed by joins. Suited to highly connected data. (t14)"
+- id: g-schema-on-read
+  de: "Schema-on-read"
+  en: "schema-on-read"
+  keep_english: true
+  def_de: "Daten werden ohne vorab festgelegtes Schema gespeichert; die Struktur steckt in den Daten und wird erst beim Lesen von der Anwendung gedeutet. Gegenstück: Schema-on-write, bei dem das DBMS jeden Schreibzugriff gegen das Schema prüft. (t14)"
+  def_en: "Data is stored without a schema defined in advance; the structure lives in the data and is interpreted by the application when reading. Counterpart: schema-on-write, where the DBMS checks every write against the schema. (t14)"
+- id: g-horizontale-skalierung
+  de: "horizontale Skalierung"
+  en: "horizontal scaling (scale-out)"
+  keep_english: false
+  def_de: "Mehr Last bewältigen, indem weitere Rechner hinzukommen und die Daten auf sie verteilt werden (z. B. Sharding); Gegenstück: vertikale Skalierung durch einen leistungsfähigeren Rechner. (t14)"
+  def_en: "Handling more load by adding machines and distributing the data across them (e.g. sharding); counterpart: vertical scaling with a more powerful machine. (t14)"
+- id: g-cap-theorem
+  de: "CAP-Theorem"
+  en: "CAP theorem"
+  keep_english: false
+  def_de: "Ein verteiltes System kann Konsistenz der Replikate (C), Verfügbarkeit (A) und Partitionstoleranz (P) nicht zugleich garantieren; bei einer Netzpartition muss es zwischen C und A wählen. Das C meint gleiche Replikate, nicht das C in ACID. (t14)"
+  def_en: "A distributed system cannot guarantee consistency of replicas (C), availability (A) and partition tolerance (P) at the same time; during a network partition it must choose between C and A. The C means identical replicas, not the C in ACID. (t14)"
+- id: g-base
+  de: "BASE"
+  en: "BASE"
+  keep_english: true
+  def_de: "Basically Available, Soft State, Eventual Consistency: Gegenmodell zu ACID in vielen NoSQL-Systemen. Das System antwortet grundsätzlich, Replikate dürfen zeitweise verschiedene Stände haben (siehe g-eventual-consistency). (t14)"
+  def_en: "Basically available, soft state, eventual consistency: counterpart to ACID in many NoSQL systems. The system basically always answers; replicas may temporarily hold different states (see g-eventual-consistency). (t14)"
+- id: g-eventual-consistency
+  de: "Eventual Consistency (schlussendliche Konsistenz)"
+  en: "eventual consistency"
+  keep_english: true
+  def_de: "Konsistenzmodell verteilter Systeme: Kommen keine neuen Änderungen, haben nach einiger Zeit alle Replikate denselben Stand; bis dahin können Lesezugriffe veraltete Werte liefern. (t14)"
+  def_en: "Consistency model of distributed systems: if no new updates are made, all replicas eventually hold the same state; until then, reads may return stale values. (t14)"
+- id: g-polyglotte-persistenz
+  de: "polyglotte Persistenz"
+  en: "polyglot persistence"
+  keep_english: false
+  def_de: "Eine Anwendung nutzt mehrere Datenbanksysteme nebeneinander, je eines für den passenden Teil der Daten (z. B. relational für Konten, Key-Value für Sitzungen). (t14)"
+  def_en: "An application uses several database systems side by side, each for the part of the data it suits (e.g. relational for accounts, key-value for sessions). (t14)"
 
 # ---------- weitere Begriffe ----------
 - id: g-disjunkt-ueberlappend

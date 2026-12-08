@@ -1,0 +1,85 @@
+- id: t14-p001
+  status: draft
+  reviews: []
+  tags: [auswahl, key-value, dokument, spaltenorientiert, graph]
+  type: explain
+  difficulty: 2
+  points: 10
+  minutes: 12
+  prompt: |-
+    Eine Stadtbibliothek plant eine neue Plattform. Ordne jedem der vier Datenbereiche **eine** passende Datenbankfamilie zu (relational, Key-Value, Dokument, Wide Column oder Graph) und begründe deine Wahl jeweils mit dem **Zugriffsmuster** oder der **Datenstruktur**.
+
+    1. **Ausleihen und Mahngebühren:** Jede Buchung muss stimmen; offene Gebühren werden mit Zahlungen verrechnet.
+    2. **Medienbeschreibungen:** Bücher, Hörbücher, Brettspiele und Zeitschriften haben sehr unterschiedliche Angaben (Seitenzahl, Spieldauer, Altersempfehlung, Ausgabennummer …). Gelesen wird fast immer die ganze Beschreibung eines Mediums.
+    3. **Zugangsprotokoll der Selbstverbuchungsterminals:** Jedes Terminal schreibt im Sekundentakt Ereignisse; ausgewertet wird meist „alle Ereignisse von Terminal T an Tag D“.
+    4. **Leseempfehlungen:** „Wer dieses Buch geliehen hat, lieh auch …“ sowie „Bücher von Autor:innen, die mit Autorin A zusammengearbeitet haben“.
+
+    Nenne zum Schluss den Fachbegriff dafür, dass eine Anwendung mehrere Datenbanksysteme nebeneinander nutzt, und **einen** Nachteil dieses Vorgehens.
+  solution: |-
+    Musterlösung (andere Zuordnungen sind gleichwertig, wenn die Begründung zum Zugriffsmuster passt):
+
+    1. **Relational** (mit ACID-Transaktionen): Buchungen und Verrechnungen müssen sofort und dauerhaft korrekt sein; Integritätsbedingungen (z. B. Fremdschlüssel Ausleihe → Medium, Konto) sichert das DBMS. Gleichwertig: ein anderes System, das für diesen Fall nachweislich ACID garantiert.
+    2. **Dokument:** Jedes Medium ist ein Dokument mit eigenen Feldern; verschieden aufgebaute Dokumente dürfen in derselben Collection liegen (schemaflexibel), und die Beschreibung wird als Ganzes gelesen.
+    3. **Wide Column:** Zeilenschlüssel z. B. `terminal-T#Tag-D`, je Ereignis eine Spalte in einer Spaltenfamilie; sehr viele gleichartige Einträge je Schlüssel, Abruf über einen Zeilenschlüssel. Gleichwertig mit Begründung: Key-Value mit Schlüssel `terminal#tag` und der Ereignisliste als Wert.
+    4. **Graph:** Leser:innen, Bücher und Autor:innen als Knoten, „hat geliehen“ und „arbeitete zusammen mit“ als Kanten; die Fragen folgen Beziehungen über mehrere Stufen (Traversieren statt Join je Stufe).
+
+    Fachbegriff: **polyglotte Persistenz**. Nachteil (einer genügt): mehr Systeme zu betreiben, zu sichern und zu überwachen; Daten müssen zwischen den Systemen abgeglichen werden; mehr Know-how nötig.
+  rubric:
+    - criterion: "Je Datenbereich passende Familie (je 0,5 Punkte; Abweichungen zählen, wenn die Begründung trägt)"
+      points: 2
+    - criterion: "Je Datenbereich Begründung über Zugriffsmuster oder Datenstruktur (je 1 Punkt; nur Schlagwort ohne Bezug zum Fall 0,5 Punkte)"
+      points: 4
+    - criterion: "Bereich 1: Bedarf an sofortiger Konsistenz bzw. ACID ausdrücklich genannt"
+      points: 1
+    - criterion: "Bereich 4: Mehrstufige Beziehungen bzw. Traversieren als Grund genannt"
+      points: 1
+    - criterion: "Fachbegriff polyglotte Persistenz"
+      points: 1
+    - criterion: "Ein plausibler Nachteil (Betrieb, Abgleich, Know-how)"
+      points: 1
+  space: lines:18
+- id: t14-p002
+  status: draft
+  reviews: []
+  tags: [cap, base, acid, schema]
+  type: explain
+  difficulty: 2
+  points: 10
+  minutes: 12
+  prompt: |-
+    Ein Verband von Sportvereinen betreibt eine Vereins-App auf Servern in zwei Städten; die Daten werden zwischen beiden repliziert.
+
+    a) Erkläre das **CAP-Theorem** in eigenen Worten und nenne die drei Eigenschaften.
+    b) Die Verbindung zwischen den Städten fällt für zehn Minuten aus. Entscheide für **zwei** Funktionen der App, ob sie sich eher **CP** oder eher **AP** verhalten sollten, und begründe:
+       - Anzeige der Trainingszeiten der nächsten Woche,
+       - Abbuchung von Mitgliedsbeiträgen vom Vereinskonto.
+    c) Wofür steht **BASE**? Erkläre **Eventual Consistency** an einem eigenen Beispiel aus der Vereins-App.
+    d) Ein Entwickler sagt: „Das C in CAP haben wir doch durch ACID schon abgedeckt.“ Was ist an dieser Aussage falsch?
+  solution: |-
+    a) Ein verteiltes System kann nicht zugleich garantieren, dass alle Replikate denselben aktuellen Stand liefern (**Consistency**), dass jede Anfrage beantwortet wird (**Availability**) und dass es auch bei einer Netzaufteilung weiterarbeitet (**Partition Tolerance**). Weil Partitionen in verteilten Systemen vorkommen können, heißt das praktisch: Bei einer Partition muss man zwischen Konsistenz und Verfügbarkeit wählen.
+
+    b) Musterlösung (abweichende Entscheidungen mit tragfähiger Begründung gleichwertig):
+    - Trainingszeiten: **AP**. Lieber eine Anzeige, die ein paar Minuten veraltet sein kann, als gar keine; eine kurzfristig verschobene Zeit ist ärgerlich, aber kein Schaden, der sich nicht korrigieren ließe.
+    - Beitragsabbuchung: **CP**. Eine doppelte oder falsche Abbuchung wiegt schwerer als eine Verzögerung; die Funktion soll während der Störung lieber nicht verfügbar sein.
+
+    c) **B**asically **A**vailable, **S**oft State, **E**ventual Consistency. Eventual Consistency: Kommen keine neuen Änderungen mehr, stimmen nach einiger Zeit alle Replikate überein; bis dahin können Lesezugriffe veraltete Werte liefern. Beispiel (andere passende gleichwertig): Die Trainerin trägt eine Hallenänderung auf dem Server in Stadt 1 ein; ein Mitglied, dessen App den Server in Stadt 2 fragt, sieht noch kurz die alte Halle, nach dem Abgleich die neue.
+
+    d) Die beiden C meinen Verschiedenes: In **ACID** bedeutet Konsistenz, dass eine Transaktion alle Integritätsbedingungen einhält (gültiger Zustand eines Datenbestands). In **CAP** bedeutet Konsistenz, dass alle **Replikate** denselben aktuellen Stand haben. ACID-Transaktionen auf einem Server sagen noch nichts darüber, ob die Kopie in der anderen Stadt schon aktuell ist.
+  rubric:
+    - criterion: "a) Drei Eigenschaften richtig benannt und erklärt (je 0,5 Punkte)"
+      points: 1.5
+    - criterion: "a) Kernaussage: bei einer Partition Wahl zwischen C und A (bzw. nicht alle drei zugleich garantierbar)"
+      points: 1
+    - criterion: "b) Je Funktion plausible Entscheidung mit Begründung über die Folgen veralteter Daten bzw. fehlender Antwort (je 1 Punkt)"
+      points: 2
+    - criterion: "c) BASE vollständig aufgelöst"
+      points: 1
+    - criterion: "c) Eventual Consistency korrekt erklärt (Replikate stimmen schließlich überein, zwischendurch veraltete Lesewerte möglich)"
+      points: 1
+    - criterion: "c) Eigenes, passendes Beispiel aus der Vereins-App"
+      points: 1
+    - criterion: "d) Unterschied der beiden Konsistenzbegriffe (Integritätsbedingungen vs. gleiche Replikate) erklärt"
+      points: 1.5
+    - criterion: "d) Folgerung: ACID auf einem Server garantiert nicht, dass Replikate aktuell sind"
+      points: 1
+  space: lines:22

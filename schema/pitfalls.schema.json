@@ -10,7 +10,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^t(0[1-9]|1[0-3])-pitfalls$"
+      "pattern": "^t(0[1-9]|1[0-4])-pitfalls$"
     },
     "lang": {
       "enum": [

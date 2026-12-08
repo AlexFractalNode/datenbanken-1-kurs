@@ -10,6 +10,7 @@ const PAGES = [
   '',
   'themen/',
   'themen/t04/',
+  'themen/t14/',
   'karten/',
   'quiz/',
   'aufgaben/',
@@ -36,6 +37,28 @@ for (const path of PAGES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('the NoSQL outlook t14 is marked as a bonus topic everywhere (#8)', async ({ page }) => {
+  await page.goto('themen/');
+  const row = page.locator('[data-verify-unit="topic-list"] li[data-bonus="true"]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('t14');
+  await expect(row.locator('.badge', { hasText: /^Bonus$/ })).toHaveCount(1);
+
+  await page.goto('themen/t14/');
+  const topic = page.locator('[data-verify-unit="topic-page"]');
+  await expect(topic).toHaveAttribute('data-bonus', 'true');
+  await expect(topic.locator('.page-head .badge', { hasText: /^Bonus$/ })).toHaveCount(1);
+  await expect(topic.getByText(/Bonusthema/).first()).toBeVisible();
+
+  await page.goto('lernplan/');
+  const plan = page.locator('[data-verify-unit="study-plan"]');
+  await expect(plan.locator('[data-phase="bonus"] a[href$="/themen/t14/"]')).toHaveCount(1);
+  await expect(plan.locator('[data-phase]:not([data-phase="bonus"]) a[href$="/themen/t14/"]')).toHaveCount(0);
+
+  await page.goto('');
+  await expect(page.locator('.register li[data-bonus="true"]')).toContainText('t14');
+});
 
 test('the exam file names redirect to the exam pages', async ({ page }) => {
   for (const [slug, id] of [

@@ -120,6 +120,6 @@ describe('dashboardTopics', () => {
 
   it('keeps topics without content, so the dashboard lists every topic', () => {
     const t01 = dashboardTopics(ROOT).find((t) => t.id === 't01')!;
-    expect(t01).toEqual({ id: 't01', title: expect.any(String), cardIds: [], quizIds: [], tasks: [] });
+    expect(t01).toEqual({ id: 't01', title: expect.any(String), bonus: false, cardIds: [], quizIds: [], tasks: [] });
   });
 });

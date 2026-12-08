@@ -235,7 +235,7 @@
   license: "CC BY-SA 4.0"
   accessed: "2026-11-05"
   kind: wiki
-  topics: [t01, t02, t13]
+  topics: [t01, t02, t13, t14]
   refs: ["Datenbank, DBMS, Datenbanksystem", "Aufgaben/Funktionen eines DBMS", "Datenbankanwendung"]
 
 - id: wp-data-dictionary
@@ -993,3 +993,114 @@
   accessed: "2026-11-06"
   kind: further-reading
   refs: ["Communications of the ACM 25(2), Februar 1982, S. 109-117 (Jahresangabe 1982; Vortrag am 9. November 1981). Die Zählung „neun Anforderungen“ ist hier nicht geprüft."]
+
+# ---------- t14 NoSQL-Ausblick (Bonusthema, #8) ----------
+# Lizenz jeweils auf der Seite geprüft (Fußzeile: CC BY-SA 4.0), abgerufen 2026-12-08. Keine Herstellertexte.
+
+- id: wp-nosql
+  title: "NoSQL (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/NoSQL"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Einleitung (nicht-relational, keine festen Tabellenschemata, Joins vermeiden, horizontale Skalierung)", "Geschichte (Strozzi 1998, Oskarsson 2009, Not only SQL; Markt weiter relational dominiert, Stand 2025)", "Architektur (Eventual Consistency, Transaktionen auf einzelne Datensätze beschränkt, Replikation)"]
+
+- id: wpen-nosql
+  title: "NoSQL (Wikipedia, English)"
+  url: "https://en.wikipedia.org/wiki/NoSQL"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Lead (Datenmodelle, kein festes Schema, horizontale Skalierung, Eventual Consistency, polyglotte Persistenz)", "Barriers to adoption", "Types and examples (Key-value store, Document store, Graph)", "Handling relational data (multiple queries, non-normalized data, nesting)"]
+
+- id: wp-schluessel-werte-datenbank
+  title: "Schlüssel-Werte-Datenbank (Wikipedia; Weiterleitung von Key-Value-Datenbank)"
+  url: "https://de.wikipedia.org/wiki/Schlüssel-Werte-Datenbank"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Einleitung (PUT, GET, DELETE; Werte verschiedener Struktur)", "Eigenschaften und Anwendungsbereiche (Sharding, Caching von Session-Daten)"]
+
+- id: wp-dokumentenorientierte-datenbank
+  title: "Dokumentenorientierte Datenbank (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/Dokumentenorientierte_Datenbank"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Einleitung (Dokument mit eindeutigem Identifikator, schemafrei, JSON/YAML/XML, Redundanz und Konsistenz in der Anwendung, JSON in relationalen Systemen)"]
+
+- id: wp-spaltenorientierte-datenbank
+  title: "Spaltenorientierte Datenbank (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/Spaltenorientierte_Datenbank"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Beschreibung (spaltenweise vs. zeilenweise Ablage)", "Vor- und Nachteile (Aggregate, OLAP vs. OLTP)", "Kompression"]
+
+- id: wpen-wide-column-store
+  title: "Wide-column store (Wikipedia, English)"
+  url: "https://en.wikipedia.org/wiki/Wide-column_store"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Lead (Spaltennamen und -format je Zeile verschieden, zweidimensionaler Key-Value-Speicher)", "Definition (Zeilen- und Spaltenschlüssel, Spaltenfamilien; Begriff column store früher für spaltenweise relationale Systeme)", "Versus document databases", "Versus relational databases"]
+
+- id: wp-graphdatenbank
+  title: "Graphdatenbank (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/Graphdatenbank"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Eigenschaften (Beziehungen gespeichert, Traversieren)", "Graph-Modelle (Labeled-Property-Graph, RDF)", "Abgrenzung › Relationale Datenbanken (rekursive Common Table Expressions)", "Abfragesprachen (kein Standard; Cypher, Gremlin, SPARQL)"]
+
+- id: wp-acid
+  title: "ACID (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/ACID"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Eigenschaften (Atomarität, Konsistenz, Isolation, Dauerhaftigkeit)", "Probleme und Einschränkungen (verteilte Datenbanken, CAP, BASE)"]
+
+- id: wp-cap-theorem
+  title: "CAP-Theorem (Wikipedia)"
+  url: "https://de.wikipedia.org/wiki/CAP-Theorem"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Eigenschaften (C, A, P; Dreieck ungenau; Wahl zwischen C und A bei Partition; C in CAP vs. C in ACID)", "Geschichte (Brewer 2000, Gilbert/Lynch 2002)", "Beispiele (DNS als AP, Geldautomat als CP)"]
+
+- id: wp-konsistenz-datenspeicherung
+  title: "Konsistenz (Datenspeicherung) (Wikipedia; Weiterleitung von Eventual Consistency)"
+  url: "https://de.wikipedia.org/wiki/Konsistenz_(Datenspeicherung)"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Verteilte Systeme (strikte, schwache und Eventual Consistency)", "Konsistenz in klassischen relationalen Datenbanken (Integritätsbedingungen)"]
+
+- id: wpen-eventual-consistency
+  title: "Eventual consistency (Wikipedia, English)"
+  url: "https://en.wikipedia.org/wiki/Eventual_consistency"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Lead (Definition, BASE: basically available, soft state, eventual consistency, Gegenstück zu ACID)", "Conflict resolution (Anti-Entropy, Reconciliation, last writer wins)"]
+
+- id: wpen-semi-structured-data
+  title: "Semi-structured data (Wikipedia, English)"
+  url: "https://en.wikipedia.org/wiki/Semi-structured_data"
+  license: "CC BY-SA 4.0"
+  accessed: "2026-12-08"
+  kind: wiki
+  topics: [t14]
+  refs: ["Lead (Datenmodell wird beim Lesen interpretiert, kein vordefiniertes Schema)", "Pros and cons (schema-on-read: speichern ohne vorherige Schemaänderung; Nachteile Datenqualität und keine Strukturgarantie)", "Merged data model (semistrukturierte Daten in relationalen Systemen)"]

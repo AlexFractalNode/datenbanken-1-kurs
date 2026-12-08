@@ -18,12 +18,17 @@ const ENTRIES: GlossaryEntry[] = [
   entry('g-aepfel', 'Ärger-Index', 'index', 'Sortiert unter A. (t12)'),
   entry('g-schluessel', 'Schlüssel', 'key', 'Eindeutig, siehe g-join.'),
 ];
-const TOPIC_IDS = new Set(['t04', 't08', 't10', 't12', 't13']);
+const TOPIC_IDS = new Set(['t04', 't08', 't10', 't12', 't13', 't14']);
 
 describe('parseDefinition', () => {
   it('splits the trailing topic reference off', () => {
     expect(parseDefinition('Text. (t04)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t04'] });
     expect(parseDefinition('Text. (t08, t10)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t08', 't10'] });
+  });
+
+  it('accepts the bonus topic t14 (#8)', () => {
+    expect(parseDefinition('Text. (t14)', TOPIC_IDS)).toEqual({ text: 'Text.', topics: ['t14'] });
+    expect(parseDefinition('Text. (t02, t14)', new Set(['t02', 't14']))).toEqual({ text: 'Text.', topics: ['t02', 't14'] });
   });
 
   it('keeps unknown topics in the text and leaves definitions without reference alone', () => {

@@ -22,7 +22,7 @@ from typing import Any
 
 import yaml
 
-TOPIC_DIR_RE = re.compile(r"^(t(?:0[1-9]|1[0-3]))-([a-z0-9-]+)$")
+TOPIC_DIR_RE = re.compile(r"^(t(?:0[1-9]|1[0-4]))-([a-z0-9-]+)$")
 EXAM_FILE_RE = re.compile(r"^exam-(0[1-9])\.yml$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)\Z", re.DOTALL)
 

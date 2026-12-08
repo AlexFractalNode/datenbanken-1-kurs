@@ -39,7 +39,7 @@ export function searchKey(text: string): string {
     .replace(/[̀-ͯ]/g, '');
 }
 
-const TOPIC_SUFFIX = /\s*\((t(?:0[1-9]|1[0-3])(?:\s*,\s*t(?:0[1-9]|1[0-3]))*)\)\s*$/;
+const TOPIC_SUFFIX = /\s*\((t(?:0[1-9]|1[0-4])(?:\s*,\s*t(?:0[1-9]|1[0-4]))*)\)\s*$/;
 
 /** Splits the trailing topic marker `(t04)` / `(t08, t10)` off; unknown topics stay in the text. */
 export function parseDefinition(def: string, topicIds: ReadonlySet<string>): { text: string; topics: string[] } {

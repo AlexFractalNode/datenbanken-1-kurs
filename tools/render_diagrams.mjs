@@ -32,7 +32,7 @@ if (existsSync(content)) {
     const parts = file.split(/[\\/]/);
     if (parts[parts.length - 2] !== 'diagrams') continue;
     const topicDir = parts[parts.length - 3];
-    const m = /^(t(?:0[1-9]|1[0-3]))(?:-|$)/.exec(topicDir);
+    const m = /^(t(?:0[1-9]|1[0-4]))(?:-|$)/.exec(topicDir);
     if (!m) {
       console.error(`render_diagrams: skipping ${file} (topic dir "${topicDir}" has no tNN prefix)`);
       continue;

@@ -110,6 +110,51 @@ describe('computeDashboard', () => {
   });
 });
 
+describe('bonus topics (#8)', () => {
+  const withBonus: DashboardTopic[] = [
+    ...topics,
+    { id: 't14', title: 'NoSQL-Ausblick', bonus: true, cardIds: ['t14-c001', 't14-c002'], quizIds: [], tasks: [] },
+  ];
+
+  it('keeps bonus cards out of the coverage of the mandatory topics', () => {
+    const p = withProgress((p) => {
+      p.cards['t04-c001'] = card(2, 5);
+      p.cards['t05-c001'] = card(1, 0);
+      p.cards['t14-c001'] = card(2, 5);
+      p.cards['t14-c002'] = card(2, 5);
+    });
+    const d = computeDashboard(withBonus, p, NOW, { limit: 20, introducedToday: 0 });
+    expect(d.coverage).toBe(33); // 2 of the 6 mandatory cards, the bonus cards do not count
+    expect(d.hasBonus).toBe(true);
+    expect(d.topics.map((t) => [t.id, t.bonus])).toEqual([
+      ['t04', false],
+      ['t05', false],
+      ['t14', true],
+    ]);
+    // progress in a bonus topic is still shown
+    expect(d.topics[2].cards).toEqual({ total: 2, seen: 2, learned: 2, percent: 100 });
+    expect(computeDashboard(topics, p, NOW, { limit: 20, introducedToday: 0 }).hasBonus).toBe(false);
+  });
+
+  it('offers new bonus cards only after the mandatory ones (content order)', () => {
+    const d = computeDashboard(withBonus, emptyProgress(), NOW, { limit: 7, introducedToday: 0 });
+    expect(d.topics.map((t) => t.due)).toEqual([4, 2, 1]);
+  });
+
+  it('marks bonus topics in the island and names the coverage basis', async () => {
+    progress.update((p) => {
+      p.cards['t14-c001'] = card(2, 5);
+    });
+    const { container } = render(<Dashboard topics={withBonus} />);
+    await waitFor(() => expect(unit(container, 'dashboard-progress').dataset.verifyState).toBe('ready'));
+    const row = container.querySelector('[data-topic="t14"]')!;
+    expect(row.getAttribute('data-bonus')).toBe('true');
+    expect(row.querySelector('.badge')!.textContent).toBe('Bonus');
+    expect(container.querySelector('[data-topic="t04"] .badge')).toBeNull();
+    expect(container.querySelector('[data-stat="coverage"]')!.textContent).toContain('ohne Bonusthemen');
+  });
+});
+
 describe('streak', () => {
   it('counts consecutive days and resets after a gap', () => {
     const p = emptyProgress();

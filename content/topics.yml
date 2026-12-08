@@ -1,4 +1,5 @@
 # Themen des Kurses (Reihenfolge, Unterpunkte). Single Source fuer Navigation und Autoren-Briefings.
+# bonus: true markiert ein freiwilliges Bonusthema (Ausblick, nicht in den Probeklausuren, zaehlt nicht zur Abdeckung im Dashboard).
 - id: t01
   slug: grundlagen
   order: 1
@@ -152,3 +153,17 @@
     - Schnittstellen (ODBC, JDBC)
     - SQL-Injection und Prepared Statements
     - Rechtevergabe (GRANT, REVOKE) im Überblick
+- id: t14
+  slug: nosql-ausblick
+  order: 14
+  title: NoSQL-Ausblick
+  bonus: true
+  subtopics:
+    - Motivation für nicht-relationale Datenbanken (verteilte Systeme, horizontale Skalierung, wechselnde Strukturen)
+    - Key-Value-Datenbanken
+    - dokumentenorientierte Datenbanken
+    - spaltenorientierte Ablage und Wide-Column-Datenbanken (Spaltenfamilien)
+    - Graphdatenbanken
+    - Schemafreiheit und Schema-on-read
+    - ACID und BASE, Eventual Consistency, CAP-Theorem
+    - Abgrenzung zum relationalen Modell und Auswahlkriterien

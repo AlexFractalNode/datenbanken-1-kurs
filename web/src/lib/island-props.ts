@@ -110,6 +110,7 @@ export function dashboardTopics(root: string = contentRoot()): DashboardTopic[] 
     return {
       id: topic.id,
       title: topic.title,
+      bonus: topic.bonus,
       cardIds: bundle.cards.map((c) => c.id),
       quizIds: bundle.quiz.map((q) => q.id),
       tasks: bundle.tasks.map((t) => ({ id: t.id, points: t.points })),

@@ -152,3 +152,9 @@ def test_inline_comments_preserved(root):
     text = p.read_text(encoding="utf-8")
     assert "reviews: [fach, aufgaben, leak]  # keep me" in text
     assert "status: reviewed  # and me" in text
+
+
+def test_scope_t14_is_accepted(root):
+    # t14 (bonus topic, #8) is a valid scope; without a folder it is reported like any missing topic.
+    assert set_status.SCOPE_RE.match("t14")
+    assert not set_status.SCOPE_RE.match("t15")
