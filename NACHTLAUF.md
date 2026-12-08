@@ -25,8 +25,8 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 | Teil | Stand |
 |---|---|
 | A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
-| B Probeklausuren | läuft |
-| D Version 1.1 | läuft (#16, #17 erledigt) |
+| B Probeklausuren | exam-03, exam-04, exam-05 als Entwurf committet; Blindlösung und Korrektur laufen |
+| D Version 1.1 | läuft (#16, #17, #19, #9 erledigt) |
 | C Karteikarten | offen |
 
 ## Geändert, erneut prüfen
@@ -68,4 +68,6 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | Issue | Stand | Commits | Offener Rest |
 |---|---|---|---|
 | #16 Actions/Node 24 | erledigt | `ci: update all actions to their Node 24 releases` | – (ersetzt Dependabot-PRs #1–#5; #3 schlug v7.1.0 vor, übernommen ist v7.2.0) |
-| #17 Playwright-Report | erledigt | `ci: upload Playwright traces, screenshots and report when E2E fails` | – |
+| #17 Playwright-Report | erledigt | `ci: upload Playwright traces, screenshots and report when E2E fails`, `test(web): type the reporter tuples as readonly in the config test` | – |
+| #19 Export Tageszähler | erledigt | `feat(web): carry the daily count of new cards in the progress export` | – (neues optionales Feld `newToday` auf oberster Ebene der Exportdatei, Import nur vom selben lokalen Tag; kein Formatwechsel, `db1:progress:version` bleibt 1, daher keine Migration. Kein eigener UI-Hinweis, ob der Zähler übernommen wurde.) |
+| #9 Cheatsheet-PDF | erledigt | `feat(pdf): render the cheatsheet PDF from content/de/cheatsheet.md` | – (Hinweis: `tools/render_diagrams.mjs` verarbeitet nur `tNN`-Ordner; Diagramme im Cheatsheet würden noch nicht gerendert, derzeit keine vorhanden) |
