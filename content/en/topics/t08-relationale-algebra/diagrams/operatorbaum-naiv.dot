@@ -1,0 +1,18 @@
+// Operator tree (unoptimized): names of the Profi members who have observed Saturn
+// Root at the top = last operator, leaves at the bottom = base relations.
+// The data flows from the bottom to the top.
+graph operatorbaum_naiv {
+  rankdir=TB;
+  node [shape=plaintext, fontsize=12];
+
+  proj  [label=<π<sub>name</sub>>];
+  sel   [label=<σ<sub>stufe='Profi' ∧ objekt='Saturn' ∧ Mitglied.mnr=Sitzung.mnr</sub>>];
+  prod  [label="×   (4 · 4 = 16 tuples)"];
+  mitgl [shape=box, label="Mitglied (4 tuples)"];
+  sitz  [shape=box, label="Sitzung (4 tuples)"];
+
+  proj -- sel;
+  sel  -- prod;
+  prod -- mitgl;
+  prod -- sitz;
+}

@@ -1,0 +1,394 @@
+- id: t08-q001
+  status: draft
+  reviews: []
+  tags: [projektion, multimenge]
+  type: single
+  question: |-
+    Given is `Sitzung(mnr, tnr, objekt)` with the tuples (1, T2, Saturn), (1, T3, Orionnebel), (2, T2, Mond), (3, T2, Saturn).
+    How many tuples does `π_{objekt}(Sitzung)` have?
+  options:
+    - text: "3"
+      correct: true
+      explain: "The projection returns a set. “Saturn” arises twice but remains only once: Saturn, Orionnebel, Mond."
+    - text: "4"
+      correct: false
+      explain: "That is how many rows `SELECT objekt FROM sitzung` returns in SQL without DISTINCT. In the algebra, duplicates are removed."
+    - text: "1"
+      correct: false
+      explain: "The projection reduces the columns; it does not reduce the rows to one. All distinct values remain."
+    - text: "2"
+      correct: false
+      explain: "Typical mistake: the duplicate value Saturn was deleted entirely instead of being kept once. But all three distinct objects remain."
+- id: t08-q002
+  status: draft
+  reviews: []
+  tags: [natural-join, equi-join]
+  type: single
+  question: |-
+    `Mitglied(mnr, name, stufe)` and `Sitzung(mnr, tnr, objekt)` are combined with the **natural join** `Mitglied ⋈ Sitzung`. What is the degree (number of attributes) of the result?
+  options:
+    - text: "5"
+      correct: true
+      explain: "The common attribute mnr appears only once in the natural join: mnr, name, stufe, tnr, objekt."
+    - text: "6"
+      correct: false
+      explain: "That would be the degree of an equi-join or of the product with a condition. There, Mitglied.mnr and Sitzung.mnr are both kept."
+    - text: "3"
+      correct: false
+      explain: "The join combines the attributes of both relations; it does not keep only those of one side (that would be a semi-join)."
+    - text: "4"
+      correct: false
+      explain: "Too few: only the common attribute is dropped once; all others remain."
+- id: t08-q003
+  status: draft
+  reviews: []
+  tags: [outer-join, "null"]
+  type: multi
+  question: |-
+    Flea market: `Stand(platz, betreiber)` contains (A1, Kai), (A2, Rosa), (A3, Udo). `Anschluss(platz, watt)` contains (A2, 500), (A3, 1000), (A4, 2000).
+    Which statements about the natural outer joins over `platz` are correct?
+  options:
+    - text: "`Stand ⟕ Anschluss` has 3 tuples, including (A1, Kai, NULL)."
+      correct: true
+      explain: "A2 and A3 have a partner; A1 is kept as a left tuple without a partner, with watt = NULL."
+    - text: "`Stand ⟖ Anschluss` contains the tuple (A4, NULL, 2000)."
+      correct: true
+      explain: "A4 has no stall. The right outer join keeps it; platz comes from Anschluss, and betreiber is filled with NULL."
+    - text: "`Stand ⟗ Anschluss` has 6 tuples because both relations have 3 tuples each."
+      correct: false
+      explain: "A2 and A3 are each joined into one tuple. Added to these are A1 and A4 as tuples without a partner: 4 in total."
+    - text: "`Stand ⟕ Anschluss` and `Stand ⟖ Anschluss` are equal because both have 3 tuples."
+      correct: false
+      explain: "Equal cardinality does not mean equal content: the left one contains A1 with NULL, the right one A4 with NULL."
+- id: t08-q004
+  status: draft
+  reviews: []
+  tags: [semi-join]
+  type: single
+  question: |-
+    Publisher: `Autorin(anr, name)` contains (1, Ilse), (2, Jana), (3, Kim). `Buch(isbn, anr)` contains (B1, 2), (B2, 2), (B3, 3), (B4, 5).
+    What does the semi-join `Autorin ⋉ Buch` return?
+  options:
+    - text: "2 tuples with the attributes anr, name: (2, Jana), (3, Kim)"
+      correct: true
+      explain: "The authors with at least one book are kept, only with their own attributes. Jana appears only once despite having two books."
+    - text: "3 tuples with the attributes anr, name, isbn"
+      correct: false
+      explain: "That is the natural join. The semi-join keeps only the attributes of the left relation."
+    - text: "3 tuples with the attributes anr, name, Jana twice"
+      correct: false
+      explain: "After projecting away isbn, the two Jana tuples are identical and collapse into one."
+    - text: "1 tuple: (1, Ilse)"
+      correct: false
+      explain: "That would be the anti-join `Autorin ▷ Buch`, i.e. the authors **without** a book."
+    - text: "3 tuples with the attributes isbn, anr: B1, B2, B3"
+      correct: false
+      explain: "That is the right semi-join `Autorin ⋊ Buch`. ⋉ outputs tuples of the left relation."
+- id: t08-q005
+  status: draft
+  reviews: []
+  tags: [vereinigungsvertraeglichkeit, mengenoperationen]
+  type: truefalse
+  question: |-
+    The expression `π_{mnr, name}(Mitglied) ∪ π_{mnr}(Sitzung)` is permitted.
+  options:
+    - text: "True"
+      correct: false
+      explain: "The union requires union compatibility. Here the left side has degree 2, the right side degree 1."
+    - text: "False"
+      correct: true
+      explain: "Correct: different degrees, so not union-compatible. Permitted would be, e.g., `π_{mnr}(Mitglied) ∪ π_{mnr}(Sitzung)`."
+- id: t08-q006
+  status: draft
+  reviews: []
+  tags: [differenz, anfrage-formulieren]
+  type: single
+  question: |-
+    Which expression returns the numbers of the members who have **never** had a session?
+  options:
+    - text: "`π_{mnr}(Mitglied) − π_{mnr}(Sitzung)`"
+      correct: true
+      explain: "All member numbers minus those that occur in Sitzung. Both sides have only the attribute mnr and are therefore union-compatible."
+    - text: "`π_{mnr}(Sitzung) − π_{mnr}(Mitglied)`"
+      correct: false
+      explain: "The difference is not commutative. This would yield the member numbers from Sitzung for which no member exists. With correct foreign keys, that is the empty set."
+    - text: "`π_{mnr}(σ_{tnr=NULL}(Mitglied ⋈ Sitzung))`"
+      correct: false
+      explain: "In the inner join, members without a partner are missing entirely. Moreover, a comparison `= NULL` is never true."
+    - text: "`Mitglied − Sitzung`"
+      correct: false
+      explain: "The two relations have different attributes and are not union-compatible."
+- id: t08-q007
+  status: draft
+  reviews: []
+  tags: [selektion, anfrage-formulieren]
+  type: single
+  question: |-
+    Given is `Sitzung(mnr, tnr, objekt)` with the tuples (1, T2, Saturn), (1, T3, Orionnebel), (2, T2, Mond), (3, T2, Saturn). Member 1 is called Ada.
+    What does `σ_{tnr='T2' ∧ tnr='T3'}(Sitzung)` return?
+  options:
+    - text: "The empty relation"
+      correct: true
+      explain: "The condition checks each tuple individually. A tuple cannot contain T2 and T3 at the same time."
+    - text: "Ada's sessions, because she has used both telescopes"
+      correct: false
+      explain: "“Has used both” concerns two different tuples. You express that with ∩ over two projections or with division."
+    - text: "All sessions with T2 or T3"
+      correct: false
+      explain: "That would be the condition with ∨ instead of ∧."
+    - text: "The expression is invalid."
+      correct: false
+      explain: "It is syntactically correct; the condition is simply false for every tuple."
+- id: t08-q008
+  status: draft
+  reviews: []
+  tags: [optimierung, umformung, vertiefung]
+  type: multi
+  question: |-
+    (Going further) Which transformations are **always** equivalent? (R, S arbitrary, conditions matching the attributes; `Mitglied(mnr, name, stufe)`, `Sitzung(mnr, tnr, objekt)`)
+  options:
+    - text: "`σ_{a ∧ b}(R) = σ_{a}(σ_{b}(R))`"
+      correct: true
+      explain: "Cascade of selections: a conjunction may be split into selections executed one after the other."
+    - text: "`σ_{stufe='Profi'}(Mitglied ⋈ Sitzung) = σ_{stufe='Profi'}(Mitglied) ⋈ Sitzung`"
+      correct: true
+      explain: "The condition uses only attributes of Mitglied. The selection may therefore be pushed in front of the join."
+    - text: "`π_{X}(R − S) = π_{X}(R) − π_{X}(S)`"
+      correct: false
+      explain: "Counterexample R = {(a, 1)}, S = {(a, 2)}: left {(a)}, right ∅. π distributes over ∪, not over −."
+    - text: "`π_{name}(σ_{stufe='Profi'}(Mitglied)) = σ_{stufe='Profi'}(π_{name}(Mitglied))`"
+      correct: false
+      explain: "On the right, stufe no longer exists after the projection, so the selection is not defined there. You may swap them only if the attributes of the condition are in the projection list."
+    - text: "`R ⋈ S = S ⋈ R`"
+      correct: true
+      explain: "The natural join is commutative. With named attributes, the column order does not matter."
+- id: t08-q009
+  status: draft
+  reviews: []
+  tags: [sql, uebersetzung]
+  type: single
+  question: |-
+    Music school database, table `kurs(kurs_id, titel, niveau, …)`. Which SQL statement corresponds **exactly** to `π_{titel}(σ_{niveau='Anfaenger'}(kurs))`?
+  options:
+    - text: "`SELECT DISTINCT titel FROM kurs WHERE niveau = 'Anfaenger';`"
+      correct: true
+      explain: "WHERE corresponds to σ, the column list to π. DISTINCT provides the set semantics of the projection."
+    - text: "`SELECT titel FROM kurs WHERE niveau = 'Anfaenger';`"
+      correct: false
+      explain: "Without DISTINCT, identical titles can appear more than once, because titel is not a key. The result is then a multiset."
+    - text: "`SELECT * FROM kurs WHERE niveau = 'Anfaenger';`"
+      correct: false
+      explain: "That is only the selection. The projection onto titel is missing."
+    - text: "`SELECT DISTINCT niveau FROM kurs WHERE titel = 'Anfaenger';`"
+      correct: false
+      explain: "The subscripts of σ and π are swapped: the filter is on niveau, the output is titel."
+- id: t08-q010
+  status: draft
+  reviews: []
+  tags: [natural-join, sql]
+  type: single
+  question: |-
+    In the music school database, `kurs` and `termin` both have the columns `kurs_id` **and** `raum_id`. In `termin`, `raum_id` NULL means “the course's room”. What happens with `kurs ⋈ termin` (natural join)?
+  options:
+    - text: "Only appointments whose raum_id matches that of the course are joined. Appointments with a different or missing room are lost."
+      correct: true
+      explain: "The natural join compares all same-named attributes. raum_id is compared unintentionally as well, and NULL = NULL is never true."
+    - text: "kurs_id appears twice in the result."
+      correct: false
+      explain: "In the natural join, common attributes appear only once."
+    - text: "The result is the Cartesian product."
+      correct: false
+      explain: "That is the case only if there is **no** common attribute."
+    - text: "All appointments are correctly assigned to their course."
+      correct: false
+      explain: "Only a join over kurs_id alone would be correct, e.g. `kurs ⋈_{kurs.kurs_id=termin.kurs_id} termin` or `JOIN termin USING (kurs_id)`."
+- id: t08-q011
+  status: draft
+  reviews: []
+  tags: [sql, durchschnitt, firebird]
+  type: multi
+  question: |-
+    Music school database: We want the instrument numbers that occur both in `kurs` and in `ausleihe`, i.e. `π_{instrument_id}(kurs) ∩ π_{instrument_id}(ausleihe)`. Several courses can have the same instrument; `ausleihe.instrument_id` is NOT NULL. Which statements return exactly this result in **Firebird 3**?
+  options:
+    - text: "`SELECT DISTINCT k.instrument_id FROM kurs k WHERE EXISTS (SELECT 1 FROM ausleihe a WHERE a.instrument_id = k.instrument_id);`"
+      correct: true
+      explain: "The intersection as a semi-join: course instruments with at least one loan. DISTINCT establishes the set semantics."
+    - text: "`SELECT DISTINCT k.instrument_id FROM kurs k WHERE k.instrument_id IN (SELECT a.instrument_id FROM ausleihe a);`"
+      correct: true
+      explain: "IN is the second common substitute form for ∩ in Firebird 3. Courses without an instrument (NULL) drop out. This matches ∩ only because `ausleihe.instrument_id` is NOT NULL; if both sides contain NULL, INTERSECT and the substitute forms differ."
+    - text: "`SELECT instrument_id FROM kurs INTERSECT SELECT instrument_id FROM ausleihe;`"
+      correct: false
+      explain: "Correct in PostgreSQL. Firebird 3 does not support INTERSECT and reports a syntax error."
+    - text: "`SELECT instrument_id FROM kurs UNION SELECT instrument_id FROM ausleihe;`"
+      correct: false
+      explain: "That is the union (∪): instruments that are taught **or** lent out."
+- id: t08-q012
+  status: draft
+  reviews: []
+  tags: [division, ausblick]
+  type: single
+  question: |-
+    (Outlook: division) Observatory: `π_{mnr, tnr}(Sitzung)` contains (1, T2), (1, T3), (2, T2), (3, T2). `π_{tnr}(Teleskop)` contains T1, T2, T3. What does `π_{mnr, tnr}(Sitzung) ÷ π_{tnr}(Teleskop)` return?
+  options:
+    - text: "The empty relation (with attribute mnr)"
+      correct: true
+      explain: "We are looking for members who have used **all** three telescopes. Nobody has used T1, so nobody satisfies the condition."
+    - text: "{(1)}"
+      correct: false
+      explain: "Ada has used T2 and T3, but not T1. That would be the result for a divisor {T2, T3}."
+    - text: "{(1), (2), (3)}"
+      correct: false
+      explain: "These are all members with **any** session, i.e. “at least one” instead of “all”."
+    - text: "{(T2)}"
+      correct: false
+      explain: "The result has the attributes of the dividend that are not in the divisor, i.e. mnr and not tnr."
+- id: t08-q013
+  status: draft
+  reviews: []
+  tags: [natural-join]
+  type: truefalse
+  question: |-
+    A natural join of two relations **without** common attributes returns the empty relation.
+  options:
+    - text: "True"
+      correct: false
+      explain: "Without common attributes there is no equality condition that excludes anything."
+    - text: "False"
+      correct: true
+      explain: "Correct: the result is the Cartesian product of the two relations."
+- id: t08-q014
+  status: draft
+  reviews: []
+  tags: [produkt]
+  type: single
+  question: |-
+    `Mitglied(mnr, name, stufe)` has 4 tuples, `Teleskop(tnr, modell, oeffnung)` has 3 tuples. What are the degree and cardinality of `Mitglied × Teleskop`?
+  options:
+    - text: "Degree 6, cardinality 12"
+      correct: true
+      explain: "Degrees add (3 + 3), cardinalities multiply (4 · 3)."
+    - text: "Degree 6, cardinality 7"
+      correct: false
+      explain: "In the product, cardinalities are multiplied, not added."
+    - text: "Degree 3, cardinality 12"
+      correct: false
+      explain: "The product contains the attributes of both relations."
+    - text: "Degree 9, cardinality 12"
+      correct: false
+      explain: "Degrees are added, not multiplied."
+- id: t08-q015
+  status: draft
+  reviews: []
+  tags: [semi-join]
+  type: single
+  question: |-
+    Publisher: `Autorin(anr, name)` contains (1, Ilse), (2, Jana), (3, Kim). `Buch(isbn, anr)` contains (B1, 2), (B2, 2), (B3, 3), (B4, 5).
+    What does the **right** semi-join `Autorin ⋊ Buch` return?
+  options:
+    - text: "3 tuples with the attributes isbn, anr: (B1, 2), (B2, 2), (B3, 3)"
+      correct: true
+      explain: "⋊ outputs the tuples of the right relation that have a partner on the left. B4 is missing because there is no author 5."
+    - text: "2 tuples with the attributes anr, name: (2, Jana), (3, Kim)"
+      correct: false
+      explain: "That is the left semi-join `Autorin ⋉ Buch`. Direction confused: `R ⋊ S = π_{attributes of S}(R ⋈ S)` projects onto the attributes of the right relation."
+    - text: "1 tuple: (B4, 5)"
+      correct: false
+      explain: "These are the books **without** a partner, i.e. the anti-join `Buch ▷ Autorin`."
+    - text: "2 tuples with the attributes isbn, anr: (B1, 2), (B3, 3), because author 2 counts only once"
+      correct: false
+      explain: "Each Buch tuple is checked individually. B1 and B2 are different tuples and are both kept; only identical tuples are merged."
+- id: t08-q016
+  status: draft
+  reviews: []
+  tags: [vereinigungsvertraeglichkeit, mengenoperationen, umbenennung]
+  type: multi
+  question: |-
+    The course standard applies: union-compatible means same degree, same attribute names, same domains and same order.
+    Given are `Kundin(name, ort)` and `Lieferant(firma, ort)`; name, firma and ort are each texts with the same domain. Which statements are correct?
+  options:
+    - text: "`Kundin ∪ Lieferant` is not permitted under the course standard."
+      correct: true
+      explain: "Degree and domains match, but the names name and firma differ."
+    - text: "`Kundin ∪ ρ_{name←firma}(Lieferant)` is permitted."
+      correct: true
+      explain: "After the rename, both sides have the attributes name and ort."
+    - text: "`π_{ort}(Kundin) − π_{ort}(Lieferant)` is permitted."
+      correct: true
+      explain: "Both sides have only the attribute ort, so the same degree, name and domain."
+    - text: "In SQL, a `UNION` of two tables with these columns fails because of the different column names."
+      correct: false
+      explain: "SQL works position-based: it checks only the number of columns and compatible types. The names of the result columns come from the first query."
+- id: t08-q017
+  status: draft
+  reviews: []
+  tags: [grundlagen, kalkuel]
+  type: single
+  question: |-
+    Which statement correctly distinguishes relational algebra from relational calculus?
+  options:
+    - text: "The algebra prescribes the computation steps (procedural), the calculus only the condition on the result (declarative)."
+      correct: true
+      explain: "That is exactly the difference. Both describe queries on relations, but in different ways."
+    - text: "The calculus prescribes the computation steps (procedural), the algebra only the condition on the result (declarative)."
+      correct: false
+      explain: "Swapped. The algebra prescribes operators in a certain order, the calculus only a logical condition."
+    - text: "The algebra works with sets of tuples, whereas the calculus, like SQL, works with multisets."
+      correct: false
+      explain: "Both work with relations as sets. Multisets are a property of SQL."
+    - text: "The calculus is the algebra in a different notation, with operator names instead of Greek symbols."
+      correct: false
+      explain: "Variants such as `SEL[…](R)` are notations of the algebra. The calculus describes queries in a fundamentally different way, via logical formulas."
+- id: t08-q018
+  status: draft
+  reviews: []
+  tags: [umbenennung, notation]
+  type: multi
+  question: |-
+    In the relation `Mitglied(mnr, name, stufe)`, the attribute mnr is to be renamed to nummer. Which notations achieve this?
+  options:
+    - text: "`ρ_{nummer←mnr}(Mitglied)`"
+      correct: true
+      explain: "Subscript notation: the arrow points to the new name nummer."
+    - text: "`Mitglied[mnr→nummer]`"
+      correct: true
+      explain: "Linear form with the old name first. Here, too, the arrow points to the new name."
+    - text: "`Mitglied[nummer←mnr]`"
+      correct: true
+      explain: "Linear form without ρ, with the new name first. Again, the arrow points to the new name."
+    - text: "`ρ_{mnr←nummer}(Mitglied)`"
+      correct: false
+      explain: "Here the arrow points to mnr. This would mean renaming an attribute nummer to mnr, and no such attribute exists."
+- id: t08-q019
+  status: draft
+  reviews: []
+  tags: [notation, join, equi-join]
+  type: single
+  question: |-
+    An expression is given in function notation: `JOIN(Mitglied, Mitglied.mnr = Sitzung.mnr, Sitzung)` with `Mitglied(mnr, name, stufe)` and `Sitzung(mnr, tnr, objekt)`. Which expression in subscript notation is meant?
+  options:
+    - text: "`Mitglied ⋈_{Mitglied.mnr=Sitzung.mnr} Sitzung` with 6 attributes"
+      correct: true
+      explain: "In function notation, the condition is placed between the two relations. It is an equi-join; both mnr columns remain."
+    - text: "`Mitglied ⋈ Sitzung` with 5 attributes"
+      correct: false
+      explain: "The natural join would have the function form `NATURALJOIN(Mitglied, Sitzung)` without a condition, and only one mnr column."
+    - text: "`Mitglied ⋉_{Mitglied.mnr=Sitzung.mnr} Sitzung`"
+      correct: false
+      explain: "A semi-join would have a function name of its own (SEMIJOIN). JOIN keeps the attributes of both sides."
+    - text: "`σ_{Mitglied.mnr=Sitzung.mnr}(Mitglied) × Sitzung`"
+      correct: false
+      explain: "The condition uses attributes of both relations and cannot be applied to Mitglied alone."
+- id: t08-q020
+  status: draft
+  reviews: []
+  tags: [sql, durchschnitt, firebird, "null"]
+  type: truefalse
+  question: |-
+    Music school database: `kurs.raum_id` and `termin.raum_id` may both be NULL. The PostgreSQL query `SELECT raum_id FROM kurs INTERSECT SELECT raum_id FROM termin;` and the Firebird substitute form `SELECT DISTINCT k.raum_id FROM kurs k WHERE EXISTS (SELECT 1 FROM termin t WHERE t.raum_id = k.raum_id);` **always** return the same result.
+  options:
+    - text: "True"
+      correct: false
+      explain: "INTERSECT treats two NULL values as equal and then returns a NULL row. The comparison `t.raum_id = k.raum_id` is never true for NULL, so the EXISTS variant does not return this row."
+    - text: "False"
+      correct: true
+      explain: "Correct: as soon as both columns contain NULL, the results differ by one NULL row. Without NULL values, both are the same."
