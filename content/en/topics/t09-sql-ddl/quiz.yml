@@ -1,0 +1,469 @@
+- id: t09-q001
+  status: draft
+  reviews: []
+  tags: [sprachklassen]
+  type: single
+  question: "Which sublanguage does `ALTER TABLE kunde ADD geburtstag DATE` belong to?"
+  options:
+    - text: "DDL"
+      correct: true
+      explain: "The statement changes the structure of the table, not its content. Structural changes with CREATE, ALTER and DROP are DDL."
+    - text: "DML"
+      correct: false
+      explain: "DML changes rows (INSERT, UPDATE, DELETE). Here a new column is created, i.e. a schema change."
+    - text: "DCL"
+      correct: false
+      explain: "DCL grants and revokes privileges (GRANT, REVOKE)."
+    - text: "TCL"
+      correct: false
+      explain: "TCL controls transactions (COMMIT, ROLLBACK)."
+- id: t09-q002
+  status: draft
+  reviews: []
+  tags: [sprachklassen]
+  type: multi
+  question: "Which of the following statements belong to DML (Data Manipulation Language)?"
+  options:
+    - text: "`INSERT INTO tier (name) VALUES ('Luna')`"
+      correct: true
+      explain: "INSERT adds rows and thus changes the content."
+    - text: "`DELETE FROM tier WHERE tier_id = 4`"
+      correct: true
+      explain: "DELETE removes rows, so DML."
+    - text: "`DROP TABLE tier`"
+      correct: false
+      explain: "DROP removes the object itself including its structure. That is DDL, even though all data are lost in the process."
+    - text: "`GRANT SELECT ON tier TO praktikant`"
+      correct: false
+      explain: "GRANT grants privileges and belongs to DCL."
+    - text: "`UPDATE tier SET gewicht = 4.2 WHERE tier_id = 1`"
+      correct: true
+      explain: "UPDATE changes values of existing rows, so DML."
+- id: t09-q003
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric]
+  type: single
+  question: "According to the declaration (SQL standard, PostgreSQL), which is the largest value that a column of type `NUMERIC(5,2)` can hold?"
+  options:
+    - text: "999.99"
+      correct: true
+      explain: "5 digits in total, 2 of them after the decimal point, which leaves 3 digits before the decimal point. Watch out: Firebird 3 does not enforce the precision. It stores the value internally as an integer and also accepts larger values. There, only a CHECK secures a real upper limit."
+    - text: "99,999.99"
+      correct: false
+      explain: "Here the 5 was read as the number of digits before the decimal point. But the first number is the total number of digits."
+    - text: "99.999"
+      correct: false
+      explain: "The second number (2) gives the digits after the decimal point, not the digits before it."
+    - text: "9,999,999.99"
+      correct: false
+      explain: "The specification (5,2) does not allow that many digits."
+- id: t09-q004
+  status: draft
+  reviews: []
+  tags: [datentypen, boolean, firebird]
+  type: truefalse
+  question: "In Firebird 3, there is no BOOLEAN data type; you have to use `SMALLINT` or `CHAR(1)` instead."
+  options:
+    - text: "True"
+      correct: false
+      explain: "That applied to older versions. Since Firebird 3.0, there has been BOOLEAN with TRUE, FALSE and UNKNOWN."
+    - text: "False"
+      correct: true
+      explain: "Firebird 3 knows BOOLEAN. A column such as `aktiv BOOLEAN DEFAULT TRUE NOT NULL` is valid."
+- id: t09-q005
+  status: draft
+  reviews: []
+  tags: [datentypen, zeichenketten]
+  type: single
+  question: "The value `'AB'` is inserted into a column `kuerzel CHAR(5)`. What is stored afterwards?"
+  options:
+    - text: "`'AB'` with three trailing spaces"
+      correct: true
+      explain: "CHAR has a fixed length; shorter values are padded with spaces up to the specified length."
+    - text: "`'AB'` without spaces"
+      correct: false
+      explain: "That is how VARCHAR behaves. With CHAR, the value is padded. Comparisons such as `kuerzel = 'AB'` are still true."
+    - text: "Error, because the value is too short"
+      correct: false
+      explain: "Too short is never an error. Errors occur only when a value is longer than the column."
+    - text: "`'AB'` with three leading spaces"
+      correct: false
+      explain: "The padding happens on the right, not on the left."
+- id: t09-q006
+  status: draft
+  reviews: []
+  tags: [constraints, unique, "null"]
+  type: single
+  question: "The column `email` of a table has a UNIQUE constraint but no NOT NULL. How many rows may have `email = NULL` in Firebird 3 and PostgreSQL?"
+  options:
+    - text: "Any number"
+      correct: true
+      explain: "For UNIQUE, two NULL values do not count as equal. So there is no conflict between them. This applies here because the constraint has only one column. With a multi-column UNIQUE with some NULLs, Firebird 3 behaves differently from PostgreSQL."
+    - text: "At most one"
+      correct: false
+      explain: "That would be the case if NULL were compared like a normal value. UNIQUE does not behave this way by default in Firebird 3 and PostgreSQL."
+    - text: "None, because UNIQUE forbids NULL"
+      correct: false
+      explain: "Only NOT NULL or the PRIMARY KEY forbids NULL. UNIQUE alone allows NULL."
+    - text: "No row as soon as another email address occurs twice"
+      correct: false
+      explain: "Duplicate real email addresses are already rejected on insertion. That has nothing to do with NULL values."
+- id: t09-q007
+  status: draft
+  reviews: []
+  tags: [constraints, check, "null"]
+  type: single
+  question: "A column is defined as `rabatt SMALLINT CHECK (rabatt BETWEEN 0 AND 30)`. What happens on `INSERT` if `rabatt` is NULL?"
+  options:
+    - text: "The row is accepted."
+      correct: true
+      explain: "`NULL BETWEEN 0 AND 30` yields UNKNOWN. A CHECK rejects only if the condition is FALSE."
+    - text: "The row is rejected because NULL does not lie between 0 and 30."
+      correct: false
+      explain: "A typical misconception. To forbid NULL, the column additionally needs NOT NULL."
+    - text: "The DBMS automatically inserts 0."
+      correct: false
+      explain: "Only a DEFAULT 0 would do that, and only if the column is not named in the INSERT."
+    - text: "The statement is invalid because CHECK is only allowed together with NOT NULL."
+      correct: false
+      explain: "CHECK and NOT NULL are independent of each other."
+- id: t09-q008
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, firebird]
+  type: single
+  question: "Which referential action does Firebird 3 **not** accept in `ON DELETE …`?"
+  options:
+    - text: "`RESTRICT`"
+      correct: true
+      explain: "Firebird 3 knows NO ACTION, CASCADE, SET NULL and SET DEFAULT. RESTRICT exists e.g. in PostgreSQL. In Firebird, you write NO ACTION or omit the clause."
+    - text: "`NO ACTION`"
+      correct: false
+      explain: "NO ACTION is allowed in Firebird and is even the default when nothing is specified."
+    - text: "`SET DEFAULT`"
+      correct: false
+      explain: "SET DEFAULT is allowed in Firebird 3."
+    - text: "`CASCADE`"
+      correct: false
+      explain: "CASCADE is allowed in Firebird 3, with ON DELETE and with ON UPDATE."
+- id: t09-q009
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-null]
+  type: single
+  question: |-
+    Given `spieler(spieler_id, name, team_id)` with `team_id` nullable and `FOREIGN KEY (team_id) REFERENCES team (team_id) ON DELETE SET NULL`. Team 3 has two players. What does `DELETE FROM team WHERE team_id = 3` do?
+  options:
+    - text: "Team 3 is deleted; the two players remain with `team_id = NULL`."
+      correct: true
+      explain: "SET NULL breaks the link instead of deleting the child rows."
+    - text: "Team 3 and both players are deleted."
+      correct: false
+      explain: "That would be ON DELETE CASCADE."
+    - text: "The DELETE is rejected because players still refer to team 3."
+      correct: false
+      explain: "That would be NO ACTION, i.e. the behavior without a clause."
+    - text: "Team 3 is deleted; the players keep `team_id = 3`."
+      correct: false
+      explain: "That would violate referential integrity. A DBMS with active foreign key checking does not allow such orphaned values. (If checking is switched off, for instance in SQLite without `PRAGMA foreign_keys = ON`, they do actually arise.)"
+- id: t09-q010
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-null, not-null]
+  type: single
+  question: "An FK column is `NOT NULL` and has `ON DELETE SET NULL`. The parent row with child rows is deleted. What happens?"
+  options:
+    - text: "The DELETE fails with an error; nothing is changed."
+      correct: true
+      explain: "SET NULL would violate NOT NULL. The DBMS therefore rejects the entire statement."
+    - text: "The child rows are deleted instead."
+      correct: false
+      explain: "The DBMS never switches to a different action such as CASCADE on its own."
+    - text: "The child rows get NULL anyway; NOT NULL is ignored."
+      correct: false
+      explain: "Referential actions do not override other constraints."
+    - text: "The table cannot be created like this in the first place."
+      correct: false
+      explain: "Firebird and PostgreSQL accept the definition. The contradiction only shows up on deletion."
+- id: t09-q011
+  status: draft
+  reviews: []
+  tags: [identity, firebird, dialekt]
+  type: single
+  question: "In Firebird 3, `id INTEGER GENERATED BY DEFAULT AS IDENTITY (START WITH 100) PRIMARY KEY` is created. Which ID does the first row get that is inserted without `id`?"
+  options:
+    - text: "101"
+      correct: true
+      explain: "In Firebird 3, START WITH sets the value before the first number. The counter is at 100, and the first ID is 101."
+    - text: "100"
+      correct: false
+      explain: "That is how PostgreSQL (and the SQL standard) behaves. Firebird 3 deviates here."
+    - text: "1"
+      correct: false
+      explain: "1 would be the first ID without START WITH."
+    - text: "0"
+      correct: false
+      explain: "0 is the initial state of a sequence without START WITH. Only the next value is assigned."
+- id: t09-q012
+  status: draft
+  reviews: []
+  tags: [sequenz, generator, firebird]
+  type: multi
+  question: "With which expressions do you fetch the next value of the sequence `seq_ticket` (increment 1) in Firebird 3?"
+  options:
+    - text: "`NEXT VALUE FOR seq_ticket`"
+      correct: true
+      explain: "The form from the SQL standard, recommended in Firebird."
+    - text: "`GEN_ID(seq_ticket, 1)`"
+      correct: true
+      explain: "The classic Firebird function. The second parameter is the increment."
+    - text: "`nextval('seq_ticket')`"
+      correct: false
+      explain: "That is the PostgreSQL function. Firebird does not know it."
+    - text: "`GEN_ID(seq_ticket, 0)`"
+      correct: false
+      explain: "With step 0, you only read the current value without incrementing it."
+    - text: "`seq_ticket.NEXTVAL`"
+      correct: false
+      explain: "This notation comes from Oracle."
+- id: t09-q013
+  status: draft
+  reviews: []
+  tags: [alter-table, not-null, firebird]
+  type: single
+  question: "The table `artikel` contains 500 rows. In Firebird 3, `ALTER TABLE artikel ADD gewicht_g INTEGER NOT NULL` is executed. What happens?"
+  options:
+    - text: "The statement fails because the existing rows would have no value."
+      correct: true
+      explain: "Since Firebird 3.0, a NOT NULL column without DEFAULT cannot be added to a populated table."
+    - text: "The column is created, and all rows get 0."
+      correct: false
+      explain: "Without DEFAULT, there is no value the DBMS could insert. 0 is never assumed automatically."
+    - text: "The column is created, and the existing rows contain NULL."
+      correct: false
+      explain: "That would violate NOT NULL. Firebird 3 therefore rejects the statement."
+    - text: "The existing rows are deleted."
+      correct: false
+      explain: "DDL never silently deletes data."
+- id: t09-q014
+  status: draft
+  reviews: []
+  tags: [drop, reihenfolge]
+  type: single
+  question: "`sitzplatz` refers to `saal` via an FK, and `saal` to `theater`. In which order can the three tables be dropped with `DROP TABLE`?"
+  options:
+    - text: "sitzplatz, saal, theater"
+      correct: true
+      explain: "First the tables that nothing refers to any more. Each DROP also removes the FKs of the dropped table."
+    - text: "theater, saal, sitzplatz"
+      correct: false
+      explain: "That is the order of creation. When dropping, `DROP TABLE theater` fails as long as `saal` refers to it."
+    - text: "saal, sitzplatz, theater"
+      correct: false
+      explain: "`saal` is still referenced by `sitzplatz` and therefore cannot be dropped first."
+    - text: "Any order; DROP TABLE ignores foreign keys."
+      correct: false
+      explain: "Firebird rejects DROP TABLE when dependencies exist. So does PostgreSQL without CASCADE."
+- id: t09-q015
+  status: draft
+  reviews: []
+  tags: [domain]
+  type: truefalse
+  question: "In `CREATE DOMAIN d_menge AS INTEGER CHECK (VALUE > 0)`, `VALUE` stands for the value of the column or variable that uses the domain."
+  options:
+    - text: "True"
+      correct: true
+      explain: "The domain does not know the column name. VALUE is therefore the placeholder for the value to be checked."
+    - text: "False"
+      correct: false
+      explain: "It does: VALUE is exactly this placeholder, in Firebird as in PostgreSQL."
+- id: t09-q016
+  status: draft
+  reviews: []
+  tags: [default, firebird, syntax]
+  type: single
+  question: "Which column definition is valid in Firebird 3?"
+  options:
+    - text: "`zustand VARCHAR(10) DEFAULT 'neu' NOT NULL`"
+      correct: true
+      explain: "In Firebird, DEFAULT comes before constraints such as NOT NULL."
+    - text: "`zustand VARCHAR(10) NOT NULL DEFAULT 'neu'`"
+      correct: false
+      explain: "Valid in PostgreSQL, a syntax error in Firebird: DEFAULT must come before NOT NULL."
+    - text: "`zustand VARCHAR DEFAULT 'neu' NOT NULL`"
+      correct: false
+      explain: "In Firebird, the length is mandatory for VARCHAR."
+    - text: "`zustand VARCHAR(10) DEFAULT neu NOT NULL`"
+      correct: false
+      explain: "A text default must be in single quotes; otherwise `neu` is read as an identifier."
+- id: t09-q017
+  status: draft
+  reviews: []
+  tags: [default, firebird]
+  type: multi
+  question: "Which specifications are allowed as the `DEFAULT` of a column in Firebird 3?"
+  options:
+    - text: "`DEFAULT 0`"
+      correct: true
+      explain: "A literal is always allowed."
+    - text: "`DEFAULT CURRENT_DATE`"
+      correct: true
+      explain: "CURRENT_DATE is a context variable and therefore allowed."
+    - text: "`DEFAULT NULL`"
+      correct: true
+      explain: "NULL is explicitly allowed (and the default anyway)."
+    - text: "`DEFAULT NEXT VALUE FOR seq_nr`"
+      correct: false
+      explain: "Firebird only allows a literal, NULL or a context variable as a default. For sequence values, you use an identity or a trigger. PostgreSQL, by contrast, allows `DEFAULT nextval('seq_nr')`."
+    - text: "`DEFAULT (SELECT MAX(nr) + 1 FROM beleg)`"
+      correct: false
+      explain: "Subqueries are not allowed as a default, not in PostgreSQL either. With concurrent access, there would be duplicate numbers anyway."
+- id: t09-q018
+  status: draft
+  reviews: []
+  tags: [constraints, primary-key, zusammengesetzter-schluessel]
+  type: single
+  question: "A table `einsatz` is to get a primary key made up of `helfer_id` and `schicht_id`. Which formulation is correct?"
+  options:
+    - text: "A table constraint `CONSTRAINT pk_einsatz PRIMARY KEY (helfer_id, schicht_id)`"
+      correct: true
+      explain: "A composite key names several columns and is therefore only possible as a table constraint."
+    - text: "`PRIMARY KEY` after both column definitions"
+      correct: false
+      explain: "That would be two primary keys. The table is rejected, because there is at most one PK."
+    - text: "`UNIQUE` after both columns"
+      correct: false
+      explain: "That makes each column unique on its own. A helper could then have only a single shift."
+    - text: "`PRIMARY KEY` only after `helfer_id`"
+      correct: false
+      explain: "Then each helper would be allowed only once. But what is meant is the uniqueness of the combination."
+- id: t09-q019
+  status: draft
+  reviews: []
+  tags: [alter-table, alter-column, firebird]
+  type: single
+  question: "In Firebird 3, the column `email VARCHAR(60) UNIQUE` is to be lengthened to `VARCHAR(100)`. What happens with `ALTER TABLE kunde ALTER COLUMN email TYPE VARCHAR(100)`?"
+  options:
+    - text: "Firebird rejects the change because the column is part of a UNIQUE constraint."
+      correct: true
+      explain: "Firebird does not change the type of columns in PRIMARY KEY, UNIQUE or FOREIGN KEY constraints. You have to remove the constraint beforehand and re-create it afterwards."
+    - text: "The column is lengthened because there is no risk of data loss."
+      correct: false
+      explain: "That would be correct for a column without such a constraint. Here, the UNIQUE binding prevents the change."
+    - text: "The column is lengthened and the UNIQUE constraint is removed automatically."
+      correct: false
+      explain: "DDL never silently removes constraints."
+    - text: "Error, because Firebird does not know `TYPE` and requires `MODIFY`."
+      correct: false
+      explain: "`ALTER COLUMN … TYPE …` is the correct Firebird syntax. `MODIFY` comes from MySQL/Oracle."
+- id: t09-q020
+  status: draft
+  reviews: []
+  tags: [constraints, unique, "null", dialekt]
+  type: single
+  question: |-
+    A table `einteilung(helfer_id, schicht_id, posten)` has `CONSTRAINT uq_einteilung UNIQUE (schicht_id, posten)`, and `posten` is nullable. It already contains the row `(1, 5, NULL)`. Now `(2, 5, NULL)` is inserted. What happens in Firebird 3 and in PostgreSQL?
+  options:
+    - text: "Firebird 3 rejects the row, PostgreSQL accepts it."
+      correct: true
+      explain: "Firebird 3 sees a duplicate if the same key columns are NULL in both rows and the remaining ones have equal values (here `schicht_id = 5`). PostgreSQL treats every combination with a NULL as distinct."
+    - text: "Both accept the row because NULL is never equal to NULL."
+      correct: false
+      explain: "That applies to a single-column UNIQUE. With a multi-column UNIQUE with some NULLs, Firebird 3 deviates."
+    - text: "Both reject the row."
+      correct: false
+      explain: "PostgreSQL accepts it. Only with `UNIQUE NULLS NOT DISTINCT` would PostgreSQL reject it."
+    - text: "PostgreSQL rejects the row, Firebird 3 accepts it."
+      correct: false
+      explain: "Exactly the other way round. In Firebird 3, only completely empty keys are allowed several times."
+- id: t09-q021
+  status: draft
+  reviews: []
+  tags: [datentypen, numeric, firebird, dialekt]
+  type: truefalse
+  question: "In Firebird 3, `preis NUMERIC(5,2)` is enough to reliably reject prices above 999.99."
+  options:
+    - text: "True"
+      correct: false
+      explain: "Firebird 3 does not enforce the precision. Internally, `NUMERIC(5,2)` is an integer with two implied decimal places, and 5,000.00 is accepted too."
+    - text: "False"
+      correct: true
+      explain: "Correct. The upper limit is secured with a CHECK, e.g. `CHECK (preis BETWEEN 0 AND 999.99)`. PostgreSQL would already reject 5,000.00 because of the precision."
+- id: t09-q022
+  status: draft
+  reviews: []
+  tags: [alter-table, umbenennen, firebird]
+  type: single
+  question: "In Firebird 3, there is a view `v_freie_zimmer` whose query reads the column `zimmer.betten`. What happens with `ALTER TABLE zimmer ALTER COLUMN betten TO bettenzahl`?"
+  options:
+    - text: "The statement fails because the column is used in a view."
+      correct: true
+      explain: "Firebird 3 does not rename a column that occurs in a view, a trigger, a procedure or a constraint. You first remove or change the dependent object, rename the column and then re-create the object with the new name."
+    - text: "The column is renamed, and the view is adjusted automatically."
+      correct: false
+      explain: "Firebird 3 does not adjust dependent objects; it rejects the renaming."
+    - text: "The column is renamed, and the view is silently dropped."
+      correct: false
+      explain: "In Firebird, DDL never silently removes dependent objects."
+    - text: "Syntax error; Firebird only knows `RENAME COLUMN`."
+      correct: false
+      explain: "`ALTER COLUMN alt TO neu` is the Firebird syntax. `RENAME COLUMN` is the PostgreSQL form."
+- id: t09-q023
+  status: draft
+  reviews: []
+  tags: [referenzielle-aktionen, set-default]
+  type: single
+  question: |-
+    `artikel.kategorie_id INTEGER DEFAULT 0 NOT NULL` has `FOREIGN KEY (kategorie_id) REFERENCES kategorie (kategorie_id) ON DELETE SET DEFAULT`. In `kategorie` there is **no** row with `kategorie_id = 0`. What happens with `DELETE FROM kategorie WHERE kategorie_id = 4` if articles exist for category 4?
+  options:
+    - text: "The DELETE fails; nothing is changed."
+      correct: true
+      explain: "SET DEFAULT would set the articles to 0. Because there is no category 0, this violates the foreign key, and the entire statement is rejected. The remedy is a placeholder category 0."
+    - text: "The articles get `kategorie_id = 0`, and category 4 is deleted."
+      correct: false
+      explain: "That only happens if the placeholder row with key 0 exists."
+    - text: "The articles get NULL."
+      correct: false
+      explain: "SET DEFAULT inserts the default, not NULL. Besides, the column is NOT NULL."
+    - text: "The articles are deleted as well."
+      correct: false
+      explain: "That would be CASCADE. The DBMS never switches the action on its own."
+- id: t09-q024
+  status: draft
+  reviews: []
+  tags: [alter-table, check, firebird]
+  type: single
+  question: "In Firebird 3, the existing constraint `ck_zimmer_betten CHECK (betten BETWEEN 1 AND 4)` is to allow up to 6 beds in the future. Which way is correct?"
+  options:
+    - text: "`DROP CONSTRAINT ck_zimmer_betten`, then `ADD CONSTRAINT ck_zimmer_betten CHECK (betten BETWEEN 1 AND 6)`"
+      correct: true
+      explain: "A condition cannot be changed directly. You drop the constraint and create it anew."
+    - text: "`ALTER CONSTRAINT ck_zimmer_betten CHECK (betten BETWEEN 1 AND 6)`"
+      correct: false
+      explain: "This form does not exist in Firebird 3. PostgreSQL knows `ALTER CONSTRAINT` only for properties of foreign keys."
+    - text: "Add a second constraint `ck_zimmer_betten2 CHECK (betten BETWEEN 1 AND 6)`"
+      correct: false
+      explain: "Both constraints then apply at the same time. 5 and 6 beds remain forbidden because of the old constraint."
+    - text: "`ALTER COLUMN betten TYPE SMALLINT CHECK (betten BETWEEN 1 AND 6)`"
+      correct: false
+      explain: "`ALTER COLUMN … TYPE` only changes the data type and does not take a CHECK."
+- id: t09-q025
+  status: draft
+  reviews: []
+  tags: [alter-table, syntax, firebird]
+  type: single
+  question: "Which statement adds two columns to the table `zimmer` in **one** statement in Firebird 3?"
+  options:
+    - text: "`ALTER TABLE zimmer ADD balkon BOOLEAN, ADD etage SMALLINT;`"
+      correct: true
+      explain: "Several subcommands are joined with a comma, each with its own `ADD`, without parentheses and without `COLUMN`."
+    - text: "`ALTER TABLE zimmer ADD (balkon BOOLEAN, etage SMALLINT);`"
+      correct: false
+      explain: "The parenthesized form comes from other dialects. Firebird rejects parentheses around the column definition."
+    - text: "`ALTER TABLE zimmer ADD COLUMN balkon BOOLEAN, ADD COLUMN etage SMALLINT;`"
+      correct: false
+      explain: "Valid in PostgreSQL. Firebird 3 does not know `COLUMN` after `ADD`."
+    - text: "`ALTER TABLE zimmer ADD balkon BOOLEAN etage SMALLINT;`"
+      correct: false
+      explain: "Without a comma and a second `ADD`, this is a syntax error."
