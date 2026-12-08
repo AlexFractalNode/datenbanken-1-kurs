@@ -1,0 +1,738 @@
+- id: t10-s001
+  status: draft
+  reviews: []
+  tags: [projektion, alias, berechnete-spalte]
+  db: musikschule
+  kind: query
+  prompt: |-
+    The school management wants to see the costs of a whole year. For **all** courses, output the title, the monthly fee and the fee for twelve months. The computed column should be named `jahresgebuehr`.
+
+    Columns: `titel`, `gebuehr_monat`, `jahresgebuehr`.
+  solution: |-
+    SELECT titel, gebuehr_monat, gebuehr_monat * 12 AS jahresgebuehr
+    FROM kurs;
+  ordered: false
+  hints:
+    - "The SELECT list may contain expressions, not just column names."
+    - "With `AS name` you give a computed column a name (alias)."
+  paper_mode: write
+- id: t10-s002
+  status: draft
+  reviews: []
+  tags: [distinct, order-by]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which towns do the persons of the music school come from? Each town should appear **only once**, sorted alphabetically in ascending order.
+
+    Column: `ort`.
+  solution: |-
+    SELECT DISTINCT ort
+    FROM person
+    ORDER BY ort;
+  ordered: true
+  hints:
+    - "Without a qualifier, SELECT returns every row, i.e. each town as often as there are persons living there."
+    - "`DISTINCT` directly after `SELECT` removes duplicate result rows."
+  paper_mode: write
+- id: t10-s003
+  status: draft
+  reviews: []
+  tags: [where, in, vergleich, "null"]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Inexpensive rental instruments among the string instruments are wanted: all instruments of the families `'Streich'` or `'Zupf'` whose monthly rental fee is **under €15**.
+
+    Columns: `bezeichnung`, `familie`, `leihgebuehr`.
+  solution: |-
+    SELECT bezeichnung, familie, leihgebuehr
+    FROM instrument
+    WHERE familie IN ('Streich', 'Zupf')
+      AND leihgebuehr < 15;
+  ordered: false
+  hints:
+    - "`familie IN ('Streich', 'Zupf')` is a shorthand for two equality conditions combined with OR."
+    - "“Under €15” means `< 15`, not `<= 15`. An instrument at exactly €15.00 is not included."
+  paper_mode: write
+- id: t10-s004
+  status: draft
+  reviews: []
+  tags: [where, like, platzhalter]
+  db: musikschule
+  kind: query
+  prompt: |-
+    For a name badge layout, short first names are wanted: all persons whose first name begins with **L** and is **exactly four characters** long. Solve the task with `LIKE` only, without a length function.
+
+    Columns: `person_id`, `vorname`, `nachname`.
+  solution: |-
+    SELECT person_id, vorname, nachname
+    FROM person
+    WHERE vorname LIKE 'L___';
+  ordered: false
+  hints:
+    - "`%` stands for any number of characters (including none), `_` for exactly one character."
+    - "After the L, exactly three more characters are needed."
+  paper_mode: write
+- id: t10-s005
+  status: draft
+  reviews: []
+  tags: [where, is-null]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Addresses are missing for a group email. Output all persons who have **no email address** but **a phone number** on file, so that the office can call them.
+
+    Columns: `vorname`, `nachname`, `telefon`.
+  solution: |-
+    SELECT vorname, nachname, telefon
+    FROM person
+    WHERE email IS NULL
+      AND telefon IS NOT NULL;
+  ordered: false
+  hints:
+    - "`email = NULL` is never true. There is a separate predicate for missing values."
+    - "The counterpart of `IS NULL` is `IS NOT NULL`."
+  paper_mode: write
+- id: t10-s006
+  status: draft
+  reviews: []
+  tags: [where, between, datum]
+  db: firma
+  kind: query
+  prompt: |-
+    The HR department is planning anniversaries. Output all employees who joined **in the year 2017** (January 1 up to and including December 31). Use `BETWEEN` with date literals.
+
+    Columns: `mitarbeiter_id`, `vorname`, `nachname`, `eintritt`.
+  solution: |-
+    SELECT mitarbeiter_id, vorname, nachname, eintritt
+    FROM mitarbeiter
+    WHERE eintritt BETWEEN DATE '2017-01-01' AND DATE '2017-12-31';
+  ordered: false
+  dialect_note: "Firebird also implicitly converts strings such as `'01.01.2017'` (day.month.year) to a date; `BETWEEN '01.01.2017' AND '31.12.2017'` returns the same result there. In PostgreSQL, the interpretation of such strings depends on the DateStyle setting. `DATE 'YYYY-MM-DD'` is unambiguous in both systems."
+  hints:
+    - "`BETWEEN a AND b` includes both bounds."
+    - "You write date literals portably as `DATE 'YYYY-MM-DD'`."
+  paper_mode: write
+- id: t10-s007
+  status: draft
+  reviews: []
+  tags: [case, berechnete-spalte, order-by]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Assign each room to a category: from 10 seats `'Saal'`, from 4 seats `'Gruppenraum'`, otherwise `'Einzelraum'`. Sort by `raum_id`.
+
+    Columns: `bezeichnung`, `plaetze`, `kategorie`.
+
+    For the prediction on paper: the table `raum` contains exactly these six rows (without the columns `etage` and `hat_klavier`).
+
+    | raum_id | bezeichnung | plaetze |
+    | --- | --- | --- |
+    | 1 | R101 | 4 |
+    | 2 | R102 | 2 |
+    | 3 | R201 | 6 |
+    | 4 | R202 | 3 |
+    | 5 | Saal | 30 |
+    | 6 | Keller | 5 |
+  solution: |-
+    SELECT bezeichnung, plaetze,
+           CASE
+             WHEN plaetze >= 10 THEN 'Saal'
+             WHEN plaetze >= 4 THEN 'Gruppenraum'
+             ELSE 'Einzelraum'
+           END AS kategorie
+    FROM raum
+    ORDER BY raum_id;
+  ordered: true
+  hints:
+    - "A searched `CASE` checks the `WHEN` branches from top to bottom and takes the first true one."
+    - "Therefore, check the largest threshold first."
+    - "You may still sort by a column that is not output."
+  paper_mode: predict
+- id: t10-s008
+  status: draft
+  reviews: []
+  tags: [order-by, nulls-last, "null"]
+  db: firma
+  kind: query
+  prompt: |-
+    List all projects by budget in **ascending** order. Projects without a set budget should come **at the end**, in every database system. If the budget is the same, the `projekt_id` decides.
+
+    Columns: `projekt_id`, `titel`, `budget`.
+  solution: |-
+    SELECT projekt_id, titel, budget
+    FROM projekt
+    ORDER BY budget ASC NULLS LAST, projekt_id;
+  ordered: true
+  dialect_note: "Without `NULLS LAST`, Firebird 3 puts NULL at the beginning when sorting in ascending order, PostgreSQL at the end. The explicit specification applies in both systems."
+  hints:
+    - "Where NULL ends up without a specification depends on the database system."
+    - "`ASC` or `DESC` may be followed by `NULLS FIRST` or `NULLS LAST`."
+  paper_mode: write
+- id: t10-s009
+  status: draft
+  reviews: []
+  tags: [order-by, first-skip, ergebnisbegrenzung, dialekt]
+  db: musikschule
+  kind: query
+  prompt: |-
+    The most expensive course by monthly fee is a newly planned course. For a flyer, the **three following** places of the price list are needed, i.e. places 2 to 4 by monthly fee in descending order. If the fee is the same, the smaller `kurs_id` decides. Write the solution with `FIRST`/`SKIP` (Firebird).
+
+    Columns: `kurs_id`, `titel`, `gebuehr_monat`.
+  solution: |-
+    SELECT FIRST 3 SKIP 1 kurs_id, titel, gebuehr_monat
+    FROM kurs
+    ORDER BY gebuehr_monat DESC, kurs_id;
+  solution_pg: |-
+    SELECT kurs_id, titel, gebuehr_monat
+    FROM kurs
+    ORDER BY gebuehr_monat DESC, kurs_id
+    LIMIT 3 OFFSET 1;
+  ordered: true
+  dialect_note: "`FIRST n SKIP m` comes directly after `SELECT` in Firebird, `LIMIT n OFFSET m` at the end in PostgreSQL. The standard form `OFFSET 1 ROWS FETCH NEXT 3 ROWS ONLY` at the end of the query runs in both systems."
+  hints:
+    - "Without `ORDER BY`, it is not defined which rows are “the first ones”."
+    - "`SKIP 1` skips one row, `FIRST 3` then takes three."
+  paper_mode: write
+- id: t10-s010
+  status: draft
+  reviews: []
+  tags: [stringfunktionen, substring, position, konkatenation]
+  db: firma
+  kind: query
+  prompt: |-
+    For new door signs of the department with `abteilung_id = 4`, two texts are needed:
+    - `kuerzel`: first letter of the first name, then a period and a space, then the last name in uppercase letters (e.g. `X. MUSTER`),
+    - `benutzer`: the part of the email address **before** the `@`.
+
+    Sort by `mitarbeiter_id`. Columns: `mitarbeiter_id`, `kuerzel`, `benutzer`.
+  solution: |-
+    SELECT mitarbeiter_id,
+           SUBSTRING(vorname FROM 1 FOR 1) || '. ' || UPPER(nachname) AS kuerzel,
+           SUBSTRING(email FROM 1 FOR POSITION('@' IN email) - 1) AS benutzer
+    FROM mitarbeiter
+    WHERE abteilung_id = 4
+    ORDER BY mitarbeiter_id;
+  ordered: true
+  hints:
+    - "`||` concatenates strings."
+    - "`POSITION('@' IN email)` returns the position of the @ character; the part before it is one character shorter. If the `@` is missing, POSITION returns 0, the length would be −1 and the query would abort. Here, every address has an `@`."
+    - "`SUBSTRING(x FROM start FOR laenge)` works the same in Firebird and PostgreSQL."
+  paper_mode: write
+- id: t10-s011
+  status: draft
+  reviews: []
+  tags: [datumsfunktionen, extract, join, order-by]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which **completed** loans lasted **more than 100 days**? Output the loan ID, the instrument name, the inventory number without trailing spaces, the duration in days (`rueckgabe` minus `ausgabe`) as `tage` and the year of return as `rueckgabe_jahr`. Longest loan first; in case of a tie, by loan ID.
+
+    Columns: `ausleihe_id`, `bezeichnung`, `inventar_nr`, `tage`, `rueckgabe_jahr`.
+  solution: |-
+    SELECT a.ausleihe_id, i.bezeichnung, TRIM(a.inventar_nr) AS inventar_nr,
+           a.rueckgabe - a.ausgabe AS tage,
+           EXTRACT(YEAR FROM a.rueckgabe) AS rueckgabe_jahr
+    FROM ausleihe a
+    JOIN instrument i ON i.instrument_id = a.instrument_id
+    WHERE a.rueckgabe IS NOT NULL
+      AND a.rueckgabe - a.ausgabe > 100
+    ORDER BY tage DESC, a.ausleihe_id;
+  ordered: true
+  dialect_note: "In both systems, the difference of two DATE values yields the number of days. Firebird additionally has `DATEDIFF(DAY FROM a TO b)`, PostgreSQL does not."
+  hints:
+    - "Date minus date yields the number of days."
+    - "In WHERE, the alias `tage` is still unknown; write out the expression there. In ORDER BY, you may use the alias."
+    - "`inventar_nr` is `CHAR(8)` and is padded with spaces; `TRIM` removes them."
+  paper_mode: write
+- id: t10-s012
+  status: draft
+  reviews: []
+  tags: [group-by, having, where-vs-having, count]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which courses have at least **five active** enrollments? An enrollment is active if it has no withdrawal date. Output the course ID, the title and the number of active enrollments as `aktive`.
+
+    Columns: `kurs_id`, `titel`, `aktive`.
+  solution: |-
+    SELECT k.kurs_id, k.titel, COUNT(*) AS aktive
+    FROM kurs k
+    JOIN belegung b ON b.kurs_id = k.kurs_id
+    WHERE b.abgemeldet_am IS NULL
+    GROUP BY k.kurs_id, k.titel
+    HAVING COUNT(*) >= 5;
+  ordered: false
+  hints:
+    - "The condition “without withdrawal” concerns individual rows and therefore belongs in WHERE."
+    - "The condition “at least five” concerns groups and belongs in HAVING."
+    - "Every non-aggregated column of the SELECT list must appear in GROUP BY."
+  paper_mode: write
+- id: t10-s013
+  status: draft
+  reviews: []
+  tags: [group-by, having, avg, min, null-in-aggregaten, dialekt]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Create a course overview per **instrument family**, but only for families with **at least two** courses. Only courses with an instrument are taken into account. Output:
+    - `familie`,
+    - `kurse`: number of courses,
+    - `durchschnitt`: average monthly fee of these courses, **rounded to two decimal places**,
+    - `guenstigste_leihe`: the lowest rental fee among the instruments of these courses. If none of them is available for loan (rental fee NULL), **NULL should appear here, not 0**.
+
+    Your statement should return the rounded average correctly **in Firebird 3 as well**, not only in PostgreSQL, in which the automatic check runs here.
+
+    Columns: `familie`, `kurse`, `durchschnitt`, `guenstigste_leihe`.
+  solution: |-
+    SELECT i.familie,
+           COUNT(*) AS kurse,
+           CAST(AVG(CAST(k.gebuehr_monat AS NUMERIC(12,4))) AS NUMERIC(12,2)) AS durchschnitt,
+           MIN(i.leihgebuehr) AS guenstigste_leihe
+    FROM kurs k
+    JOIN instrument i ON i.instrument_id = k.instrument_id
+    GROUP BY i.familie
+    HAVING COUNT(*) >= 2;
+  ordered: false
+  dialect_note: "Firebird truncates `AVG` over `NUMERIC(8,2)` to two decimal places, PostgreSQL calculates exactly. Calculating with four places first and then converting to `NUMERIC(12,2)` returns the same rounded value in both systems. `ROUND(AVG(k.gebuehr_monat * 1.0000), 2)` is equivalent. Not equivalent in Firebird are `ROUND(AVG(k.gebuehr_monat), 2)` or a simple CAST: there, AVG has already truncated to two places, and rounding afterwards no longer changes anything (family Blas: 54.66 instead of 54.67). In PostgreSQL, both forms would be correct."
+  hints:
+    - "`MIN`, `SUM` and `AVG` skip NULL values; if a group consists only of NULL, the result is NULL. That is exactly what is required here, so no `COALESCE`."
+    - "Courses without an instrument (Musiktheorie, Chor) drop out through the inner join."
+    - "“At least two courses” is a condition on the group and belongs in HAVING."
+  paper_mode: write
+- id: t10-s014
+  status: draft
+  reviews: []
+  tags: [inner-join, mehrfach-join, alias]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Participant list for the course with the title `'Violine Grundkurs'`: for each enrollment, output the first and last name of the student, the course title and the last name of the teacher of the course (`lehrkraft_name`). Sort by the student's last name; in case of a tie, by person ID.
+
+    Columns: `vorname`, `nachname`, `titel`, `lehrkraft_name`.
+  solution: |-
+    SELECT ps.vorname, ps.nachname, k.titel, pl.nachname AS lehrkraft_name
+    FROM belegung b
+    JOIN kurs k ON k.kurs_id = b.kurs_id
+    JOIN person ps ON ps.person_id = b.schueler_id
+    JOIN person pl ON pl.person_id = k.lehrkraft_id
+    WHERE k.titel = 'Violine Grundkurs'
+    ORDER BY ps.nachname, ps.person_id;
+  ordered: true
+  hints:
+    - "The names are in `person`, both for students and for teachers."
+    - "You therefore need `person` twice, with two different aliases."
+  paper_mode: write
+- id: t10-s015
+  status: draft
+  reviews: []
+  tags: [left-join, anti-join, ohne-partner]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which courses have **not a single enrollment yet**? Solve the task with a `LEFT JOIN`.
+
+    Columns: `kurs_id`, `titel`, `startdatum`.
+  solution: |-
+    SELECT k.kurs_id, k.titel, k.startdatum
+    FROM kurs k
+    LEFT JOIN belegung b ON b.kurs_id = k.kurs_id
+    WHERE b.kurs_id IS NULL;
+  ordered: false
+  hints:
+    - "A LEFT JOIN keeps every course, even without a matching enrollment; its columns are then NULL."
+    - "In WHERE, check a column of the right table that is never NULL in real enrollments."
+  paper_mode: write
+- id: t10-s016
+  status: draft
+  reviews: []
+  tags: [left-join, count, coalesce, group-by]
+  db: firma
+  kind: query
+  prompt: |-
+    For **every** project, including projects without a team, output the team size (`teamgroesse`) and the sum of the hours booked (`stunden`). Projects without any participation should show 0 persons and 0 hours. Sort by `projekt_id`.
+
+    Columns: `projekt_id`, `titel`, `teamgroesse`, `stunden`.
+  solution: |-
+    SELECT p.projekt_id, p.titel,
+           COUNT(ma.mitarbeiter_id) AS teamgroesse,
+           COALESCE(SUM(ma.stunden), 0) AS stunden
+    FROM projekt p
+    LEFT JOIN mitarbeit ma ON ma.projekt_id = p.projekt_id
+    GROUP BY p.projekt_id, p.titel
+    ORDER BY p.projekt_id;
+  ordered: true
+  hints:
+    - "`COUNT(*)` would count 1 for the project without a team, because the LEFT JOIN produces a row with NULL."
+    - "`COUNT(spalte)` counts only values other than NULL."
+    - "`SUM` over only NULL yields NULL; `COALESCE` replaces it with 0."
+  paper_mode: write
+- id: t10-s017
+  status: draft
+  reviews: []
+  tags: [self-join, theta-join, paare]
+  db: musikschule
+  kind: query
+  prompt: |-
+    For room planning, all **pairs of different courses** assigned to the same fixed room are wanted. Each pair should appear **only once**, i.e. not additionally in reverse order, and no course paired with itself. As `kurs_1`, use the course with the **smaller** `kurs_id` in each case, as `kurs_2` the one with the larger. Output the room ID and the titles of both courses. Sort by the ID of the first course, then of the second.
+
+    Columns: `raum_id`, `kurs_1`, `kurs_2`.
+  solution: |-
+    SELECT k1.raum_id, k1.titel AS kurs_1, k2.titel AS kurs_2
+    FROM kurs k1
+    JOIN kurs k2 ON k2.raum_id = k1.raum_id
+                AND k2.kurs_id > k1.kurs_id
+    ORDER BY k1.kurs_id, k2.kurs_id;
+  ordered: true
+  hints:
+    - "The table `kurs` is joined with itself: two aliases, e.g. `k1` and `k2`."
+    - "With `k2.kurs_id <> k1.kurs_id`, every pair would appear twice. A comparison with `>` allows only one direction (theta join)."
+    - "Courses without a fixed room (`raum_id` NULL) drop out by themselves, because `NULL = NULL` is not TRUE."
+  paper_mode: write
+- id: t10-s018
+  status: draft
+  reviews: []
+  tags: [self-join, vertretung]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Substitution chains: find all pairs of substitutions in which the **substituting** teacher of the first substitution was themselves substituted in a **second** substitution. The time period does not matter: the second substitution may also be earlier than the first. Output the substituted teacher of the first substitution, their substitute and the substitute's substitute. Sort by the ID of the first substitution, then of the second.
+
+    Columns: `lehrkraft_id`, `vertreter_id`, `zweiter_vertreter_id`.
+
+    For the prediction on paper: the table `vertretung` contains exactly these six rows (without the columns `von`, `bis` and `grund`).
+
+    | vertretung_id | lehrkraft_id | vertreter_id |
+    | --- | --- | --- |
+    | 1 | 1 | 2 |
+    | 2 | 2 | 3 |
+    | 3 | 4 | 7 |
+    | 4 | 6 | 3 |
+    | 5 | 8 | 1 |
+    | 6 | 5 | 2 |
+  solution: |-
+    SELECT v1.lehrkraft_id, v1.vertreter_id, v2.vertreter_id AS zweiter_vertreter_id
+    FROM vertretung v1
+    JOIN vertretung v2 ON v2.lehrkraft_id = v1.vertreter_id
+    ORDER BY v1.vertretung_id, v2.vertretung_id;
+  ordered: true
+  hints:
+    - "Join `vertretung` with itself: two aliases, e.g. `v1` and `v2`."
+    - "The link is: substitute in v1 = substituted teacher in v2."
+  paper_mode: predict
+- id: t10-s019
+  status: draft
+  reviews: []
+  tags: [union, mengenoperationen, order-by]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Create a list of all persons from **Talhausen** with their role: teachers with the role `'Lehrkraft'`, students with the role `'Schüler'`. Anyone who is both appears twice. Combine two queries with `UNION` and sort by last name, first name and role.
+
+    Columns: `nachname`, `vorname`, `rolle`.
+  solution: |-
+    SELECT p.nachname, p.vorname, 'Lehrkraft' AS rolle
+    FROM person p
+    JOIN lehrkraft l ON l.person_id = p.person_id
+    WHERE p.ort = 'Talhausen'
+    UNION
+    SELECT p.nachname, p.vorname, 'Schüler'
+    FROM person p
+    JOIN schueler s ON s.person_id = p.person_id
+    WHERE p.ort = 'Talhausen'
+    ORDER BY 1, 2, 3;
+  ordered: true
+  dialect_note: "Column numbers in the ORDER BY of a UNION are safe and portable. PostgreSQL also allows the column names of the first subquery. Firebird 3 rejects names and aliases there and accepts only column numbers."
+  hints:
+    - "Both subqueries need the same number of columns with compatible types."
+    - "The column names come from the first subquery."
+    - "The ORDER BY appears once at the very end and applies to the overall result. `UNION` removes identical rows: if there were two different persons with the same name and the same role, they would appear only once. If you want to rule that out, also output `person_id`."
+  paper_mode: write
+- id: t10-s020
+  status: draft
+  reviews: []
+  tags: [unterabfrage, in]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Who currently has an instrument on loan that has **not yet been returned**? Each person should appear **only once**, even if they have several open loans. Solve the task with a subquery and `IN`.
+
+    Columns: `person_id`, `vorname`, `nachname`.
+  solution: |-
+    SELECT p.person_id, p.vorname, p.nachname
+    FROM person p
+    WHERE p.person_id IN (SELECT a.schueler_id
+                          FROM ausleihe a
+                          WHERE a.rueckgabe IS NULL);
+  ordered: false
+  hints:
+    - "An open loan has no return date."
+    - "`IN` only checks whether the ID occurs in the list; duplicates in the list do not multiply the person."
+  paper_mode: write
+- id: t10-s021
+  status: draft
+  reviews: []
+  tags: [unterabfrage, not-exists, korreliert]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which instruments are **neither taught in a course nor have ever been loaned out**? Use `NOT EXISTS`.
+
+    Column: `bezeichnung`.
+  solution: |-
+    SELECT i.bezeichnung
+    FROM instrument i
+    WHERE NOT EXISTS (SELECT 1 FROM kurs k WHERE k.instrument_id = i.instrument_id)
+      AND NOT EXISTS (SELECT 1 FROM ausleihe a WHERE a.instrument_id = i.instrument_id);
+  ordered: false
+  hints:
+    - "`EXISTS` is true as soon as the subquery returns at least one row; what it selects does not matter."
+    - "The subquery refers to the instrument of the outer query (correlated)."
+  paper_mode: write
+- id: t10-s022
+  status: draft
+  reviews: []
+  tags: [unterabfrage, not-in, "null", dreiwertige-logik]
+  db: musikschule
+  kind: query
+  prompt: |-
+    A colleague wants to find the instruments for which there is no course and writes:
+
+    ```sql
+    SELECT bezeichnung
+    FROM instrument
+    WHERE instrument_id NOT IN (SELECT instrument_id FROM kurs);
+    ```
+
+    a) **Predict** the result of this query before you run it. Note: in `kurs`, `instrument_id` is NULL for Musiktheorie and Chor. Justify the result with three-valued logic.
+
+    b) Write a corrected query with `NOT EXISTS` that really returns all instruments without a course. (The automatic check compares this corrected query.)
+
+    Column: `bezeichnung`.
+  solution: |-
+    -- a) The colleague's query returns NO row (empty result).
+    --    The subquery contains NULL. x NOT IN (1, 2, NULL) means
+    --    x <> 1 AND x <> 2 AND x <> NULL. The last comparison is UNKNOWN,
+    --    so the AND chain is at most UNKNOWN and never TRUE.
+    --    WHERE keeps only TRUE, so every row drops out.
+    -- b) Correction with NOT EXISTS:
+    SELECT i.bezeichnung
+    FROM instrument i
+    WHERE NOT EXISTS (SELECT 1
+                      FROM kurs k
+                      WHERE k.instrument_id = i.instrument_id);
+  ordered: false
+  hints:
+    - "`x NOT IN (a, b, NULL)` means `x <> a AND x <> b AND x <> NULL`."
+    - "`x <> NULL` is UNKNOWN. TRUE AND UNKNOWN yields UNKNOWN, and WHERE keeps only TRUE."
+    - "For b): `NOT EXISTS` only asks whether there is a matching row. NULL in `kurs.instrument_id` matches no instrument and therefore does no harm."
+  paper_mode: write
+- id: t10-s023
+  status: draft
+  reviews: []
+  tags: [unterabfrage, all]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which courses cost **more per month than every single course** of the level `'Anfaenger'`? Use `ALL`.
+
+    Columns: `kurs_id`, `titel`, `gebuehr_monat`.
+  solution: |-
+    SELECT kurs_id, titel, gebuehr_monat
+    FROM kurs
+    WHERE gebuehr_monat > ALL (SELECT k2.gebuehr_monat
+                               FROM kurs k2
+                               WHERE k2.niveau = 'Anfaenger');
+  ordered: false
+  hints:
+    - "`> ALL (...)` is true if the value is greater than every value of the subquery."
+    - "Here, `> (SELECT MAX(...) ...)` returns the same, because the subquery has rows and `gebuehr_monat` is never NULL. In general, the two are not equivalent: for an empty subquery, ALL is TRUE and the MAX comparison is UNKNOWN. With a NULL value in the subquery, ALL is at most UNKNOWN, whereas MAX skips the NULL value."
+  paper_mode: write
+- id: t10-s024
+  status: draft
+  reviews: []
+  tags: [unterabfrage, skalar, avg, dialekt]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which courses are **more expensive than the average** of all courses (in terms of the monthly fee)?
+
+    Columns: `kurs_id`, `titel`, `gebuehr_monat`.
+  solution: |-
+    SELECT kurs_id, titel, gebuehr_monat
+    FROM kurs
+    WHERE gebuehr_monat > (SELECT AVG(CAST(gebuehr_monat AS DOUBLE PRECISION))
+                           FROM kurs);
+  ordered: false
+  dialect_note: "Firebird truncates `AVG` over `NUMERIC(8,2)` to two decimal places. For this result, the cast is nevertheless not necessary: for values with two decimal places, `x > truncated average` is equivalent to `x > exact average`. The solution without the cast earns full marks on paper; the cast only shows the neutral notation for cases in which the average itself is output."
+  hints:
+    - "Aggregate functions are forbidden in WHERE but allowed in a subquery."
+    - "The subquery returns exactly one value (scalar subquery)."
+  paper_mode: write
+- id: t10-s025
+  status: draft
+  reviews: []
+  tags: [unterabfrage, korreliert, avg, "null"]
+  db: firma
+  kind: query
+  prompt: |-
+    Who earns **more than the average of their own department**? Use a correlated subquery.
+
+    Columns: `mitarbeiter_id`, `nachname`, `abteilung_id`, `gehalt`.
+  solution: |-
+    SELECT m.mitarbeiter_id, m.nachname, m.abteilung_id, m.gehalt
+    FROM mitarbeiter m
+    WHERE m.gehalt > (SELECT AVG(CAST(m2.gehalt AS DOUBLE PRECISION))
+                      FROM mitarbeiter m2
+                      WHERE m2.abteilung_id = m.abteilung_id);
+  ordered: false
+  dialect_note: "Firebird truncates `AVG` over `NUMERIC(9,2)` to two decimal places. For this result, the cast is not necessary: for salaries with two decimal places, `x > truncated average` is equivalent to `x > exact average`. The solution without the cast earns full marks on paper."
+  hints:
+    - "Conceptually, the subquery is evaluated anew for each row of the outer query."
+    - "Link inner and outer query via the department: `m2.abteilung_id = m.abteilung_id`."
+    - "The working student without a department: `m2.abteilung_id = NULL` never applies, the average is NULL, the comparison UNKNOWN."
+  paper_mode: write
+- id: t10-s026
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, intersect-ersatz, exists, dialekt]
+  db: firma
+  kind: query
+  prompt: |-
+    Who works **both** in project 2 **and** in project 4? In PostgreSQL, this would be possible with `INTERSECT`, but Firebird 3 does not know `INTERSECT`. Formulate the intersection with `EXISTS`.
+
+    Column: `mitarbeiter_id`.
+  solution: |-
+    SELECT m1.mitarbeiter_id
+    FROM mitarbeit m1
+    WHERE m1.projekt_id = 2
+      AND EXISTS (SELECT 1
+                  FROM mitarbeit m2
+                  WHERE m2.mitarbeiter_id = m1.mitarbeiter_id
+                    AND m2.projekt_id = 4);
+  solution_pg: |-
+    SELECT mitarbeiter_id FROM mitarbeit WHERE projekt_id = 2
+    INTERSECT
+    SELECT mitarbeiter_id FROM mitarbeit WHERE projekt_id = 4;
+  ordered: false
+  dialect_note: "The EXISTS form runs in both systems. `INTERSECT` exists only in PostgreSQL. No duplicates arise here, because (`mitarbeiter_id`, `projekt_id`) is the primary key; otherwise the EXISTS form would need a `DISTINCT`."
+  hints:
+    - "`WHERE projekt_id = 2 AND projekt_id = 4` is false for every single row."
+    - "For each row from project 2, check whether there is a row from project 4 for the same person."
+  paper_mode: write
+- id: t10-s027
+  status: draft
+  reviews: []
+  tags: [mengenoperationen, except-ersatz, not-exists, dialekt]
+  db: firma
+  kind: query
+  prompt: |-
+    Which employees do not work in **any** project? In PostgreSQL, this would be possible with `EXCEPT`. Formulate the difference in a Firebird-compatible way with `NOT EXISTS` and additionally output the last name.
+
+    Columns: `mitarbeiter_id`, `nachname`.
+  solution: |-
+    SELECT m.mitarbeiter_id, m.nachname
+    FROM mitarbeiter m
+    WHERE NOT EXISTS (SELECT 1
+                      FROM mitarbeit ma
+                      WHERE ma.mitarbeiter_id = m.mitarbeiter_id);
+  ordered: false
+  dialect_note: "In PostgreSQL, `SELECT mitarbeiter_id FROM mitarbeiter EXCEPT SELECT mitarbeiter_id FROM mitarbeit` would be possible, but returns only the ID. Firebird 3 does not know `EXCEPT`."
+  hints:
+    - "A difference A − B corresponds to: rows from A for which there is no partner in B."
+    - "Alternatively, a LEFT JOIN with `WHERE ma.mitarbeiter_id IS NULL` would work."
+  paper_mode: write
+- id: t10-s028
+  status: draft
+  reviews: []
+  tags: [extremwert, unterabfrage, skalar, max, gleichstand]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Which **wind instrument** has the highest rental fee? If several wind instruments share the highest value, **all** of them should appear. Use a subquery with `MAX`.
+
+    Columns: `bezeichnung`, `leihgebuehr`.
+  solution: |-
+    SELECT bezeichnung, leihgebuehr
+    FROM instrument
+    WHERE familie = 'Blas'
+      AND leihgebuehr = (SELECT MAX(i2.leihgebuehr)
+                         FROM instrument i2
+                         WHERE i2.familie = 'Blas');
+  ordered: false
+  dialect_note: "`SELECT FIRST 1 … ORDER BY leihgebuehr DESC` (PostgreSQL: `LIMIT 1`) always returns exactly one row and loses the others in case of a tie. The comparison with the MAX subquery works the same in both systems."
+  hints:
+    - "An aggregate must not appear directly in WHERE, but it may appear in a subquery."
+    - "The family must be filtered outside **and** in the subquery; otherwise you compare with the highest value of all instruments."
+    - "With `FIRST 1` and `ORDER BY`, you would get only one row in case of a tie."
+  paper_mode: write
+- id: t10-s029
+  status: draft
+  reviews: []
+  tags: [unterabfrage, select-liste, korreliert, count]
+  db: musikschule
+  kind: query
+  prompt: |-
+    For **every** teacher, state how many substitutions they have **taken over**, i.e. how often they are entered as the substitute. Teachers who have not taken over any substitution should show 0. Solve the task with a **subquery in the SELECT list**, without GROUP BY. Sort by `person_id`.
+
+    Columns: `person_id`, `nachname`, `vertretungen`.
+  solution: |-
+    SELECT l.person_id, p.nachname,
+           (SELECT COUNT(*)
+            FROM vertretung v
+            WHERE v.vertreter_id = l.person_id) AS vertretungen
+    FROM lehrkraft l
+    JOIN person p ON p.person_id = l.person_id
+    ORDER BY l.person_id;
+  ordered: true
+  hints:
+    - "The last name is in `person`, the teacher role in `lehrkraft`."
+    - "The subquery is scalar and correlated: it counts for the teacher currently being considered."
+    - "`COUNT(*)` over no rows yields 0, not NULL."
+  paper_mode: write
+- id: t10-s030
+  status: draft
+  reviews: []
+  tags: [unterabfrage, abgeleitete-tabelle, aggregat, dialekt]
+  db: musikschule
+  kind: query
+  prompt: |-
+    How many courses does a teacher give **at most** (`hoechstens`), and how many **on average** (`durchschnitt`)? Only teachers who give at least one course are counted. First count the courses per teacher in a **derived table** in FROM and then evaluate it. The average should be exact (with decimal places) **in Firebird 3 as well**, not only in PostgreSQL, in which the automatic check runs here.
+
+    Columns: `hoechstens`, `durchschnitt`.
+  solution: |-
+    SELECT MAX(t.anzahl) AS hoechstens,
+           AVG(CAST(t.anzahl AS DOUBLE PRECISION)) AS durchschnitt
+    FROM (SELECT lehrkraft_id, COUNT(*) AS anzahl
+          FROM kurs
+          GROUP BY lehrkraft_id) t;
+  ordered: false
+  dialect_note: "Firebird would truncate the average over the integer column `anzahl`, hence the cast to DOUBLE PRECISION. On paper, `AVG(t.anzahl)` with the note that an exact value is meant is sufficient."
+  hints:
+    - "`MAX(COUNT(*))` is not allowed: an aggregate must not contain an aggregate."
+    - "In the sample data, every teacher gives at least one course. So the restriction changes nothing here; with `COUNT(*)` grouped over `kurs`, you satisfy it in any case."
+    - "Give the subquery in FROM an alias, e.g. `t`, and address its columns as `t.anzahl`. The SQL standard requires the alias; Firebird 3 and PostgreSQL 16 and later would also manage without it."
+  paper_mode: write
+- id: t10-s031
+  status: draft
+  reviews: []
+  tags: [unterabfrage, any, "null"]
+  db: musikschule
+  kind: query
+  prompt: |-
+    Wanted are all instruments whose rental fee is **lower than at least one** rental fee of the family `'Blas'`. Use `ANY`.
+
+    Columns: `bezeichnung`, `familie`, `leihgebuehr`.
+  solution: |-
+    SELECT bezeichnung, familie, leihgebuehr
+    FROM instrument
+    WHERE leihgebuehr < ANY (SELECT i2.leihgebuehr
+                             FROM instrument i2
+                             WHERE i2.familie = 'Blas');
+  ordered: false
+  hints:
+    - "`< ANY (...)` is true as soon as the value is smaller than at least one value of the subquery. Here, this corresponds to “smaller than the maximum”."
+    - "Wind instruments themselves can also be included if another wind instrument is more expensive."
+    - "Instruments without a rental fee drop out: `NULL < x` is UNKNOWN."
+  paper_mode: write
