@@ -35,7 +35,7 @@
   tags: [insert, ohne-spaltenliste]
   front: "Was gilt für ein INSERT **ohne** Spaltenliste?"
   back: |-
-    Es braucht einen Wert für **jede** Spalte, genau in der Reihenfolge der Tabellendefinition. Defaults greifen nicht, Identity-Werte müsste man selbst angeben. Das ist fehleranfällig und bricht bei jeder Schemaänderung. Brauchbar ist es nur bei Tabellen ohne Identity-Spalte, z. B. Zwischentabellen.
+    Die Werte werden den Spalten in der Reihenfolge der Tabellendefinition zugeordnet. In Firebird 3 braucht es einen Wert für **jede** Spalte; Defaults greifen nicht, Identity-Werte müsste man selbst angeben. PostgreSQL nimmt auch weniger Werte an (sie füllen die ersten Spalten, der Rest bekommt Identity-Wert, Default oder NULL) und kennt `DEFAULT` als Wert. Das ist fehleranfällig und bricht bei jeder Schemaänderung. Brauchbar ist es nur bei Tabellen ohne Identity-Spalte, z. B. Zwischentabellen.
 - id: t11-c005
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -255,7 +255,7 @@
   tags: [referenzielle-aktionen, mehrstufig, set-null]
   front: "Setzt `ON DELETE SET NULL` eine Löschkette in tiefere Tabellen fort?"
   back: |-
-    Nein. SET NULL (ebenso SET DEFAULT) ändert nur die FK-Spalte der Kindzeile. Die Kindzeile bleibt bestehen, also passiert für ihre eigenen Kinder nichts. Nur CASCADE löscht Zeilen und löst damit deren Regeln aus. SET NULL kann aber scheitern, wenn die FK-Spalte NOT NULL ist.
+    Nein. SET NULL (ebenso SET DEFAULT) ändert nur die FK-Spalte der Kindzeile. Die Kindzeile bleibt bestehen, also passiert für ihre eigenen Kinder nichts, außer die geänderte FK-Spalte wird selbst von einer weiteren Tabelle referenziert (dann greift deren `ON UPDATE`-Regel). Nur CASCADE löscht Zeilen und löst damit deren Regeln aus. SET NULL kann aber scheitern, wenn die FK-Spalte NOT NULL ist.
 - id: t11-c029
   status: reviewed
   reviews: [fach, aufgaben, leak]

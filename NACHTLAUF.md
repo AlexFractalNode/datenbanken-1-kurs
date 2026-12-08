@@ -77,6 +77,8 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t07-c015 | C | Schlüsselsuche: nach dem ersten Schlüssel weitersuchen, nur Kombinationen ohne gefundenen Schlüssel |
 | t09-c019 | C | PostgreSQL-DEFAULT: Ausdrücke ohne Spaltenbezug statt „beliebige Ausdrücke“ |
 | t10-c031 | C | PostgreSQL akzeptiert nach ANY/ALL auch ein Array |
+| t11-c004 | C | INSERT ohne Spaltenliste: „Wert für jede Spalte“ gilt nur für Firebird 3, PostgreSQL abweichend |
+| t11-c028 | C | SET NULL: Ausnahme, wenn die geänderte FK-Spalte selbst referenziert wird |
 | t13-c017 | C | Autorisierung: direkt, über eine wirksame Rolle (Firebird 3: nur die aktive) oder PUBLIC |
 | g-namenskonflikt, g-kraehenfuss-notation (Glossar, ohne Statusfeld) | D #12 | `en` bzw. `keep_english` geändert |
 
