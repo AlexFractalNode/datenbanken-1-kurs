@@ -24,9 +24,9 @@ Fortschrittsprotokoll der unbeaufsichtigten Cloud-Session (Start am 2026-12-08, 
 
 | Teil | Stand |
 |---|---|
-| A Gegenprüfung | läuft |
-| B Probeklausuren | offen |
-| D Version 1.1 | offen |
+| A Gegenprüfung | erledigt (435 Elemente, 13 Korrekturen + 1 Zusammenfassung), Bericht `reviews/2026-12-07-gegenpruefung.md` |
+| B Probeklausuren | läuft |
+| D Version 1.1 | läuft (#16, #17 erledigt) |
 | C Karteikarten | offen |
 
 ## Geändert, erneut prüfen
@@ -35,6 +35,37 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 
 | ID | Teil | Änderung |
 |---|---|---|
+| t03-q013 | A | Erklärung zu (A): Alternative mit optionaler Mannschaft als schwächer statt gleichwertig eingeordnet |
+| t05-p004 | A | Regel 4 präzisiert (gilt auch bei laufender Ausleihe), Trigger auf `instrument` nur für offene Ausleihen |
+| t05-q006 | A | Erklärung zu (B): PK als Normalfall, allgemein jeder Schlüsselkandidat als Ziel eines Fremdschlüssels |
+| t02-p002 | A | Lösung: Fremdschlüssel von `fahrstunde` vor dem Ersetzen durch die Sicht auf `schueler_basis` umgehängt |
+| t02-p004 | A | Lösung und Raster b): genau ein Owner je Set, m:n über Verbindungssatz |
+| t04-q020 | A | Frage nennt die Kurskonvention für fehlende Untergrenzen ausdrücklich |
+| t07-q007 | A | Frage bezieht sich auf die Kursdefinition; Erklärungen zu (B) und (C) präzisiert |
+| t06-p006 | A | Lösung d): Begründung für `NOT NULL` an `produktart` korrigiert |
+| t07-p001 | A | Lösung und Raster erkennen auch die Definition ohne „Y kein Schlüsselteil“ an |
+| t12-p002 | A | Aufgabe a): R2 als dauerhafte Bedingung formuliert |
+| e01-p001 | A | Beispiel zu „Transaktionen“ um das Speichern nach dem Löschen ergänzt |
+| t06 (summary) | A | Satz zur Gesamttabelle: welche Zeilen der CHECK bei `bootsart = NULL` durchlässt |
+| t10-s013 | A | Aufgabe verlangt einen auch in Firebird 3 richtig gerundeten Durchschnitt |
+| t10-s030 | A | Aufgabe verlangt einen auch in Firebird 3 genauen Durchschnitt (analog zu s013, Nachtrag aus der Gegenprüfung) |
+
+## Teil A: Gegenprüfung
+
+- Je Thema und je Probeklausur ein Löser-Agent (blind, nur Aufgabenstellungen und DB-Schemas), ein Vergleichs-Agent und bei Widersprüchen ein dritter Gutachter-Agent mit offener Quelle. Details und Tabellen: `reviews/2026-12-07-gegenpruefung.md`.
+- Ergebnis: 420 stimmt, 6 Musterlösung falsch, 7 mehrdeutig, 2 Löser falsch. Alle 13 bestätigten Fälle behoben, ein Commit je Thema (`content(tNN): …`).
+- SQL: alle Musterlösungen mit `sqltest --engines pg` grün; Löser- und Musterlösungen zusätzlich auf PGlite verglichen. **Firebird nicht ausgeführt (kein Docker).**
+- Schwäche des Verfahrens: In den Löser-Ordnern lag auch die Datei mit den Musterlösungen; die Löser bestätigten, sie nicht geöffnet zu haben. Die Vergleichs-Agenten durften Zusammenfassungen lesen.
+- Basis-Fix vorab: `web/tests/dashboard.test.tsx` war seit 2026-11-10 rot (festes Testdatum gegen echte Uhr), Uhr im Test fixiert.
 
 ## Offene Punkte für Alexander
 
+- t02 summary.md (Netzwerkmodell, ca. Zeile 107) und pitfalls.md (Punkt 3) sprechen vereinfacht von „mehreren übergeordneten Datensätzen“ ohne Verbindungssatz; Präzisierung wie in t02-p004 empfohlen (Teil A, nicht geändert, weil außerhalb der Aufgaben).
+- Firebird-3-Aussagen in t09-q019/q020, t10-s013 und t12 wurden nur gegen Doku und `db/DIALECT-NOTES.md` geprüft, nicht am System (kein Docker).
+
+## Teil D: Version 1.1
+
+| Issue | Stand | Commits | Offener Rest |
+|---|---|---|---|
+| #16 Actions/Node 24 | erledigt | `ci: update all actions to their Node 24 releases` | – (ersetzt Dependabot-PRs #1–#5; #3 schlug v7.1.0 vor, übernommen ist v7.2.0) |
+| #17 Playwright-Report | erledigt | `ci: upload Playwright traces, screenshots and report when E2E fails` | – |
