@@ -1,0 +1,34 @@
+// Structure of a database system using the allotment association example (not an ER diagram, but an overview of components)
+digraph datenbanksystem_aufbau {
+  rankdir=TB;
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+
+  subgraph cluster_anwendungen {
+    label="Database applications (not part of the DBS)";
+    style=dotted;
+    app_pacht [shape=box, style=rounded, label="Lease management\n(web application)"];
+    app_wasser [shape=box, style=rounded, label="Water billing\n(script)"];
+  }
+
+  // bundled client: an access path of the DBMS, not a database application
+  app_sql [shape=box, style="rounded,dashed", label="Query tool (client)\nshipped with the DBMS,\ne.g. used by the treasurer"];
+
+  subgraph cluster_dbs {
+    label="Database system (DBS) = DBMS + data base";
+    style=dashed;
+    dbms [shape=box, label="DBMS\n(e.g. Firebird, PostgreSQL)\nChecks privileges, integrity,\ncontrols transactions"];
+    subgraph cluster_db {
+      label="Database (DB) or data base";
+      style=solid;
+      nutzdaten [shape=cylinder, label="Application data\n(instance: plots,\ntenants, meter readings)"];
+      katalog [shape=cylinder, label="Data dictionary\n(metadata: schema,\nconstraints, privileges)"];
+    }
+  }
+
+  app_pacht -> dbms [label="SQL"];
+  app_wasser -> dbms [label="SQL"];
+  app_sql -> dbms [label="SQL"];
+  dbms -> nutzdaten [label="reads/writes", dir=both];
+  dbms -> katalog [label="reads/maintains", dir=both];
+}

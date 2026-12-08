@@ -1,0 +1,250 @@
+- id: t01-p001
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 6
+  prompt: |-
+    Explain the terms **data**, **information** and **knowledge** and distinguish them from one another.
+    Use an example of your **own**, carried through all three levels, to show how data become information and information becomes knowledge. The water meter example from the study text does not count as your own example.
+  solution: |-
+    - **Data:** characters or strings of characters that are built according to fixed rules (syntax) and can be processed by machine. They are the represented form of information; without context they have no unambiguous meaning.
+    - **Information:** data that are interpreted in a context and thereby acquire meaning (semantics), in short: interpreted data. The same data can carry different information in different contexts.
+    - **Knowledge:** information that is linked with further information and experience and helps to solve a problem, make a decision or act (pragmatics). Whether information becomes knowledge depends on the prior knowledge available.
+
+    Example (model answer, other suitable examples are equally valid), swimming club:
+    - Data: `M12;200F;02:41,3`
+    - Information: Member no. 12 swam the 200 m freestyle in 2:41.3 minutes.
+    - Knowledge: The coach knows that the qualifying time for the district championship is 2:45 minutes and that no. 12 has been improving steadily over the last few weeks. She enters the member for the championship.
+  rubric:
+    - criterion: "Data explained correctly (characters following a syntax or represented information, open to any meaning without context)"
+      points: 1
+    - criterion: "Information explained correctly (data with meaning through context or interpretation)"
+      points: 1
+    - criterion: "Knowledge explained correctly; equally valid: linked information with experience or a link to action, or information useful for solving a problem, depending on prior knowledge"
+      points: 1
+    - criterion: "Own example shows all three levels for the same matter (2 points); only two levels, or levels for different matters (1 point); water meter example taken from the study text (0 points)"
+      points: 2
+    - criterion: "In the example the transitions are recognizably justified: context turns data into information, linking or action turns information into knowledge"
+      points: 1
+  space: lines:15
+- id: t01-p002
+  status: draft
+  reviews: []
+  tags: [schema-auspraegung, data-dictionary]
+  type: define-example
+  difficulty: 1
+  points: 5
+  minutes: 5
+  prompt: |-
+    Explain the difference between the **schema** and the **instance** of a database.
+    a) Give an example of your **own**: a table schema with at least three columns in the notation TableName(Column1, Column2, …) and an instance with two rows. Underlining a key is optional (keys: see t05).
+    b) For both, state how often they typically change and with what kind of SQL statement.
+    c) Where does the DBMS store the schema?
+  solution: |-
+    - **Schema:** the description of the structure, i.e. which tables exist, which columns with which data types, and which constraints apply. It determines what valid data look like, is part of the metadata and forms the *intensional* level.
+    - **Instance** (database instance, database state): the concrete data stored at a particular point in time, i.e. the *extensional* level. It must conform to the schema.
+
+    a) Example (model answer, other suitable examples are equally valid), choir:
+    Schema: Saenger(<u>SaengerNr</u>, Name, Stimmlage)
+    Instance on 1 May:
+
+    | SaengerNr | Name | Stimmlage |
+    |---|---|---|
+    | 1 | Ahmadi | Alt |
+    | 2 | Brandt | Bass |
+
+    b) The schema changes rarely, through DDL statements (`CREATE`, `ALTER`, `DROP`). The instance changes constantly, through DML statements (`INSERT`, `UPDATE`, `DELETE`). When a new member joins, only the instance changes.
+
+    c) In the data dictionary (system catalog), as part of the metadata. In relational systems it is itself stored as tables.
+  rubric:
+    - criterion: "Schema as a description of the structure and instance as the concrete data set at a point in time correctly distinguished; the terms intensional/extensional level, instance or database instance are equally valid"
+      points: 1.5
+    - criterion: "Own example with a table schema (at least three columns) and a matching instance with two rows"
+      points: 1.5
+    - criterion: "Frequency of change and kind of statement correctly assigned (schema rarely via DDL, instance constantly via DML)"
+      points: 1
+    - criterion: "Data dictionary or system catalog named as the place where the schema is stored"
+      points: 1
+  space: lines:14
+- id: t01-p003
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs, redundanz-konsistenz, mehrbenutzerbetrieb, datenunabhaengigkeit]
+  type: explain
+  difficulty: 2
+  points: 8
+  minutes: 8
+  prompt: |-
+    A tennis club has so far managed its data in files:
+    - The managing director maintains `mitglieder.csv` with member number, name, address and IBAN.
+    - The groundskeeper maintains `platzbuchung.csv` with date, time, court ("Platz"), member number and the member's name.
+    - The treasurer has created a copy of `mitglieder.csv` as `beitraege.csv` and added a column "bezahlt" (paid).
+    - A script reads `platzbuchung.csv` and determines the utilization. It accesses the columns by their position (third column = Platz).
+
+    a) For **two different pairs of files**, name one piece of information stored redundantly in each and describe one inconsistency that this makes possible.
+    b) The groundskeeper and the managing director both open `platzbuchung.csv` at the same time, each enter a booking and save. What happens, and how does a DBMS prevent it?
+    c) The groundskeeper inserts a new column "Belag" (surface) in `platzbuchung.csv` before the column "Platz". What problem occurs? What is the property of a database system that prevents this called, and why does it help?
+  solution: |-
+    a) Possible pairs of files (two different ones are enough):
+    - `mitglieder.csv` and `platzbuchung.csv`: The member's name is in both. After a change of name (e.g. marriage) the bookings show the old name, and the data sets contradict each other.
+    - `mitglieder.csv` and `beitraege.csv`: Address and IBAN (in fact the whole member list) are in both. If the managing director changes an IBAN, the treasurer keeps debiting the old account. Or: a new member is missing from `beitraege.csv` and never pays a fee.
+    - `beitraege.csv` and `platzbuchung.csv`: Here, too, the name is stored twice; after a change of name the fee list no longer matches the bookings.
+
+    b) Both load the old state of the file. Whoever saves last overwrites the file, and the other person's booking is lost (lost update). A DBMS executes each booking as a transaction and synchronizes concurrent access, e.g. by means of locks. Both bookings are preserved. If both want the same court at the same time, an integrity constraint (uniqueness of court and time) can additionally reject the second booking; that is then consistency monitoring, not synchronization.
+
+    c) The script now reads the surface instead of the court as the third column and produces wrong evaluations without any error being reported. In a DBS, **data independence** (program-data independence) applies: the structure is held centrally in the data dictionary, and applications access the data via SQL using column names (`SELECT Platz …`). Queries that refer to columns by name therefore remain valid (logical data independence, see t02). Only statements that rely on the column order (`SELECT *`, `INSERT` without a column list) would be affected; for them, a view can continue to offer the old structure.
+  rubric:
+    - criterion: "a) Two correct redundant pieces of information in two different pairs of files named (0.5 points each)"
+      points: 1
+    - criterion: "a) For each redundancy, a concrete, plausible inconsistency described (1 point each)"
+      points: 2
+    - criterion: "b) Lost update described correctly (the last save overwrites)"
+      points: 1.5
+    - criterion: "b) Solution through transactions or synchronization (e.g. locks) in the DBMS named"
+      points: 1
+    - criterion: "c) Problem recognized: positional access silently returns wrong values"
+      points: 1
+    - criterion: "c) Data independence named and justified (structure in the catalog, access by name instead of position)"
+      points: 1.5
+  space: lines:20
+- id: t01-p004
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs, data-dictionary]
+  type: define-example
+  difficulty: 2
+  points: 6
+  minutes: 7
+  prompt: |-
+    Explain the terms **database**, **database management system (DBMS)**, **database system** and **data dictionary** and how they are related.
+    Using an example of your **own** (not the allotment association from the study text), state what is what in your example, and also name a database application. Give three concrete entries that would be in the data dictionary of your example.
+  solution: |-
+    - **Database** (equally valid: data base): the stored, coherent body of data consisting of application data and data dictionary.
+    - **DBMS:** the software that manages the database. Equally valid versions: it organizes the data set, controls every access and offers a database language; or: it serves to define (structures, data types, constraints), construct (create and populate) and manipulate (query, update, delete) the database.
+    - **Database system:** DBMS and database together. In everyday usage, "database" is often used for the whole database system.
+    - **Data dictionary** (system catalog): the metadata maintained by the DBMS, i.e. the description of the database. It resides in the database and is updated by the DBMS with every schema change.
+    - A **database application** uses the database system but is not part of it.
+
+    Example (model answer, other suitable examples are equally valid), food bank (Tafel, food distribution):
+    - DBMS: PostgreSQL on the association's server
+    - Database: data set with customers, distribution dates and donations
+    - Database system: PostgreSQL together with this data set
+    - Database application: tablet app with which volunteers confirm the distribution
+    - Data dictionary entries: table Ausgabe has the column Datum of type DATE; Kunde.KundenNr is the primary key; user TABLET may only insert into and read Ausgabe.
+  rubric:
+    - criterion: "Database (or data base), DBMS and database system (DBS = DBMS + DB) defined correctly, 0.5 points per term; for the DBMS, the defining/constructing/manipulating version is equally valid"
+      points: 1.5
+    - criterion: "Data dictionary explained correctly (metadata or description of the database, maintained by the DBMS)"
+      points: 1
+    - criterion: "Own example: DBMS, database and database system assigned correctly (0.5 points each)"
+      points: 1.5
+    - criterion: "Database application named and classified as not part of the DBS"
+      points: 0.5
+    - criterion: "Three suitable data dictionary entries (metadata, not application data), 0.5 points each"
+      points: 1.5
+  space: lines:14
+- id: t01-p005
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen, codd-regeln]
+  type: explain
+  difficulty: 3
+  points: 10
+  minutes: 10
+  prompt: |-
+    a) Describe the content and purpose of Codd's **nine requirements for a DBMS** and of Codd's **twelve rules**.
+    b) Assign to each situation from a music school database the matching one of the nine requirements and give a brief justification:
+    1. A teacher sees only their own students and their timetable; the administration sees all of them.
+    2. When a student is transferred to another course, the withdrawal from the old course and the enrollment in the new one should happen completely or not at all.
+    3. The DBMS rejects an enrollment with a date of birth in the future.
+    4. After a hard disk failure, the state of the previous evening is restored.
+    5. The administration can query at any time which columns the table Kurs has.
+    c) Name **three** further requirements or rules according to Codd and explain each using an example of your own. You may choose from both lists; a rule number is not necessary. The following do not count: user views, access control, transactions, consistency monitoring, backup and catalog, nor the rules with the same content, 4 (online catalog) and 10 (integrity independence).
+  solution: |-
+    a) The **nine requirements** (integration, operations or language, catalog, user views, consistency monitoring, access control, transactions, synchronization, backup) describe the functions a DBMS is supposed to provide. They are usually presented as Codd's requirements for (relational) DBMSs. The **twelve rules** (numbered 0 to 12) describe properties by which a relational DBMS can be recognized, for example that all information is represented as values in tables. Their purpose is to check whether a product rightly bears the label "relational".
+
+    b)
+    1. **User views:** Different groups get different sections of the same data. (Access control also counts as correct if the justification is about privileges.)
+    2. **Transactions:** Two changes form an indivisible unit.
+    3. **Consistency monitoring** (integrity enforcement): The DBMS checks an integrity constraint when the change is made.
+    4. **Backup** (recovery): Restoring a usable state after a failure.
+    5. **Catalog** (data dictionary): The description of the database can be retrieved.
+
+    c) Example (model answer, other rules or requirements are equally valid):
+    - **Rule 3, systematic treatment of NULL:** Missing values are marked uniformly, distinguishable from 0 or empty text. If a student has not yet given a telephone number, the field contains NULL, not an empty string.
+    - **Rule 7, set-oriented operations:** Updating also operates on sets of rows. A single statement raises the fee of all guitar courses by 5 %.
+    - **Integration (data integration):** All applications use one shared data set, and every piece of information has exactly one storage location. Timetabling, fee billing and instrument hire read a student's address from the same table instead of each keeping its own address list.
+  rubric:
+    - criterion: "a) Nine requirements: content (in essence functions of a DBMS, at least three named) and purpose (what a DBMS is supposed to achieve) described. Whether the list is presented as general for DBMSs or as requirements for relational DBMSs is irrelevant for marking."
+      points: 1
+    - criterion: "a) Twelve rules: content (properties of relational systems, at least one example) and purpose (checking whether a system is relational) described"
+      points: 1
+    - criterion: "b) For each situation, correct requirement (0.5 points) and suitable justification (0.5 points). Equivalent names count, e.g. integrity enforcement or consistency control, recovery, data dictionary; for situation 1 also access control with a justification based on privileges."
+      points: 5
+    - criterion: "c) For each rule or requirement: correctly named and explained (0.5 points) and supported by a suitable example of your own (0.5 points); rule number not required. No points for the items excluded in the prompt (the answers from b including access control, as well as rule 4 and rule 10)"
+      points: 3
+  space: lines:26
+- id: t01-p006
+  status: draft
+  reviews: []
+  tags: [benutzerrollen, miniwelt]
+  type: define-example
+  difficulty: 1
+  points: 6
+  minutes: 6
+  prompt: |-
+    Explain the term **mini-world** and name **four** typical user roles around a database system, each with one typical activity.
+    Use an example of your **own** (not the allotment association from the study text): delimit the mini-world with two things that belong to it and one that does not, and name a concrete person or group from your example for each role.
+  solution: |-
+    - **Mini-world** (universe of discourse): the section of the real world that is relevant for a particular purpose and that the database is meant to represent, including the rules that apply there.
+    - Permissible roles (four are enough): end user, systems analyst or database designer, software architect, application developer or application programmer, database administrator (DBA), DBMS developer, data administrator. Dividing end users into application users and sophisticated users counts as one role.
+
+    Example (model answer, other suitable examples are equally valid), volunteer fire brigade, purpose: management of call-outs and training courses:
+    - Belongs to it: firefighters with the training courses they have completed, call-outs with date and the firefighters involved.
+    - Does not belong to it: the firefighters' favorite football team, because it plays no part in call-outs and training courses.
+    - End user: the fire chief, who looks up in the application who has completed a breathing apparatus course.
+    - Database designer: the fellow firefighter who clarifies with the brigade leadership which data are needed and designs the ER model.
+    - Application developer: a fellow firefighter who programs the web interface for the call-out reports.
+    - DBA: the municipality's IT service provider, who runs the database server, sets up backups and grants privileges.
+  rubric:
+    - criterion: "Mini-world explained as a purpose-related section of the real world"
+      points: 1
+    - criterion: "Mini-world delimited in the own example: 0.25 points for each thing that belongs to it, 0.5 points for the thing that does not belong, with reference to the purpose"
+      points: 1
+    - criterion: "Four different permissible roles, each with a correct activity (0.5 points each)"
+      points: 2
+    - criterion: "For each role, a suitable person or group from the own example (0.5 points each); for DBMS developers, the vendor or development team of the DBMS used counts, for the data administrator the body responsible for data protection or data quality"
+      points: 2
+  space: lines:16
+- id: t01-p007
+  status: draft
+  reviews: []
+  tags: [persistenz]
+  type: define-example
+  difficulty: 1
+  points: 4
+  minutes: 4
+  prompt: |-
+    Explain the terms **persistent data** and **transient data**.
+    Give an example of your **own** for each from an application of your choice (not the allotment association from the study text). Also explain why a value that is changed regularly can nevertheless be persistent.
+  solution: |-
+    - **Persistent data** reside on durable storage (database, file). They survive the end of the program and a restart, remain until explicitly deleted and are also accessible to other programs.
+    - **Transient data** exist only while the program runs, usually in main memory, and are lost when the program ends.
+
+    Example (model answer, other suitable examples are equally valid), beekeepers' association:
+    - Persistent: the list of bee colonies with their location, stored in the database.
+    - Transient: the subtotal of the honey yield that the evaluation program holds in a variable during the calculation.
+    - Persistent and changeable: the weight of a beehive is overwritten daily by a hive scale. It nevertheless remains persistent, because every stored value survives the end of the program and a restart. Persistent describes the lifetime of the data, not whether they may change.
+  rubric:
+    - criterion: "Persistent data explained correctly (stored durably, outlast the end of the program or a restart)"
+      points: 1
+    - criterion: "Transient data explained correctly (exist only while the program runs)"
+      points: 1
+    - criterion: "One suitable own example each for persistent and transient data (0.5 points each)"
+      points: 1
+    - criterion: "Justified that persistent does not mean immutable (lifetime rather than changeability)"
+      points: 1
+  space: lines:10

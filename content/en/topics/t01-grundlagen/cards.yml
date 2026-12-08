@@ -1,0 +1,307 @@
+- id: t01-c001
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  front: "What are data in the sense of computer science?"
+  back: |-
+    **Data** are characters or strings of characters that are built according to fixed rules (syntax) and can be processed by machine. They are the represented form of information.
+    Without context they have no unambiguous meaning: `17;2025;38` can be a meter reading, a date or an order number.
+- id: t01-c002
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  front: "When do data become information, and how are the two related?"
+  back: |-
+    Data become information when someone interprets them in a context (semantics). In short: information is interpreted data, data are represented information.
+    Example: `17;2025;38` becomes the information "plot 17 used 38 m³ of water in 2025" as soon as it is clear what the three fields mean.
+- id: t01-c003
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  front: "What distinguishes knowledge from information?"
+  back: |-
+    **Knowledge** is information that is linked with further information and experience and helps to solve a problem or to act (pragmatics). Whether information becomes knowledge depends on prior knowledge.
+    Example: the water warden knows the usual consumption of 12–15 m³. 38 m³ therefore points to a leak, so he checks the pipe.
+- id: t01-c004
+  status: draft
+  reviews: []
+  tags: [persistenz]
+  front: "What is the difference between persistent and transient data?"
+  back: |-
+    - **Persistent:** on durable storage (database, file); survive the end of the program and a restart, remain until explicitly deleted and are also accessible to other processes.
+    - **Transient:** exist only while the program is running, e.g. variables, subtotals, form input that has not yet been saved.
+
+    Persistent does not mean immutable.
+- id: t01-c005
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz]
+  front: "What is redundancy, and why is it dangerous?"
+  back: |-
+    **Redundancy**: a piece of information is stored more than once or can be derived from other data, so it is actually superfluous.
+    Danger (with uncontrolled redundancy): when something changes, not every copy is updated, and the data set becomes inconsistent. In addition, it costs storage space and double maintenance work.
+- id: t01-c006
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz]
+  front: "What do consistency and inconsistency of a data set mean?"
+  back: |-
+    **Consistency**: the data set is free of contradictions and satisfies all the rules of the mini-world (integrity constraints, see t05).
+    **Inconsistency:** data contradict each other, e.g. the same tenant appears in two files with different addresses.
+- id: t01-c007
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz]
+  front: "What is controlled redundancy? Give two examples."
+  back: |-
+    Storing data more than once with a known purpose and a defined way of handling the copies.
+    Examples: index and replica (kept up to date automatically by the system), backup (deliberately a fixed state at one point in time, not continuously synchronized), deliberate denormalization (see t07).
+    Uncontrolled redundancy, by contrast, arises unplanned, and nobody takes care of keeping the copies in line.
+- id: t01-c008
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs]
+  front: "What disadvantages does file-based data storage have compared with a database system?"
+  back: |-
+    - redundancy and the resulting inconsistency (each application has its own files)
+    - consistency rules are buried in every program separately
+    - programs depend on the file layout (no data independence)
+    - no safe multi-user operation (lost updates)
+    - only coarse access rights, backup and recovery by hand
+- id: t01-c009
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs, datenunabhaengigkeit]
+  front: "What does data independence mean?"
+  back: |-
+    Applications access the data through a fixed interface and do not need to know how the data are stored. If the storage changes (physically, e.g. a new index), the applications keep running unchanged. For simple logical changes (e.g. a new column) this holds for applications that refer to columns by name, not for `SELECT *` or an `INSERT` without a column list.
+    Levels and kinds in detail: see t02.
+- id: t01-c010
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs, mehrbenutzerbetrieb]
+  front: "What problem arises when two people edit the same file at the same time, and how does a DBMS solve it?"
+  back: |-
+    **Lost update**: both load the old state, and whoever saves last overwrites the other person's change.
+    A DBMS groups changes into transactions and synchronizes concurrent access (e.g. by means of locks), so that no confirmed change is lost.
+- id: t01-c011
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  front: "How do database, DBMS and database system differ?"
+  back: |-
+    - **Database (DB)**, also **data base**: the stored data set consisting of application data and data dictionary
+    - **DBMS** (German also *Datenbankverwaltungssystem*): the software that defines, constructs and manipulates the database and controls every access, e.g. Firebird
+    - **Database system (DBS):** DBMS + data base (some add communication interfaces)
+
+    In everyday usage, "database" often stands for the whole DBS.
+- id: t01-c012
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  front: "Is a database application part of the database system?"
+  back: |-
+    No. A **database application** is a program that uses a database system, e.g. the web interface of the lease management. It accesses the data through the DBMS (usually via SQL), but it is not part of the DBS.
+- id: t01-c013
+  status: draft
+  reviews: []
+  tags: [data-dictionary]
+  front: "What is a data dictionary, and what does it contain?"
+  back: |-
+    The catalog of **metadata** (data about the data) maintained by the DBMS, also called the system catalog or data catalog.
+    Contents include: tables, columns, data types, primary and foreign keys, integrity constraints, views, triggers, indexes, users and privileges.
+    Not in it: the application data themselves, such as the rent of plot 12.
+- id: t01-c014
+  status: draft
+  reviews: []
+  tags: [data-dictionary]
+  front: "Why is a database system called self-describing?"
+  back: |-
+    Because, besides the application data, it also stores their description (schema, constraints, privileges) in the data dictionary. The structure is therefore not in every program but held centrally in the system. In relational systems the catalog itself is stored as tables and can be queried via SQL (in Firebird e.g. `RDB$RELATIONS`).
+- id: t01-c015
+  status: draft
+  reviews: []
+  tags: [miniwelt]
+  front: "What is the mini-world?"
+  back: |-
+    The section of the real world that is relevant for a particular purpose and that a database is meant to represent, together with its rules. Also called the **universe of discourse** (UoD).
+    Example allotment association: plots, tenants, rent payments and water meters belong to it. What grows in the beds does not.
+- id: t01-c016
+  status: draft
+  reviews: []
+  tags: [schema-auspraegung]
+  front: "What is the difference between schema and instance?"
+  back: |-
+    - **Schema**, intensional level: description of the structure (tables, columns, data types, constraints), part of the metadata, e.g. Parzelle(<u>ParzellenNr</u>, Flaeche_m2, Pacht_EUR)
+    - **Instance** (also database instance, database state), extensional level: all concrete rows at a point in time, e.g. all the plot rows on 1 March
+
+    Analogy: class and object.
+- id: t01-c017
+  status: draft
+  reviews: []
+  tags: [schema-auspraegung]
+  front: "How often and by what means do schema and instance change?"
+  back: |-
+    - Schema: rarely, through DDL statements (`CREATE`, `ALTER`, `DROP`). The change ends up in the data dictionary.
+    - Instance: constantly, through DML statements (`INSERT`, `UPDATE`, `DELETE`).
+
+    Every valid instance must conform to the schema.
+- id: t01-c018
+  status: draft
+  reviews: []
+  tags: [schema-auspraegung]
+  front: "What two meanings does the word schema have in the database field?"
+  back: |-
+    1. **Description of the structure** of a database (counterpart: instance). This is how it is used in this course.
+    2. In some DBMSs, a **namespace/container** for database objects (tables, views, sequences) that belongs to a user.
+
+    In addition, there are external, conceptual and internal schemas (see t02).
+- id: t01-c019
+  status: draft
+  reviews: []
+  tags: [benutzerrollen]
+  front: "What typical roles are there around a database system?"
+  back: |-
+    - Using: **end users** (work through ready-made applications and tools)
+    - Developing: **systems analysts/database designers** (mini-world, ER design, schema), **software architects**, **application developers**
+    - Operating: **database administrator** (DBA)
+    - also: **DBMS developers**, who build the DBMS itself
+
+    Roles are activities, not persons.
+- id: t01-c020
+  status: draft
+  reviews: []
+  tags: [benutzerrollen]
+  front: "Name typical tasks of a database administrator (DBA)."
+  back: |-
+    - Setup: install and update the DBMS and clients
+    - Design: contribute to the design, implement and adapt the schema, set up views
+    - Security: manage user accounts and privileges
+    - Operation: monitor availability and response times, remove bottlenecks (e.g. index)
+    - Emergencies: set up backups, enable restoring (recovery)
+- id: t01-c021
+  status: draft
+  reviews: []
+  sources:
+    - id: watt-database-design-2e
+      ref: "Ch. 14 Database Users"
+  tags: [benutzerrollen]
+  front: "How are end users further divided in some textbooks?"
+  back: |-
+    Variant:
+    - **Application users** (occasionally *naive users*): only operate ready-made forms and reports.
+    - **Sophisticated users**: formulate their queries themselves.
+
+    In other classifications, end users only use ready-made programs and tools; anyone who writes SQL themselves counts as development there.
+- id: t01-c022
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen]
+  front: "Which nine requirements for a DBMS go back to Codd? Also give common alternative names."
+  back: |-
+    1. Integration (data integration)
+    2. Operations (language)
+    3. Catalog (data dictionary)
+    4. User views
+    5. Consistency monitoring (integrity enforcement, consistency control)
+    6. Access control (data protection, data access control)
+    7. Transactions
+    8. Synchronization (multi-user capability)
+    9. Backup (recovery)
+- id: t01-c023
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen]
+  front: "How do the DBMS requirements transactions and synchronization differ?"
+  back: |-
+    - Without **transactions**, a single process could get stuck halfway (payment booked, outstanding amount not reduced), and a confirmed booking would not be safe in a crash.
+    - Without **synchronization** (multi-user capability), processes running at the same time would get in each other's way, for example through a lost update. With it, no process sees the unfinished changes of another (isolation).
+- id: t01-c024
+  status: draft
+  reviews: []
+  tags: [codd-regeln]
+  front: "What are Codd's twelve rules for?"
+  back: |-
+    They are a catalog of criteria that determines what a DBMS must achieve to be considered **relational**. There are 13 rules (rule 0 to 12); rule 0 is the foundation rule.
+    They became known through two magazine articles by Codd in 1985. Whether today's products fully satisfy all the rules is assessed differently in the literature.
+- id: t01-c025
+  status: draft
+  reviews: []
+  tags: [codd-regeln]
+  front: "Which of Codd's twelve rules concern the catalog and data independence?"
+  back: |-
+    - **Rule 4** (online catalog): the description of the database is held in tables and can be queried with the same language as the application data.
+    - **Rule 8:** physical data independence
+    - **Rule 9:** logical data independence
+    - **Rule 10:** integrity independence (constraints in the catalog, not in the applications)
+- id: t01-c026
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen, codd-regeln]
+  front: "What distinguishes the nine requirements for a DBMS from Codd's twelve rules?"
+  back: |-
+    - **Nine requirements:** functions that a DBMS is supposed to provide (integration, operations, catalog …). Usually presented as Codd's requirements for (relational) DBMSs, sometimes applied to DBMSs in general.
+    - **Twelve rules** (0 to 12): criteria that decide whether a DBMS is really relational.
+
+    Overlap: catalog, integrity, data sublanguage.
+- id: t01-c027
+  status: draft
+  reviews: []
+  tags: [codd-regeln]
+  front: "Which other rules by Codd are easily confused with the twelve rules for relational systems?"
+  back: |-
+    The **twelve evaluation rules for OLAP systems** (Online Analytical Processing), which Codd published in 1993. They concern tools for data analysis, not the question of whether a DBMS is relational.
+- id: t01-c028
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  front: "Which three groups of tasks of a DBMS are named to define the term?"
+  back: |-
+    - **Defining:** specifying structures, data types and constraints (schema, DDL)
+    - **Constructing:** creating the database and populating it with data; the DBMS determines the physical storage
+    - **Manipulating:** querying, updating, deleting, producing evaluations (DML)
+- id: t01-c029
+  status: draft
+  reviews: []
+  tags: [dateisystem-vs-dbs]
+  front: "Name at least five advantages of a database system over files per application."
+  back: |-
+    - shared, integrated data set with little redundancy
+    - integrity constraints defined and checked once, centrally
+    - safe multi-user operation through transactions and synchronization
+    - data independence of the programs
+    - fine-grained access rights and views
+    - backup and recovery by the DBMS
+    - declarative query language instead of a separate program for each evaluation
+- id: t01-c030
+  status: draft
+  reviews: []
+  tags: [daten-information-wissen]
+  front: "Name two widespread variants of the knowledge pyramid."
+  back: |-
+    - **DIKW** (*data, information, knowledge, wisdom*): data → information → knowledge → wisdom
+    - Variant with **characters** as the base level, without wisdom: characters → data → information → knowledge. Syntax turns characters into data, meaning turns data into information, linking turns information into knowledge.
+- id: t01-c031
+  status: draft
+  reviews: []
+  tags: [dbms-anforderungen]
+  front: "What does the DBMS requirement operations (also language) comprise?"
+  back: |-
+    - Language facilities for defining (DDL), for inserting, querying, updating and deleting (DML) and for granting privileges (DCL)
+    - Interfaces for different user groups, e.g. interactive clients (command line or graphical) for people and programming interfaces such as ODBC or JDBC for applications
+- id: t01-c032
+  status: draft
+  reviews: []
+  tags: [redundanz-konsistenz]
+  front: "What does redundancy mean in engineering, and what does it mean for data?"
+  back: |-
+    In engineering, redundancy means additional resources that are not needed in normal operation and that compensate for a failure, e.g. a mirrored second hard disk.
+    For data, redundant means: a piece of information is stored more than once or can be derived from other data, so it is actually superfluous.
+- id: t01-c033
+  status: draft
+  reviews: []
+  tags: [db-dbms-dbs]
+  front: "Is a query client shipped with the DBMS (command line or graphical) a database application?"
+  back: |-
+    No. Bundled clients are access paths provided by the DBMS itself.
+    Database applications are separate programs that use the database system, e.g. the web interface of a lease management; they are not part of the database system.
