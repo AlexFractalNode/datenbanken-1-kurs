@@ -1,0 +1,309 @@
+- id: t03-q001
+  status: draft
+  reviews: []
+  tags: [phasenmodell]
+  type: single
+  question: |-
+    Which order of the design phases is correct?
+  options:
+    - text: "requirements analysis → conceptual design → logical design → physical design → implementation"
+      correct: true
+      explain: "From the business side to the technical side: first clarify what is needed, then model independently of the DBMS, then translate into the data model, then tailor to the product and create. In the course standard, data definition sits between logical and physical design. The partial sequence is still correct."
+    - text: "requirements analysis → logical design → conceptual design → physical design → implementation"
+      correct: false
+      explain: "Logical design requires a conceptual schema that it translates. Without an ER model there would be nothing to translate."
+    - text: "conceptual design → requirements analysis → logical design → implementation → physical design"
+      correct: false
+      explain: "Modeling without clarified requirements leads to guesswork. And implementation needs the earlier decisions of data definition (tables with data types) and physical design (indexes)."
+    - text: "requirements analysis → physical design → logical design → conceptual design → implementation"
+      correct: false
+      explain: "That is the reverse direction. Product-specific decisions come at the end of design, not at the beginning."
+- id: t03-q002
+  status: draft
+  reviews: []
+  tags: [verarbeitungsanforderung, informationsanforderung]
+  type: multi
+  question: |-
+    Requirements have been collected for the management software of a climbing center. Which of them are **processing requirements**?
+  options:
+    - text: "At the front desk, a ten-visit pass is found by its number in under one second."
+      correct: true
+      explain: "Describes an access with a response time, so it is a processing requirement. Later it is an argument for an index."
+    - text: "Every route belongs to exactly one wall sector."
+      correct: false
+      explain: "That is a cardinality in the stored data, so it is an information requirement."
+    - text: "The center management receives a report of visits per ticket type every month."
+      correct: true
+      explain: "A regular report is an operation with a frequency, so it is a processing requirement."
+    - text: "The difficulty grade of a route is between 3 and 11."
+      correct: false
+      explain: "A domain is an integrity constraint of the stored data and therefore an information requirement, even though it sounds like a rule."
+    - text: "Only route setters may create or remove routes."
+      correct: true
+      explain: "Who may perform which operation belongs to the processing requirements. It is implemented later via privileges and views."
+- id: t03-q003
+  status: draft
+  reviews: []
+  tags: [physischer-entwurf, index]
+  type: single
+  question: |-
+    The requirement reads: “The reception of a youth hostel finds a booking by surname in at most 2 seconds.” In which phase is an index on the surname column then specified?
+  options:
+    - text: "in physical design"
+      correct: true
+      explain: "Indexes are a product-dependent storage and efficiency decision. They do not change the meaning of the data."
+    - text: "in conceptual design"
+      correct: false
+      explain: "The ER model has no indexes; it only describes objects, properties and relationships."
+    - text: "in logical design"
+      correct: false
+      explain: "The relation schema specifies tables and keys. An index, by contrast, is an access structure of the specific DBMS."
+    - text: "in requirements analysis"
+      correct: false
+      explain: "That is where the response time is captured as a processing requirement. The technical means (index) is decided on only later."
+    - text: "in data definition"
+      correct: false
+      explain: "Data definition describes tables, constraints, views and privileges. An index does not change the meaning of the data, only the access to them, and therefore belongs to the internal level. The fact that CREATE INDEX is technically also a DDL statement does not change this."
+- id: t03-q004
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, homonym]
+  type: single
+  question: |-
+    In a Repair Café, the reception desk calls the slip with the visitor's name and phone number a “card”. At the repair table, however, a “card” is the circuit board of a device that gets replaced. The two views are to be merged. What kind of conflict is this?
+  options:
+    - text: "Homonym: same name, different meaning"
+      correct: true
+      explain: "The two mean completely different things. Resolved by renaming, e.g. intake slip and replacement board."
+    - text: "Synonym: different names, same meaning"
+      correct: false
+      explain: "With a synonym it is the other way round: different words for the same thing. Here the word is the same and the meaning differs."
+    - text: "Structural conflict"
+      correct: false
+      explain: "A structural conflict exists when the same fact is represented with different model elements (e.g. attribute vs. entity type). Here different facts are involved."
+    - text: "There is no conflict; both can be merged into one entity type Card."
+      correct: false
+      explain: "That is exactly the mistake: one entity type Card would mix personal data with components."
+- id: t03-q005
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, synonym]
+  type: single
+  question: |-
+    In a choir, the music librarian keeps an entity type “Singer” (member no., name, voice part), the treasurer an entity type “Fee payer” (member no., name, IBAN). It turns out that every choir member sings and pays a fee, and no other people appear in either view. What is the correct way to proceed during integration?
+  options:
+    - text: "Form one entity type, e.g. Choir member (member no., name, voice part, IBAN), and record the term in the glossary."
+      correct: true
+      explain: "It is a synonym conflict with an identical set of objects. The attributes are merged, shared attributes (name) are included only once."
+    - text: "Take over both entity types separately and connect them with a 1:1 relationship."
+      correct: false
+      explain: "That stores the same people twice, including the name. Changes of name risk contradictions."
+    - text: "Model Fee payer as a specialization of Singer."
+      correct: false
+      explain: "A specialization would only be correct if the fee payers were a proper subset. According to the text, both sets are equal."
+    - text: "Do nothing; the conflict will be removed automatically later during normalization."
+      correct: false
+      explain: "Normalization does not know the meaning of the names. It does not recognize two tables with the same people as duplication."
+- id: t03-q006
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, strukturkonflikt]
+  type: single
+  question: |-
+    In the view of the reception of a youth hostel, Room has the attribute “floor”. In the view of the building services, Floor is an entity type of its own with number, emergency exit and fire safety officer, and Room is connected to Floor via “is on”. Which statement is correct?
+  options:
+    - text: "It is a structural conflict. In the overall schema, Floor becomes an entity type because it has attributes of its own."
+      correct: true
+      explain: "The same fact is modeled differently. You agree on the more expressive form, and the reception loses nothing."
+    - text: "It is a homonym because “floor” means something different in the two views."
+      correct: false
+      explain: "Both mean the same floor of the building. Only the representation differs, not the meaning."
+    - text: "It is a structural conflict. In the overall schema, Floor stays an attribute because attributes are simpler."
+      correct: false
+      explain: "Then the building services' emergency exit and fire safety officer would be lost, or they would have to be repeated in every room."
+    - text: "It is not a conflict; both representations can stand side by side in the overall schema."
+      correct: false
+      explain: "Then a room's floor would exist twice (as an attribute and via the relationship), and the two could contradict each other."
+- id: t03-q007
+  status: draft
+  reviews: []
+  tags: [logischer-entwurf, datenunabhaengigkeit]
+  type: truefalse
+  question: |-
+    Statement: “The result of logical design is tied to a particular DBMS product such as Firebird or PostgreSQL.”
+  options:
+    - text: "true"
+      correct: false
+      explain: "Logical design depends on the data model (relational), not on the product. The relation schema could be implemented in Firebird just as well as in PostgreSQL."
+    - text: "false"
+      correct: true
+      explain: "Correct. Only data definition (tables with product-specific data types, constraints, views) and physical design (indexes, storage parameters) are tied to the product."
+- id: t03-q008
+  status: draft
+  reviews: []
+  tags: [ergebnisdokument]
+  type: multi
+  question: |-
+    Which pairings of phase and result document are correct?
+  options:
+    - text: "conceptual design → integrated ER diagram with textual description"
+      correct: true
+      explain: "The conceptual schema is the result of this phase, after view integration."
+    - text: "logical design → normalized relation schema with primary and foreign keys"
+      correct: true
+      explain: "Mapping the ER model (t06) and normalizing (t07) belong to logical design."
+    - text: "requirements analysis → DDL script with CREATE TABLE"
+      correct: false
+      explain: "Requirements analysis delivers a requirements specification with glossary. The DDL script is only produced after logical design, once a specific DBMS has been chosen."
+    - text: "physical design → index and storage concept (access paths, physical parameters)"
+      correct: true
+      explain: "Physical design concerns the internal level: how data are stored and found quickly."
+    - text: "data definition → DDL script with tables, data types, constraints, views and privileges"
+      correct: true
+      explain: "In data definition, the logical schema and the external schemas are described in the language of the DBMS. In the seven-phase variant without data definition, the script belongs to physical design."
+    - text: "validation → ER diagram"
+      correct: false
+      explain: "Validation checks existing results against the requirements and delivers e.g. a test report, not a new model."
+- id: t03-q009
+  status: draft
+  reviews: []
+  tags: [logischer-entwurf, normalisierung]
+  type: single
+  question: |-
+    Which design phase does normalization belong to in the usual phase model?
+  options:
+    - text: "logical design"
+      correct: true
+      explain: "Normal forms are properties of relations. What is normalized is the relation schema, which is created in logical design."
+    - text: "conceptual design"
+      correct: false
+      explain: "A good ER model does already avoid redundancy, but the normal forms refer to relations, which do not yet exist at that stage."
+    - text: "physical design"
+      correct: false
+      explain: "In physical design you may deliberately **de**normalize; normalization happens before that."
+    - text: "maintenance"
+      correct: false
+      explain: "Normalizing only after going live would mean accepting anomalies and laboriously restructuring data later."
+- id: t03-q010
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, sicht, abgrenzung]
+  type: truefalse
+  question: |-
+    Statement: “View integration means creating an SQL view with CREATE VIEW for each user group in the finished database.”
+  options:
+    - text: "true"
+      correct: false
+      explain: "This confuses two meanings of “view”. View integration takes place in conceptual design and merges partial ER models into one overall schema."
+    - text: "false"
+      correct: true
+      explain: "Correct. The user views are designed as external schemas and described in data definition as SQL views (t12). These views implement the user views, but they are not the integration itself."
+- id: t03-q011
+  status: draft
+  reviews: []
+  tags: [validierung]
+  type: multi
+  question: |-
+    Validation is being prepared for the database of a food-sharing association. What is part of it?
+  options:
+    - text: "checking whether every required report (e.g. kilograms collected per business and month) can be answered with the schema"
+      correct: true
+      explain: "Processing requirements are touchstones for the schema."
+    - text: "loading test data and checking whether invalid values (e.g. negative kilograms) are rejected"
+      correct: true
+      explain: "This checks whether the integrity constraints have actually been implemented."
+    - text: "having the results accepted by the business side"
+      correct: true
+      explain: "The yardstick of validation is the users' requirements, so their acceptance is part of it."
+    - text: "giving the business side a preliminary input form to try out before the final implementation"
+      correct: true
+      explain: "Prototyping provides early feedback and clarifies the requirements. Besides this there are tests with sample data and formal checks such as proving 3NF, strictly speaking a verification."
+    - text: "postponing all checks until after implementation and then carrying them out together"
+      correct: false
+      explain: "Validation accompanies all phases. The ER model is checked as soon as conceptual design is finished. An error that is only noticed after implementation is much more expensive."
+    - text: "creating an index on the collections so that the monthly report is fast enough"
+      correct: false
+      explain: "Creating an index is a measure of physical design. Only checking whether the required response time is achieved with it belongs to validation."
+- id: t03-q012
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, bedingungskonflikt]
+  type: single
+  question: |-
+    For a youth hostel, the reception says: “Every booking belongs to exactly one school or group.” The management says: “Individual travelers book too, without a group.” What is the appropriate resolution in the overall schema?
+  options:
+    - text: "Have it confirmed by the business side and lower the minimum on the Booking side to 0: Booking (0,1) to Group."
+      correct: true
+      explain: "It is a constraint or cardinality conflict. The overall schema must allow all permitted cases, including bookings without a group."
+    - text: "Adopt the reception's statement; individual travelers are not stored."
+      correct: false
+      explain: "Then one of the management's requirements would not be met. Conflicts are clarified, not solved by leaving out a view."
+    - text: "It is a homonym; “booking” is renamed."
+      correct: false
+      explain: "Both mean the same booking. They only disagree about the cardinality, not about the meaning of the word."
+    - text: "Create a pseudo-group “no group” for individual travelers so that (1,1) can stay."
+      correct: false
+      explain: "That pretends there is a group that does not exist and distorts reports such as “number of groups”. The cardinality should reflect reality."
+- id: t03-q013
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, ober-unterbegriff]
+  type: single
+  question: |-
+    In the database of a sports club, the club office keeps the entity type “Member”. The head of the handball section keeps “Player” with a jersey number and the rule “every player belongs to exactly one team”. Players are members, but many members do not play handball. What is the correct way to proceed during view integration?
+  options:
+    - text: "Take over Member as the broader term and model Player as a specialization (is-a) with jersey number and team membership."
+      correct: true
+      explain: "Player is a narrower term; the set is a proper subset. The specialization keeps the rule “exactly one team” for players without imposing it on all members. Defensible but weaker: Member with an optional team (0,1) and an optional jersey number. Then it is no longer apparent who is a player, and the rule “exactly one team” has to be recorded as an additional integrity constraint."
+    - text: "Combine both as synonyms into one entity type Member and apply “exactly one team” (1,1) to all members."
+      correct: false
+      explain: "The sets are not equal. With (1,1), members without a team could no longer be stored."
+    - text: "It is a homonym; “Player” is renamed."
+      correct: false
+      explain: "Both terms refer to the same people, only with a different scope. With a homonym, the same name denotes different things."
+    - text: "Take over both entity types separately without a connection."
+      correct: false
+      explain: "Then the players would be stored twice (name, address), and the two records could contradict each other."
+- id: t03-q014
+  status: draft
+  reviews: []
+  tags: [sichtenintegration, typkonflikt, wertebereichskonflikt]
+  type: multi
+  question: |-
+    Two views of a climbing center are to be merged. Which pairings of example and kind of conflict are correct?
+  options:
+    - text: "The front desk records the length of a route in meters (15.5), route setting in centimeters (1550) → type conflict"
+      correct: true
+      explain: "The same length is meant, only in a different unit. The values can be converted unambiguously, so only the representation differs."
+    - text: "Both views record the difficulty grade of a route as a whole number. Route setting allows 3 to 11 for routes, the front desk only 3 to 9 for the same routes → domain conflict"
+      correct: true
+      explain: "The same attribute has the same representation, but the permitted value sets differ: grades 10 and 11 would be invalid in one view. The business side clarifies which set applies in the overall schema."
+    - text: "The front desk identifies guests by card number, route setting by email address → structural conflict"
+      correct: false
+      explain: "Different keys are a constraint conflict. A structural conflict would exist if the same fact were modeled once as an attribute and once as an entity type."
+    - text: "“Sector” is an attribute of Route at the front desk and an entity type with wall height in route setting → structural conflict"
+      correct: true
+      explain: "The same fact is represented with different model elements. It is usually resolved in favor of the entity type."
+- id: t03-q015
+  status: draft
+  reviews: []
+  tags: [phasenmodell, datendefinition, zuordnung]
+  type: multi
+  question: |-
+    The following decisions are made for the database of a youth hostel. Which of them belong to **data definition** in the course standard (six phases)?
+  options:
+    - text: "The column nachname is created as VARCHAR(60) NOT NULL."
+      correct: true
+      explain: "Tables with DBMS data types and integrity constraints are described in data definition."
+    - text: "A view belegung_heute is created for the cleaning team that contains no guest names, and the team receives only read privileges on it."
+      correct: true
+      explain: "Views and privileges describe external schemas. They too belong to data definition."
+    - text: "An index is created for searching by surname."
+      correct: false
+      explain: "An index is an access path on the internal level and belongs to physical design."
+    - text: "The relation buchung is decomposed so that the rate price is not stored in every booking."
+      correct: false
+      explain: "That is normalization and belongs to logical design."
+    - text: "CHECK (anzahl_gaeste BETWEEN 1 AND 60) is specified for the table buchung."
+      correct: true
+      explain: "Integrity constraints are described in data definition with the DDL of the DBMS."

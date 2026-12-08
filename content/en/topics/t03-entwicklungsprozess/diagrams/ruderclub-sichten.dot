@@ -1,0 +1,116 @@
+// Three individual views of a rowing club's club app before view integration (Chen notation).
+// Edge labels: Chen cardinality on top, (min,max) below. Both are placed on the edge
+// of the entity type they refer to. Chen is read across, (min,max)
+// at the own type. "*" stands for any number.
+// Deliberately included conflicts:
+//   Naming conflict synonym:  Rower (A) / Member (B) - the same set of objects
+//   Naming conflict homonym:  Trip (A = outing in the logbook) / Trip (B = club trip with costs)
+//   Type conflict:            member no. in B as text ("RC-0417"), in C as a number (417)
+//   Domain conflict:          boat class in A only racing boat classes, in C also gig boats
+//   Constraint conflict:      key of Rower in A = name, in B = member no.
+//   Structural conflict:      boat class is an attribute in A, an entity type in C
+//   Broader/narrower term:    Athlete (C) is only a subset of Member (B), not a synonym
+graph ruderclub_sichten {
+  layout=dot;
+  rankdir=LR;
+  compound=true;
+  node [fontsize=11];
+  edge [fontsize=10];
+
+  subgraph cluster_a {
+    label="View A: boat keeper (logbook, boats)";
+    a_ruderer [shape=box, label="Rower"];
+    a_fahrt   [shape=box, label="Trip"];
+    a_boot    [shape=box, label="Boat"];
+    a_schaden [shape=box, label="Damage"];
+
+    a_rudert  [shape=diamond, label="rows in"];
+    a_mit     [shape=diamond, label="with"];
+    a_hat     [shape=diamond, label="has"];
+
+    a_r_name  [shape=ellipse, label=<<u>Name</u>>];
+    a_r_steuer[shape=ellipse, label="Coxing license"];
+    a_f_nr    [shape=ellipse, label=<<u>Trip no.</u>>];
+    a_f_datum [shape=ellipse, label="Date"];
+    a_f_km    [shape=ellipse, label="km"];
+    a_b_name  [shape=ellipse, label=<<u>Boat name</u>>];
+    a_b_klasse[shape=ellipse, label="Boat class\n(1x, 2x, 4x+, 8+)"];
+    a_b_bj    [shape=ellipse, label="Year built"];
+    a_s_nr    [shape=ellipse, label=<<u>Damage no.</u>>];
+    a_s_text  [shape=ellipse, label="Description"];
+
+    a_ruderer -- a_rudert [label="m\n(0,*)"];
+    a_rudert -- a_fahrt   [label="n\n(1,*)"];
+    a_fahrt -- a_mit      [label="n\n(1,1)"];
+    a_mit -- a_boot       [label="1\n(0,*)"];
+    a_boot -- a_hat       [label="1\n(0,*)"];
+    a_hat -- a_schaden    [label="n\n(1,1)"];
+
+    a_ruderer -- a_r_name;
+    a_ruderer -- a_r_steuer;
+    a_fahrt -- a_f_nr;
+    a_fahrt -- a_f_datum;
+    a_fahrt -- a_f_km;
+    a_boot -- a_b_name;
+    a_boot -- a_b_klasse;
+    a_boot -- a_b_bj;
+    a_schaden -- a_s_nr;
+    a_schaden -- a_s_text;
+  }
+
+  subgraph cluster_b {
+    label="View B: treasurer (fees, club trips)";
+    b_mitglied [shape=box, label="Member"];
+    b_fahrt    [shape=box, label="Trip"];
+    b_bucht    [shape=diamond, label="books"];
+
+    b_m_nr     [shape=ellipse, label=<<u>Member no.</u> (text, e.g. RC-0417)>];
+    b_m_name   [shape=ellipse, label="Name"];
+    b_m_iban   [shape=ellipse, label="IBAN"];
+    b_m_gruppe [shape=ellipse, label="Fee category"];
+    b_f_nr     [shape=ellipse, label=<<u>Trip no.</u>>];
+    b_f_ziel   [shape=ellipse, label="Destination"];
+    b_f_kosten [shape=ellipse, label="Cost"];
+
+    b_mitglied -- b_bucht [label="m\n(0,*)"];
+    b_bucht -- b_fahrt    [label="n\n(1,*)"];
+
+    b_mitglied -- b_m_nr;
+    b_mitglied -- b_m_name;
+    b_mitglied -- b_m_iban;
+    b_mitglied -- b_m_gruppe;
+    b_fahrt -- b_f_nr;
+    b_fahrt -- b_f_ziel;
+    b_fahrt -- b_f_kosten;
+  }
+
+  subgraph cluster_c {
+    label="View C: coach (training groups)";
+    c_sportler [shape=box, label="Athlete"];
+    c_gruppe   [shape=box, label="Training group"];
+    c_klasse   [shape=box, label="Boat class"];
+    c_gehoert  [shape=diamond, label="belongs to"];
+    c_trainiert[shape=diamond, label="trains in"];
+
+    c_s_nr     [shape=ellipse, label=<<u>Member no.</u> (number, e.g. 417)>];
+    c_s_name   [shape=ellipse, label="Name"];
+    c_s_gj     [shape=ellipse, label="Year of birth"];
+    c_g_name   [shape=ellipse, label=<<u>Group name</u>>];
+    c_g_zeit   [shape=ellipse, label="Training time"];
+    c_k_kurz   [shape=ellipse, label=<<u>Code</u> (also gig, e.g. C4x+)>];
+    c_k_plaetze[shape=ellipse, label="Seats"];
+
+    c_sportler -- c_gehoert  [label="n\n(1,1)"];
+    c_gehoert -- c_gruppe    [label="1\n(1,*)"];
+    c_gruppe -- c_trainiert  [label="m\n(1,*)"];
+    c_trainiert -- c_klasse  [label="n\n(0,*)"];
+
+    c_sportler -- c_s_nr;
+    c_sportler -- c_s_name;
+    c_sportler -- c_s_gj;
+    c_gruppe -- c_g_name;
+    c_gruppe -- c_g_zeit;
+    c_klasse -- c_k_kurz;
+    c_klasse -- c_k_plaetze;
+  }
+}
