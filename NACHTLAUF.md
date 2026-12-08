@@ -55,6 +55,7 @@ Elemente mit Status `reviewed`, deren Inhalt in diesem Lauf geändert wurde:
 | t01 (summary) | D #15 | auf ca. 2650 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t01-c032/c033 verschoben |
 | t04 (summary) | D #15 | auf ca. 2570 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t04-c053 bis c056 verschoben; Abschnitt „Weitere Synonyme“ entfallen (alle Synonyme stehen in den Fachabschnitten), englische Klammerbegriffe weitgehend ins Glossar verwiesen |
 | t06 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t06-c047 bis c050 verschoben; doppelte DDL-Muster der Segelschule durch die Kernklauseln ersetzt; korrigierter CHECK-Satz aus Teil A wörtlich erhalten |
+| t07 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwei Aussagen in neue Entwurfskarten t07-c037/c038 verschoben; Abschnitt „Weitere Normalformen“ auf einen Satz mit Verweis auf t07-c036 gekürzt |
 | t09 (summary) | D #15 | auf ca. 2680 Wörter gestrafft, zwölf Detailaussagen in neue Entwurfskarten t09-c051 bis c062 verschoben; Label „prüfungsrelevant“ entfernt |
 | t10 (summary) | D #15 | auf ca. 2690 Wörter gestrafft, 14 Detailaussagen in neue Entwurfskarten t10-c049 bis c062 verschoben; Tabellen zu NULL-Sortierung und Zeilenbegrenzung als Text, Beispiel „Provision“ entfallen (Aussage bleibt) |
 | t11 (summary) | D #15 | auf ca. 2640 Wörter gestrafft, vier Aussagen in neue Entwurfskarten t11-c031 bis c034 verschoben |

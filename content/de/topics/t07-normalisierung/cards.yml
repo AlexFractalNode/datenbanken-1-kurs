@@ -316,3 +316,20 @@
   back: |-
     Die **5NF** betrifft Verbundabhängigkeiten (*join dependencies*): Manche Relationen lassen sich nur in drei oder mehr Teile verlustfrei zerlegen, nicht in zwei.
     Jede Relation in 5NF ist auch in 4NF, BCNF, 3NF usw. In der Praxis endet der Entwurf meist bei 3NF oder BCNF.
+- id: t07-c037
+  status: draft
+  reviews: []
+  tags: [fd, armstrong]
+  front: (Vertiefung) Wende die Pseudotransitivität an. Gegeben LiefNr → CafeNr und {CafeNr, SortenNr} → Rabatt (ein Rabatt je Café und Sorte). Was folgt?
+  back: |-
+    Regel: Aus X → Y und WY → Z folgt WX → Z.
+    Mit X = LiefNr, Y = CafeNr, W = SortenNr und Z = Rabatt ergibt sich {LiefNr, SortenNr} → Rabatt.
+    Anschaulich: Die Lieferung legt das Café fest, Café und Sorte legen den Rabatt fest.
+- id: t07-c038
+  status: draft
+  reviews: []
+  tags: [1nf]
+  front: Was bedeutet in der 1NF, dass der Wertebereich eines Attributs „unstrukturiert“ sein muss?
+  back: |-
+    Jeder Attributwert ist ein einzelner, unteilbarer (atomarer) Wert. Ausgeschlossen sind mengen- oder tupelwertige Typen, also Typkonstruktoren: keine Menge, Liste oder Aufzählung, kein zusammengesetzter Datensatz und keine eingebettete Tabelle.
+    Dazu kommt ein fester Wertebereich (Domäne) je Attribut: Alle Werte einer Spalte haben denselben Datentyp.
