@@ -316,4 +316,4 @@
     - `INTERSECT` liefert eine NULL-Zeile, die `EXISTS`-Form nicht.
     - `EXCEPT` entfernt die NULL-Zeile, die `NOT EXISTS`-Form behält sie.
 
-    Beispiel Musikschule: `kurs.raum_id` und `termin.raum_id` dürfen beide NULL sein. Sind die Vergleichsspalten NOT NULL, liefern beide Formen dasselbe.
+    Beispiel Musikschule: `kurs.raum_id` und `termin.raum_id` dürfen beide NULL sein. Sind die Vergleichsspalten NOT NULL, liefern beide Formen dasselbe, sofern die `EXISTS`-Form mit `SELECT DISTINCT` Duplikate entfernt.
