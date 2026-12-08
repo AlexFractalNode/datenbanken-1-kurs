@@ -303,7 +303,7 @@
     - `> ANY` (= `SOME`): größer als **mindestens ein** Wert
     - `> ALL`: größer als **jeder** Wert
 
-    Nach ANY/ALL steht immer eine Unterabfrage, keine Werteliste. Leere Unterabfrage: ANY ist FALSE, ALL ist TRUE. Liefert sie NULL und entscheidet kein Einzelvergleich, ist das Ergebnis UNKNOWN. `= ANY` entspricht `IN`, `<> ALL` entspricht `NOT IN`.
+    Nach ANY/ALL steht eine Unterabfrage (PostgreSQL erlaubt alternativ ein Array), keine Werteliste in Klammern. Leere Unterabfrage: ANY ist FALSE, ALL ist TRUE. Liefert sie NULL und entscheidet kein Einzelvergleich, ist das Ergebnis UNKNOWN. `= ANY` entspricht `IN`, `<> ALL` entspricht `NOT IN`.
 - id: t10-c032
   status: reviewed
   reviews: [fach, aufgaben, leak]
@@ -492,7 +492,7 @@
   back: |-
     LIKE unterscheidet Groß- und Kleinschreibung. Portabel wandelt man beide Seiten um: `UPPER(x) LIKE UPPER('tal%')`.
 
-    Systemeigene Zusätze: Firebird kennt `CONTAINING` und `STARTING WITH`, PostgreSQL `ILIKE`.
+    Systemeigene Zusätze: Firebird kennt `CONTAINING` (Teilzeichenkette, ohne Rücksicht auf Groß- und Kleinschreibung), PostgreSQL `ILIKE`. Firebirds `STARTING WITH` hilft hier nicht: Es hängt wie LIKE von der Sortierfolge ab und unterscheidet in der Regel Groß- und Kleinschreibung.
 - id: t10-c051
   status: draft
   reviews: []
