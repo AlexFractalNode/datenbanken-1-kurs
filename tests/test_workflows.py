@@ -67,6 +67,49 @@ def test_actions_pinned_to_sha():
             assert re.search(r"#\s*v\d", line), f"{name}: missing version comment: {line.strip()}"
 
 
+# Action pins whose action.yml at that commit uses `runs.using: node24` (or is a composite action
+# whose nested actions run on node24). GitHub retires the node20 runtime; a pin that falls back to a
+# node20 release (or an unknown SHA) must be checked and added here deliberately.
+# The SHA is the commit of the tag (for annotated tags the `^{}` commit, not the tag object).
+NODE24_PINS = {
+    "actions/checkout": {"3d3c42e5aac5ba805825da76410c181273ba90b1": "v7.0.1"},
+    "astral-sh/setup-uv": {"36300bab3f61b84e19f32b6bd26b7897f3c7e951": "v10.4.2"},
+    "actions/setup-node": {"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "v7.2.0"},
+    "actions/cache": {"55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "v6.1.0"},
+    "actions/upload-artifact": {"cf430e030ddbb5b0abf93d22962f4752f3646cd9": "v7.0.2"},
+    "actions/download-artifact": {"9000827ccba6bdab643e8b6fd33ac0654aef8333": "v8.0.2"},
+    "actions/configure-pages": {"45bfe0192ca1faeb007ade9deae92b16b8254a0d": "v6.0.0"},
+    # composite; uses actions/upload-artifact v7.0.0 (node24) internally
+    "actions/upload-pages-artifact": {"fc324d3547104276b827a68afc52ff2a11cc49c9": "v5.0.0"},
+    "actions/deploy-pages": {"368f82528645a54fb793d4d04e342629a3f51346": "v5.0.1"},
+    "softprops/action-gh-release": {"88b783939ccdbabad21b9a37510aed7fad5f2e60": "v3.0.5"},
+}
+
+
+def test_actions_pinned_to_known_node24_versions():
+    import re
+
+    seen = 0
+    for name in ("ci.yml", "deploy.yml"):
+        for line in (WF / name).read_text(encoding="utf-8").splitlines():
+            m = re.search(r"uses:\s*(\S+)(.*)$", line)
+            if not m or m.group(1).startswith("./"):
+                continue
+            seen += 1
+            ref = m.group(1)
+            action, _, sha = ref.partition("@")
+            assert re.fullmatch(r"[0-9a-f]{40}", sha), f"{name}: not a full commit SHA: {line.strip()}"
+            c = re.fullmatch(r"\s*#\s*(v\d+\.\d+\.\d+)\s*", m.group(2))
+            assert c, f"{name}: missing '# vX.Y.Z' version comment: {line.strip()}"
+            known = NODE24_PINS.get(action, {})
+            assert sha in known, (
+                f"{name}: {ref} is not a known node24/composite pin; check runs.using in its action.yml "
+                f"and add it to NODE24_PINS: {line.strip()}"
+            )
+            assert c.group(1) == known[sha], f"{name}: version comment {c.group(1)} != {known[sha]} for {ref}"
+    assert seen > 0
+
+
 def test_dependabot_github_actions():
     d = yaml.safe_load((WF.parent / "dependabot.yml").read_text(encoding="utf-8"))
     assert d["version"] == 2
